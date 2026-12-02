@@ -1,0 +1,125 @@
+# Graduated filter (docs/13 §3.3): creative block in front of the lens, baked as a second table A with filter. In the
+# hook exposure.model the module mixes the exposure without and with the filter linearly using the gradient mask
+# (masks.gradient): H = (1 − m) · H(A) + m · H(A with filter). Selectable in the recipe (adjust.modules, e.g.
+# verlauf2-weich); on/off comes from the selection (PreviewTables::modules, selected), position and shape from the
+# baked values (bake.out).
+id: graduated
+version: 1
+stage: exposure
+ui: own
+hooks:
+  exposure.model: 100
+# Lab plugin nlg.op.graduated (class Graduated in lab.py): prefix of the block values (graduated.angleDeg …)
+plugin: graduated
+selectable: true
+creative_role: filter
+variants: [verlauf-tabak, verlauf-umgekehrt, verlauf2-weich, verlauf3-hart]
+# Order as in the plugin schema; bake_from_pack bakes all values (table a_lut_grad and bake.out)
+params:
+  stops:
+    kind: number
+    art: baked
+    default: 2.0
+    range: [0.0, 4.0]
+    unit: Blenden
+    level: basic
+    label: {de: Dichte, en: Density}
+    help: {de: "Dichte auf der dunklen Seite", en: "Density on the dark side"}
+    pack: {path: stops}
+  hardness:
+    kind: enum
+    art: baked
+    default: weich
+    choices: [weich, hart]
+    level: basic
+    label: {de: Übergang, en: Transition}
+    help: {de: "Übergang", en: "Transition"}
+    pack: {path: hardness}
+  angle_deg:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [-180.0, 180.0]
+    unit: °
+    level: basic
+    label: {de: Winkel, en: Angle}
+    help: {de: "0 = dunkle Seite oben", en: "0 = dark side at the top"}
+    pack: {path: angleDeg}
+  position:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [-1.0, 1.0]
+    unit: Anteil
+    level: basic
+    label: {de: Lage, en: Position}
+    help:
+      de: "Lage des Übergangs: −1 … 1 der halben Bildhöhe, + zur dunklen Seite"
+      en: "Position of the transition: −1 … 1 of half the frame height, + towards the dark side"
+    pack: {path: position}
+  color:
+    kind: enum
+    art: baked
+    default: neutral
+    choices: [neutral, tabak, blau]
+    level: basic
+    label: {de: Farbe, en: Colour}
+    pack: {path: color}
+  reverse:
+    kind: bool
+    art: baked
+    default: false
+    level: basic
+    label: {de: Umgekehrt, en: Reverse}
+    help: {de: "umgekehrter Verlauf (dichteste Stelle am Übergang)", en: "Reverse graduation (densest at the transition)"}
+    pack: {path: reverse}
+  edge_blur_mm:
+    kind: number
+    art: baked
+    default: 1.2
+    range: [0.0, 10.0]
+    unit: mm
+    level: expert
+    label: {de: Kantenunschärfe, en: Edge blur}
+    help:
+      de: "Unschärfe der Filterkante je mm Pupillendurchmesser (Filter direkt vor dem Objektiv)"
+      en: "Blur of the filter edge per mm of pupil diameter (filter directly in front of the lens)"
+    pack: {path: edgeBlurMm}
+  f_number_ref:
+    kind: number
+    art: baked
+    default: 8.0
+    range: [1.0, 32.0]
+    level: expert
+    label: {de: Bezugsblende, en: Reference f-number}
+    help: {de: "Blende, wenn die Kamera keine angibt", en: "F-number if the camera reports none"}
+    pack: {path: fNumberRef}
+  focal_length_mm:
+    kind: number
+    art: baked
+    default: 24.0
+    range: [8.0, 600.0]
+    unit: mm
+    level: expert
+    label: {de: Brennweite, en: Focal length}
+    pack: {path: focalLengthMm}
+# Baking at the site exposure: table A with filter (a_lut_grad) and the mask values. angle_deg in degrees, position
+# and width in mm on the film, soft and reverse as 0/1. Several gradients in the recipe: the last one overrides.
+bake:
+  site: exposure
+  out: {angle_deg: 1, offset_mm: 1, width_mm: 1, soft: 1, reverse: 1}
+  writes: [a_lut_grad]
+  engine: true
+textures:
+  - {name: a_lut, source: baked, format: rgba16f, dim: 3d}
+viewfinder: same
+# Mask in mm on the film: output size and µm per pixel (f.geo)
+reads: [frame.geo]
+uniforms: 2
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: warm400_verlauf, film: warm400, output: neutral, cct: 5503, select: verlauf2-weich}
+    - {name: warm400_verlauf_tabak, film: warm400, output: neutral, cct: 5503, select: verlauf-tabak,
+       values: {graduated.angle_deg: 30}}
+    - {name: warm400_verlauf_umgekehrt, film: warm400, output: neutral, cct: 5503, select: verlauf-umgekehrt}

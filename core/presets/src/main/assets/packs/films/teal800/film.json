@@ -1,0 +1,329 @@
+{
+  "id": "nlg.film.teal800",
+  "ref": "nlg.film.teal800@0.4.0",
+  "name": "Teal 800",
+  "type": "reversal",
+  "dataStatus": "estimate",
+  "defaultOutput": "nlg.view.lighttable",
+  "outputs": [
+    "nlg.view.lighttable"
+  ],
+  "crossOutputs": [
+    "nlg.scan.neutral",
+    "nlg.print.cinema",
+    "nlg.print.abzug-glanz",
+    "nlg.print.abzug-seidenmatt",
+    "nlg.paper.baryt-glanz",
+    "nlg.paper.baryt-matt",
+    "nlg.paper.baryt-warm",
+    "nlg.paper.pe-glanz-kondensor"
+  ],
+  "balance": {
+    "type": "daylight",
+    "cctK": 5500.0
+  },
+  "lightCorrection": 0.35,
+  "iso": 800.0,
+  "log10HMidBox": -1.9932666173410316,
+  "develop": {
+    "push": 0.0,
+    "contrast": 1.0,
+    "fog": [
+      0.0810167,
+      0.0807317,
+      0.0853675
+    ],
+    "dmax": [
+      3.81341,
+      3.79999,
+      4.0182
+    ],
+    "range": [
+      [
+        -5.99327,
+        2.00673
+      ],
+      [
+        -5.99327,
+        2.00673
+      ],
+      [
+        -5.99327,
+        2.00673
+      ]
+    ],
+    "pushTable": [
+      [
+        -2.0,
+        -0.2,
+        -0.2,
+        -0.2,
+        1.08,
+        1.08,
+        1.08,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        -0.1,
+        -0.1,
+        -0.1,
+        1.04,
+        1.04,
+        1.04,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.12,
+        0.12,
+        0.12,
+        0.96,
+        0.96,
+        0.96,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.24,
+        0.24,
+        0.24,
+        0.92,
+        0.92,
+        0.92,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        3.0,
+        0.36,
+        0.36,
+        0.36,
+        0.88,
+        0.88,
+        0.88,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "reversal": true
+  },
+  "files": {
+    "layer_response": {
+      "file": "layer_response.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "d_curves": {
+      "file": "d_curves.bin",
+      "shape": [
+        3,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "dyes": {
+      "file": "dyes.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    },
+    "base": {
+      "file": "base.bin",
+      "shape": [
+        81
+      ],
+      "dtype": "float32"
+    },
+    "recip": {
+      "file": "recip.bin",
+      "shape": [
+        3,
+        512
+      ],
+      "dtype": "float32"
+    }
+  },
+  "reciprocity": {
+    "amount": 1.0,
+    "exposureTimeS": null,
+    "referenceTimeS": 0.01,
+    "logERange": [
+      -7.0,
+      5.0
+    ]
+  },
+  "halation": {
+    "amount": 1.0,
+    "radiusUm": 120.0,
+    "antiHalation": "dye-layer",
+    "strength": [
+      0.01,
+      0.003,
+      0.0003
+    ]
+  },
+  "adjacency": {
+    "amount": [
+      0.0,
+      0.12,
+      0.06
+    ],
+    "radiusUm": [
+      55.0,
+      55.0,
+      55.0
+    ]
+  },
+  "grain": {
+    "strength": 2.5,
+    "animate": true,
+    "densityMax": [
+      3.813089013561056,
+      3.7996790135610556,
+      4.01785254942886
+    ],
+    "allDensityMax": [
+      3.813089013561056,
+      3.7996790135610556,
+      4.01785254942886
+    ],
+    "umPerPx": 25.0,
+    "model": "cells-v1",
+    "monochrome": false,
+    "layers": [
+      {
+        "dmax": [
+          3.0503330967055136,
+          0.7627559168555424
+        ],
+        "mass": [
+          1.2609605749770356,
+          0.42032019165901185
+        ]
+      },
+      {
+        "dmax": [
+          3.0396008902236034,
+          0.7600781233374523
+        ],
+        "mass": [
+          1.3173223472864455,
+          0.4391074490954819
+        ]
+      },
+      {
+        "dmax": [
+          3.2141948155387583,
+          0.8036577338901019
+        ],
+        "mass": [
+          1.4554459994334785,
+          0.4851486664778262
+        ]
+      }
+    ],
+    "n": 4.0,
+    "clumpUm": 10.0,
+    "cloudUm": 3.0,
+    "split": [
+      0.8,
+      0.3,
+      0.4
+    ],
+    "reversal": true,
+    "sizeFactor": 1.0,
+    "layerShare": 0.7
+  },
+  "defaults": {
+    "lateral_ca.strength": 12.0,
+    "lateral_ca.center": 0.03,
+    "lateral_ca.type": 1.0,
+    "lateral_ca.profile": 0.5,
+    "scene_optics.bloom": 0.1,
+    "scene_optics.bloom_neutral": 1.0
+  },
+  "values": {
+    "film-exposure.isoSpeed": 800.0,
+    "film-exposure.logHRef": null,
+    "film-exposure.balance.type": "daylight",
+    "film-exposure.balance.cctK": 5500.0,
+    "film-exposure.lightCorrection": 0.35,
+    "film-exposure.sensitivities.red": "asset:data/film/teal800/sensitivity_red.csv",
+    "film-exposure.sensitivities.green": "asset:data/film/teal800/sensitivity_green.csv",
+    "film-exposure.sensitivities.blue": "asset:data/film/teal800/sensitivity_blue.csv",
+    "film-exposure.sensitivityModel": "spectra",
+    "reciprocity.amount": 1.0,
+    "reciprocity.exposureTimeS": null,
+    "reciprocity.referenceTimeS": 0.01,
+    "reciprocity.table": "asset:data/film/teal800/reciprocity.csv",
+    "reciprocity.extrapolate": true,
+    "halation.amount": 1.0,
+    "halation.radiusUm": 120.0,
+    "halation.strength.red": 0.01,
+    "halation.strength.green": 0.003,
+    "halation.strength.blue": 0.0003,
+    "halation.antiHalation": "dye-layer",
+    "halation.estimate": true,
+    "develop.pushPull": 0.0,
+    "develop.pushTable": "asset:data/film/teal800/push.csv",
+    "develop.contrast": 1.0,
+    "develop.curves.red": "asset:data/film/teal800/curve_red.csv",
+    "develop.curves.green": "asset:data/film/teal800/curve_green.csv",
+    "develop.curves.blue": "asset:data/film/teal800/curve_blue.csv",
+    "adjacency.amount.red": 0.0,
+    "adjacency.amount.green": 0.12,
+    "adjacency.amount.blue": 0.06,
+    "adjacency.radiusUm.red": 55.0,
+    "adjacency.radiusUm.green": 55.0,
+    "adjacency.radiusUm.blue": 55.0,
+    "adjacency.scale": 1.0,
+    "dyes.cyan": "asset:data/film/teal800/dye_cyan.csv",
+    "dyes.magenta": "asset:data/film/teal800/dye_magenta.csv",
+    "dyes.yellow": "asset:data/film/teal800/dye_yellow.csv",
+    "dyes.base": "asset:data/film/teal800/base_density.csv",
+    "dyes.normalize": true,
+    "grain.strength": 1.0,
+    "grain.sizeFactor": 1.0,
+    "grain.rmsGranularity": 32.0,
+    "grain.process": "reversal",
+    "grain.monochrome": false,
+    "grain.sharedPattern": false,
+    "grain.layerFactors.red": 1.0,
+    "grain.layerFactors.green": 1.0,
+    "grain.layerFactors.blue": 1.0,
+    "grain.coarseShareLow": 0.8,
+    "grain.coarseShareHigh": 0.3,
+    "grain.coarseDensityScale": 0.4,
+    "grain.coarseMassRatio": 3.0,
+    "grain.clumpUm": 10.0,
+    "grain.clumpSize": 4.0,
+    "grain.cloudUm": 3.0,
+    "grain.animatePreview": true
+  }
+}

@@ -1,0 +1,22 @@
+# Mobilis 35–70/3.5 – zoom: busy discs with an edge and fine rings (docs/43 §3). Needs kernels up to 16 px.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.mobilis35
+version: 0.1.0
+kind: lens
+name: Mobilis 35–70/3.5
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 3.5
+    blades: 7
+    bladeRoundness: 0.4
+    ring: 0.3
+    sphericalAberration: 0.15
+    lcaUm: 50.0
+    onionAmount: 0.12
+    onionRings: 6
+    maxKernelPx: 16

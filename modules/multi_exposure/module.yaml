@@ -1,0 +1,82 @@
+# Multiple exposure (docs/13 §4.1, double exposure docs/26): the caller supplies the sum H of the further partial
+# exposures as a texture (MultiExposure in modules/multi_exposure/prepass/multi_exposure.h, via bind_multi_exposure).
+# In the hook exposure.sum the module adds it to the main exposure and weights it with 2^EV · (1 + n)^(−intermittency),
+# before the light leak (order 100). Selectable in the recipe (adjust.modules, e.g. doppel); on/off comes from the
+# selection (PreviewTables::modules, selected), evEach, intermittency and time from the baked values (bake.out). The
+# caller sets weighting and position as named inputs (inputs, FilmPass::set_module_inputs), the engine itself sets the
+# count and image size (set_by: engine, rejected via the public API); pack_multi_exposure derives from them whether the
+# weighting is set (both EV finite) and the position is on (not identity, invertible, size known).
+id: multi_exposure
+version: 1
+stage: exposure
+ui: own
+hooks:
+  exposure.sum: 100
+# Lab plugin nlg.op.multi-exposure (class MultiExposure in lab.py): prefix of the block values (multi-exposure.evEach …)
+plugin: multi-exposure
+inputs:
+  - {name: count, set_by: engine}                    # count n of the further exposures (bind_multi_exposure)
+  - {name: ev_last, default: nan}                    # NaN = evEach of the block
+  - {name: ev_others, default: nan}
+  - {name: matrix, size: 4, default: [1, 0, 0, 1]}   # row by row around the image center
+  - {name: shift, size: 2}                           # offset as fractions of the long side
+  - {name: image_px, size: 2, set_by: engine}        # size of the output image in px (viewfinder, development)
+selectable: true
+creative_role: capture
+variants: [doppel, dreifach]
+# Order as in the plugin schema; all values end up as baked values in bake.out
+params:
+  ev_each:
+    kind: number
+    art: baked
+    default: -1.0
+    range: [-6.0, 3.0]
+    unit: EV
+    level: basic
+    label: {de: EV je Belichtung, en: EV per exposure}
+    help: {de: "Belichtungskorrektur jeder Teilbelichtung", en: "Exposure compensation of each partial exposure"}
+    pack: {path: evEach}
+  shutter_s:
+    kind: number
+    art: baked
+    default: null
+    optional: true
+    range: [1.0e-5, 3600.0]
+    unit: s
+    level: basic
+    label: {de: Zeit, en: Shutter time}
+    help:
+      de: "Zeit der weiteren Belichtungen; leer = wie die erste"
+      en: "Shutter time of the further exposures; empty = same as the first"
+    pack: {path: shutterS}
+  intermittency:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [0.0, 0.3]
+    level: expert
+    label: {de: Intermittenz, en: Intermittency}
+    help:
+      de: "Intermittenz-Effekt: n Teilbelichtungen wirken wie n^−p einer durchgehenden"
+      en: "Intermittency effect: n partial exposures act like n^−p of one continuous exposure"
+    pack: {path: intermittency}
+# Baking at the site exposure: three baked values, no table. shutter_s = 0 means "like the first" (empty value in the
+# block). Several multiple exposures in the recipe: the last one overwrites.
+bake:
+  site: exposure
+  out: {ev_each: 1, intermittency: 1, shutter_s: 1}
+  writes: []
+  engine: true
+textures:
+  - {name: sum, source: external, format: rgba16f}
+viewfinder: same
+uniforms: 4
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests. If the module
+# is selected, all cases get a further exposure (second_exposure: second.bin, the color chart upside down), which
+# render(exposures=…) passes on as extra_scenes.
+parity:
+  second_exposure: true
+  sets:
+    - {name: warm400_doppel, film: warm400, output: neutral, cct: 5503, select: doppel}
+    - {name: cinemanight400_dreifach, film: cinemanight400, output: cinema, cct: 3200, select: dreifach,
+       values: {multi_exposure.intermittency: 0.2}}

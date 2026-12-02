@@ -1,0 +1,45 @@
+# Irradiation (docs/02 §2.3): light scattering in the emulsion as a Gaussian kernel per layer, fitted to the MTF of the
+# data sheet. Lab plugin nlg.op.irradiation (blur_downscaled from nlglab.modkit). Lab only (lab_only, R47; formerly
+# pack_adjust.LAB_ONLY, decision of 2026-11-26): not in the schema and preset values of the pack.
+id: irradiation
+version: 1
+stage: exposure
+lab_only: true
+ui: none
+# Lab plugin nlg.op.irradiation (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: irradiation
+params:
+  sharpness:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.25, 4.0]
+    unit: "Faktor"
+    help: {de: ">1 schärfer, <1 weicher"}
+    pack: {path: sharpness}
+  sigma_um_red:
+    kind: number
+    art: lab
+    default: 3.0
+    range: [0.0, 50.0]
+    unit: "µm"
+    level: expert
+    pack: {path: sigmaUm.red}
+  sigma_um_green:
+    kind: number
+    art: lab
+    default: 3.0
+    range: [0.0, 50.0]
+    unit: "µm"
+    level: expert
+    pack: {path: sigmaUm.green}
+  sigma_um_blue:
+    kind: number
+    art: lab
+    default: 3.0
+    range: [0.0, 50.0]
+    unit: "µm"
+    level: expert
+    pack: {path: sigmaUm.blue}
+objects:
+  sigmaUm: {level: expert}

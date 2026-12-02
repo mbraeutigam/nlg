@@ -1,0 +1,14 @@
+# Lichteinfall Rückwand – leaky back: light through the base, red layer first
+preset: nlg.lab.rueckwand
+version: 0.1.0
+kind: lab
+name: Lichteinfall Rückwand
+dataStatus: estimate
+chain:
+- plugin: nlg.op.light-leak@^0.1
+  group: leak
+  values:
+    kind: back
+    strengthEv: 7.0
+    edge: right
+    sizeMm: 7.0

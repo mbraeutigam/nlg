@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Startbildschirm -->
+    <!-- Sharing several images with NLG -->
+    <string name="import_too_many">Nur die ersten %1$d Bilder werden übernommen.</string>
+</resources>

@@ -1,0 +1,21 @@
+# Neutral-Scan – dokumentierte lineare Inversion (Referenz A, docs/02 §2.7).
+preset: nlg.scan.neutral
+version: 0.1.0
+kind: scanner
+name: "Neutral-Scan"
+dataStatus: placeholder
+
+chain:
+  - plugin: nlg.op.scan@^0.1
+    group: output
+    values:
+      channels:
+        red: asset:data/scan/neutral/channel_red.csv
+        green: asset:data/scan/neutral/channel_green.csv
+        blue: asset:data/scan/neutral/channel_blue.csv
+      grayBalance: film-reference
+      contrast: 1.25
+      blackDensity: 2.3
+      brightnessEv: 0
+      filtration: { c: 0, m: 0, y: 0 }
+      outputSpace: srgb

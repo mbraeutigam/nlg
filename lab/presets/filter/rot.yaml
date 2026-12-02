@@ -1,0 +1,12 @@
+# Rot – cut-off filter 595 nm: dramatic sky, foliage bright (black and white, also works on color film)
+preset: nlg.filter.rot
+version: 0.1.0
+kind: filter
+name: Rot
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: rot
+    compensate: true

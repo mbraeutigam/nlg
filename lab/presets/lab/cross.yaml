@@ -1,0 +1,11 @@
+# Cross processing – slide film in the negative process or negative film in the slide process (direction from the film type, docs/13 §5.2)
+preset: nlg.lab.cross
+version: 0.1.0
+kind: lab
+name: Cross-Entwicklung
+dataStatus: estimate
+chain:
+- plugin: nlg.op.cross-process@^0.1
+  group: process
+  values:
+    activity: 1.0

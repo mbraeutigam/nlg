@@ -1,0 +1,13 @@
+# Pertusa 50 – Lochkamera 0,3 mm / 50 mm (≈ f/167), Rayleigh-Optimum
+preset: nlg.lens.pertusa50
+version: 0.1.0
+kind: lens
+name: Pertusa 50
+dataStatus: estimate
+chain:
+- plugin: nlg.op.pinhole@^0.1
+  group: pinhole
+  values:
+    kind: loch
+    diameterMm: 0.3
+    focalLengthMm: 50.0

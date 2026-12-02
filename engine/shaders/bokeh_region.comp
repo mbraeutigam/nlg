@@ -1,0 +1,18 @@
+#version 450
+// Pixels to be filled in, step 1: per pixel the vertical distance to the nearest existing pixel (coverage > 0.5) in
+// the same column, at most r + 1 (otherwise r + 1 as "none"); ends up in tmp
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int x = int(gl_GlobalInvocationID.x), y = gid_y();
+    if (x >= p.sw || y >= p.sh) return;
+    int r = int(ceil(sqrt(p.rsq)));
+    int best = r + 1;
+    for (int dy = 0; dy <= r && dy < best; ++dy) {
+        if ((y - dy >= 0 && small_px(uint((y - dy) * p.sw + x)).w > 0.5) ||
+            (y + dy < p.sh && small_px(uint((y + dy) * p.sw + x)).w > 0.5))
+            best = dy;
+    }
+    tmp[y * p.sw + x] = float(best);
+}

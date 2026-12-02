@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "ev": [
+      0.25
+    ],
+    "lens": [
+      8,
+      -1,
+      0.6000000238418579,
+      0.5,
+      25,
+      2,
+      0,
+      270,
+      110,
+      0.30000001192092896,
+      310,
+      0.20000000298023224
+    ]
+  },
+  "lensNamed": {
+    "fringeHue": 270,
+    "fringeWidthUm": 25,
+    "lateralCa": 8,
+    "crossShadowHue": 110,
+    "crossHighHue": 310,
+    "crossHigh": 0.20000000298023224,
+    "fringe": 0.5,
+    "vignetteShape": 0.6000000238418579,
+    "fringeThresholdEv": 2,
+    "fringeMode": 0,
+    "crossShadow": 0.30000001192092896,
+    "vignetteEv": -1
+  },
+  "format": "nlg.recipe\/1",
+  "cross": false,
+  "film": "warm400",
+  "filters": [],
+  "developed": {},
+  "userPreset": null,
+  "output": "neutral",
+  "file": {
+    "colorSpace": "SRGB",
+    "aspect": "R3_2",
+    "compression": "HIGH",
+    "resolution": "FULL",
+    "fileFormat": "JPEG"
+  },
+  "cctK": 5503,
+  "capturedAt": "2026-11-30T12:00:00",
+  "aging": null,
+  "camera": {
+    "iso": 100,
+    "id": "0"
+  }
+}

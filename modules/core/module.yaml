@@ -1,0 +1,133 @@
+# Controls of the core (film model, spec §5.1: the core is not a module). Live controls first; they stand in this
+# order at the start of the control table, then the modules follow. At the end the baked value of the core. Ranges of
+# the basic controls as before PresetShare.RANGES (import of shared presets).
+id: core
+version: 1
+stage: core
+# The core has no card (Plan 4b)
+ui: none
+hooks: {}
+params:
+  ev:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-3, 3]
+    legacy:
+      name: ev
+      c_field: ev
+      p_field: ev
+  push:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-4, 4]
+    legacy:
+      name: push
+      c_field: push
+      p_field: push
+  contrast:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 4]
+    legacy:
+      name: contrast
+      c_field: contrast
+      p_field: contrast
+  brightness_ev:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-6, 6]
+    legacy:
+      name: brightnessEv
+      c_field: brightness_ev
+      p_field: brightness_ev
+  filtration_cc_0:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-100, 100]
+    legacy:
+      name: filtrationCc[0]
+      c_field: filtration_cc[0]
+      p_field: filtration_cc[0]
+  filtration_cc_1:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-100, 100]
+    legacy:
+      name: filtrationCc[1]
+      c_field: filtration_cc[1]
+      p_field: filtration_cc[1]
+  filtration_cc_2:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-100, 100]
+    legacy:
+      name: filtrationCc[2]
+      c_field: filtration_cc[2]
+      p_field: filtration_cc[2]
+  printer_points_0:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-50, 50]
+    legacy:
+      name: printerPoints[0]
+      c_field: printer_points[0]
+      p_field: printer_points[0]
+  printer_points_1:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-50, 50]
+    legacy:
+      name: printerPoints[1]
+      c_field: printer_points[1]
+      p_field: printer_points[1]
+  printer_points_2:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-50, 50]
+    legacy:
+      name: printerPoints[2]
+      c_field: printer_points[2]
+      p_field: printer_points[2]
+  shadows:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-6, 6]
+    legacy:
+      name: shadows
+      c_field: shadows
+      p_field: shadows
+  strength:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 2]
+    legacy:
+      name: strength
+      c_field: neutral
+      p_field: strength
+      inverted: true
+  # Baked value of the core (plugin reciprocity, not a module): key reciprocity.amount as in schema.json
+  reciprocity_amount:
+    kind: number
+    art: baked
+    default: 1.0
+    range: [0, 2]
+    unit: Faktor
+    level: basic
+    help:
+      de: Stärke des Effekts (1 = laut Hersteller)
+    pack:
+      plugin: reciprocity
+      path: amount
+viewfinder: same

@@ -1,0 +1,27 @@
+# Long exposure by stacking (docs/13 §4): an image sequence is averaged in the scene light, H = t · Ē; the virtual time
+# goes into the reciprocity. Handheld aligns every image to the first (phase correlation). Lab plugin nlg.op.stack
+# (exact path) and the call site scene.frames of the preview (before the exposure, input frames = further images of the
+# sequence). Lab only (lab_only, R47).
+id: stack
+version: 1
+stage: scene
+lab_only: true
+ui: none
+lab_hook: scene.frames
+# Lab plugin nlg.op.stack (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: stack
+params:
+  duration_s:
+    kind: number
+    art: lab
+    default: 2.0
+    range: [0.1, 600.0]
+    unit: "s"
+    help: {de: "virtuelle Belichtungszeit"}
+    pack: {path: durationS}
+  handheld:
+    kind: bool
+    art: lab
+    default: false
+    help: {de: "Freihand: Bilder auf das erste ausrichten"}
+    pack: {path: handheld}

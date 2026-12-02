@@ -1,0 +1,45 @@
+# Draft of the F-Droid build recipe (fdroiddata format: metadata/de.mb.nlg.yml).
+# Copy this file to a fork of https://gitlab.com/fdroid/fdroiddata and open a merge request there.
+# The texts for the store (title, summary, description, changelogs) come from fastlane/metadata/android/ in this repo.
+Categories:
+  - Graphics
+  - Multimedia
+License: Apache-2.0
+AuthorName: TODO
+SourceCode: TODO https://github.com/OWNER/REPO
+IssueTracker: TODO https://github.com/OWNER/REPO/issues
+
+AutoName: NLG
+
+RepoType: git
+Repo: TODO https://github.com/OWNER/REPO.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: TODO v1.0.0
+    subdir: app
+    # Only libjxl and the three parts of it that the engine builds (brotli, highway, skcms). The other libjxl
+    # submodules (googletest, libpng, zlib, libjpeg-turbo, lcms, sjpeg, testdata) are not needed.
+    submodules: false
+    init:
+      - cd .. && git submodule update --init engine/third_party/libjxl
+      - cd ../engine/third_party/libjxl && git submodule update --init third_party/brotli third_party/highway third_party/skcms
+    # Release build (no flavors): unsigned without keystore.properties, F-Droid signs it.
+    gradle:
+      - yes
+    # Same as ndkVersion in core/engine/build.gradle.kts and app/build.gradle.kts (NDK r30).
+    ndk: 30.0.16248370
+    # core/engine/build.gradle.kts needs CMake 4.1.2 (externalNativeBuild.cmake.version). If the buildserver does
+    # not provide it, install it in sudo: with the SDK manager, e.g.
+    #   sdkmanager "cmake;4.1.2"
+    # AGP 9.5 and Gradle 9.8 need JDK 17 or newer (JDK 21 recommended), see the sudo: block below.
+    sudo:
+      - apt-get update
+      - apt-get install -y -t trixie openjdk-21-jdk-headless
+      - update-alternatives --auto java
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

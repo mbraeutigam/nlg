@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon, foreground: retro rangefinder camera (own design, no model).
+     Everything lies within the safe zone 21–87 dp of the adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shutter speed dial and release on the top plate -->
+    <path android:fillColor="#2B2622" android:pathData="M28,36.5h9a1.5,1.5 0,0 1,1.5 1.5v3h-12v-3a1.5,1.5 0,0 1,1.5 -1.5z" />
+    <path android:fillColor="#C9C4BA" android:pathData="M29,37.5h7a1,1 0,0 1,1 1v2.5h-9v-2.5a1,1 0,0 1,1 -1z" />
+    <path android:fillColor="#2B2622" android:pathData="M70,35h7a1.5,1.5 0,0 1,1.5 1.5v4.5h-10v-4.5a1.5,1.5 0,0 1,1.5 -1.5z" />
+    <path android:fillColor="#D9822B" android:pathData="M71,36h5a1,1 0,0 1,1 1v4h-7v-4a1,1 0,0 1,1 -1z" />
+    <!-- Body: outline -->
+    <path android:fillColor="#2B2622" android:pathData="M28,40h52a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6h-52a6,6 0,0 1,-6 -6v-26a6,6 0,0 1,6 -6z" />
+    <!-- Chrome top plate and bottom plate -->
+    <path android:fillColor="#D8D4CB" android:pathData="M28.5,41.5h51a5,5 0,0 1,5 5v4h-61v-4a5,5 0,0 1,5 -5z" />
+    <path android:fillColor="#F2EFE8" android:pathData="M28.5,41.5h51a5,5 0,0 1,4.6 3h-60.2a5,5 0,0 1,4.6 -3z" />
+    <path android:fillColor="#B9B4AA" android:pathData="M23.5,71h61v1.5a5,5 0,0 1,-5 5h-51a5,5 0,0 1,-5 -5z" />
+    <!-- Leatherette -->
+    <path android:fillColor="#3A332D" android:pathData="M23.5,51.5h61v18.5h-61z" />
+    <!-- Viewfinder window (blue coated) and rangefinder window (warm) -->
+    <path android:fillColor="#2B2622" android:pathData="M27,43.5h11v6h-11z" />
+    <path android:fillColor="#4A6290" android:pathData="M28,44.5h9v4h-9z" />
+    <path android:fillColor="#9FB3D6" android:pathData="M28,44.5h3v1.5h-3z" />
+    <path android:fillColor="#2B2622" android:pathData="M69,43.5h11v6h-11z" />
+    <path android:fillColor="#E8A24F" android:pathData="M70,44.5h9v4h-9z" />
+    <!-- Lens: chrome ring, barrel, glass with coating and light reflection -->
+    <path android:fillColor="#2B2622" android:pathData="M54,44.5a16,16 0,1 1,0 32a16,16 0,1 1,0 -32z" />
+    <path android:fillColor="#D8D4CB" android:pathData="M54,46a14.5,14.5 0,1 1,0 29a14.5,14.5 0,1 1,0 -29z" />
+    <path android:fillColor="#1E1A17" android:pathData="M54,48.5a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
+    <path android:fillColor="#24304F" android:pathData="M54,52a8.5,8.5 0,1 1,0 17a8.5,8.5 0,1 1,0 -17z" />
+    <path android:fillColor="#4A6290" android:pathData="M54,55.5a5,5 0,1 1,0 10a5,5 0,1 1,0 -10z" />
+    <path android:fillColor="#7C5BA6" android:pathData="M54,58a2.5,2.5 0,1 1,0 5a2.5,2.5 0,1 1,0 -5z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.85" android:pathData="M50.2,54.2a2.6,2.6 0,1 1,0 5.2a2.6,2.6 0,1 1,0 -5.2z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.5" android:pathData="M57.6,63.4a1.2,1.2 0,1 1,0 2.4a1.2,1.2 0,1 1,0 -2.4z" />
+</vector>

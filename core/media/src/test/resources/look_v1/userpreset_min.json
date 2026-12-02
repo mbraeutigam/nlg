@@ -1,0 +1,19 @@
+{
+  "settings": {},
+  "format": "nlg.userpreset\/1",
+  "cross": false,
+  "film": "warm400",
+  "filters": [],
+  "output": "neutral",
+  "createdAt": 0,
+  "adjust": {
+    "values": {},
+    "groups": {}
+  },
+  "name": "Schlicht",
+  "cctK": null,
+  "id": "u-min",
+  "aging": null,
+  "basedOn": null,
+  "order": 0
+}

@@ -1,0 +1,49 @@
+#version 450
+// Convolution like bokeh_conv.comp, for kernels up to 35 × 35 (lenses with a fine pupil mask, kernel radius up to
+// kBokehMaxKernelPxFine = 16, docs/42 §6.3). Each thread computes one pixel; the tile including margin M lies in
+// shared memory (50 × 50 entries, 20 kB), the kernels are read directly from the buffer (they no longer fit
+// in shared memory). Zeros in the kernel of all channels are skipped: masks have many of them.
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+const int M = 17, T = 16 + 2 * M;
+shared uvec2 tile[T * T];
+
+vec4 ld(int t) {
+    uvec2 u = tile[t];
+    return vec4(unpackHalf2x16(u.x), unpackHalf2x16(u.y));
+}
+
+void main() {
+    int gx0 = int(gl_WorkGroupID.x) * 16 - M, gy0 = wg_y() * 16 - M;
+    for (uint t = gl_LocalInvocationIndex; t < uint(T * T); t += 256u) {
+        int xx = gx0 + int(t) % T, yy = gy0 + int(t) / T;
+        uvec2 v = uvec2(0u);
+        if (xx >= 0 && xx < p.sw && yy >= 0 && yy < p.sh) {
+            uint i = uint(yy * p.sw + xx);
+            v = uvec2(sm[2u * i], sm[2u * i + 1u]);
+        }
+        tile[t] = v;
+    }
+    barrier();
+    int lx = int(gl_LocalInvocationID.x), ly = int(gl_LocalInvocationID.y);
+    int x = int(gl_WorkGroupID.x) * 16 + lx, y = wg_y() * 16 + ly;
+    if (x >= p.sw || y >= p.sh) return;
+    int K = p.ksize, hk = K / 2;
+    vec3 c = vec3(0.0), a = vec3(0.0);
+    for (int i = 0; i < K; ++i) {
+        int row = (M + ly + hk - i) * T + M + lx + hk;  // kernel column j reads tile column M + lx + hk − j
+        for (int j = 0; j < K; ++j) {
+            int ki = i * K + j;
+            vec3 k = vec3(prm[ki], prm[KSTRIDE + ki], prm[2 * KSTRIDE + ki]);
+            if (k == vec3(0.0)) continue;
+            vec4 w = ld(row - j);
+            c += k * w.rgb;
+            a += k * w.a;
+        }
+    }
+    uint o = 3u * uint(y * p.sw + x);
+    outb[o] = packHalf2x16(vec2(c.r, a.r));
+    outb[o + 1u] = packHalf2x16(vec2(c.g, a.g));
+    outb[o + 2u] = packHalf2x16(vec2(c.b, a.b));
+}

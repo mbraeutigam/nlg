@@ -1,0 +1,11 @@
+# Doppelbelichtung – zwei Belichtungen auf einem Bild, je −1 EV
+preset: nlg.capture.doppel
+version: 0.1.0
+kind: capture
+name: Doppelbelichtung
+dataStatus: exact
+chain:
+- plugin: nlg.op.multi-exposure@^0.1
+  group: exposure
+  values:
+    evEach: -1.0

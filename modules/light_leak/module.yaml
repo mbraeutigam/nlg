@@ -1,0 +1,120 @@
+# Light leak (docs/13 §5.4): light that falls onto the film at the camera back or edge, baked as a texture at
+# ¼ resolution relative to h_white. In the hook exposure.sum the module adds it to the exposure, after the multiple
+# exposure (order 200; the multiple exposure gets 100). Selectable in the recipe (adjust.modules, e.g.
+# rueckwand); on/off comes from the selection (PreviewTables::modules, selected), the pattern from the table leak.
+id: light_leak
+version: 1
+stage: exposure
+ui: own
+hooks:
+  exposure.sum: 200
+# Lab plugin nlg.op.light-leak (class LightLeak in lab.py): prefix of the block values (light-leak.seed …)
+plugin: light-leak
+selectable: true
+creative_role: lab
+variants: [balgen, filmanfang, rueckwand]
+# Order as in the plugin schema; bake_from_pack bakes all values into the table leak
+params:
+  kind:
+    kind: enum
+    art: baked
+    default: back
+    choices: [back, leader, front]
+    level: basic
+    label: {de: Art, en: Kind}
+    help:
+      de: "back: Rückwand (durch die Unterlage), leader: Filmanfang, front: Balgen/Fassung"
+      en: "back: camera back (through the base), leader: film leader, front: bellows/mount"
+    pack: {path: kind}
+  strength_ev:
+    kind: number
+    art: baked
+    default: 6.0
+    range: [0.0, 14.0]
+    unit: EV
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Höchste Leck-Belichtung über der Graukarte", en: "Peak leak exposure above the grey card"}
+    pack: {path: strengthEv}
+  edge:
+    kind: enum
+    art: baked
+    default: right
+    choices: [top, bottom, left, right]
+    level: basic
+    label: {de: Kante, en: Edge}
+    help: {de: "Kante, an der das Licht eintritt", en: "Edge where the light enters"}
+    pack: {path: edge}
+  size_mm:
+    kind: number
+    art: baked
+    default: 6.0
+    range: [0.5, 40.0]
+    unit: mm
+    level: basic
+    label: {de: Größe, en: Size}
+    help: {de: "Eindringtiefe bzw. Fleckgröße auf dem Film", en: "Penetration depth or spot size on the film"}
+    pack: {path: sizeMm}
+  seed:
+    kind: number
+    art: baked
+    default: 1.0
+    range: [0.0, 1000000.0]
+    level: basic
+    label: {de: Form, en: Shape}
+    help: {de: "Form (je Rolle fest)", en: "Shape (fixed per roll)"}
+    pack: {path: seed}
+  light_cct_k:
+    kind: number
+    art: baked
+    default: 5500.0
+    range: [2500.0, 10000.0]
+    unit: K
+    level: basic
+    label: {de: Lichtfarbe, en: Light colour}
+    help: {de: "Farbtemperatur des einfallenden Lichts", en: "Colour temperature of the incoming light"}
+    pack: {path: lightCctK}
+  attenuation_green:
+    kind: number
+    art: baked
+    default: 0.35
+    range: [0.0, 1.0]
+    level: basic
+    label: {de: Dämpfung Grün, en: Attenuation green}
+    pack: {path: attenuation.green}
+  attenuation_blue:
+    kind: number
+    art: baked
+    default: 0.12
+    range: [0.0, 1.0]
+    level: basic
+    label: {de: Dämpfung Blau, en: Attenuation blue}
+    pack: {path: attenuation.blue}
+# Objects in the plugin schema (path prefix of pack.path): level and text as in the plugin before Plan 3 (3dcee046)
+objects:
+  attenuation:
+    level: expert
+    label: {de: Dämpfung, en: Attenuation}
+    help:
+      de: "Rückwand: Anteil hinter der Rotschicht bzw. hinter Rot und Grün"
+      en: "Camera back: share behind the red layer or behind red and green"
+# Baking at the site exposure: only the table leak (3, h/4, w/4), no baked values. Several light leaks in the recipe:
+# the last one overwrites.
+bake:
+  site: exposure
+  out: {}
+  writes: [leak]
+  engine: true
+textures:
+  - {name: leak, source: baked, format: rgba16f}
+viewfinder: same
+# Texture at ¼ resolution stretched onto the output image via quarter_coord (f.geo)
+reads: [frame.geo]
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: warm400_rueckwand, film: warm400, output: neutral, cct: 5503, select: rueckwand}
+    - {name: cinemanight400_rueckwand, film: cinemanight400, output: cinema, cct: 3200, select: rueckwand}
+    - {name: teal100_filmanfang, film: teal100, output: lighttable, cct: 5503, select: filmanfang}
+    - {name: warm400_balgen, film: warm400, output: neutral, cct: 5503, select: balgen, values: {light_leak.seed: 7}}

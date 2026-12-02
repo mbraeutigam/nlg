@@ -1,0 +1,18 @@
+# Reticula 50/1.4 – grid in front of the lens: discs with a grid structure (docs/42 §4, K5). Needs kernels up to 16 px.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.reticula50
+version: 0.1.0
+kind: lens
+name: Reticula 50/1.4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 1.4
+    mask: mesh
+    maskA: 5
+    maskB: 0.28
+    maxKernelPx: 16

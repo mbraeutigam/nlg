@@ -1,0 +1,86 @@
+# Split toning: toning of the finished image by its brightness Y (linear), shadows and highlights each with their own
+# hue; the brightness stays, black and white stay. Runs in the hook print.color after the highlights
+# (modules/highlights) and before matte (modules/matte). Also with black-and-white paper.
+id: split_tone
+version: 1
+stage: print
+ui: own
+hooks:
+  print.color: 200
+params:
+  shadow_hue:
+    kind: number
+    art: live
+    default: 220.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton Schatten, en: Shadow hue}
+    help: {de: "Farbe der Schatten als Farbton in Grad.", en: "Shadow colour as hue in degrees."}
+    legacy:
+      name: splitShadowHue
+      c_field: split_shadow_hue
+      p_field: split_shadow_hue
+  shadow:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Tonung Schatten, en: Shadow toning}
+    help: {de: "Stärke der Tonung in den Schatten; 0 = aus.", en: "Strength of the toning in the shadows; 0 = off."}
+    legacy:
+      name: splitShadow
+      c_field: split_shadow
+      p_field: split_shadow
+  high_hue:
+    kind: number
+    art: live
+    default: 45.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton Lichter, en: Highlight hue}
+    help: {de: "Farbe der Lichter als Farbton in Grad.", en: "Highlight colour as hue in degrees."}
+    legacy:
+      name: splitHighHue
+      c_field: split_high_hue
+      p_field: split_high_hue
+  high:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Tonung Lichter, en: Highlight toning}
+    help: {de: "Stärke der Tonung in den Lichtern; 0 = aus.", en: "Strength of the toning in the highlights; 0 = off."}
+    legacy:
+      name: splitHigh
+      c_field: split_high
+      p_field: split_high
+  balance:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-2.5, 2.5]
+    level: expert
+    label: {de: Balance, en: Balance}
+    help: {de: "Verschiebt die Grenze zwischen Schatten und Lichtern (± 1,5 Blenden); bei ± 2,5 ganz eine Farbe.", en: "Shifts the border between shadows and highlights (± 1.5 stops); at ± 2.5 one colour only."}
+    legacy:
+      name: splitBalance
+      c_field: split_balance
+      p_field: split_balance
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 3
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    - name: split_toning
+      settings: {split_tone.shadow_hue: 220.0, split_tone.shadow: 0.8, split_tone.high_hue: 45.0, split_tone.high: 0.6,
+                 split_tone.balance: 0.5}
+    - name: split_toning_full
+      settings: {split_tone.shadow_hue: 220.0, split_tone.shadow: 0.8, split_tone.high_hue: 45.0, split_tone.high: 0.6,
+                 split_tone.balance: -2.5}

@@ -1,0 +1,11 @@
+# Sandwich – two negatives on top of each other, densities add up (docs/13 §4.1)
+preset: nlg.darkroom.sandwich
+version: 0.1.0
+kind: darkroom
+name: Sandwich
+dataStatus: exact
+chain:
+- plugin: nlg.op.sandwich@^0.1
+  group: sandwich
+  values:
+    secondEv: 0.0

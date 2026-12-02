@@ -1,0 +1,11 @@
+# Abwedeln und Nachbelichten (Pinsel) – own brush strokes in the development space
+preset: nlg.darkroom.pinsel
+version: 0.1.0
+kind: darkroom
+name: Abwedeln und Nachbelichten (Pinsel)
+dataStatus: exact
+chain:
+- plugin: nlg.op.dodge-burn@^0.1
+  group: dodge
+  values:
+    strokes: []

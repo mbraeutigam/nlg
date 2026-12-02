@@ -1,0 +1,12 @@
+# Blau – blue: haze and depth emphasized, red dark (black and white, also works on color film)
+preset: nlg.filter.blau
+version: 0.1.0
+kind: filter
+name: Blau
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: blau
+    compensate: true

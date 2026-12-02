@@ -1,0 +1,25 @@
+#version 450
+// Build the layer in the downscaled grid: block mean of color · coverage, coverage and "further forward" (bit 0 in flags:
+// more than half of the block lies in front of the layer)
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int xs = int(gl_GlobalInvocationID.x), ys = gid_y();
+    if (xs >= p.sw || ys >= p.sh) return;
+    int ya = p.y0 + ys * p.f, yb = min(p.y1, ya + p.f), xa = p.x0 + xs * p.f, xb = min(p.x1, xa + p.f);
+    vec3 sc = vec3(0.0);
+    float sa = 0.0, sn = 0.0, cnt = 0.0;
+    for (int y = ya; y < yb; ++y)
+        for (int x = xa; x < xb; ++x) {
+            uint i = uint(y * p.W + x);
+            float a = alpha_at(i);
+            sa += a;
+            sc += img_rgb(i) * a;
+            sn += pos[i] - float(p.layer) > 0.5 ? 1.0 : 0.0;
+            cnt += 1.0;
+        }
+    uint j = uint(ys * p.sw + xs);
+    set_small(j, vec4(sc / cnt, sa / cnt));
+    flags[j] = sn / cnt > 0.5 ? 1u : 0u;
+}

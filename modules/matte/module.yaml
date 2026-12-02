@@ -1,0 +1,31 @@
+# Matte: raised black of the output, white stays (output m + (1 − m)·c). Runs in the hook print.color after the
+# highlights (modules/highlights) and split toning (modules/split_tone).
+id: matte
+version: 1
+stage: print
+ui: own
+hooks:
+  print.color: 300
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Matt, en: Matte}
+    help: {de: "Hebt das Schwarz an (1 = Schwarz bei 0,04 linear), Weiß bleibt; 0 = aus.", en: "Lifts the black (1 = black at 0.04 linear), white stays; 0 = off."}
+    legacy:
+      name: matte
+      c_field: matte
+      p_field: matte
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    - name: matte
+      settings: {matte.amount: 1.0}

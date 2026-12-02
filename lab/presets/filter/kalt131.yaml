@@ -1,0 +1,12 @@
+# Konversion kalt −131 Mired – daylight film under incandescent light (Planck ratio, exact)
+preset: nlg.filter.kalt131
+version: 0.1.0
+kind: filter
+name: Konversion kalt −131 Mired
+dataStatus: exact
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: konversion
+    mired: -131.0

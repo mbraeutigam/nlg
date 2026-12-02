@@ -1,0 +1,18 @@
+# Orbis 85/2 – soft-focus attachment with rings: soft discs with a few wide rings (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.orbis85
+version: 0.1.0
+kind: lens
+name: Orbis 85/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    soft: 0.3
+    lcaUm: 20.0
+    onionAmount: 0.45
+    onionRings: 3

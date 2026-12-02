@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "ev": [
+      0.5
+    ],
+    "lens": [
+      8,
+      -1,
+      0.6000000238418579,
+      0.5,
+      25,
+      2,
+      0,
+      270,
+      110,
+      0.30000001192092896,
+      310,
+      0.20000000298023224
+    ],
+    "filtrationCc": [
+      2,
+      -1,
+      10.5
+    ]
+  },
+  "format": "nlg.userpreset\/1",
+  "cross": true,
+  "film": "warm400",
+  "filters": [
+    "warm112"
+  ],
+  "output": "lighttable",
+  "createdAt": 123,
+  "adjust": {
+    "values": {
+      "adjacency.radiusUm.red": 80,
+      "grain.sizeFactor": 1.25
+    },
+    "groups": {
+      "halation": "cinemanight400"
+    },
+    "moduleValues": {
+      "graduated.angleDeg": 12.5
+    },
+    "modules": [
+      "verlauf2-weich"
+    ]
+  },
+  "name": "Kino Abend",
+  "cctK": 3200,
+  "id": "u-alt",
+  "aging": "zimmer10",
+  "basedOn": "warm400",
+  "order": 7
+}

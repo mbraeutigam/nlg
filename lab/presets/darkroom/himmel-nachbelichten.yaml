@@ -1,0 +1,13 @@
+# Himmel nachbelichten – oberen Bildrand nachbelichten
+preset: nlg.darkroom.himmel-nachbelichten
+version: 0.1.0
+kind: darkroom
+name: Himmel nachbelichten
+dataStatus: exact
+chain:
+- plugin: nlg.op.dodge-burn@^0.1
+  group: dodge
+  values:
+    edgeEv: 1.0
+    edgeWidthMm: 9.0
+    edges: top

@@ -1,0 +1,103 @@
+{
+  "id": "nlg.print.abzug-glanz",
+  "ref": "nlg.print.abzug-glanz@0.2.0",
+  "name": "Abzug Glanz",
+  "files": {
+    "view_weights": {
+      "file": "view_weights.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "print_w": {
+      "file": "print_w.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "print_curves": {
+      "file": "print_curves.bin",
+      "shape": [
+        3,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "print_dyes": {
+      "file": "print_dyes.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    },
+    "print_base": {
+      "file": "print_base.bin",
+      "shape": [
+        81
+      ],
+      "dtype": "float32"
+    }
+  },
+  "kind": "print",
+  "projection": {
+    "brightnessEv": 0.0,
+    "flare": 0.0
+  },
+  "reflection": {
+    "rSurface": 0.004
+  },
+  "print": {
+    "range": [
+      [
+        -4.2,
+        1.0
+      ],
+      [
+        -4.2,
+        1.0
+      ],
+      [
+        -4.2,
+        1.0
+      ]
+    ],
+    "printerPoints": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "values": {
+    "paper-color.printerLight": "3200K",
+    "paper-color.timing": "lad",
+    "paper-color.ladDensity": 0.74,
+    "paper-color.viewingLight": "D50",
+    "paper-color.fixedLogH.red": 0.0,
+    "paper-color.fixedLogH.green": 0.0,
+    "paper-color.fixedLogH.blue": 0.0,
+    "paper-color.printerPoints.red": 0.0,
+    "paper-color.printerPoints.green": 0.0,
+    "paper-color.printerPoints.blue": 0.0,
+    "paper-color.lookPoints.red": 0.0,
+    "paper-color.lookPoints.green": 0.0,
+    "paper-color.lookPoints.blue": 0.0,
+    "paper-color.sensitivities.red": "asset:data/print/abzug/sensitivity_red.csv",
+    "paper-color.sensitivities.green": "asset:data/print/abzug/sensitivity_green.csv",
+    "paper-color.sensitivities.blue": "asset:data/print/abzug/sensitivity_blue.csv",
+    "paper-color.curves.red": "asset:data/print/abzug/curve_red.csv",
+    "paper-color.curves.green": "asset:data/print/abzug/curve_green.csv",
+    "paper-color.curves.blue": "asset:data/print/abzug/curve_blue.csv",
+    "paper-color.dyes.cyan": "asset:data/print/abzug/dye_cyan.csv",
+    "paper-color.dyes.magenta": "asset:data/print/abzug/dye_magenta.csv",
+    "paper-color.dyes.yellow": "asset:data/print/abzug/dye_yellow.csv",
+    "paper-color.dyes.base": "asset:data/print/abzug/base_density.csv",
+    "reflection.viewingLight": "D50",
+    "reflection.surface": "glanz",
+    "reflection.brightnessEv": 0.0
+  }
+}

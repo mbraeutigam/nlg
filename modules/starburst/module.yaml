@@ -1,0 +1,80 @@
+# Aperture stars (diffraction at the bladed aperture) or star filter (line grating), docs/13 §3.4. Lab plugin
+# nlg.op.starburst; the kernels live in nlglab.modkit (starburst_kernels) because scene_optics also uses them for the
+# preview. The preview gets the entry in sceneOptics via bake_exact. Lab only (lab_only, R47).
+id: starburst
+version: 1
+stage: scene
+lab_only: true
+ui: none
+# Lab plugin nlg.op.starburst (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: starburst
+params:
+  kind:
+    kind: enum
+    art: lab
+    default: "blende"
+    choices: ["blende", "sternfilter"]
+    help: {de: "Blendensterne oder Sternfilter"}
+    pack: {path: kind}
+  blades:
+    kind: number
+    art: lab
+    default: 7
+    range: [5, 16]
+    help: {de: "Zahl der Blendenlamellen"}
+    pack: {path: blades}
+  rounding:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 1.0]
+    unit: "Anteil"
+    help: {de: "Rundung der Lamellen (1 = kreisrund, keine Sterne)"}
+    pack: {path: rounding}
+  points:
+    kind: enum
+    art: lab
+    default: "6"
+    choices: ["4", "6", "8"]
+    help: {de: "Strahlen des Sternfilters"}
+    pack: {path: points}
+  rotation_deg:
+    kind: number
+    art: lab
+    default: 15.0
+    range: [0.0, 180.0]
+    unit: "°"
+    pack: {path: rotationDeg}
+  strength:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.0, 5.0]
+    unit: "Faktor"
+    help: {de: "Stärke relativ zum Vorbild"}
+    pack: {path: strength}
+  length_um:
+    kind: number
+    art: lab
+    default: 1500.0
+    range: [100.0, 10000.0]
+    unit: "µm"
+    level: expert
+    help: {de: "Sternfilter: Abklinglänge bei 555 nm (Linienabstand)"}
+    pack: {path: lengthUm}
+  spike_share:
+    kind: number
+    art: lab
+    default: 0.001
+    range: [0.0, 0.01]
+    level: expert
+    help: {de: "Blende: Lichtanteil in den Strahlen bei f/8 und scharfen Kanten"}
+    pack: {path: spikeShare}
+  f_number_ref:
+    kind: number
+    art: lab
+    default: 8.0
+    range: [1.0, 32.0]
+    level: expert
+    help: {de: "Blende, wenn die Kamera keine angibt"}
+    pack: {path: fNumberRef}

@@ -1,0 +1,12 @@
+# Verlauf grau 2 Blenden, weich – darken the sky, soft transition
+preset: nlg.filter.verlauf2-weich
+version: 0.1.0
+kind: filter
+name: Verlauf grau 2 Blenden, weich
+dataStatus: estimate
+chain:
+- plugin: nlg.op.graduated@^0.1
+  group: filter
+  values:
+    stops: 2.0
+    hardness: weich

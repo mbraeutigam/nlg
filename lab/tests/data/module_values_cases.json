@@ -1,0 +1,237 @@
+{
+  "doc": "Block values of all kinds (R46): shared cases for the lab (test_module_bake.py) and the engine (test_pack.cpp, pack_module_values_all_kinds_match_lab). Each case has modules, moduleValues and either expect (per selected module in this order: part of the resolved values, objects recursive, lists whole) or error (substring of the message). Content (Plan 4a, task 6): texts only from choices, brush strokes at most 16 with 1 to 64 points each and values in their ranges. Plan 4b, task 2: a module ID without a variant yields the default values of the module, a non-selectable module is an error.",
+  "cases": {
+    "zahl": {
+      "modules": ["verlauf-tabak"],
+      "moduleValues": {"graduated.angleDeg": 30},
+      "expect": {"graduated": {"angleDeg": 30, "color": "tabak"}}
+    },
+    "schalter_aus_zahl": {
+      "modules": ["verlauf2-weich"],
+      "moduleValues": {"graduated.reverse": 1},
+      "expect": {"graduated": {"reverse": true}}
+    },
+    "schalter": {
+      "modules": ["verlauf-umgekehrt"],
+      "moduleValues": {"graduated.reverse": false},
+      "expect": {"graduated": {"reverse": false}}
+    },
+    "text": {
+      "modules": ["selen"],
+      "moduleValues": {"toning.toner": "sepia"},
+      "expect": {"toning": {"toner": "sepia", "strength": 0.5, "bleach": 1.0}}
+    },
+    "punktpfad": {
+      "modules": ["balgen"],
+      "moduleValues": {"light-leak.attenuation.green": 0.5},
+      "expect": {"light_leak": {"attenuation": {"green": 0.5, "blue": 0.12}, "seed": 1.0}}
+    },
+    "liste_pinselstrich": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "radiusMm": 3.0, "edgeMm": 2.0, "ev": -0.5}]},
+      "expect": {"dodge": {"strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "radiusMm": 3.0, "edgeMm": 2.0, "ev": -0.5}], "edges": "all"}}
+    },
+    "pinsel_strich_backen": {
+      "doc": "Only source of the stroke for the bake reference warm400_pinsel_strich (engine/run_tests.sh) and pack_bake_dodge_strokes_from_recipe_matches_lab (test_pack.cpp).",
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[-6.0, 2.0], [0.0, 0.0], [5.0, -3.0]], "radiusMm": 4.0, "edgeMm": 2.0, "ev": -0.7}]},
+      "expect": {"dodge": {"strokes": [{"points": [[-6.0, 2.0], [0.0, 0.0], [5.0, -3.0]], "radiusMm": 4.0, "edgeMm": 2.0, "ev": -0.7}]}}
+    },
+    "null_in_variante": {
+      "modules": ["doppel"],
+      "moduleValues": {"multi-exposure.shutterS": 2.0},
+      "expect": {"multi_exposure": {"shutterS": 2.0, "evEach": -1.0}}
+    },
+    "mehrere_module_fremde_plugins_unberuehrt": {
+      "modules": ["verlauf2-weich", "selen"],
+      "moduleValues": {"graduated.angleDeg": 10, "toning.strength": 0.8, "glow.amount": 0.3},
+      "expect": {"graduated": {"angleDeg": 10}, "toning": {"strength": 0.8, "toner": "selen"}}
+    },
+    "fehler_ohne_punkt": {
+      "modules": ["verlauf2-weich"],
+      "moduleValues": {"angleDeg": 30},
+      "error": "Block value angleDeg: name without plugin"
+    },
+    "fehler_ohne_punkt_ohne_baustein": {
+      "modules": [],
+      "moduleValues": {"angleDeg": 30},
+      "error": "Block value angleDeg: name without plugin"
+    },
+    "fehler_unbekannter_pfad": {
+      "modules": ["balgen"],
+      "moduleValues": {"light-leak.attenuation.red": 0.1},
+      "error": "light-leak.attenuation.red: unknown value"
+    },
+    "fehler_pfad_durch_blatt": {
+      "modules": ["balgen"],
+      "moduleValues": {"light-leak.seed.x": 1},
+      "error": "light-leak.seed.x: unknown value"
+    },
+    "fehler_pfad_auf_objekt": {
+      "modules": ["balgen"],
+      "moduleValues": {"light-leak.attenuation": 0.5},
+      "error": "light-leak.attenuation: unknown value"
+    },
+    "fehler_text_statt_zahl": {
+      "modules": ["verlauf2-weich"],
+      "moduleValues": {"graduated.angleDeg": "30"},
+      "error": "graduated.angleDeg: type mismatch (expected number)"
+    },
+    "fehler_schalter_statt_zahl": {
+      "modules": ["verlauf2-weich"],
+      "moduleValues": {"graduated.angleDeg": true},
+      "error": "graduated.angleDeg: type mismatch (expected number)"
+    },
+    "fehler_liste_statt_text": {
+      "modules": ["selen"],
+      "moduleValues": {"toning.toner": ["sepia"]},
+      "error": "toning.toner: type mismatch (expected text)"
+    },
+    "fehler_zahl_statt_liste": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": 1},
+      "error": "dodge-burn.strokes: type mismatch (expected list)"
+    },
+    "fehler_text_statt_schalter": {
+      "modules": ["verlauf2-weich"],
+      "moduleValues": {"graduated.reverse": "ja"},
+      "error": "graduated.reverse: type mismatch (expected switch)"
+    },
+    "fehler_text_in_null": {
+      "modules": ["doppel"],
+      "moduleValues": {"multi-exposure.shutterS": "2"},
+      "error": "multi-exposure.shutterS: type mismatch (expected number)"
+    },
+    "fehler_null_als_wert": {
+      "modules": ["doppel"],
+      "moduleValues": {"multi-exposure.shutterS": null},
+      "error": "Value multi-exposure.shutterS: type not allowed"
+    },
+    "fehler_objekt_als_wert": {
+      "modules": ["balgen"],
+      "moduleValues": {"light-leak.attenuation": {"green": 0.5}},
+      "error": "Value light-leak.attenuation: type not allowed"
+    },
+    "striche_an_der_grenze": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[-49.0, 100.0], [-47.0, 0.0], [-45.0, 0.0], [-43.0, 0.0], [-41.0, 0.0], [-39.0, 0.0], [-37.0, 0.0], [-35.0, 0.0], [-33.0, 0.0], [-31.0, 0.0], [-29.0, 0.0], [-27.0, 0.0], [-25.0, 0.0], [-23.0, 0.0], [-21.0, 0.0], [-19.0, 0.0], [-17.0, 0.0], [-15.0, 0.0], [-13.0, 0.0], [-11.0, 0.0], [-9.0, 0.0], [-7.0, 0.0], [-5.0, 0.0], [-3.0, 0.0], [-1.0, 0.0], [1.0, 0.0], [3.0, 0.0], [5.0, 0.0], [7.0, 0.0], [9.0, 0.0], [11.0, 0.0], [13.0, 0.0], [15.0, 0.0], [17.0, 0.0], [19.0, 0.0], [21.0, 0.0], [23.0, 0.0], [25.0, 0.0], [27.0, 0.0], [29.0, 0.0], [31.0, 0.0], [33.0, 0.0], [35.0, 0.0], [37.0, 0.0], [39.0, 0.0], [41.0, 0.0], [43.0, 0.0], [45.0, 0.0], [47.0, 0.0], [49.0, 0.0], [-49.0, 0.0], [-47.0, 0.0], [-45.0, 0.0], [-43.0, 0.0], [-41.0, 0.0], [-39.0, 0.0], [-37.0, 0.0], [-35.0, 0.0], [-33.0, 0.0], [-31.0, 0.0], [-29.0, 0.0], [-27.0, 0.0], [-25.0, 0.0], [-23.0, -100.0]], "radiusMm": 50.0, "edgeMm": 0.0, "ev": 3.0, "exposure": "soft"}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}]},
+      "expect": {"dodge": {"strokes": [{"points": [[-49.0, 100.0], [-47.0, 0.0], [-45.0, 0.0], [-43.0, 0.0], [-41.0, 0.0], [-39.0, 0.0], [-37.0, 0.0], [-35.0, 0.0], [-33.0, 0.0], [-31.0, 0.0], [-29.0, 0.0], [-27.0, 0.0], [-25.0, 0.0], [-23.0, 0.0], [-21.0, 0.0], [-19.0, 0.0], [-17.0, 0.0], [-15.0, 0.0], [-13.0, 0.0], [-11.0, 0.0], [-9.0, 0.0], [-7.0, 0.0], [-5.0, 0.0], [-3.0, 0.0], [-1.0, 0.0], [1.0, 0.0], [3.0, 0.0], [5.0, 0.0], [7.0, 0.0], [9.0, 0.0], [11.0, 0.0], [13.0, 0.0], [15.0, 0.0], [17.0, 0.0], [19.0, 0.0], [21.0, 0.0], [23.0, 0.0], [25.0, 0.0], [27.0, 0.0], [29.0, 0.0], [31.0, 0.0], [33.0, 0.0], [35.0, 0.0], [37.0, 0.0], [39.0, 0.0], [41.0, 0.0], [43.0, 0.0], [45.0, 0.0], [47.0, 0.0], [49.0, 0.0], [-49.0, 0.0], [-47.0, 0.0], [-45.0, 0.0], [-43.0, 0.0], [-41.0, 0.0], [-39.0, 0.0], [-37.0, 0.0], [-35.0, 0.0], [-33.0, 0.0], [-31.0, 0.0], [-29.0, 0.0], [-27.0, 0.0], [-25.0, 0.0], [-23.0, -100.0]], "radiusMm": 50.0, "edgeMm": 0.0, "ev": 3.0, "exposure": "soft"}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}, {"points": [[0.0, 0.0], [2.0, 0.0]], "ev": -3.0}]}}
+    },
+    "strich_unbekanntes_feld_bleibt": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "note": "x"}]},
+      "expect": {"dodge": {"strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "note": "x"}]}}
+    },
+    "fehler_wahl_unbekannt": {
+      "modules": ["selen"],
+      "moduleValues": {"toning.toner": "gold"},
+      "error": "toning.toner: choice gold not allowed"
+    },
+    "fehler_wahl_ohne_baustein": {
+      "modules": [],
+      "moduleValues": {"toning.toner": "gold"},
+      "error": "toning.toner: choice gold not allowed"
+    },
+    "fehler_wahl_kante": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.edges": "mitte"},
+      "error": "dodge-burn.edges: choice mitte not allowed"
+    },
+    "fehler_wahl_lang": {
+      "modules": ["selen"],
+      "moduleValues": {"toning.toner": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},
+      "error": "toning.toner: choice xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… not allowed"
+    },
+    "fehler_zu_viele_striche": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}]},
+      "error": "dodge-burn.strokes: at most 16 strokes"
+    },
+    "fehler_zu_viele_striche_ohne_baustein": {
+      "modules": [],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}, {"points": [[0.0, 0.0], [2.0, 0.0]]}]},
+      "error": "dodge-burn.strokes: at most 16 strokes"
+    },
+    "fehler_zu_viele_punkte": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]}]},
+      "error": "dodge-burn.strokes[0].points: 1 to 64 points expected"
+    },
+    "fehler_keine_punkte": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": []}]},
+      "error": "dodge-burn.strokes[0].points: 1 to 64 points expected"
+    },
+    "fehler_punkte_fehlen": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"ev": 0.5}]},
+      "error": "dodge-burn.strokes[0].points: 1 to 64 points expected"
+    },
+    "fehler_strich_kein_objekt": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]]}, [0.0, 0.0]]},
+      "error": "dodge-burn.strokes[1]: stroke must be an object"
+    },
+    "fehler_punkt_form": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [1.0]]}]},
+      "error": "dodge-burn.strokes[0].points[1]: point [x, y] in -100 to 100 mm expected"
+    },
+    "fehler_punkt_text": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [["0", 0.0]]}]},
+      "error": "dodge-burn.strokes[0].points[0]: point [x, y] in -100 to 100 mm expected"
+    },
+    "fehler_punkt_ausserhalb": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 100.5]]}]},
+      "error": "dodge-burn.strokes[0].points[0]: point [x, y] in -100 to 100 mm expected"
+    },
+    "fehler_radius_negativ": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "radiusMm": -1.0}]},
+      "error": "dodge-burn.strokes[0].radiusMm: number in 0 to 50 expected"
+    },
+    "fehler_kante_zu_breit": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "edgeMm": 51.0}]},
+      "error": "dodge-burn.strokes[0].edgeMm: number in 0 to 50 expected"
+    },
+    "fehler_ev_ausserhalb": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "ev": 4.0}]},
+      "error": "dodge-burn.strokes[0].ev: number in -3 to 3 expected"
+    },
+    "fehler_ev_text": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "ev": "1"}]},
+      "error": "dodge-burn.strokes[0].ev: number in -3 to 3 expected"
+    },
+    "fehler_ev_null": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "ev": null}]},
+      "error": "dodge-burn.strokes[0].ev: number in -3 to 3 expected"
+    },
+    "fehler_belichtung": {
+      "modules": ["pinsel"],
+      "moduleValues": {"dodge-burn.strokes": [{"points": [[0.0, 0.0], [2.0, 0.0]], "exposure": "beide"}]},
+      "error": "dodge-burn.strokes[0].exposure: both, soft or hard expected"
+    },
+    "modul_ohne_variante": {
+      "doc": "Modul-ID statt Variante (Plan 4b, Aufgabe 2): Werte = Standardwerte des Moduls (plugin_schema(\"graduated\")).",
+      "modules": ["graduated"],
+      "moduleValues": {},
+      "expect": {"graduated": {"stops": 2.0, "hardness": "weich", "angleDeg": 0.0, "position": 0.0, "color": "neutral", "reverse": false, "edgeBlurMm": 1.2, "fNumberRef": 8.0, "focalLengthMm": 24.0}}
+    },
+    "modul_ohne_variante_mit_wert": {
+      "modules": ["graduated"],
+      "moduleValues": {"graduated.angleDeg": 30},
+      "expect": {"graduated": {"stops": 2.0, "hardness": "weich", "angleDeg": 30, "position": 0.0, "color": "neutral", "reverse": false, "edgeBlurMm": 1.2, "fNumberRef": 8.0, "focalLengthMm": 24.0}}
+    },
+    "fehler_modul_nicht_waehlbar": {
+      "modules": ["halation"],
+      "moduleValues": {},
+      "error": "Module halation is not selectable"
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "device": {
+    "manufacturer": "Google",
+    "model": "Pixel 11 Pro",
+    "device": "grizzly",
+    "sdk": 37,
+    "release": "17"
+  },
+  "tier": "A",
+  "cameras": [
+    {
+      "id": "0",
+      "facing": "back",
+      "tier": "A",
+      "hardwareLevel": "FULL",
+      "capabilities": [
+        "BACKWARD_COMPATIBLE",
+        "BURST_CAPTURE",
+        "LOGICAL_MULTI_CAMERA",
+        "MANUAL_POST_PROCESSING",
+        "MANUAL_SENSOR",
+        "RAW",
+        "READ_SENSOR_SETTINGS"
+      ],
+      "rawSizes": [
+        "4080×3064"
+      ],
+      "rawBurstFps": 30.000000300000004,
+      "previewSize": "1920×1440",
+      "sensorOrientation": 90,
+      "physicalCameraIds": [
+        "2",
+        "3",
+        "4"
+      ],
+      "zoomRange": "0.50783783–30.0",
+      "zoomStops": [
+        0.5,
+        1,
+        2,
+        4.300000190734863
+      ],
+      "moduleZoom": {
+        "2": 1,
+        "3": 0.5078378319740295,
+        "4": 4.2939958572387695
+      },
+      "autoFocus": true,
+      "sensor": {
+        "activeArray": "4080×3064",
+        "physicalSizeMm": "9.792×7.3536",
+        "cfa": "GBRG",
+        "whiteLevel": 4095,
+        "blackLevelPattern": [
+          256,
+          256,
+          256,
+          256
+        ],
+        "isoRange": "24–6023",
+        "exposureRangeNs": "40852–16000000684",
+        "colorTransforms": true,
+        "forwardMatrices": true,
+        "referenceIlluminants": [
+          "STANDARD_A",
+          "D65"
+        ]
+      },
+      "lens": {
+        "focalLengthsMm": [
+          6.900000095367432
+        ],
+        "apertures": [
+          1.6799999475479126
+        ],
+        "distortionModel": true,
+        "intrinsics": true,
+        "minFocusDiopters": 9.523809432983398
+      }
+    },
+    {
+      "id": "1",
+      "facing": "front",
+      "tier": "A",
+      "hardwareLevel": "FULL",
+      "capabilities": [
+        "BACKWARD_COMPATIBLE",
+        "BURST_CAPTURE",
+        "LOGICAL_MULTI_CAMERA",
+        "MANUAL_POST_PROCESSING",
+        "MANUAL_SENSOR",
+        "RAW",
+        "READ_SENSOR_SETTINGS"
+      ],
+      "rawSizes": [
+        "3440×2448"
+      ],
+      "rawBurstFps": 30.000000300000004,
+      "previewSize": "1920×1440",
+      "sensorOrientation": 270,
+      "physicalCameraIds": [
+        "7",
+        "8"
+      ],
+      "zoomRange": "0.8958334–10.0",
+      "zoomStops": [
+        0.8999999761581421,
+        1,
+        2
+      ],
+      "moduleZoom": {
+        "7": 0.8958333134651184,
+        "8": 1
+      },
+      "autoFocus": true,
+      "sensor": {
+        "activeArray": "3440×2448",
+        "physicalSizeMm": "4.816×3.4272",
+        "cfa": "RGGB",
+        "whiteLevel": 1023,
+        "blackLevelPattern": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "isoRange": "55–19692",
+        "exposureRangeNs": "68360–1000000628",
+        "colorTransforms": true,
+        "forwardMatrices": true,
+        "referenceIlluminants": [
+          "STANDARD_A",
+          "D65"
+        ]
+      },
+      "lens": {
+        "focalLengthsMm": [
+          2.7130000591278076
+        ],
+        "apertures": [
+          2.200000047683716
+        ],
+        "distortionModel": true,
+        "intrinsics": true,
+        "minFocusDiopters": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Bifo 50/2 – half lens (split diopter): two focus zones in the image, the left half is in focus closer, soft transition
+# (docs/42 §3.10). Only the plane of focus switches.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.bifo50
+version: 0.1.0
+kind: lens
+name: Bifo 50/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    blades: 9
+    bladeRoundness: 0.85
+    sphericalAberration: -0.25
+    lcaUm: 40.0
+    splitDiopter: 0.35
+    splitAngleDeg: 180.0
+    splitPos: 0.0
+    splitWidth: 0.15

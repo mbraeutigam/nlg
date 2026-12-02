@@ -1,0 +1,11 @@
+# Silberrückhalt Negativ – bleach bath skipped: silver stays in the negative, more contrast, less color
+preset: nlg.lab.silber-negativ
+version: 0.1.0
+kind: lab
+name: Silberrückhalt Negativ
+dataStatus: estimate
+chain:
+- plugin: nlg.op.silver-retention@^0.1
+  group: process
+  values:
+    retained: 1.0

@@ -1,0 +1,218 @@
+# Cell grain (docs/11 §3.1): the density of a pixel arises from the developed grains of its cell, counted from the
+# grain process; there is no grain image that is blended in. Characteristics per layer are baked (bake),
+# the control acts as a factor on the strength of the film. Last module in the hook negative.density, after
+# color crossover (modules/crossover) and adjacency effects (modules/adjacency).
+id: grain
+version: 1
+stage: negative
+ui: own
+hooks:
+  negative.density: 300
+# Lab plugin nlg.op.grain (class Grain in lab.py): prefix of the pack and recipe keys (grain.sizeFactor …)
+plugin: grain
+# Order as in the plugin schema. The live control strength is the plugin value strength (factor on the preset value);
+# grain size and animated grain are baked by Pack::adjust_film (film.json, animated grain as animate), the characteristics
+# of the grain process exist only in the lab (the pack carries the grain masses computed from them).
+params:
+  strength:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.0, 3.0]
+    unit: Faktor
+    level: basic
+    label: {de: Korn, en: Grain}
+    help: {de: "1 = gemessener Film", en: "1 = measured film"}
+    legacy:
+      name: grain
+      c_field: grain
+      p_field: grain
+    pack: {path: strength, relative: true}
+  size_factor:
+    kind: number
+    art: baked
+    default: 1.0
+    range: [0.25, 4.0]
+    unit: Faktor
+    level: basic
+    label: {de: Korngröße, en: Grain size}
+    help: {de: "Faktor auf Korn- und Klumpengröße", en: "Factor on grain and clump size"}
+    pack: {path: sizeFactor}
+  rms_granularity:
+    kind: number
+    art: lab
+    default: 10.0
+    range: [1.0, 80.0]
+    unit: RMS×1000
+    level: expert
+    label: {de: RMS-Körnigkeit, en: RMS granularity}
+    help: {de: "Diffuse RMS-Körnigkeit bei D = 1,0, 48-µm-Messblende", en: "Diffuse RMS granularity at D = 1.0, 48 µm aperture"}
+    pack: {path: rmsGranularity}
+  process:
+    kind: enum
+    art: lab
+    default: negative
+    choices: [negative, reversal]
+    level: expert
+    label: {de: Prozess, en: Process}
+    pack: {path: process}
+  monochrome:
+    kind: bool
+    art: lab
+    default: false
+    level: expert
+    label: {de: Schwarzweiß, en: Monochrome}
+    help: {de: "ein Silberbild (Schwarzweiß)", en: "One silver image (black and white)"}
+    pack: {path: monochrome}
+  shared_pattern:
+    kind: bool
+    art: lab
+    default: false
+    level: expert
+    label: {de: Gleiche Körner, en: Shared grain pattern}
+    help: {de: "dieselben Körner in allen Schichten: Korn nur in der Helligkeit, kein Farbrauschen (Film ohne Farbsimulation, docs/45 §4)", en: "Same grains in all layers: luminance grain only, no colour noise"}
+    pack: {path: sharedPattern}
+  layer_factor_red:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.2, 3.0]
+    level: expert
+    label: {de: Körnigkeit Rot, en: Granularity red}
+    pack: {path: layerFactors.red}
+  layer_factor_green:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.2, 3.0]
+    level: expert
+    label: {de: Körnigkeit Grün, en: Granularity green}
+    pack: {path: layerFactors.green}
+  layer_factor_blue:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.2, 3.0]
+    level: expert
+    label: {de: Körnigkeit Blau, en: Granularity blue}
+    pack: {path: layerFactors.blue}
+  coarse_share_low:
+    kind: number
+    art: lab
+    default: 0.8
+    range: [0.0, 1.0]
+    level: expert
+    label: {de: Grobanteil tief, en: Coarse share low}
+    help: {de: "Anteil der groben Teilschicht an der Dichte bei geringer Belichtung", en: "Share of the coarse sub-layer in the density at low exposure"}
+    pack: {path: coarseShareLow}
+  coarse_share_high:
+    kind: number
+    art: lab
+    default: 0.3
+    range: [0.14, 1.0]
+    level: expert
+    label: {de: Grobanteil hoch, en: Coarse share high}
+    help: {de: "… bei hoher Dichte", en: "Same at high density"}
+    pack: {path: coarseShareHigh}
+  coarse_density_scale:
+    kind: number
+    art: lab
+    default: 0.4
+    range: [0.05, 3.0]
+    unit: D
+    level: expert
+    label: {de: Dichtemaßstab grob, en: Coarse density scale}
+    pack: {path: coarseDensityScale}
+  coarse_mass_ratio:
+    kind: number
+    art: lab
+    default: 3.0
+    range: [1.0, 10.0]
+    level: expert
+    label: {de: Massenverhältnis grob/fein, en: Coarse/fine mass ratio}
+    help: {de: "Masse grobes/feines Korn", en: "Mass of coarse grain relative to fine grain"}
+    pack: {path: coarseMassRatio}
+  clump_um:
+    kind: number
+    art: lab
+    default: 10.0
+    range: [0.0, 40.0]
+    unit: µm
+    level: expert
+    label: {de: Klumpenradius, en: Clump radius}
+    help: {de: "Klumpenradius", en: "Clump radius"}
+    pack: {path: clumpUm}
+  clump_size:
+    kind: number
+    art: lab
+    default: 4.0
+    range: [1.0, 50.0]
+    level: expert
+    label: {de: Körner je Klumpen, en: Clump size}
+    help: {de: "Körner pro Klumpen", en: "Grains per clump"}
+    pack: {path: clumpSize}
+  cloud_um:
+    kind: number
+    art: lab
+    default: 3.0
+    range: [0.2, 10.0]
+    unit: µm
+    level: expert
+    label: {de: Farbstoffwolke, en: Dye cloud}
+    help: {de: "Radius der Farbstoffwolke", en: "Radius of the dye cloud"}
+    pack: {path: cloudUm}
+  animate_preview:
+    kind: bool
+    art: baked
+    default: true
+    level: basic
+    label: {de: Bewegtes Korn, en: Animated grain}
+    help: {de: "im Sucher pro Frame neues Korn", en: "New grain for every frame in the viewfinder"}
+    pack: {path: animatePreview}
+# Objects in the plugin schema (path start of pack.path): level and text as in the plugin before Plan 3 (3dcee046)
+objects:
+  layerFactors:
+    level: expert
+    label: {de: Körnigkeit je Schicht, en: Granularity per layer}
+    help: {de: "relative Körnigkeit je Schicht", en: "Relative granularity per layer"}
+# Baking at the site film (not selectable: on every bake, selected only with a section grain in film.json):
+# characteristics of the cell grain, no table. Always three layers with two sub-layers each (coarse, fine) in layer_dmax
+# and layer_mass (index layer · 2 + sub-layer); if the film has fewer layers (black and white), the last one
+# repeats. Switches (animate, monochrome, reversal, shared) as 1/0. Until Plan 5b separate fields in
+# PreviewTables.
+bake:
+  site: film
+  out: {strength: 1, animate: 1, monochrome: 1, layer_dmax: 6, layer_mass: 6, n: 1, clump_um: 1, cloud_um: 1,
+        size_factor: 1, split: 3, reversal: 1, shared: 1, layer_share: 1}
+  writes: []
+  engine: true
+# No grain in the viewfinder: at frame rate it only flickers, the photo gets it when developing
+viewfinder: "off"
+viewfinder_set: {strength: 0}
+textures: []
+reads: []
+selectable: false
+uniforms: 8
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Grain on (strength of the film), compared statistically. noise (noise_stats, stats_mismatch in lab.py): grain
+    # d = output − output(base) per channel; standard deviation relative ≤ tolerance and mean ≤ 0.1 standard deviations apart,
+    # correlation of the channels and autocorrelation per offset from STAT_LAGS (parity_info) absolute ≤ ac_tolerance.
+    # Between the random images of eight image numbers the standard deviation in the lab varies by at most 0.9 %, channel and
+    # autocorrelation by at most 0.018 (all five sets, 2026-11-30). Engine against lab (same counter hash, same
+    # image number) the standard deviation usually deviates by ≤ 1.3 %, for the light leak (teal100_filmanfang, blue) by 3.3 %.
+    # Limits: standard deviation 4 %, correlations 0.05. Half strength or a wrong shared share of the color layers
+    # fail with this (test_grain.py). The check detects the grain size only through the standard deviation, not through the
+    # autocorrelation: at 79 µm per pixel clumps and dye clouds are smaller than a pixel, the size acts there
+    # like the strength (test_size_counter_check_with_matched_strength).
+    # The case also applies to the neutral output (film "Standard", since Plan 5a, task 8, R40). The lab no longer rounds the
+    # density to fp16 since Plan 5b, task 5, like the engine.
+    - name: grain
+      settings: {grain.strength: 1.0}
+      when: {manifest: grain}
+      compare: stats
+      stats: {stat: noise, base: standard, tolerance: 0.04, ac_tolerance: 0.05}
+  # Grain is random: off in the cases of other modules
+  off: {grain.strength: 0.0}
+  tests: [film_shader_grain_layer_share_reduces_colour_grain]

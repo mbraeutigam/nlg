@@ -1,0 +1,222 @@
+// Film preview on the GPU (docs/12 M2): tables as textures, uniform values, descriptor set 1 for
+// shaders/film.frag. Set 0 (input image) belongs to the caller: viewfinder (camera buffer with YCbCr sampler) or
+// offscreen renderer (test image).
+#pragma once
+
+#include <vulkan/vulkan.h>
+
+#include <array>
+#include <limits>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "film/module.h"
+#include "film/tables.h"
+#include "vk/context.h"
+#include "vk/resources.h"
+
+namespace nlg::preview {
+
+struct FilmSettings {
+    // Controls (live values of all modules) in the order of the control table, generated from modules/*/module.yaml
+#include "film/gen/film_settings_params.inc"
+    // No controls: set by the caller
+    bool camera_input = false;   // input sRGB-encoded (camera) instead of scene XYZ
+    bool encode_srgb = false;    // output sRGB-encoded (display) instead of linear
+    uint32_t frame = 0;          // frame number for new grains per frame
+    float um_per_px = 0.0f;      // pixel size of the output on the film (0 = as baked)
+    // Image region (format, zoom) as a fraction of the input width and height, centered; reference of the vignette
+    // (corner of the region = corner of the image, docs/34). 1 = whole input image. Set by the caller like um_per_px, not a control.
+    float frame_w = 1.0f, frame_h = 1.0f;
+};
+
+// Descriptor set layout of the film shader (set 1) including the fixed linear sampler. The same for all films and outputs
+// (missing tables and textures have placeholders), hence created only once per device and shared: pipelines against
+// this layout fit every FilmPass, a film change only swaps the descriptor set. Lives as long as a FilmPass
+// or another holder (viewfinder) has a reference.
+class FilmSetLayout {
+public:
+    static std::shared_ptr<const FilmSetLayout> acquire(const vk::Context& ctx, std::string& error);
+    ~FilmSetLayout();
+    FilmSetLayout(const FilmSetLayout&) = delete;
+    FilmSetLayout& operator=(const FilmSetLayout&) = delete;
+    VkDescriptorSetLayout layout() const { return layout_; }
+    VkSampler sampler() const { return linear_; }
+
+private:
+    FilmSetLayout() = default;
+    VkDevice device_ = VK_NULL_HANDLE;
+    VkSampler linear_ = VK_NULL_HANDLE;
+    VkDescriptorSetLayout layout_ = VK_NULL_HANDLE;
+};
+
+class FilmPass {
+public:
+    explicit FilmPass(const vk::Context& ctx) : ctx_(ctx) {}
+    ~FilmPass();
+    FilmPass(const FilmPass&) = delete;
+    FilmPass& operator=(const FilmPass&) = delete;
+
+    // Loads the tables onto the GPU. Takes over default values (push, contrast …) from the manifest.
+    bool create(const PreviewTables& tables, std::string& error);
+    // Set uniform values (before drawing; no new baking).
+    void update(const FilmSettings& s);
+    FilmSettings defaults() const;
+    const FilmSettings& last_settings() const { return last_; }
+
+    // Bind a texture of a module (binding from module_texture_table, source: prepass or external) and remember its
+    // position relative to the output image for the pack function (ModuleFrame::textures). view = VK_NULL_HANDLE
+    // releases it: the placeholder is bound again, bound = false, geo = {}. Unknown module, module without such a texture
+    // or (without name) with several: message in the log (nlg.film) and false. Takes effect with the next update().
+    // The view must match dim (2D/3D, is_3d) and format of the texture in module_texture_table; nobody checks that here
+    // (binding in the shader as texture2D or texture3D, placeholder in the format from ModuleTextureInfo).
+    bool set_module_texture(const char* module, VkImageView view, const ModuleTextureGeometry& geo);
+    // The same for the texture name of the module (modules with several bindable textures); unknown name: false
+    bool set_module_texture(const char* module, const char* name, VkImageView view, const ModuleTextureGeometry& geo);
+    // Set input input of the module module (module.yaml inputs, ModuleFrame::inputs), exactly n = size values.
+    // Unknown module, unknown input or wrong number: message in the log (nlg.film) and false. Takes effect with the
+    // next update(); create() sets the defaults from module.yaml.
+    bool set_module_inputs(const char* module, const char* input, const float* v, int n);
+    // Inputs of all modules, index kModule_<id> (tests, diagnostics)
+    const ModuleInputs& module_inputs(int module) const { return module_in_[size_t(module)]; }
+    // Camera calibration of the viewfinder (docs/22 §6.1): correction per brightness step and channel in log2, from
+    // log2 Y = lo at spacing step; nullptr turns it off. Must match the step count of CameraCalib::kBins.
+    static constexpr int kCamCorrBins = 12;
+    void set_camera_correction(const float (*lut)[3], float lo, float step);
+    // Strips (12 M3): origin of the currently drawn region in the output image; takes effect with the next update().
+    void set_tile_origin(float x, float y) {
+        tile_[0] = x;
+        tile_[1] = y;
+    }
+    // Offscreen (photo): uv from the pixel center in the whole image instead of from the triangle, so strips stay bit-identical.
+    void set_pixel_uv(bool on) { pixel_uv_ = on; }
+    // Output image (size in px, pixel size on the film) for the masks of the creative blocks (docs/13 §7).
+    void set_geometry(float width, float height, float um_per_px);
+
+    VkDescriptorSetLayout set_layout() const { return shared_ ? shared_->layout() : VK_NULL_HANDLE; }
+    // Shared layout (after create); whoever builds pipelines against it keeps it alive beyond this FilmPass
+    const std::shared_ptr<const FilmSetLayout>& shared_layout() const { return shared_; }
+    VkDescriptorSet set() const { return set_; }
+    VkShaderModule fragment_shader() const { return frag_; }
+    // SPIR-V of the film shader, for pipelines on another thread (with its own shader module)
+    static void fragment_code(const uint32_t*& code, size_t& size);
+    const PreviewTables& tables() const { return tables_; }
+
+private:
+    bool upload(const std::string& name, vk::ImageKind kind, VkFormat format, uint32_t w, uint32_t h, uint32_t d,
+                const void* data, size_t bytes, std::string& error);
+    bool flush_uploads(std::string& error);  // all uploads of create in one staging buffer and one GPU job
+    void destroy();
+
+    const vk::Context& ctx_;
+    PreviewTables tables_;
+    std::vector<std::pair<std::string, vk::Image>> images_;
+    std::vector<std::pair<size_t, std::vector<uint8_t>>> pending_;  // index in images_, texels (until flush_uploads)
+    vk::Buffer ubo_;
+    std::shared_ptr<const FilmSetLayout> shared_;
+    VkSampler linear_ = VK_NULL_HANDLE;  // sampler of shared_
+    VkDescriptorPool pool_ = VK_NULL_HANDLE;
+    VkDescriptorSet set_ = VK_NULL_HANDLE;
+    VkShaderModule frag_ = VK_NULL_HANDLE;
+    FilmSettings last_{};
+    std::array<ModuleTextureState, kModuleTextureCount> module_tex_{};  // Index kModuleTex_<id>_<name>
+    std::array<ModuleInputs, kModuleCount> module_in_{};    // Index kModule_<id>
+    std::array<ModuleCache, kModuleCount> module_cache_{};  // Index kModule_<id>
+    float geo_[3]{};
+    float tile_[2]{};
+    bool pixel_uv_ = false;
+    bool cam_corr_on_ = false;  // camera calibration applied
+    float cam_corr_[kCamCorrBins][3]{};
+    float cam_corr_lo_ = 0.0f, cam_corr_step_ = 1.0f;
+    void bind(uint32_t binding, VkImageView view);
+};
+
+// Inputs of the modules set by the caller (FilmPass::set_module_inputs by name), remembered for a new
+// FilmPass: viewfinder (film change) and development space (new look) set them again after create() with it.
+class ModuleInputStore {
+public:
+    // Remembers the values; unknown module, unknown input, n ≠ size or an input with set_by: engine: message
+    // in the log and false (nothing remembered).
+    bool set(const char* module, const char* input, const float* v, int n);
+    // Sets all remembered inputs in film, in the order of first setting.
+    void apply(FilmPass& film) const;
+
+private:
+    struct Entry {
+        const ModuleInputInfo* info;
+        std::vector<float> v;
+    };
+    std::vector<Entry> entries_;
+};
+
+// Offscreen through the film chain (development, development space, parity tests): build once, then per control only
+// set uniform values (FilmPass::update), draw and read back.
+class OffscreenRenderer {
+public:
+    OffscreenRenderer(const vk::Context& ctx, FilmPass& pass);
+    ~OffscreenRenderer();
+    OffscreenRenderer(const OffscreenRenderer&) = delete;
+    OffscreenRenderer& operator=(const OffscreenRenderer&) = delete;
+    // Strips (12 M3, large images): rows > 0 draws the image in strips of this height (plus margin for
+    // adjacency effects and Mackie lines); target and intermediate images then only at strip size. Set before set_input.
+    void set_tile_rows(int rows) { tile_rows_ = rows; }
+    // Region (development space, zoom): w × h > 0 creates target and readback buffer only at region size (plus margin
+    // for adjacency effects); drawing is done with render_region. Set before set_input.
+    void set_region(int w, int h) { region_w_ = w; region_h_ = h; }
+    int tile_count() const { return tiles_; }
+    // After drawing in strips: height of the target (strip with margin), margin and GPU time per strip
+    // (docs/38 §13, round 7)
+    int tile_height() const;
+    int tile_margin() const;
+    const std::vector<double>& stripe_ms() const { return stripe_ms_; }
+    // Duration of the last creation of images and pipeline in set_input (diagnostics, docs/38 §13); 0 = nothing created
+    double setup_ms() const { return setup_ms_; }
+    // Upload scene image (XYZ, float, H×W×3); creates images, pipeline, halation and adjacency effects for a new size.
+    bool set_input(const std::vector<float>& xyz, int width, int height, std::string& error);
+    // Multiple exposure (docs/13 §4.1): add a further exposure (scene, same size as the input).
+    bool add_exposure(const std::vector<float>& xyz, int width, int height, std::string& error);
+    void clear_exposures();
+    // Draw with the most recently set uniform values; result linear (H×W×3).
+    bool render(std::vector<float>& out, std::string& error);
+    // Draw and deliver sRGB-encoded (H×W×4, 8 bit), without a linear intermediate image; linear optionally in addition.
+    bool render_rgba8(std::vector<uint8_t>& rgba, std::vector<float>* linear, std::string& error);
+    // Like render_rgba8, but directly into dst (capacity bytes); too small: error "buffer too small" before drawing.
+    bool render_rgba8(uint8_t* dst, size_t capacity, std::string& error);
+    // Size of the result of render_rgba8 in bytes (width × height × 4); 0 = no input image yet.
+    size_t rgba8_size() const;
+    // Last result (after render_half) sRGB-encoded, 8 bit; linear optional.
+    bool encode_rgba8(std::vector<uint8_t>& rgba, std::vector<float>* linear) const;
+    // Draw; data then points to the readback buffer (RGBA fp16, width × height), valid until the next draw.
+    bool render_half(const uint16_t*& data, std::string& error);
+    // Draw the region (after set_region) with its top left corner as close to x, y as possible, anchored at the image
+    // edge; grain, masks, halation and light leak as in the whole image. rgba: sRGB 8 bit (region size), ox/oy: corner.
+    bool render_region_rgba8(int x, int y, std::vector<uint8_t>& rgba, int& ox, int& oy, std::string& error);
+    // Like render_region_rgba8, but directly into dst (capacity bytes); too small: "buffer too small" before drawing.
+    bool render_region_rgba8(int x, int y, uint8_t* dst, size_t capacity, int& ox, int& oy, std::string& error);
+
+private:
+    struct State;
+    bool setup(uint32_t w, uint32_t h, std::string& error);
+    bool draw(std::string& error);  // result in the readback buffer (RGBA, fp16)
+    void encode_into(uint8_t* rgba) const;  // readback buffer sRGB-encoded into rgba (rgba8_size() bytes)
+    const vk::Context& ctx_;
+    FilmPass& pass_;
+    std::unique_ptr<State> st_;
+    int tile_rows_ = 0, tiles_ = 1;
+    int region_w_ = 0, region_h_ = 0;
+    double setup_ms_ = 0.0;
+    std::vector<double> stripe_ms_;
+};
+
+// Linear fp16 → sRGB 0 … 255 as float, unrounded (basis for the output with dither); via a table
+// of all 65536 fp16 values.
+float half_to_srgb255(uint16_t h);
+
+// Device limit (spec §5.5): the film shader needs need textures in one stage (kFilmTextureCount), the device allows
+// limit (VkPhysicalDeviceLimits::maxPerStageDescriptorSampledImages). If need > limit false and error
+// "Film shader needs <need> textures, the device allows <limit>". FilmPass::create calls this before anything else.
+bool check_texture_limit(uint32_t need, uint32_t limit, std::string& error);
+
+}  // namespace nlg::preview

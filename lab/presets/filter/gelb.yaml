@@ -1,0 +1,12 @@
+# Gelb – cut-off filter 495 nm: darkens blue slightly, clouds stand out (black and white, also works on color film)
+preset: nlg.filter.gelb
+version: 0.1.0
+kind: filter
+name: Gelb
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: gelb
+    compensate: true

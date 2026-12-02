@@ -1,0 +1,12 @@
+# Grün – broad green: foliage bright, skin darker (black and white, also works on color film)
+preset: nlg.filter.gruen
+version: 0.1.0
+kind: filter
+name: Grün
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: gruen
+    compensate: true

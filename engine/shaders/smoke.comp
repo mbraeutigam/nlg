@@ -1,0 +1,20 @@
+#version 450
+// M0 self-test: v[i] = v[i] * scale + offset. Checks shader build, pipeline, push constants and buffers.
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) buffer Data {
+    float v[];
+};
+
+layout(push_constant) uniform Params {
+    uint n;
+    float scale;
+    float offset;
+} p;
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i < p.n) {
+        v[i] = v[i] * p.scale + p.offset;
+    }
+}

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Entwicklungsraum -->
+    <string name="darkroom_title">Darkroom</string>
+    <string name="darkroom_import_dng">Import photo or DNG</string>
+    <string name="darkroom_empty">No photos yet. Import a DNG or a photo to develop it here with a film look.</string>
+    <string name="darkroom_import_failed">Could not import the file</string>
+    <string name="darkroom_loading">Opening RAW…</string>
+    <string name="darkroom_open_failed">Could not open this photo</string>
+    <string name="darkroom_before">Before</string>
+    <string name="darkroom_status_original">Original</string>
+    <string name="darkroom_status_adjusted">Adjusted</string>
+    <string name="darkroom_status_estimate"> · estimate</string>
+    <string name="darkroom_light_info">Light %1$.0f K (measured %2$.0f K)</string>
+    <string name="darkroom_developing">Developing in full quality…</string>
+    <string name="darkroom_develop">Develop</string>
+    <string name="darkroom_discard_title">Discard your changes?</string>
+    <string name="darkroom_discard">Discard</string>
+    <string name="darkroom_keep_editing">Keep editing</string>
+    <string name="darkroom_status_user"> · %1$s</string>
+    <string name="darkroom_save_preset">Save preset</string>
+    <string name="darkroom_preset_name">Name</string>
+    <string name="darkroom_save">Save</string>
+    <string name="darkroom_delete_preset">Delete preset “%1$s”</string>
+    <string name="darkroom_delete_preset_title">Delete preset “%1$s”?</string>
+    <string name="darkroom_delete">Delete</string>
+    <string name="darkroom_compare_other">Other B…</string>
+    <string name="darkroom_compare_a">A</string>
+    <string name="darkroom_compare_b">B: %1$s</string>
+    <string name="darkroom_ab_a">A</string>
+    <string name="darkroom_ab_b">B</string>
+    <string name="darkroom_compare_end">End comparison</string>
+    <string name="darkroom_multi">Multiple exposure</string>
+    <string name="darkroom_multi_balance">Weighting: last %1$+.2f EV vs. earlier</string>
+    <string name="darkroom_multi_dx">Horizontal offset %1$s</string>
+    <string name="darkroom_multi_dy">Vertical offset %1$s</string>
+    <string name="darkroom_multi_rot">Rotation %1$+.0f°</string>
+    <string name="darkroom_multi_mirror">Mirror earlier exposure</string>
+    <!-- Tiefe nachrechnen (docs/37 §7) -->
+    <string name="darkroom_depth_missing">This photo has no depth map yet. Background blur will need it.</string>
+    <string name="darkroom_depth_compute">Compute depth</string>
+    <string name="darkroom_depth_running">Computing depth…</string>
+    <string name="darkroom_depth_done">Depth map saved.</string>
+    <string name="darkroom_depth_failed">Couldn\'t compute depth. Develop the photo first.</string>
+    <string name="darkroom_depth_no_model">This photo has no depth map. To compute one, download the depth model in Settings.</string>
+    <!-- Unschärfe aus der Tiefe (docs/35 K6) -->
+    <string name="darkroom_bokeh_title">Depth blur</string>
+    <string name="darkroom_bokeh_off">Off</string>
+    <string name="darkroom_bokeh_split_near">Near in focus: %1$s</string>
+    <string name="darkroom_bokeh_split_left">left</string>
+    <string name="darkroom_bokeh_split_right">right</string>
+    <string name="darkroom_bokeh_split_top">top</string>
+    <string name="darkroom_bokeh_split_bottom">bottom</string>
+    <string name="darkroom_bokeh_split_degrees">%1$d°</string>
+    <string name="darkroom_bokeh_split_pos">Move dividing line</string>
+    <string name="darkroom_bokeh_focus_hint">Tap the image to set focus.</string>
+    <string name="darkroom_bokeh_needs_depth">Background blur needs a depth map for this photo.</string>
+    <!-- Reiter der Look-Bearbeitung (Presets Factory und Entwicklungsraum) -->
+    <string name="darkroom_own_presets">Your presets</string>
+    <string name="darkroom_more_actions">More actions</string>
+    <string name="darkroom_compare_short">Compare</string>
+</resources>

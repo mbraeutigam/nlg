@@ -1,0 +1,13 @@
+# Lichteinfall Balgen – small hole in the bellows: soft spot in the color of the light
+preset: nlg.lab.balgen
+version: 0.1.0
+kind: lab
+name: Lichteinfall Balgen
+dataStatus: estimate
+chain:
+- plugin: nlg.op.light-leak@^0.1
+  group: leak
+  values:
+    kind: front
+    strengthEv: 4.0
+    sizeMm: 6.0

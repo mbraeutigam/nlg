@@ -1,0 +1,96 @@
+# Cinema Night 800 – parametric model, own estimated values, no datasheet.
+preset: nlg.film.cinemanight800
+version: 0.4.0
+kind: film
+name: Cinema Night 800
+type: color-negative
+dataStatus: estimate
+defaults:
+  output: nlg.print.cinema
+chain:
+- plugin: nlg.op.film-exposure@^0.1
+  group: color
+  values:
+    isoSpeed: 800.0
+    logHRef: null
+    balance:
+      type: tungsten
+      cctK: 3200
+    sensitivities:
+      red: asset:data/film/cinemanight800/sensitivity_red.csv
+      green: asset:data/film/cinemanight800/sensitivity_green.csv
+      blue: asset:data/film/cinemanight800/sensitivity_blue.csv
+- plugin: nlg.op.halation@^0.1
+  group: halation
+  values:
+    amount: 1.0
+    radiusUm: 120.0
+    strength:
+      red: 0.004
+      green: 0.001
+      blue: 0.0
+    antiHalation: remjet
+    estimate: true
+- plugin: nlg.op.irradiation@^0.1
+  group: sharpness
+  values:
+    sharpness: 1.0
+    sigmaUm:
+      red: 4.625
+      green: 3.7
+      blue: 3.33
+- plugin: nlg.op.develop@^0.1
+  group: color
+  values:
+    pushPull: 0
+    pushTable: asset:data/film/cinemanight800/push.csv
+    contrast: 1.0
+    curves:
+      red: asset:data/film/cinemanight800/curve_red.csv
+      green: asset:data/film/cinemanight800/curve_green.csv
+      blue: asset:data/film/cinemanight800/curve_blue.csv
+- plugin: nlg.op.adjacency@^0.1
+  group: sharpness
+  values:
+    scale: 1.0
+    amount:
+      red: 0.0
+      green: 0.12
+      blue: 0.06
+    radiusUm:
+      red: 55.0
+      green: 55.0
+      blue: 55.0
+- plugin: nlg.op.dyes@^0.1
+  group: color
+  values:
+    cyan: asset:data/film/cinemanight800/dye_cyan.csv
+    magenta: asset:data/film/cinemanight800/dye_magenta.csv
+    yellow: asset:data/film/cinemanight800/dye_yellow.csv
+    base: asset:data/film/cinemanight800/base_density.csv
+    normalize: true
+- plugin: nlg.op.grain@^0.1
+  group: grain
+  values:
+    strength: 1.0
+    sizeFactor: 1.0
+    rmsGranularity: 5.6
+    process: negative
+    monochrome: false
+settings:
+  halation.strength: 0.0
+  lateral_ca.strength: 12.0
+  lateral_ca.center: 0.03
+  lateral_ca.type: 1.0
+  lateral_ca.profile: 0.5
+  scene_optics.bloom: 0.1
+  scene_optics.bloom_neutral: 1.0
+scanLook:
+  saturation: 0.989
+  contrast: 0.867
+  tint:
+    y: 3
+printLook:
+  red: 0
+  green: 0
+  blue: 2

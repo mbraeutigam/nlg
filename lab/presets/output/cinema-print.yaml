@@ -1,0 +1,38 @@
+# Cinema Print – own estimates, no datasheet.
+preset: nlg.print.cinema
+version: 0.2.0
+kind: print
+name: Cinema Print
+dataStatus: estimate
+chain:
+- plugin: nlg.op.print@^0.1
+  group: print
+  values:
+    printerLight: 3200K
+    timing: lad
+    ladDensity: 1.0
+    viewingLight: xenon
+    printerPoints:
+      red: 0
+      green: 0
+      blue: 0
+    sensitivities:
+      red: asset:data/print/cinemaprint/sensitivity_red.csv
+      green: asset:data/print/cinemaprint/sensitivity_green.csv
+      blue: asset:data/print/cinemaprint/sensitivity_blue.csv
+    curves:
+      red: asset:data/print/cinemaprint/curve_red.csv
+      green: asset:data/print/cinemaprint/curve_green.csv
+      blue: asset:data/print/cinemaprint/curve_blue.csv
+    dyes:
+      cyan: asset:data/print/cinemaprint/dye_cyan.csv
+      magenta: asset:data/print/cinemaprint/dye_magenta.csv
+      yellow: asset:data/print/cinemaprint/dye_yellow.csv
+      base: asset:data/print/cinemaprint/base_density.csv
+- plugin: nlg.op.projection@^0.1
+  group: output
+  values:
+    viewingLight: xenon
+    flare: 0.002
+    brightnessEv: 0
+    outputSpace: srgb

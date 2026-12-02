@@ -1,0 +1,11 @@
+NLG ist eine Android-Kamera-App, die analoge Fotografie physikalisch simuliert, ausgehend von den Rohdaten des Sensors. Ein Film ist hier kein Filter auf einem fertigen Bild: Belichtung, Halation, Korn, Entwicklung, Print und Scan werden Schritt für Schritt berechnet.
+
+<ul>
+<li>Kamera mit Live-Sucher, der den Filmlook zeigt</li>
+<li>RAW-Aufnahme und DNG-Export</li>
+<li>Dunkelkammer: Fotos später mit beliebigem Film neu entwickeln, nicht destruktiv</li>
+<li>Presets für Farbnegativ, Dia, Kino und Schwarzweiß. Jeder Wert ist änderbar, eigene Presets lassen sich speichern</li>
+<li>Galerie für deine Fotos</li>
+</ul>
+
+Die gesamte Verarbeitung läuft auf dem Gerät. Die App fordert keine Internet-Berechtigung an, zeigt keine Werbung und enthält kein Tracking. NLG ist kostenlos, ohne Kauf und ohne Testzeitraum. Der Quellcode ist offen unter der Apache-2.0-Lizenz.

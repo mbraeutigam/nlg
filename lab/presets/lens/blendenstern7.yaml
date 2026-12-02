@@ -1,0 +1,13 @@
+# Blendensterne (7 Lamellen) – diffraction at 7 straight blades: 14 rays, longer when stopping down
+preset: nlg.lens.blendenstern7
+version: 0.1.0
+kind: lens
+name: Blendensterne (7 Lamellen)
+dataStatus: estimate
+chain:
+- plugin: nlg.op.starburst@^0.1
+  group: stars
+  values:
+    kind: blende
+    blades: 7
+    rounding: 0.1

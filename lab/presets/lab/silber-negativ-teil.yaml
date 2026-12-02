@@ -1,0 +1,11 @@
+# Silberrückhalt Negativ, teilweise – partial bleach: weakened effect
+preset: nlg.lab.silber-negativ-teil
+version: 0.1.0
+kind: lab
+name: Silberrückhalt Negativ, teilweise
+dataStatus: estimate
+chain:
+- plugin: nlg.op.silver-retention@^0.1
+  group: process
+  values:
+    retained: 0.4

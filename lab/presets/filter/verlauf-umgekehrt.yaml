@@ -1,0 +1,13 @@
+# Verlauf umgekehrt 2 Blenden – Sonnenuntergang: dichteste Stelle am Horizont
+preset: nlg.filter.verlauf-umgekehrt
+version: 0.1.0
+kind: filter
+name: Verlauf umgekehrt 2 Blenden
+dataStatus: estimate
+chain:
+- plugin: nlg.op.graduated@^0.1
+  group: filter
+  values:
+    stops: 2.0
+    hardness: hart
+    reverse: true

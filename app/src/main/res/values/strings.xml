@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Startbildschirm -->
+    <string name="app_name" translatable="false">NLG</string>
+    <!-- Sharing several images with NLG -->
+    <string name="import_too_many">Only the first %1$d images are imported.</string>
+</resources>

@@ -1,0 +1,117 @@
+# Halation: halo around bright areas, light from the back of the film returning into the layers (docs/08 §4).
+# Prepass Halation (modules/halation/prepass/halation.cpp): red layer downscaled and blurred; the hook adds the
+# result to the exposure per layer.
+id: halation
+version: 1
+stage: exposure
+ui: own
+hooks:
+  exposure.logh: 100
+# Lab plugin nlg.op.halation (class Halation in lab.py): prefix of the pack and recipe keys (halation.radiusUm …)
+plugin: halation
+# Order as in the plugin schema. The live control strength is the plugin value amount (factor on the preset value);
+# Pack::adjust_film (film.json) bakes radius and shares per layer, anti-halation and estimate exist only in the lab.
+params:
+  strength:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.0, 5.0]
+    unit: Faktor
+    level: basic
+    label: {de: Halation, en: Halation}
+    help: {de: "Stärke relativ zum Film", en: "Strength relative to the film"}
+    legacy:
+      name: halation
+      c_field: halation
+      p_field: halation
+    pack: {path: amount, relative: true}
+  radius_um:
+    kind: number
+    art: baked
+    default: 120.0
+    range: [10.0, 1000.0]
+    unit: µm
+    level: basic
+    label: {de: Lichthofradius, en: Halo radius}
+    help: {de: "Radius des Lichthofs", en: "Radius of the halo"}
+    pack: {path: radiusUm}
+  strength_red:
+    kind: number
+    art: baked
+    default: 0.02
+    range: [0.0, 1.0]
+    level: expert
+    label: {de: Anteil Rot, en: Share red}
+    pack: {path: strength.red}
+  strength_green:
+    kind: number
+    art: baked
+    default: 0.006
+    range: [0.0, 1.0]
+    level: expert
+    label: {de: Anteil Grün, en: Share green}
+    pack: {path: strength.green}
+  strength_blue:
+    kind: number
+    art: baked
+    default: 0.0005
+    range: [0.0, 1.0]
+    level: expert
+    label: {de: Anteil Blau, en: Share blue}
+    pack: {path: strength.blue}
+  anti_halation:
+    kind: enum
+    art: lab
+    default: grey-base
+    choices: [grey-base, remjet, none, dye-layer, bw-grey-base]
+    level: expert
+    label: {de: Lichthofschutz, en: Anti-halation}
+    pack: {path: antiHalation}
+  estimate:
+    kind: bool
+    art: lab
+    default: true
+    level: expert
+    label: {de: Geschätzte Werte, en: Estimated values}
+    help: {de: "Werte geschätzt, nicht gemessen", en: "Values are estimated, not measured"}
+    pack: {path: estimate}
+# Objects in the plugin schema (path start of pack.path): level and text as in the plugin before Plan 3 (3dcee046)
+objects:
+  strength:
+    level: expert
+    label: {de: Anteil je Schicht, en: Share per layer}
+    help: {de: "reflektierter Anteil je Schicht", en: "Reflected share per layer"}
+# Baking at the site film (not selectable: at every bake, selected only with a section halation in film.json):
+# strength a of the film, radius in µm, share per layer; no table. Until Plan 5b own fields in PreviewTables.
+bake:
+  site: film
+  out: {amount: 1, radius_um: 1, strength: 3}
+  writes: []
+  engine: true
+prepass: Halation
+scope: global
+textures:
+  - {name: halo, source: prepass, format: r16f}
+viewfinder: approx
+# Viewfinder without HQ preview: no halation (the prepass then does not draw)
+without_hq: {strength: 0}
+# halation_src exposes the scene light after the light sources via chain_scene → lens_light (hook scene.source): the
+# prepass scene_optics therefore runs first (order of the prepasses comes from reads, no longer implicit).
+reads: [scene_optics.light]
+selectable: false
+uniforms: 3
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Halation on (strength of the preset), only if the film has it
+    - name: halation
+      settings: {halation.strength: 1.0}
+      when: {manifest: halation}
+    # Lamp in the dark: the halo must be clearly visible
+    - name: lamp_halation
+      settings: {halation.strength: 1.0}
+      input: lamp
+      when: {manifest: halation}
+  # off in the cases of other modules (engine and lab alike)
+  off: {halation.strength: 0.0}

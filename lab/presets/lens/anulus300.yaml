@@ -1,0 +1,17 @@
+# Anulus 300/5.6 – mirror lens: ring-shaped pupil with central obscuration, rings instead of discs, no longitudinal chromatic aberration
+# (docs/42 §3.2).
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.anulus300
+version: 0.1.0
+kind: lens
+name: Anulus 300/5.6
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 5.6
+    mask: annulus
+    maskA: 0.4

@@ -1,0 +1,22 @@
+warm400_verlauf	warm400	neutral	5503	verlauf2-weich	
+warm400_verlauf_tabak	warm400	neutral	5503	verlauf-tabak	graduated.angleDeg=30
+warm400_verlauf_umgekehrt	warm400	neutral	5503	verlauf-umgekehrt	
+warm400_doppel	warm400	neutral	5503	doppel	
+cinemanight400_dreifach	cinemanight400	cinema	3200	dreifach	multi-exposure.intermittency=0.2
+warm400_rueckwand	warm400	neutral	5503	rueckwand	
+cinemanight400_rueckwand	cinemanight400	cinema	3200	rueckwand	
+teal100_filmanfang	teal100	lighttable	5503	filmanfang	
+warm400_balgen	warm400	neutral	5503	balgen	light-leak.seed=7
+warm400_sabattier	warm400	neutral	5503	sabattier-film	second-exposure.mackie=0
+warm400_sabattier_mackie	warm400	neutral	5503	sabattier-film	
+warm400_rand	warm400	neutral	5503	rand-nachbelichten	
+cinemanight400_rand	cinemanight400	cinema	3200	rand-nachbelichten	
+bwneutral400_himmel	bwneutral400	baryt-glanz	5503	himmel-nachbelichten	
+bwneutral400_sabattier_papier	bwneutral400	baryt-glanz	5503	sabattier-papier	second-exposure-paper.mackie=0
+bwneutral400_sabattier_papier_mackie	bwneutral400	baryt-glanz	5503	sabattier-papier	
+warm400_flou	warm400	neutral	5503	flou1-4	
+warm400_aura	warm400	neutral	5503	aura135	
+bwneutral400_selen	bwneutral400	baryt-glanz	5503	selen	
+bwneutral400_sepia_teil	bwneutral400	baryt-glanz	5503	sepia-teil	
+bwneutral400_eisenblau	bwneutral400	baryt-glanz	5503	eisenblau	
+cinemanight400_patina	cinemanight400	cinema	3200	patina35	

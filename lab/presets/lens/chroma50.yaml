@@ -1,0 +1,16 @@
+# Chroma 50/2 – color-split aperture: colored double edges in the blur, swapped in front and behind; the plane of focus
+# stays color neutral (docs/42 §4, K4). This only renders, no depth is measured.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.chroma50
+version: 0.1.0
+kind: lens
+name: Chroma 50/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    mask: chroma

@@ -1,0 +1,11 @@
+# Langzeit 30 s – long exposure by stacking: clouds drift, reciprocity clearly visible (docs/13 §4.2)
+preset: nlg.capture.langzeit30
+version: 0.1.0
+kind: capture
+name: Langzeit 30 s
+dataStatus: exact
+chain:
+- plugin: nlg.op.stack@^0.1
+  group: exposure
+  values:
+    durationS: 30.0

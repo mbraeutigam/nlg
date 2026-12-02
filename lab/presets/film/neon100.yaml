@@ -1,0 +1,106 @@
+# Neon 100 – parametric model, own estimated values, no datasheet.
+preset: nlg.film.neon100
+version: 0.4.0
+kind: film
+name: Neon 100
+type: color-negative
+dataStatus: estimate
+defaults:
+  output: nlg.scan.neutral
+chain:
+- plugin: nlg.op.film-exposure@^0.1
+  group: color
+  values:
+    isoSpeed: 100.0
+    logHRef: null
+    balance:
+      type: daylight
+      cctK: 5500
+    sensitivities:
+      red: asset:data/film/neon100/sensitivity_red.csv
+      green: asset:data/film/neon100/sensitivity_green.csv
+      blue: asset:data/film/neon100/sensitivity_blue.csv
+- plugin: nlg.op.reciprocity@^0.1
+  group: reciprocity
+  values:
+    amount: 1.0
+    table: asset:data/film/neon100/reciprocity.csv
+    referenceTimeS: 0.01
+- plugin: nlg.op.halation@^0.1
+  group: halation
+  values:
+    amount: 1.0
+    radiusUm: 120.0
+    strength:
+      red: 0.06
+      green: 0.012
+      blue: 0.002
+    antiHalation: grey-base
+    estimate: true
+- plugin: nlg.op.irradiation@^0.1
+  group: sharpness
+  values:
+    sharpness: 1.0
+    sigmaUm:
+      red: 2.75
+      green: 2.2
+      blue: 1.98
+- plugin: nlg.op.develop@^0.1
+  group: color
+  values:
+    pushPull: 0
+    pushTable: asset:data/film/neon100/push.csv
+    contrast: 1.0
+    curves:
+      red: asset:data/film/neon100/curve_red.csv
+      green: asset:data/film/neon100/curve_green.csv
+      blue: asset:data/film/neon100/curve_blue.csv
+- plugin: nlg.op.adjacency@^0.1
+  group: sharpness
+  values:
+    scale: 1.0
+    amount:
+      red: 0.0
+      green: 0.12
+      blue: 0.06
+    radiusUm:
+      red: 55.0
+      green: 55.0
+      blue: 55.0
+- plugin: nlg.op.dyes@^0.1
+  group: color
+  values:
+    cyan: asset:data/film/neon100/dye_cyan.csv
+    magenta: asset:data/film/neon100/dye_magenta.csv
+    yellow: asset:data/film/neon100/dye_yellow.csv
+    base: asset:data/film/neon100/base_density.csv
+    normalize: true
+- plugin: nlg.op.grain@^0.1
+  group: grain
+  values:
+    strength: 1.0
+    sizeFactor: 1.0
+    rmsGranularity: 3.82
+    process: negative
+    monochrome: false
+settings:
+  lateral_ca.strength: 12.0
+  lateral_ca.center: 0.03
+  lateral_ca.type: 1.0
+  lateral_ca.profile: 0.5
+  scene_optics.bloom: 0.15
+  scene_optics.bloom_neutral: 1.0
+  split_tone.shadow_hue: 250.0
+  split_tone.shadow: 0.7
+  split_tone.high_hue: 315.0
+  split_tone.high: 0.5
+  matte.amount: 0.6
+  scene_optics.bloom_tint: 0.6
+  scene_optics.bloom_tint_hue: 310.0
+scanLook:
+  saturation: 1.012
+  contrast: 1.034
+  tint:
+    c: 8
+    m: 14
+    y: -16

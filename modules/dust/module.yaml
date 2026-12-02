@@ -1,0 +1,62 @@
+# Dust and scratches (wave N2, docs/33 F7): dust specks and scratches along the film, light (0.95) for the negative,
+# dark (0.02) for the slide. Last module in the hook aging.color, after fading (modules/aging) and paper texture
+# (modules/paper_texture). Randomness via hash12 of the core (sine hash): parity with the lab only statistical.
+id: dust
+version: 1
+stage: aging
+ui: own
+hooks:
+  aging.color: 300
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Staub, en: Dust}
+    help: {de: "Menge der Staubkörner; 0 = aus.", en: "Amount of dust specks; 0 = off."}
+    legacy:
+      name: dust
+      c_field: dust
+      p_field: dust
+  size_um:
+    kind: number
+    art: live
+    default: 40.0
+    range: [1, 600]
+    unit: µm
+    level: expert
+    label: {de: Staubgröße, en: Dust size}
+    help: {de: "Größter Radius eines Staubkorns in µm auf dem Film.", en: "Largest radius of a dust speck in µm on the film."}
+    legacy:
+      name: dustUm
+      c_field: dust_um
+      p_field: dust_um
+  scratches:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Kratzer, en: Scratches}
+    help: {de: "Anteil der Bänder mit einem Kratzer längs des Films; 0 = aus.", en: "Share of bands with a scratch along the film; 0 = off."}
+    legacy:
+      name: scratches
+      c_field: scratches
+      p_field: scratches
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 2
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Values like the golden case dust, dust larger (300 µm) so that specks cover whole pixels. coverage: share of
+    # pixels with max |Δ| > 0.01 within ±tolerance, and at least 50 pixels have the color of the dust (color from
+    # parity_info: 0.95 light or 0.02 dark for the slide; ±0.002)
+    - name: dust
+      settings: {dust.amount: 1.0, dust.size_um: 300.0, dust.scratches: 1.0}
+      compare: stats
+      stats: {stat: coverage, base: standard, tolerance: 0.2}

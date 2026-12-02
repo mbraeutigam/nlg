@@ -1,0 +1,12 @@
+# Sabattier (Film) – second exposure of the film during development (docs/13 §6.4)
+preset: nlg.darkroom.sabattier-film
+version: 0.1.0
+kind: darkroom
+name: Sabattier (Film)
+dataStatus: estimate
+chain:
+- plugin: nlg.op.second-exposure@^0.1
+  group: sabattier
+  values:
+    tau: 0.3
+    strengthEv: -1.0

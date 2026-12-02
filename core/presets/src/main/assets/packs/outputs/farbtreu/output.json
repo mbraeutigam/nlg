@@ -1,0 +1,20 @@
+{
+  "id": "nlg.view.farbtreu",
+  "ref": "nlg.view.farbtreu@0.1.0",
+  "name": "Neutral",
+  "files": {},
+  "kind": "neutral",
+  "neutral": {
+    "brightnessEv": 0.0,
+    "midGrey": 0.18,
+    "hueKeep": 1.0,
+    "toneContrast": 1.4
+  },
+  "values": {
+    "neutral-view.brightnessEv": 0.0,
+    "neutral-view.midGrey": 0.18,
+    "neutral-view.outputSpace": "srgb",
+    "neutral-view.toneContrast": 1.4,
+    "neutral-view.hueKeep": 1.0
+  }
+}

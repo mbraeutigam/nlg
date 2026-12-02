@@ -1,0 +1,19 @@
+# Quinta 50/1.8 (ID penta50) – simple standard lens with five straight blades: stopped down, pentagons with a slightly
+# bright edge, moderate longitudinal chromatic aberration (docs/42 §3.5). Fully open (f/1.4) the aperture is round; the app sets that.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.penta50
+version: 0.1.0
+kind: lens
+name: Quinta 50/1.8
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 1.8
+    blades: 5
+    bladeRoundness: 0.0
+    ring: 0.15
+    lcaUm: 60.0

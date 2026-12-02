@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Entwicklungsraum -->
+    <string name="darkroom_title">Entwicklungsraum</string>
+    <string name="darkroom_import_dng">Foto oder DNG importieren</string>
+    <string name="darkroom_empty">Noch keine Fotos. Importiere ein DNG oder ein Foto, um es hier mit Film-Look zu entwickeln.</string>
+    <string name="darkroom_import_failed">Datei konnte nicht übernommen werden</string>
+    <string name="darkroom_loading">RAW wird geöffnet…</string>
+    <string name="darkroom_open_failed">Dieses Foto ließ sich nicht öffnen</string>
+    <string name="darkroom_before">Vorher</string>
+    <string name="darkroom_status_original">Original</string>
+    <string name="darkroom_status_adjusted">Angepasst</string>
+    <string name="darkroom_status_estimate"> · Schätzung</string>
+    <string name="darkroom_light_info">Licht %1$.0f K (gemessen %2$.0f K)</string>
+    <string name="darkroom_developing">Wird in voller Qualität entwickelt…</string>
+    <string name="darkroom_develop">Entwickeln</string>
+    <string name="darkroom_discard_title">Änderungen verwerfen?</string>
+    <string name="darkroom_discard">Verwerfen</string>
+    <string name="darkroom_keep_editing">Weiter bearbeiten</string>
+    <string name="darkroom_status_user"> · %1$s</string>
+    <string name="darkroom_save_preset">Als Preset speichern</string>
+    <string name="darkroom_preset_name">Name</string>
+    <string name="darkroom_save">Speichern</string>
+    <string name="darkroom_delete_preset">Preset „%1$s“ löschen</string>
+    <string name="darkroom_delete_preset_title">Preset „%1$s“ löschen?</string>
+    <string name="darkroom_delete">Löschen</string>
+    <string name="darkroom_compare_other">Anderes B…</string>
+    <string name="darkroom_compare_a">A</string>
+    <string name="darkroom_compare_b">B: %1$s</string>
+    <string name="darkroom_ab_a">A</string>
+    <string name="darkroom_ab_b">B</string>
+    <string name="darkroom_compare_end">Vergleich beenden</string>
+    <string name="darkroom_multi">Mehrfachbelichtung</string>
+    <string name="darkroom_multi_balance">Gewichtung: letzte %1$+.2f EV gegenüber früheren</string>
+    <string name="darkroom_multi_dx">Versatz waagerecht %1$s</string>
+    <string name="darkroom_multi_dy">Versatz senkrecht %1$s</string>
+    <string name="darkroom_multi_rot">Drehung %1$+.0f°</string>
+    <string name="darkroom_multi_mirror">Frühere Belichtung spiegeln</string>
+    <!-- Tiefe nachrechnen (docs/37 §7) -->
+    <string name="darkroom_depth_missing">Zu diesem Foto gibt es noch keine Tiefenkarte. Für die Hintergrundunschärfe wird sie später gebraucht.</string>
+    <string name="darkroom_depth_compute">Tiefe berechnen</string>
+    <string name="darkroom_depth_running">Tiefe wird berechnet…</string>
+    <string name="darkroom_depth_done">Tiefenkarte gespeichert.</string>
+    <string name="darkroom_depth_failed">Die Tiefe ließ sich nicht berechnen. Entwickle das Foto zuerst.</string>
+    <string name="darkroom_depth_no_model">Zu diesem Foto gibt es keine Tiefenkarte. Um sie zu berechnen, lade das Tiefenmodell in den Einstellungen.</string>
+    <!-- Unschärfe aus der Tiefe (docs/35 K6) -->
+    <string name="darkroom_bokeh_title">Unschärfe aus der Tiefe</string>
+    <string name="darkroom_bokeh_off">Aus</string>
+    <string name="darkroom_bokeh_split_near">Nah scharf: %1$s</string>
+    <string name="darkroom_bokeh_split_left">links</string>
+    <string name="darkroom_bokeh_split_right">rechts</string>
+    <string name="darkroom_bokeh_split_top">oben</string>
+    <string name="darkroom_bokeh_split_bottom">unten</string>
+    <string name="darkroom_bokeh_split_degrees">%1$d°</string>
+    <string name="darkroom_bokeh_split_pos">Trennlinie verschieben</string>
+    <string name="darkroom_bokeh_focus_hint">Tippe ins Bild, um scharfzustellen.</string>
+    <string name="darkroom_bokeh_needs_depth">Für Unschärfe im Hintergrund braucht das Foto eine Tiefenkarte.</string>
+    <!-- Reiter der Look-Bearbeitung (Presets Factory und Entwicklungsraum) -->
+    <string name="darkroom_own_presets">Meine Presets</string>
+    <string name="darkroom_more_actions">Weitere Aktionen</string>
+    <string name="darkroom_compare_short">Vergleichen</string>
+</resources>

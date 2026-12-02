@@ -1,0 +1,22 @@
+#version 450
+// Pixels to be filled in, step 2: further forward, not existing itself and an existing pixel at a distance
+// of at most radius + 1 (dx² + dy² ≤ (r + 1)², like the exact distance transform in bokeh.cpp)
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int x = int(gl_GlobalInvocationID.x), y = gid_y();
+    if (x >= p.sw || y >= p.sh) return;
+    uint j = uint(y * p.sw + x);
+    if ((flags[j] & 1u) == 0u || small_px(j).w > 0.5) return;
+    int r = int(ceil(sqrt(p.rsq)));
+    for (int dx = -r; dx <= r; ++dx) {
+        int xx = x + dx;
+        if (xx < 0 || xx >= p.sw) continue;
+        float dy = tmp[y * p.sw + xx];
+        if (dy <= float(r) && float(dx * dx) + dy * dy <= p.rsq) {
+            flags[j] |= 2u;
+            return;
+        }
+    }
+}

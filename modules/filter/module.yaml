@@ -1,0 +1,68 @@
+# Lens filter (docs/13 §3.2–3.3, slot SPECTRAL): color, gray or conversion filter in front of the lens. The lab plugin
+# nlg.mod.filter registers its transmission in the context; film-exposure folds it into the weights and into table A.
+# Lab only (lab_only, R47): on the device the filter stays core (core table A, Pack::bake), in the recipe the
+# selection is called core.filters (filter IDs from creative.json).
+id: filter
+version: 1
+stage: exposure
+lab_only: true
+ui: none
+# Lab plugin nlg.mod.filter (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: filter
+params:
+  kind:
+    kind: enum
+    art: lab
+    default: "gelb"
+    choices: ["gelb", "orange", "rot", "dunkelrot", "gruen", "blau", "neutral", "konversion", "kurve"]
+    help: {de: "Filter nach Wirkung (06)"}
+    pack: {path: kind}
+  compensate:
+    kind: bool
+    art: lab
+    default: true
+    help: {de: "Belichtung durch den Filter messen: Filterfaktor ausgleichen"}
+    pack: {path: compensate}
+  stops:
+    kind: number
+    art: lab
+    default: 3.0
+    range: [0.0, 13.0]
+    unit: "Blenden"
+    help: {de: "Dichte des Graufilters"}
+    pack: {path: stops}
+  mired:
+    kind: number
+    art: lab
+    default: 112.0
+    range: [-250.0, 250.0]
+    unit: "Mired"
+    help: {de: "Konversion: + wärmer, − kälter"}
+    pack: {path: mired}
+  edge_nm:
+    kind: number
+    art: lab
+    default: null
+    optional: true
+    range: [380.0, 780.0]
+    unit: "nm"
+    level: expert
+    help: {de: "Kantenlage bzw. Mitte; leer = Standard des Filters"}
+    pack: {path: edgeNm}
+  width_nm:
+    kind: number
+    art: lab
+    default: 9.0
+    range: [2.0, 60.0]
+    unit: "nm"
+    level: expert
+    help: {de: "Steilheit der Kante"}
+    pack: {path: widthNm}
+  curve:
+    kind: curve
+    art: lab
+    default: null
+    optional: true
+    level: expert
+    help: {de: "eigene Transmissionskurve (nm, 0 … 1)"}
+    pack: {path: curve}

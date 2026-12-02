@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Beschreibende Filmnamen -->
+    <string name="film_family_warm">Warm</string>
+    <string name="film_family_orange">Orange</string>
+    <string name="film_family_saturated">Satt</string>
+    <string name="film_family_cinema_day">Kino Tag</string>
+    <string name="film_family_bright">Hell</string>
+    <string name="film_family_pale">Blass</string>
+    <string name="film_family_green">Grün</string>
+    <string name="film_family_teal">Blaugrün</string>
+    <string name="film_family_blue">Blau</string>
+    <string name="film_family_neon">Neon</string>
+    <string name="film_family_cinema_night">Kino Nacht</string>
+    <string name="film_family_bw_cool">S/W kühl</string>
+    <string name="film_family_bw_neutral">S/W neutral</string>
+    <string name="film_family_bw_warm">S/W warm</string>
+    <string name="film_variant_glow">Glühen</string>
+</resources>

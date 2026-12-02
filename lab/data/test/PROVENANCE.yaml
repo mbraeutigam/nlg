@@ -1,0 +1,22 @@
+# Provenance of the dataset, schema see lab/data/PROVENANCE.md
+dataset: "lab/data/test/pixel_raw.dng"
+kennung: keine
+beschreibung: "Test image for the device tests: 1280 × 960 crop from an own RAW capture of a Pixel device. Bundled into the androidTest assets, not into the release."
+herkunft:
+  quelle: "own capture by the project owner with the Pixel (per docs/36 C5); the original DNG is not in the repo"
+  art: own capture (crop)
+lizenz:
+  rechtslage: "Own capture, no third-party rights known. Replaces the earlier emulator image with unclear rights (docs/36 C5). The image may show people or private places; this has not been checked."
+  weitergabe: "Part of the repo, not of the release."
+  kommerziell: "ja (own capture)"
+verarbeitung:
+  schritte:
+    - "Cut a centered crop from the capture (even coordinates, the Bayer pattern is kept)."
+    - "Take over color tags (matrices, AsShotNeutral, illuminants) and orientation; opcodes (gain map) are dropped."
+    - "Write as a losslessly compressed DNG (16 bit, compression 7)."
+  skripte:
+    - lab/tools/make_test_dng.py
+erzeugt_am: 2026-11-08   # Git commit 68e401a (predecessor file emulator_raw.dng since 2026-10-25)
+stand: 2026-11-08   # last Git commit 68e401a
+offene_fragen:
+  - "Capture date, device model and subject are not documented in the repo. To be clarified: add date and subject; check that no people or location data (EXIF/GPS) are in the crop."

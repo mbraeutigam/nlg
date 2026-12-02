@@ -1,0 +1,45 @@
+# Silver retention on the negative or slide (docs/13 §5.1): bleach bath skipped, silver stays in the film next to the
+# dyes (SilverImage in the dye model, helpers silver_spectrum and install_silver in nlglab.modkit). Lab plugin
+# nlg.op.silver-retention. Lab only (lab_only, R47).
+id: silver_retention
+version: 1
+stage: negative
+lab_only: true
+ui: none
+# Lab plugin nlg.op.silver-retention (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: silver-retention
+params:
+  retained:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.0, 1.0]
+    unit: "Anteil"
+    help: {de: "zurückgehaltenes Silber: 1 = Bleichbad ganz ausgelassen, 0,3–0,6 = Teilbleiche"}
+    pack: {path: retained}
+  weights_red:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 2.0]
+    pack: {path: weights.red}
+  weights_green:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 2.0]
+    pack: {path: weights.green}
+  weights_blue:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 2.0]
+    pack: {path: weights.blue}
+  compensate:
+    kind: bool
+    art: lab
+    default: true
+    help: {de: "Labor gleicht die höhere Dichte an der Graukarte aus (Kontrast bleibt)"}
+    pack: {path: compensate}
+objects:
+  weights: {level: expert, help: {de: "Silberdichte je Farbstoffmenge über dem Schleier (Schätzung)"}}

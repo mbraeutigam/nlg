@@ -1,0 +1,17 @@
+# Luna 85/2 – crescent aperture: half moons, mirrored in front of the plane of focus compared to behind it (docs/42 §4, K3).
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.luna85
+version: 0.1.0
+kind: lens
+name: Luna 85/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    mask: crescent
+    maskA: 0.45
+    maskB: 0.85

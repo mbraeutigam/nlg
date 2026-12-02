@@ -1,0 +1,89 @@
+# Expired film (docs/13 §5.3): fog, loss of speed and contrast per layer according to storage time and
+# temperature (Arrhenius) and background radiation; acts through the development (develop.mod_values). Lab plugin
+# nlg.op.aging. The ID is film_aging like the recipe field core.film_aging, not aging: that is the shader module for
+# fading and yellowing. Lab only (lab_only, R47): on the device the aging stays core (core table D,
+# Pack::bake), in the recipe the selection is called core.film_aging.
+id: film_aging
+version: 1
+stage: negative
+lab_only: true
+ui: none
+# Lab plugin nlg.op.aging (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: aging
+params:
+  years:
+    kind: number
+    art: lab
+    default: 10.0
+    range: [0.0, 60.0]
+    unit: "Jahre"
+    help: {de: "Zeit seit Ablauf"}
+    pack: {path: years}
+  storage:
+    kind: enum
+    art: lab
+    default: "room"
+    choices: ["freezer", "fridge", "room", "attic", "glovebox"]
+    help: {de: "Lagerung"}
+    pack: {path: storage}
+  radiation:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.0, 10.0]
+    unit: "Faktor"
+    help: {de: "Hintergrundstrahlung (1 = normal)"}
+    pack: {path: radiation}
+  fog_rate_red:
+    kind: number
+    art: lab
+    default: 0.01
+    range: [0.0, 0.1]
+    pack: {path: fogRate.red}
+  fog_rate_green:
+    kind: number
+    art: lab
+    default: 0.01
+    range: [0.0, 0.1]
+    pack: {path: fogRate.green}
+  fog_rate_blue:
+    kind: number
+    art: lab
+    default: 0.014
+    range: [0.0, 0.1]
+    pack: {path: fogRate.blue}
+  radiation_rate:
+    kind: number
+    art: lab
+    default: 0.004
+    range: [0.0, 0.05]
+    level: expert
+    help: {de: "Strahlungsschleier je Jahr bei ISO 400"}
+    pack: {path: radiationRate}
+  speed_loss_per_d:
+    kind: number
+    art: lab
+    default: 2.0
+    range: [0.0, 5.0]
+    unit: "log H/D"
+    level: expert
+    pack: {path: speedLossPerD}
+  contrast_loss_per_d:
+    kind: number
+    art: lab
+    default: 0.6
+    range: [0.0, 3.0]
+    unit: "1/D"
+    level: expert
+    pack: {path: contrastLossPerD}
+  activation_kj:
+    kind: number
+    art: lab
+    default: 50.0
+    range: [20.0, 120.0]
+    unit: "kJ/mol"
+    level: expert
+    help: {de: "Aktivierungsenergie (50 ≈ doppelte Rate je 10 °C)"}
+    pack: {path: activationKJ}
+objects:
+  fogRate: {level: expert, help: {de: "Schleier je Jahr bei 20 °C (Dichte)"}}

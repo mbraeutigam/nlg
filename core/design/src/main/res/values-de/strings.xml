@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gemeinsame Texte aller Bildschirme -->
+    <string name="common_back">Zurück</string>
+    <!-- Film-Bausteine (Kurznamen aus dem Preset-Pack), Szenenlicht, Prozess -->
+    <string name="output_neutral">Neutral-Scan</string>
+    <string name="output_cinema">Kinokopie</string>
+    <string name="output_abzug_glanz">Abzug Glanz</string>
+    <string name="output_abzug_seidenmatt">Abzug Seidenmatt</string>
+    <string name="output_baryt_glanz">Baryt glänzend</string>
+    <string name="output_baryt_matt">Baryt matt</string>
+    <string name="output_baryt_warm">Baryt glänzend, warm</string>
+    <string name="output_pe_glanz_kondensor">PE glänzend, Kondensor</string>
+    <string name="output_lighttable">Leuchtpult</string>
+    <string name="light_daylight">Tageslicht</string>
+    <string name="light_shade">Schatten</string>
+    <string name="light_tungsten">Kunstlicht</string>
+    <string name="filter_none">Kein Filter</string>
+    <string name="aging_none">Frischer Film</string>
+    <string name="filter_yellow">Gelb</string>
+    <string name="filter_orange">Orange</string>
+    <string name="filter_red">Rot</string>
+    <string name="filter_deep_red">Dunkelrot</string>
+    <string name="filter_green">Grün</string>
+    <string name="filter_blue">Blau</string>
+    <string name="filter_warm112">Konversion warm +112 Mired</string>
+    <string name="filter_cool131">Konversion kalt −131 Mired</string>
+    <string name="filter_nd8">Grau 3 Blenden</string>
+    <string name="aging_room10">Abgelaufen: Zimmer, 10 Jahre</string>
+    <string name="aging_fridge10">Abgelaufen: Kühlschrank, 10 Jahre</string>
+    <string name="aging_attic20">Abgelaufen: Dachboden, 20 Jahre</string>
+    <string name="aging_glovebox3">Abgelaufen: Handschuhfach, 3 Sommer</string>
+    <string name="process_normal">Normaler Prozess</string>
+    <string name="process_cross">Cross-Entwicklung</string>
+    <string name="light_auto">Automatisch</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_ok">OK</string>
+    <string name="preset_overwrite_title">„%1$s“ überschreiben?</string>
+    <string name="preset_overwrite_text">Ein eigenes Preset mit diesem Namen gibt es schon. Es wird durch das neue ersetzt.</string>
+    <string name="preset_overwrite">Überschreiben</string>
+    <!-- Einfacher Modus und Pro-Modus (docs/34 §9) -->
+    <string name="mode_simple">Einfach</string>
+    <string name="mode_pro">Pro</string>
+    <string name="mode_simple_desc">Film wählen, Look anpassen, fotografieren.</string>
+    <string name="mode_pro_desc">Alle Regler: HDR, Langzeit, Doppelbelichtung, Rolle und alle Look-Einstellungen.</string>
+    <string name="mode_state">Modus, %1$s</string>
+    <string name="mode_pro_on">Pro-Modus an</string>
+    <string name="mode_simple_on">Einfacher Modus an</string>
+    <string name="mode_simple_on_roll">Einfacher Modus an. Die Rolle ist pausiert und geht im Pro-Modus weiter.</string>
+    <string name="mode_simple_on_long">Einfacher Modus an. Langzeitbelichtung ist aus.</string>
+    <string name="mode_simple_on_roll_long">Einfacher Modus an. Die Rolle ist pausiert und geht im Pro-Modus weiter. Langzeitbelichtung ist aus.</string>
+    <string name="mode_undo">Rückgängig</string>
+    <string name="mode_discard_double_title">Doppelbelichtung verwerfen?</string>
+    <string name="mode_discard_double_text">Im einfachen Modus gibt es keine Doppelbelichtung. Die erste Belichtung geht verloren.</string>
+    <string name="mode_discard">Verwerfen</string>
+    <string name="mode_more_in_pro">Ausgabe, Licht, Filter und weitere Effekte gibt es im Pro-Modus ›</string>
+    <string name="mode_pro_values_title">Dieser Look nutzt Pro-Einstellungen.</string>
+    <string name="mode_pro_values_text">Sie wirken weiter, auch im einfachen Modus.</string>
+    <string name="mode_open_in_pro">Im Pro-Modus öffnen</string>
+    <string name="mode_reset_to_film">Auf den Film zurücksetzen</string>
+</resources>

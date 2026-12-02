@@ -1,0 +1,57 @@
+# Paper texture (wave N2, docs/33 L3): relief of the paper surface under incident light from the top left, as a factor
+# on the output. Runs in the hook aging.color after fading and yellowing (modules/aging) and before dust (modules/dust).
+# Randomness via hash12/vnoise of the core (sine hash): parity with the lab only statistical.
+id: paper_texture
+version: 1
+stage: aging
+ui: own
+hooks:
+  aging.color: 200
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Papierstruktur, en: Paper texture}
+    help: {de: "Stärke des Reliefs der Papieroberfläche; 0 = aus.", en: "Strength of the paper surface relief; 0 = off."}
+    legacy:
+      name: paperTexture
+      c_field: paper_texture
+      p_field: paper_texture
+  size_um:
+    kind: number
+    art: live
+    default: 80.0
+    range: [5, 2000]
+    unit: µm
+    level: expert
+    label: {de: Strukturgröße, en: Texture size}
+    help: {de: "Größe der Struktur in µm auf dem Film (mindestens 5).", en: "Size of the texture in µm on the film (at least 5)."}
+    legacy:
+      name: textureUm
+      c_field: texture_um
+      p_field: texture_um
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Randomness (sine hash hash12, rounds differently on the GPU): statistics against standard instead of ΔE per
+    # pixel. factor (factor_stats, stats_mismatch in lab.py): factor Σ output / Σ output(base) per pixel; mean per side
+    # at most 0.1 standard deviations from 1, standard deviation relative ≤ tolerance to the engine, autocorrelation per
+    # offset from STAT_LAGS (parity_info) absolute ≤ ac_tolerance
+    - name: paper_texture
+      settings: {paper_texture.amount: 0.8, paper_texture.size_um: 80.0}
+      compare: stats
+      stats: {stat: factor, base: standard, tolerance: 0.02, ac_tolerance: 0.05}
+    # coarse (900 µm ≈ 11 px at 79 µm per pixel): size and direction checkable via the autocorrelation. The standard
+    # deviation already varies by 1 % between two random images (few large features), hence 5 %
+    - name: paper_texture_coarse
+      settings: {paper_texture.amount: 0.8, paper_texture.size_um: 900.0}
+      compare: stats
+      stats: {stat: factor, base: standard, tolerance: 0.05, ac_tolerance: 0.05}

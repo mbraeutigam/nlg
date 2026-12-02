@@ -1,0 +1,13 @@
+# Sepia, Teilbleiche – Tonung des SW-Abzugs: braune Lichter, schwarze Schatten (docs/13 §6.3)
+preset: nlg.darkroom.sepia-teil
+version: 0.1.0
+kind: darkroom
+name: Sepia, Teilbleiche
+dataStatus: estimate
+chain:
+- plugin: nlg.op.toning@^0.1
+  group: toning
+  values:
+    toner: sepia
+    strength: 1.0
+    bleach: 0.25

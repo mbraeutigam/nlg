@@ -1,0 +1,20 @@
+# Tricorn 45/3.5 – leaf shutter as aperture: three-pointed stars (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.tricorn45
+version: 0.1.0
+kind: lens
+name: Tricorn 45/3.5
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 3.5
+    blades: 3
+    bladeRoundness: 0.0
+    bladeCurvature: -0.6
+    bladeRotationDeg: -30.0
+    sphericalAberration: -0.1
+    lcaUm: 40.0

@@ -1,0 +1,14 @@
+# Filmanfang – angeblitzter Filmanfang
+preset: nlg.lab.filmanfang
+version: 0.1.0
+kind: lab
+name: Filmanfang
+dataStatus: estimate
+chain:
+- plugin: nlg.op.light-leak@^0.1
+  group: leak
+  values:
+    kind: leader
+    strengthEv: 10.0
+    edge: right
+    sizeMm: 8.0

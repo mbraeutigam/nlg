@@ -1,0 +1,66 @@
+package app.nlg.core.design
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+
+/**
+ * Labels of the film blocks for the viewfinder and the development space. Film names are proper names and come from the
+ * pack; descriptive names (outputs, filters, aging) are translated (06 §2). Unknown short names show the
+ * name from the pack.
+ */
+object FilmLabels {
+    @StringRes
+    fun output(id: String): Int? = when (id) {
+        "neutral" -> R.string.output_neutral
+        "cinema" -> R.string.output_cinema
+        "abzug-glanz" -> R.string.output_abzug_glanz
+        "abzug-seidenmatt" -> R.string.output_abzug_seidenmatt
+        "baryt-glanz" -> R.string.output_baryt_glanz
+        "baryt-matt" -> R.string.output_baryt_matt
+        "baryt-warm" -> R.string.output_baryt_warm
+        "pe-glanz-kondensor" -> R.string.output_pe_glanz_kondensor
+        "lighttable" -> R.string.output_lighttable
+        else -> null
+    }
+
+    @StringRes
+    fun creative(id: String): Int? = when (id) {
+        "gelb" -> R.string.filter_yellow
+        "orange" -> R.string.filter_orange
+        "rot" -> R.string.filter_red
+        "dunkelrot" -> R.string.filter_deep_red
+        "gruen" -> R.string.filter_green
+        "blau" -> R.string.filter_blue
+        "warm112" -> R.string.filter_warm112
+        "kalt131" -> R.string.filter_cool131
+        "grau-nd8" -> R.string.filter_nd8
+        "zimmer10" -> R.string.aging_room10
+        "kuehlschrank10" -> R.string.aging_fridge10
+        "dachboden20" -> R.string.aging_attic20
+        "handschuhfach3" -> R.string.aging_glovebox3
+        else -> null
+    }
+}
+
+@Composable
+fun outputLabel(id: String, packName: String? = null): String = FilmLabels.output(id)?.let { stringResource(it) } ?: packName ?: id
+
+@Composable
+fun creativeLabel(id: String, packName: String? = null): String = FilmLabels.creative(id)?.let { stringResource(it) } ?: packName ?: id
+
+/**
+ * Scene light (docs/12 §5). AUTO: the development measures the light of the capture; the viewfinder estimates it continuously from
+ * the camera's white balance (neutral color and DNG color matrices, like the raw stage) and rebakes on changes;
+ * until the first estimate the film's tuning applies.
+ */
+enum class SceneLight(val cctK: Double?, @StringRes val label: Int) {
+    AUTO(null, R.string.light_auto),
+    DAYLIGHT(5503.0, R.string.light_daylight),
+    SHADE(7500.0, R.string.light_shade),
+    TUNGSTEN(3200.0, R.string.light_tungsten);
+
+    companion object {
+        fun of(cctK: Double?): SceneLight = entries.firstOrNull { it.cctK == cctK } ?: AUTO
+    }
+}

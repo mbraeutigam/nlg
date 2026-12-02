@@ -1,0 +1,17 @@
+# Ovalis 40 A – anamorphic cinema lens: vertically oval discs, the same everywhere (docs/42 §3.3). Without light streaks.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.ovalis40
+version: 0.1.0
+kind: lens
+name: Ovalis 40 A
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    squeeze: 1.5
+    sphericalAberration: -0.15
+    lcaUm: 40.0

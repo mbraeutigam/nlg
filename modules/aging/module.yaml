@@ -1,0 +1,59 @@
+# Fading of the dyes and yellowing of the paper (wave N2, docs/33): first module in the hook aging.color, before
+# paper texture (modules/paper_texture) and dust (modules/dust).
+id: aging
+version: 1
+stage: aging
+ui: own
+hooks:
+  aging.color: 100
+params:
+  fade:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Ausbleichen, en: Fading}
+    help: {de: "Dichteverlust der Farbstoffe, höchstens 60 %; 0 = aus.", en: "Dye density loss, at most 60 %; 0 = off."}
+    legacy:
+      name: fade
+      c_field: fade
+      p_field: fade
+  fade_light:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: expert
+    label: {de: Im Licht gelagert, en: Stored in light}
+    help: {de: "0 dunkel gelagert (Cyan und Gelb gehen, Rotstich), 1 im Licht (Magenta geht, Grünstich).", en: "0 stored in the dark (cyan and yellow fade, red cast), 1 in light (magenta fades, green cast)."}
+    legacy:
+      name: fadeLight
+      c_field: fade_light
+      p_field: fade_light
+  yellowing:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Vergilbung, en: Yellowing}
+    help: {de: "Gelbes Papierweiß (weniger Blau, etwas weniger Grün); 0 = aus.", en: "Yellow paper white (less blue, slightly less green); 0 = off."}
+    legacy:
+      name: yellowing
+      c_field: yellowing
+      p_field: yellowing
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 2
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Values like the golden case aging (engine/tests/test_golden.cpp)
+    - name: aging
+      settings: {aging.fade: 0.6, aging.fade_light: 1.0, aging.yellowing: 0.5}
+    # The same with fading toward dark (fade_light 0)
+    - name: aging_dark
+      settings: {aging.fade: 0.6, aging.fade_light: 0.0, aging.yellowing: 0.5}

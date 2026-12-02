@@ -1,0 +1,12 @@
+# Verlauf grau 3 Blenden, hart – straight horizon, edge gets softer at open aperture
+preset: nlg.filter.verlauf3-hart
+version: 0.1.0
+kind: filter
+name: Verlauf grau 3 Blenden, hart
+dataStatus: estimate
+chain:
+- plugin: nlg.op.graduated@^0.1
+  group: filter
+  values:
+    stops: 3.0
+    hardness: hart

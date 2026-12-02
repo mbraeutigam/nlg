@@ -1,0 +1,650 @@
+{
+  "filters": [
+    {
+      "id": "blau",
+      "ref": "nlg.filter.blau",
+      "name": "Blau",
+      "values": {
+        "kind": "blau",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "dunkelrot",
+      "ref": "nlg.filter.dunkelrot",
+      "name": "Dunkelrot",
+      "values": {
+        "kind": "dunkelrot",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "gelb",
+      "ref": "nlg.filter.gelb",
+      "name": "Gelb",
+      "values": {
+        "kind": "gelb",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "grau-nd8",
+      "ref": "nlg.filter.grau-nd8",
+      "name": "Grau 3 Blenden",
+      "values": {
+        "kind": "neutral",
+        "compensate": false,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "gruen",
+      "ref": "nlg.filter.gruen",
+      "name": "Grün",
+      "values": {
+        "kind": "gruen",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "kalt131",
+      "ref": "nlg.filter.kalt131",
+      "name": "Konversion kalt −131 Mired",
+      "values": {
+        "kind": "konversion",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": -131.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "orange",
+      "ref": "nlg.filter.orange",
+      "name": "Orange",
+      "values": {
+        "kind": "orange",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "rot",
+      "ref": "nlg.filter.rot",
+      "name": "Rot",
+      "values": {
+        "kind": "rot",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "warm112",
+      "ref": "nlg.filter.warm112",
+      "name": "Konversion warm +112 Mired",
+      "values": {
+        "kind": "konversion",
+        "compensate": true,
+        "stops": 3.0,
+        "mired": 112.0,
+        "edgeNm": null,
+        "widthNm": 9.0
+      },
+      "dataStatus": "exact"
+    }
+  ],
+  "aging": [
+    {
+      "id": "dachboden20",
+      "ref": "nlg.lab.dachboden20",
+      "name": "Abgelaufen: Dachboden, 20 Jahre",
+      "values": {
+        "years": 20.0,
+        "storage": "attic",
+        "radiation": 1.0,
+        "fogRate": {
+          "red": 0.01,
+          "green": 0.01,
+          "blue": 0.014
+        },
+        "radiationRate": 0.004,
+        "speedLossPerD": 2.0,
+        "contrastLossPerD": 0.6,
+        "activationKJ": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "handschuhfach3",
+      "ref": "nlg.lab.handschuhfach3",
+      "name": "Abgelaufen: Handschuhfach, 3 Sommer",
+      "values": {
+        "years": 3.0,
+        "storage": "glovebox",
+        "radiation": 1.0,
+        "fogRate": {
+          "red": 0.01,
+          "green": 0.01,
+          "blue": 0.014
+        },
+        "radiationRate": 0.004,
+        "speedLossPerD": 2.0,
+        "contrastLossPerD": 0.6,
+        "activationKJ": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "kuehlschrank10",
+      "ref": "nlg.lab.kuehlschrank10",
+      "name": "Abgelaufen: Kühlschrank, 10 Jahre",
+      "values": {
+        "years": 10.0,
+        "storage": "fridge",
+        "radiation": 1.0,
+        "fogRate": {
+          "red": 0.01,
+          "green": 0.01,
+          "blue": 0.014
+        },
+        "radiationRate": 0.004,
+        "speedLossPerD": 2.0,
+        "contrastLossPerD": 0.6,
+        "activationKJ": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "zimmer10",
+      "ref": "nlg.lab.zimmer10",
+      "name": "Abgelaufen: Zimmer, 10 Jahre",
+      "values": {
+        "years": 10.0,
+        "storage": "room",
+        "radiation": 1.0,
+        "fogRate": {
+          "red": 0.01,
+          "green": 0.01,
+          "blue": 0.014
+        },
+        "radiationRate": 0.004,
+        "speedLossPerD": 2.0,
+        "contrastLossPerD": 0.6,
+        "activationKJ": 50.0
+      },
+      "dataStatus": "estimate"
+    }
+  ],
+  "process": [
+    {
+      "id": "cross",
+      "ref": "nlg.lab.cross",
+      "name": "Cross-Entwicklung",
+      "values": {
+        "activity": 1.0,
+        "fog": {
+          "red": 0.04,
+          "green": 0.03,
+          "blue": 0.05
+        }
+      },
+      "dataStatus": "estimate"
+    }
+  ],
+  "constants": {
+    "storageC": {
+      "freezer": -18.0,
+      "fridge": 5.0,
+      "room": 20.0,
+      "attic": 30.0,
+      "glovebox": 45.0
+    },
+    "gasR": 0.008314
+  },
+  "modules": [
+    {
+      "id": "doppel",
+      "ref": "nlg.capture.doppel",
+      "name": "Doppelbelichtung",
+      "plugin": "multi-exposure",
+      "module": "multi_exposure",
+      "role": "capture",
+      "values": {
+        "evEach": -1.0,
+        "shutterS": null,
+        "intermittency": 0.0
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "dreifach",
+      "ref": "nlg.capture.dreifach",
+      "name": "Dreifachbelichtung",
+      "plugin": "multi-exposure",
+      "module": "multi_exposure",
+      "role": "capture",
+      "values": {
+        "evEach": -1.585,
+        "shutterS": null,
+        "intermittency": 0.0
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "eisenblau",
+      "ref": "nlg.darkroom.eisenblau",
+      "name": "Eisenblau",
+      "plugin": "toning",
+      "module": "toning",
+      "role": "darkroom",
+      "values": {
+        "toner": "eisenblau",
+        "strength": 0.7,
+        "bleach": 1.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "himmel-nachbelichten",
+      "ref": "nlg.darkroom.himmel-nachbelichten",
+      "name": "Himmel nachbelichten",
+      "plugin": "dodge-burn",
+      "module": "dodge",
+      "role": "darkroom",
+      "values": {
+        "edgeEv": 1.0,
+        "edgeWidthMm": 9.0,
+        "edges": "top",
+        "strokes": []
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "pinsel",
+      "ref": "nlg.darkroom.pinsel",
+      "name": "Abwedeln und Nachbelichten (Pinsel)",
+      "plugin": "dodge-burn",
+      "module": "dodge",
+      "role": "darkroom",
+      "values": {
+        "edgeEv": 0.0,
+        "edgeWidthMm": 6.0,
+        "edges": "all",
+        "strokes": []
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "rand-nachbelichten",
+      "ref": "nlg.darkroom.rand-nachbelichten",
+      "name": "Ränder nachbelichten",
+      "plugin": "dodge-burn",
+      "module": "dodge",
+      "role": "darkroom",
+      "values": {
+        "edgeEv": 0.7,
+        "edgeWidthMm": 6.0,
+        "edges": "all",
+        "strokes": []
+      },
+      "dataStatus": "exact"
+    },
+    {
+      "id": "sabattier-film",
+      "ref": "nlg.darkroom.sabattier-film",
+      "name": "Sabattier (Film)",
+      "plugin": "second-exposure",
+      "module": "sabattier_film",
+      "role": "darkroom",
+      "values": {
+        "tau": 0.3,
+        "strengthEv": -1.0,
+        "mackie": 3.0,
+        "mackieUm": 70.0,
+        "lightCctK": 3200.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "sabattier-papier",
+      "ref": "nlg.darkroom.sabattier-papier",
+      "name": "Sabattier (Papier)",
+      "plugin": "second-exposure-paper",
+      "module": "sabattier_paper",
+      "role": "darkroom",
+      "values": {
+        "tau": 0.5,
+        "strengthEv": 0.0,
+        "mackie": 3.0,
+        "mackieUm": 70.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "selen",
+      "ref": "nlg.darkroom.selen",
+      "name": "Selen",
+      "plugin": "toning",
+      "module": "toning",
+      "role": "darkroom",
+      "values": {
+        "toner": "selen",
+        "strength": 0.5,
+        "bleach": 1.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "sepia",
+      "ref": "nlg.darkroom.sepia",
+      "name": "Sepia",
+      "plugin": "toning",
+      "module": "toning",
+      "role": "darkroom",
+      "values": {
+        "toner": "sepia",
+        "strength": 1.0,
+        "bleach": 1.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "sepia-teil",
+      "ref": "nlg.darkroom.sepia-teil",
+      "name": "Sepia, Teilbleiche",
+      "plugin": "toning",
+      "module": "toning",
+      "role": "darkroom",
+      "values": {
+        "toner": "sepia",
+        "strength": 1.0,
+        "bleach": 0.25
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "flou-noir1-4",
+      "ref": "nlg.filter.flou-noir1-4",
+      "name": "Flou Noir 1/4",
+      "plugin": "diffusion",
+      "module": "diffusion",
+      "role": "filter",
+      "values": {
+        "strength": 0.1,
+        "radiusUm": 30.0,
+        "tail": 3.0,
+        "levels": 5.0,
+        "focalLengthMm": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "flou1",
+      "ref": "nlg.filter.flou1",
+      "name": "Flou 1",
+      "plugin": "diffusion",
+      "module": "diffusion",
+      "role": "filter",
+      "values": {
+        "strength": 0.35,
+        "radiusUm": 40.0,
+        "tail": 2.4,
+        "levels": 5.0,
+        "focalLengthMm": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "flou1-2",
+      "ref": "nlg.filter.flou1-2",
+      "name": "Flou 1/2",
+      "plugin": "diffusion",
+      "module": "diffusion",
+      "role": "filter",
+      "values": {
+        "strength": 0.22,
+        "radiusUm": 40.0,
+        "tail": 2.4,
+        "levels": 5.0,
+        "focalLengthMm": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "flou1-4",
+      "ref": "nlg.filter.flou1-4",
+      "name": "Flou 1/4",
+      "plugin": "diffusion",
+      "module": "diffusion",
+      "role": "filter",
+      "values": {
+        "strength": 0.12,
+        "radiusUm": 40.0,
+        "tail": 2.4,
+        "levels": 5.0,
+        "focalLengthMm": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "flou1-8",
+      "ref": "nlg.filter.flou1-8",
+      "name": "Flou 1/8",
+      "plugin": "diffusion",
+      "module": "diffusion",
+      "role": "filter",
+      "values": {
+        "strength": 0.06,
+        "radiusUm": 40.0,
+        "tail": 2.4,
+        "levels": 5.0,
+        "focalLengthMm": 50.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "verlauf-tabak",
+      "ref": "nlg.filter.verlauf-tabak",
+      "name": "Verlauf Tabak 2 Blenden",
+      "plugin": "graduated",
+      "module": "graduated",
+      "role": "filter",
+      "values": {
+        "stops": 2.0,
+        "hardness": "weich",
+        "angleDeg": 0.0,
+        "position": 0.0,
+        "color": "tabak",
+        "reverse": false,
+        "edgeBlurMm": 1.2,
+        "fNumberRef": 8.0,
+        "focalLengthMm": 24.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "verlauf-umgekehrt",
+      "ref": "nlg.filter.verlauf-umgekehrt",
+      "name": "Verlauf umgekehrt 2 Blenden",
+      "plugin": "graduated",
+      "module": "graduated",
+      "role": "filter",
+      "values": {
+        "stops": 2.0,
+        "hardness": "hart",
+        "angleDeg": 0.0,
+        "position": 0.0,
+        "color": "neutral",
+        "reverse": true,
+        "edgeBlurMm": 1.2,
+        "fNumberRef": 8.0,
+        "focalLengthMm": 24.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "verlauf2-weich",
+      "ref": "nlg.filter.verlauf2-weich",
+      "name": "Verlauf grau 2 Blenden, weich",
+      "plugin": "graduated",
+      "module": "graduated",
+      "role": "filter",
+      "values": {
+        "stops": 2.0,
+        "hardness": "weich",
+        "angleDeg": 0.0,
+        "position": 0.0,
+        "color": "neutral",
+        "reverse": false,
+        "edgeBlurMm": 1.2,
+        "fNumberRef": 8.0,
+        "focalLengthMm": 24.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "verlauf3-hart",
+      "ref": "nlg.filter.verlauf3-hart",
+      "name": "Verlauf grau 3 Blenden, hart",
+      "plugin": "graduated",
+      "module": "graduated",
+      "role": "filter",
+      "values": {
+        "stops": 3.0,
+        "hardness": "hart",
+        "angleDeg": 0.0,
+        "position": 0.0,
+        "color": "neutral",
+        "reverse": false,
+        "edgeBlurMm": 1.2,
+        "fNumberRef": 8.0,
+        "focalLengthMm": 24.0
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "balgen",
+      "ref": "nlg.lab.balgen",
+      "name": "Lichteinfall Balgen",
+      "plugin": "light-leak",
+      "module": "light_leak",
+      "role": "lab",
+      "values": {
+        "kind": "front",
+        "strengthEv": 4.0,
+        "edge": "right",
+        "sizeMm": 6.0,
+        "seed": 1.0,
+        "lightCctK": 5500.0,
+        "attenuation": {
+          "green": 0.35,
+          "blue": 0.12
+        }
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "filmanfang",
+      "ref": "nlg.lab.filmanfang",
+      "name": "Filmanfang",
+      "plugin": "light-leak",
+      "module": "light_leak",
+      "role": "lab",
+      "values": {
+        "kind": "leader",
+        "strengthEv": 10.0,
+        "edge": "right",
+        "sizeMm": 8.0,
+        "seed": 1.0,
+        "lightCctK": 5500.0,
+        "attenuation": {
+          "green": 0.35,
+          "blue": 0.12
+        }
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "rueckwand",
+      "ref": "nlg.lab.rueckwand",
+      "name": "Lichteinfall Rückwand",
+      "plugin": "light-leak",
+      "module": "light_leak",
+      "role": "lab",
+      "values": {
+        "kind": "back",
+        "strengthEv": 7.0,
+        "edge": "right",
+        "sizeMm": 7.0,
+        "seed": 1.0,
+        "lightCctK": 5500.0,
+        "attenuation": {
+          "green": 0.35,
+          "blue": 0.12
+        }
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "aura135",
+      "ref": "nlg.lens.aura135",
+      "name": "Aura 135/2.8",
+      "plugin": "glow",
+      "module": "glow",
+      "role": "lens",
+      "values": {
+        "amount": 0.22,
+        "radiusUm": 450.0,
+        "fNumberRef": 2.8
+      },
+      "dataStatus": "estimate"
+    },
+    {
+      "id": "patina35",
+      "ref": "nlg.lens.patina35",
+      "name": "Patina 35/2.8",
+      "plugin": "veil",
+      "module": "veil",
+      "role": "lens",
+      "values": {
+        "amount": 0.035,
+        "radiusUm": 6000.0
+      },
+      "dataStatus": "estimate"
+    }
+  ]
+}

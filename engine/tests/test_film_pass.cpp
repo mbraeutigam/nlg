@@ -1,0 +1,1517 @@
+// Preview parity (docs/12 §6): film shader against the lab preview chain, ΔE2000 mean ≤ 0.5.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstring>
+#include <fstream>
+#include <limits>
+#include <map>
+#include <set>
+
+#include "film/film_pass.h"
+#include "film/film_settings_fields.h"  // NLG_FILM_SETTINGS_FIELDS
+#include "film/module.h"  // set_module_param
+#include "film/module_bake.h"
+#include "film/film_extras.h"
+#include "film/pack.h"  // parse_adjust
+#include "film/prepass.h"
+#include "util/json.h"
+#include "viewfinder/viewfinder.h"
+#include "color_util.h"
+#include "nlg_test.h"
+#include "test_sets.h"
+#include "vk/context.h"
+
+using nlg::test::delta_e2000;
+using nlg::test::read_floats;
+using nlg::test::to_lab;
+
+TEST(delta_e2000_reference_pair) {
+    // Test pair from Sharma et al. (2005), table 1, no. 1: ΔE00 = 2.0425
+    const double a[3] = {50.0, 2.6772, -79.7751}, b[3] = {50.0, 0.0, -82.7485};
+    CHECK(std::fabs(delta_e2000(a, b) - 2.0425) < 1e-3);
+}
+
+// Film with halation (baked values of the module halation, Plan 5b): selected and strength a > 0
+static bool has_halation(const nlg::preview::PreviewTables& t) {
+    const auto& b = t.modules[nlg::preview::kModule_halation];
+    return b.selected && b.values[nlg::preview::kBaked_halation_amount] > 0.0f;
+}
+
+static void check_parity(const std::string& dir_name);
+
+// Statistics of the factor f = Σ output / Σ output(base) per pixel (paper texture) over all pixels with
+// Σ output(base) > 0.003, like factor_stats in modules/paper_texture/lab.py: mean, spread and autocorrelation of
+// f − mean per offset (dx, dy) over all pairs of valid pixels, divided by the variance.
+struct FactorStats {
+    double mean = 0.0, sd = 0.0;
+    std::vector<double> ac;
+};
+
+static FactorStats factor_stats(const std::vector<float>& v, const std::vector<float>& v0, int w, int h,
+                                const std::vector<std::pair<int, int>>& lags) {
+    const size_t n = size_t(w) * h;
+    std::vector<double> f(n, 0.0);
+    std::vector<char> ok(n, 0);
+    double s = 0.0, s2 = 0.0, cnt = 0.0;
+    for (size_t p = 0; p < n; ++p) {
+        const double b = double(v0[p * 3]) + v0[p * 3 + 1] + v0[p * 3 + 2];
+        if (!(b > 3e-3)) continue;
+        ok[p] = 1;
+        f[p] = (double(v[p * 3]) + v[p * 3 + 1] + v[p * 3 + 2]) / b;
+        s += f[p], s2 += f[p] * f[p], cnt += 1.0;
+    }
+    FactorStats st;
+    st.mean = s / std::max(cnt, 1.0);
+    st.sd = std::sqrt(std::max(0.0, s2 / std::max(cnt, 1.0) - st.mean * st.mean));
+    for (const auto& [dx, dy] : lags) {
+        double acc = 0.0, pairs = 0.0;
+        for (int y = std::max(0, -dy); y < h - std::max(0, dy); ++y)
+            for (int x = std::max(0, -dx); x < w - std::max(0, dx); ++x) {
+                const size_t p = size_t(y) * w + x, q = size_t(y + dy) * w + (x + dx);
+                if (!ok[p] || !ok[q]) continue;
+                acc += (f[p] - st.mean) * (f[q] - st.mean);
+                pairs += 1.0;
+            }
+        st.ac.push_back(acc / std::max(pairs, 1.0) / std::max(st.sd * st.sd, 1e-30));
+    }
+    return st;
+}
+
+// Statistics of the grain d = output − output(base) per pixel and channel over all pixels, like noise_stats in
+// modules/grain/lab.py: mean and spread per channel, correlation of the channels (R–G, G–B, R–B) and autocorrelation of
+// d − mean per offset (dx, dy) and channel over all pairs, divided by the variance.
+struct NoiseStats {
+    double mean[3] = {}, sd[3] = {}, cc[3] = {};
+    std::vector<std::array<double, 3>> ac;
+};
+
+static NoiseStats noise_stats(const std::vector<float>& v, const std::vector<float>& v0, int w, int h,
+                              const std::vector<std::pair<int, int>>& lags) {
+    const size_t n = size_t(w) * h;
+    std::vector<double> d(n * 3);
+    NoiseStats st;
+    for (size_t i = 0; i < n * 3; ++i) {
+        d[i] = double(v[i]) - double(v0[i]);
+        st.mean[i % 3] += d[i];
+    }
+    for (double& m : st.mean) m /= double(std::max<size_t>(n, 1));
+    for (size_t i = 0; i < n * 3; ++i) d[i] -= st.mean[i % 3];
+    double var[3] = {}, cov[3] = {};
+    for (size_t p = 0; p < n; ++p) {
+        const double* z = &d[p * 3];
+        for (int k = 0; k < 3; ++k) var[k] += z[k] * z[k];
+        cov[0] += z[0] * z[1], cov[1] += z[1] * z[2], cov[2] += z[0] * z[2];
+    }
+    for (int k = 0; k < 3; ++k) {
+        var[k] = std::max(var[k] / double(std::max<size_t>(n, 1)), 1e-30);
+        st.sd[k] = std::sqrt(var[k]);
+    }
+    const int pa[3] = {0, 1, 0}, pb[3] = {1, 2, 2};
+    for (int i = 0; i < 3; ++i) st.cc[i] = cov[i] / double(std::max<size_t>(n, 1)) / std::sqrt(var[pa[i]] * var[pb[i]]);
+    for (const auto& [dx, dy] : lags) {
+        std::array<double, 3> acc{};
+        double pairs = 0.0;
+        for (int y = std::max(0, -dy); y < h - std::max(0, dy); ++y)
+            for (int x = std::max(0, -dx); x < w - std::max(0, dx); ++x) {
+                const double* a = &d[(size_t(y) * w + x) * 3];
+                const double* b = &d[(size_t(y + dy) * w + (x + dx)) * 3];
+                for (int k = 0; k < 3; ++k) acc[k] += a[k] * b[k];
+                pairs += 1.0;
+            }
+        for (int k = 0; k < 3; ++k) acc[k] = acc[k] / std::max(pairs, 1.0) / var[k];
+        st.ac.push_back(acc);
+    }
+    return st;
+}
+
+// Parity case with randomness ("compare": "stats" in parity.json, the sine hash hash12 rounds differently on the GPU than numpy):
+// statistics against the case base instead of ΔE per pixel (limits: PARITY_STATS in lab/nlglab/cli.py).
+// factor (paper texture): mean per side at most 0.1 standard deviations from 1 (plausibility: the relief raises and lowers
+// equally much), spread relatively at most tolerance away from the engine, autocorrelation per offset from lags
+// absolutely at most ac_tolerance (size and direction of the structure). coverage (dust): share of pixels with
+// max |output − output(base)| > 0.01 within ±tolerance (relative); in engine and lab at least 50 of these
+// pixels in all channels have the color color (bright 0.95 or dark 0.02, ±0.002 because of the fp16 output).
+// noise (grain): per channel spread relatively at most tolerance away from the engine and mean at most 0.1
+// standard deviations apart; correlation of the channels and autocorrelation per offset from lags absolutely at most
+// ac_tolerance.
+static void check_parity_stats(const std::string& name, const nlg::json::Value& c, int w, int h,
+                               const std::vector<float>& out, const std::vector<float>& base,
+                               const std::vector<float>& expected, const std::vector<float>& expected_base) {
+    const size_t size = size_t(w) * h * 3;
+    const bool sizes_ok =
+        out.size() == size && base.size() == size && expected.size() == size && expected_base.size() == size;
+    CHECK_MSG(sizes_ok, name);
+    if (!sizes_ok) return;
+    const std::string stat = c["stat"].str();
+    const double tol = c["tolerance"].num();
+    if (stat == "factor") {
+        std::vector<std::pair<int, int>> lags;
+        for (const auto& l : c["lags"].array) lags.emplace_back(int(l[0].num()), int(l[1].num()));
+        const FactorStats e = factor_stats(out, base, w, h, lags);
+        const FactorStats l = factor_stats(expected, expected_base, w, h, lags);
+        std::printf("    %-20s Factor mean %.5f (Lab %.5f)  spread %.5f (Lab %.5f)\n", name.c_str(), e.mean,
+                    l.mean, e.sd, l.sd);
+        std::printf("    %-20s Autocorrelation", "");
+        for (size_t i = 0; i < lags.size(); ++i)
+            std::printf("  (%d,%d) %+.3f (Lab %+.3f)", lags[i].first, lags[i].second, e.ac[i], l.ac[i]);
+        std::printf("\n");
+        CHECK_MSG(e.sd > 1e-3, name + ": no effect");
+        CHECK_MSG(std::fabs(e.mean - 1.0) <= 0.1 * e.sd && std::fabs(l.mean - 1.0) <= 0.1 * l.sd, name + ": mean");
+        CHECK_MSG(std::fabs(l.sd - e.sd) <= tol * e.sd, name + ": spread");
+        CHECK_MSG(!lags.empty(), name + ": lags are missing");
+        const double ac_tol = c["ac_tolerance"].num();
+        for (size_t i = 0; i < lags.size(); ++i)
+            CHECK_MSG(std::fabs(l.ac[i] - e.ac[i]) <= ac_tol, name + ": Autocorrelation");
+    } else if (stat == "noise") {
+        std::vector<std::pair<int, int>> lags;
+        for (const auto& l : c["lags"].array) lags.emplace_back(int(l[0].num()), int(l[1].num()));
+        CHECK_MSG(!lags.empty(), name + ": lags are missing");
+        const NoiseStats e = noise_stats(out, base, w, h, lags);
+        const NoiseStats l = noise_stats(expected, expected_base, w, h, lags);
+        const double ac_tol = c["ac_tolerance"].num();
+        std::printf("    %-20s spread", name.c_str());
+        for (int k = 0; k < 3; ++k) std::printf("  %.5f (Lab %.5f)", e.sd[k], l.sd[k]);
+        std::printf("\n    %-20s channel correlation", "");
+        for (int k = 0; k < 3; ++k) std::printf("  %+.3f (Lab %+.3f)", e.cc[k], l.cc[k]);
+        std::printf("\n    %-20s Autocorrelation", "");
+        for (size_t i = 0; i < lags.size(); ++i)
+            std::printf("  (%d,%d) %+.3f/%+.3f/%+.3f (Lab %+.3f/%+.3f/%+.3f)", lags[i].first, lags[i].second, e.ac[i][0],
+                        e.ac[i][1], e.ac[i][2], l.ac[i][0], l.ac[i][1], l.ac[i][2]);
+        std::printf("\n");
+        for (int k = 0; k < 3; ++k) {
+            CHECK_MSG(e.sd[k] > 1e-4, name + ": no effect");
+            CHECK_MSG(std::fabs(l.sd[k] - e.sd[k]) <= tol * e.sd[k], name + ": spread");
+            CHECK_MSG(std::fabs(l.mean[k] - e.mean[k]) <= 0.1 * e.sd[k], name + ": mean");
+            CHECK_MSG(std::fabs(l.cc[k] - e.cc[k]) <= ac_tol, name + ": channel correlation");
+        }
+        for (size_t i = 0; i < lags.size(); ++i)
+            for (int k = 0; k < 3; ++k)
+                CHECK_MSG(std::fabs(l.ac[i][k] - e.ac[i][k]) <= ac_tol, name + ": Autocorrelation");
+    } else if (stat == "coverage") {
+        const float color = static_cast<float>(c["color"].num());
+        auto count = [color](const std::vector<float>& v, const std::vector<float>& v0, size_t& at_color) {
+            size_t n = 0;
+            at_color = 0;
+            for (size_t p = 0; p < v.size() / 3; ++p) {
+                float d = 0.0f, dc = 0.0f;
+                for (int k = 0; k < 3; ++k) {
+                    d = std::max(d, std::fabs(v[p * 3 + k] - v0[p * 3 + k]));
+                    dc = std::max(dc, std::fabs(v[p * 3 + k] - color));
+                }
+                n += d > 0.01f;
+                at_color += d > 0.01f && dc < 2e-3f;  // only covered pixels (not already in the color before)
+            }
+            return double(n) / double(v.size() / 3);
+        };
+        size_t ce = 0, cl = 0;
+        const double ae = count(out, base, ce), al = count(expected, expected_base, cl);
+        std::printf("    %-20s covered %.4f (lab %.4f)  pixels in dust color %.2f: %zu (Lab %zu)\n", name.c_str(), ae,
+                    al, color, ce, cl);
+        CHECK_MSG(al > 1e-3 && std::fabs(ae - al) <= tol * al, name);
+        CHECK_MSG(ce >= 50 && cl >= 50, name + ": color of the dust");
+    } else {
+        CHECK_MSG(false, name + ": unknown statistic " + stat);
+    }
+}
+
+TEST(film_shader_matches_lab_preview) {
+    for (const char* name : kSets) {
+        std::printf("    %s\n", name);
+        check_parity(name);
+    }
+}
+
+static void check_parity(const std::string& dir_name) {
+    const std::string dir = kRoot + dir_name;
+    const char* kDir = dir.c_str();
+    if (!std::ifstream(std::string(kDir) + "/parity/parity.json")) {
+        std::printf("    skipped: parity data is missing (%s)\n", kDir);
+        return;
+    }
+    nlg::json::Value info;
+    std::string err;
+    CHECK_MSG(nlg::test::read_json(std::string(kDir) + "/parity/parity.json", info, err), err);
+    const int h = static_cast<int>(info["shape"][0].num()), w = static_cast<int>(info["shape"][1].num());
+    std::vector<float> input;
+    CHECK(read_floats(std::string(kDir) + "/parity/input.bin", input));
+    CHECK(input.size() == size_t(w) * h * 3);
+
+    nlg::vk::Context ctx;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(kDir, tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        // Results of the statistics cases ("compare": "stats") and their base cases; only these stay in memory
+        std::set<std::string> keep;
+        for (const auto& [name, c] : info["cases"].object) {
+            if (const auto* cmp = c.find("compare"); cmp && cmp->str() == "stats") {
+                keep.insert(name);
+                keep.insert(c["base"].str());
+            }
+        }
+        std::map<std::string, std::vector<float>> outs, expecteds;
+        for (const auto& [name, c] : info["cases"].object) {
+            // Values of the case are completely in uniforms, also the switch-offs of other modules (parity.off in
+            // module.yaml, e.g. grain.strength = 0); otherwise the default from pass.defaults() applies
+            nlg::preview::FilmSettings s = pass.defaults();
+            // Pixel size on the film like DarkroomSession (develop.cpp) and the lab (PreviewRenderer, 35 mm):
+            // 36 mm on the long side. Only the grain reads s.um_per_px (otherwise the baked value of the film).
+            s.um_per_px = 36000.0f / float(std::max(w, h));
+            // Controls under their name ("<module>.<control>", also core.*, e.g. core.ev, vignette.ev) via
+            // set_module_param; missing ones keep the default. A key without a dot is an error.
+            for (const auto& [key, v] : c["uniforms"].object) {
+                CHECK_MSG(key.find('.') != std::string::npos, name + ": unknown key in uniforms: " + key);
+                if (key.find('.') != std::string::npos)
+                    CHECK_MSG(nlg::preview::set_module_param(s, key, static_cast<float>(v.num())), key);
+            }
+            // Frame entries (e.g. image region in the case vignette); without them the value from pass.defaults() stays
+            if (const auto* fr = c.find("frame")) {
+                for (const auto& [key, v] : fr->object) {
+                    if (key == "frame_w") s.frame_w = static_cast<float>(v.num());
+                    else if (key == "frame_h") s.frame_h = static_cast<float>(v.num());
+                    else CHECK_MSG(false, name + ": unknown key in frame: " + key);
+                }
+            }
+            pass.update(s);
+            std::vector<float> out, expected, own_input;
+            const std::vector<float>* in = &input;
+            if (const auto* inp = c.find("input")) {  // own input, e.g. lamp for the halation
+                CHECK(read_floats(std::string(kDir) + "/parity/" + inp->str(), own_input));
+                in = &own_input;
+            }
+            {  // multiple exposure: further exposures from parity.json ("exposures")
+                nlg::preview::OffscreenRenderer r(ctx, pass);
+                CHECK_MSG(r.set_input(*in, w, h, err), err);
+                if (const auto* ex = info.find("exposures")) {
+                    for (const auto& e : ex->array) {
+                        std::vector<float> extra;
+                        CHECK(read_floats(std::string(kDir) + "/parity/" + e.str(), extra));
+                        CHECK_MSG(r.add_exposure(extra, w, h, err), err);
+                    }
+                }
+                CHECK_MSG(r.render(out, err), err);
+            }
+            CHECK(read_floats(std::string(kDir) + "/parity/" + c["file"].str(), expected));
+            if (dir_name.rfind("pack_ref/", 0) != 0) {  // store result for inspection (adb pull), not for the many pack cases
+                std::ofstream dump(std::string(kDir) + "/parity/shader_" + name + ".bin", std::ios::binary);
+                dump.write(reinterpret_cast<const char*>(out.data()), static_cast<std::streamsize>(out.size() * sizeof(float)));
+            }
+            if (keep.count(name)) {
+                outs[name] = out;
+                expecteds[name] = expected;
+            }
+            if (const auto* cmp = c.find("compare"); cmp && cmp->str() == "stats") continue;
+            if (out.size() != expected.size()) continue;
+            std::vector<double> de(size_t(w) * h);
+            for (size_t i = 0; i < de.size(); ++i) {
+                double la[3], lb[3];
+                to_lab(&expected[i * 3], la);
+                to_lab(&out[i * 3], lb);
+                de[i] = delta_e2000(la, lb);
+            }
+            double mean = 0;
+            for (double d : de) mean += d;
+            mean /= de.size();
+            std::vector<double> sorted = de;
+            std::sort(sorted.begin(), sorted.end());
+            const double p95 = sorted[sorted.size() * 95 / 100];
+            std::printf("    %-20s ΔE2000 mean %.3f  p95 %.3f  max %.3f\n", name.c_str(), mean, p95, sorted.back());
+            CHECK_MSG(mean <= 0.5 && p95 <= 1.0, name);
+            // Neutral output: every gray point stays gray (R = G = B). Deep shadows (below 0.05) excluded: under
+            // tungsten light the reciprocity hits the weakly exposed z̄ layer harder there (docs/45 §4).
+            // The chain computes tables and intermediate values in half precision (16 bit): about 0.3 % error per layer.
+            // The neutral output converts the layer exposure to sRGB with large counterweights (toRgb about 3.0 / −2.1 /
+            // −0.5) and thereby amplifies it about fivefold, toneContrast 1.4 once more. Measured 2026-11-19:
+            // lab reference 2.8 % (without 16-bit rounding 0.9 %), shader 2.2 %; less than one step of 255 in the JPEG.
+            // Limit 2.5 %.
+            if (name == "gray_ramp") {
+                double worst = 0.0;
+                for (size_t i = 0; i < de.size(); ++i) {
+                    const float* c = &out[i * 3];
+                    const float mx = std::max({c[0], c[1], c[2]}), mn = std::min({c[0], c[1], c[2]});
+                    if (mx > 0.05f) worst = std::max(worst, double(mx - mn) / mx);
+                }
+                std::printf("    gray_ramp: largest deviation from gray %.4f\n", worst);
+                CHECK_MSG(worst < 0.025, "gray_ramp not gray");
+            }
+        }
+        for (const auto& [name, c] : info["cases"].object) {
+            const auto* cmp = c.find("compare");
+            if (!cmp || cmp->str() != "stats") continue;
+            const std::string base = c["base"].str();
+            CHECK_MSG(outs.count(base) && expecteds.count(base), name + ": case base is missing (" + base + ")");
+            if (!outs.count(base) || !expecteds.count(base)) continue;
+            check_parity_stats(name, c, w, h, outs[name], outs[base], expecteds[name], expecteds[base]);
+        }
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Creative blocks in the viewfinder (docs/13 §7): baked from the pack (lab reference pack_ref), same parity threshold
+TEST(film_shader_creative_modules_match_lab) {
+    for (const char* name : kCreativeSets) {
+        std::printf("    %s\n", name);
+        check_parity(std::string("pack_ref/") + name);
+    }
+}
+
+// Zoom in the darkroom: a region equals the same region of the whole drawing (grain, halation,
+// adjacency effects, Mackie lines, light leak, graduated filter, dodge and burn, light sources); also at the image edge
+TEST(film_shader_region_equals_whole) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    for (const char* name : {"warm400_sabattier_mackie", "bwneutral400_sabattier_papier_mackie", "cinemanight400_rueckwand",
+                             "warm400_verlauf", "cinemanight400_rand", "warm400_aura"}) {
+        const std::string dir = std::string(kRoot) + "pack_ref/" + name;
+        std::vector<float> input;
+        if (!read_floats(dir + "/parity/input.bin", input)) {
+            std::printf("    skipped: %s is missing\n", name);
+            continue;
+        }
+        const int w = 454, h = 306;
+        CHECK(input.size() == size_t(w) * h * 3);
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.frame = 7;  // grain on, fixed pattern
+        pass.update(s);
+        std::vector<uint8_t> whole;
+        {
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render_rgba8(whole, nullptr, err), err);
+        }
+        const int rw = 120, rh = 90;
+        int worst = 0;
+        nlg::preview::OffscreenRenderer r(ctx, pass);
+        r.set_region(rw, rh);
+        CHECK_MSG(r.set_input(input, w, h, err), err);
+        for (const auto& p : std::vector<std::pair<int, int>>{{170, 110}, {0, 0}, {w, h}, {300, 7}}) {
+            std::vector<uint8_t> part;
+            int ox = -1, oy = -1;
+            CHECK_MSG(r.render_region_rgba8(p.first, p.second, part, ox, oy, err), err);
+            CHECK(ox == std::clamp(p.first, 0, w - rw) && oy == std::clamp(p.second, 0, h - rh));
+            CHECK(part.size() == size_t(rw) * rh * 4);
+            for (int y = 0; y < rh; ++y)
+                for (int x = 0; x < rw; ++x)
+                    for (int c = 0; c < 3; ++c)
+                        worst = std::max(worst, std::abs(int(part[(size_t(y) * rw + x) * 4 + c]) -
+                                                         int(whole[(size_t(y + oy) * w + x + ox) * 4 + c])));
+        }
+        std::printf("    %-36s max. deviation %d/255\n", name, worst);
+        CHECK_MSG(worst <= 1, std::string(name) + ": region differs");
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Strips (12 M3, 50 MP): film chain drawn in strips equals the whole drawing, also with grain,
+// halation, adjacency effects, Mackie lines, light leak, graduated filter, dodge and burn and light sources
+TEST(film_shader_tiles_equal_whole) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    for (const char* name : {"warm400_sabattier_mackie", "bwneutral400_sabattier_papier_mackie", "cinemanight400_rueckwand",
+                             "warm400_verlauf", "cinemanight400_rand", "warm400_aura"}) {
+        const std::string dir = std::string(kRoot) + "pack_ref/" + name;
+        std::vector<float> input;
+        if (!read_floats(dir + "/parity/input.bin", input)) {
+            std::printf("    skipped: %s is missing\n", name);
+            continue;
+        }
+        const int w = 454, h = 306;  // color chart of the parity vectors
+        CHECK(input.size() == size_t(w) * h * 3);
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.frame = 7;  // grain on, fixed pattern
+        pass.update(s);
+        std::vector<float> whole, tiled;
+        {
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(whole, err), err);
+        }
+        int tiles = 0;
+        {
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            r.set_tile_rows(40);
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(tiled, err), err);
+            tiles = r.tile_count();
+        }
+        double worst = 0.0;
+        for (size_t i = 0; i < whole.size() && i < tiled.size(); ++i)
+            worst = std::max(worst, double(std::fabs(whole[i] - tiled[i])) / std::max(0.05, double(std::fabs(whole[i]))));
+        std::printf("    %-36s %d strips, max. deviation %.2e\n", name, tiles, worst);
+        CHECK_MSG(tiles >= 6, std::string(name) + ": no strips");
+        CHECK_MSG(whole.size() == tiled.size() && worst <= 2e-3, std::string(name) + ": strips differ");
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// One set layout for all films (docs/38): films share layout and sampler, so that pipelines are film-independent; the
+// layout lives as long as a holder has it and is created anew afterwards.
+TEST(film_set_layout_is_shared) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    nlg::preview::PreviewTables ta, tb;
+    if (!nlg::preview::load_from_directory(std::string(kRoot) + kSets[0], ta, err) ||
+        !nlg::preview::load_from_directory(std::string(kRoot) + kSets[2], tb, err)) {
+        std::printf("    skipped: tables are missing (%s)\n", err.c_str());
+        nlg::vk::destroy_context(ctx);
+        return;
+    }
+    std::shared_ptr<const nlg::preview::FilmSetLayout> held;
+    {
+        nlg::preview::FilmPass a(ctx), b(ctx);
+        CHECK_MSG(a.create(ta, err), err);
+        CHECK_MSG(b.create(tb, err), err);
+        CHECK(a.set_layout() != VK_NULL_HANDLE);
+        CHECK(a.set_layout() == b.set_layout());
+        CHECK(a.shared_layout() == b.shared_layout());
+        CHECK(a.set() != b.set());
+        held = a.shared_layout();
+        CHECK_MSG(a.create(tb, err), err);  // create anew: same layout, no second one
+        CHECK(a.set_layout() == held->layout());
+    }
+    {
+        nlg::preview::FilmPass c(ctx);  // films gone, the holder keeps the layout
+        CHECK_MSG(c.create(ta, err), err);
+        CHECK(c.shared_layout() == held);
+    }
+    CHECK(held.use_count() == 1);
+    held.reset();
+    {
+        nlg::preview::FilmPass d(ctx);  // all holders gone: new layout
+        CHECK_MSG(d.create(ta, err), err);
+        CHECK(d.set_layout() != VK_NULL_HANDLE);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Viewfinder values without GPU (viewfinder_settings, module.yaml viewfinder_set and without_hq): always no grain; without
+// HQ preview additionally no bloom, color fringing, lateral CA, no halation and adjacency effects. Other controls stay.
+TEST(viewfinder_settings_module_values) {
+    nlg::preview::FilmSettings s;
+    s.grain = s.bloom = s.fringe = s.lateral_ca = s.halation = s.adjacency = 0.7f;
+    s.ev = 1.5f;
+    const nlg::preview::FilmSettings hq = nlg::preview::viewfinder_settings(s, true);
+    CHECK(hq.grain == 0.0f);
+    CHECK(hq.bloom == 0.7f && hq.fringe == 0.7f && hq.lateral_ca == 0.7f && hq.halation == 0.7f &&
+          hq.adjacency == 0.7f && hq.ev == 1.5f);
+    const nlg::preview::FilmSettings lo = nlg::preview::viewfinder_settings(s, false);
+    CHECK(lo.grain == 0.0f && lo.bloom == 0.0f && lo.fringe == 0.0f && lo.lateral_ca == 0.0f && lo.halation == 0.0f &&
+          lo.adjacency == 0.0f);
+    CHECK(lo.ev == 1.5f);
+    // without_hq alone leaves the grain (the photo calls neither of the two)
+    CHECK(nlg::preview::without_hq(s).grain == 0.7f);
+}
+
+// HQ preview in the viewfinder off (docs/09 §4.1): no prepass (light sources, bloom, halation, adjacency effects) and no
+// lateral CA; with HQ on the viewfinder computes them as before.
+TEST(viewfinder_without_hq_skips_extras_and_ca) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    const std::string dir = std::string(kRoot) + "pack_ref/warm400_aura";  // light source block, halation, adjacency effects
+    std::vector<float> input;
+    nlg::preview::PreviewTables tables;
+    if (!read_floats(dir + "/parity/input.bin", input) || !nlg::preview::load_from_directory(dir, tables, err)) {
+        std::printf("    skipped: warm400_aura is missing\n");
+        nlg::vk::destroy_context(ctx);
+        return;
+    }
+    const int w = 454, h = 306;
+    const float um = 5.0f;  // adjacency effects only from σ ≥ 0.5 pixel
+    {
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.lateral_ca = 10.0f;
+        s.bloom = 1.0f;
+        nlg::preview::FilmExtras extras(ctx, pass);
+        extras.set_viewfinder(true);
+        pass.update(s);
+        CHECK_MSG(extras.prepare(w, h, um, err), err);
+        const int on = extras.active_stages();
+        std::printf("    Prepasses with HQ %d\n", on);
+        CHECK_MSG(on >= 3, "with HQ: light sources, halation and adjacency effects expected");
+        extras.set_hq(false);
+        pass.update(nlg::preview::without_hq(s));
+        CHECK_MSG(extras.prepare(w, h, um, err), err);
+        CHECK_MSG(extras.active_stages() == 0, "without HQ a prepass is still running");
+        CHECK(pass.last_settings().lateral_ca == 0.0f && pass.last_settings().bloom == 0.0f);
+        extras.set_hq(true);  // on again: everything as before
+        pass.update(s);
+        CHECK_MSG(extras.prepare(w, h, um, err), err);
+        CHECK(extras.active_stages() == on);
+    }
+    {  // lateral CA: visible with HQ, without HQ equal to the image without lateral CA
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings plain = nlg::preview::without_hq(pass.defaults());
+        nlg::preview::FilmSettings ca = plain;
+        ca.lateral_ca = 10.0f;
+        auto render = [&](const nlg::preview::FilmSettings& st, std::vector<float>& out) {
+            pass.update(st);
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(out, err), err);
+        };
+        std::vector<float> a, b, c;
+        render(ca, a);
+        render(nlg::preview::without_hq(ca), b);
+        render(plain, c);
+        double diff_ca = 0.0;
+        for (size_t i = 0; i < a.size() && i < b.size(); ++i) diff_ca = std::max(diff_ca, double(std::fabs(a[i] - b[i])));
+        std::printf("    Lateral CA: Largest deviation with versus without HQ %.3g\n", diff_ca);
+        CHECK_MSG(diff_ca > 1e-3, "lateral CA has no effect in the test");
+        CHECK_MSG(b == c, "without HQ a lateral CA remains");
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Prepasses from the generated registry (Plan 1, task 6; Plan 2a, task 7): light sources (scene_optics) and halation
+// are modules with a prepass. scene_optics runs before halation, because halation_src reads the light sources via lens_light
+// (halation: reads: [scene_optics.light]). FilmExtras counts a prepass only if it draws something.
+TEST(prepass_registry_has_scene_optics_and_halation) {
+    int n = 0;
+    const auto* table = nlg::preview::prepass_table(&n);
+    int optics = -1, halation = -1;
+    for (int i = 0; i < n; ++i) {
+        if (std::string(table[i].first) == "scene_optics") optics = i;
+        if (std::string(table[i].first) == "halation") halation = i;
+    }
+    CHECK_MSG(optics >= 0, "prepass_table does not contain scene_optics");
+    CHECK_MSG(halation >= 0, "prepass_table does not contain halation");
+    CHECK_MSG(optics < halation, "scene_optics must run before halation");
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        CHECK_MSG(has_halation(tables), "warm400 without halation");
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmExtras extras(ctx, pass);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.halation = 0.0f;
+        s.bloom = 0.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, 5.0f, err), err);
+        const int off = extras.active_stages();
+        s.halation = 1.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, 5.0f, err), err);
+        const int on = extras.active_stages();
+        std::printf("    Prepasses without halation %d, with %d\n", off, on);
+        CHECK(on == off + 1);
+        // Bloom switches the prepass scene_optics on and off again (warm400 has no light source blocks)
+        CHECK_MSG(tables.scene_ops.empty(), "warm400 with light source blocks");
+        s.bloom = 1.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, 5.0f, err), err);
+        const int bloom = extras.active_stages();
+        s.bloom = 0.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, 5.0f, err), err);
+        std::printf("    Prepasses with bloom %d, then without %d\n", bloom, extras.active_stages());
+        CHECK(bloom == on + 1 && extras.active_stages() == on);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// All prepasses from the generated registry (Plan 2b, tasks 3 and 7; general since Plan 5b, task 2): FilmExtras
+// keeps no fixed list but creates one prepass per entry of prepass_table. Every module with a texture from
+// a prepass is in the registry and vice versa. The order satisfies all edges from prepass_reads (every
+// module that is read comes before); the known prepasses appear as a subsequence, a new module does not change the test.
+// Per entry module_id() equals the name and scope() the scope from module.yaml (prepass_scope).
+// active_stages counts exactly the prepasses that draw something after tables and controls.
+TEST(prepass_registry_has_all) {
+    int n = 0;
+    const auto* table = nlg::preview::prepass_table(&n);
+    std::string got;
+    for (int i = 0; i < n; ++i) got += std::string(i ? ", " : "") + table[i].first;
+    std::printf("    prepass_table: %s\n", got.c_str());
+    auto index_of = [&](const std::string& id) {
+        for (int i = 0; i < n; ++i)
+            if (id == table[i].first) return i;
+        return -1;
+    };
+    auto in_registry = [&](const std::string& id) { return index_of(id) >= 0; };
+    for (int i = 0; i < n; ++i) {  // edges from reads: the module that is read runs before
+        int nr = 0;
+        const char* const* r = nlg::preview::prepass_reads(i, &nr);
+        for (int k = 0; k < nr; ++k) {
+            const int j = index_of(r[k]);
+            CHECK_MSG(j >= 0 && j < i, std::string(table[i].first) + " reads " + r[k] + ", order: " + got);
+        }
+    }
+    const std::vector<std::string> known = {"scene_optics", "halation", "sabattier_film", "adjacency", "sabattier_paper"};
+    size_t found = 0;
+    for (int i = 0; i < n && found < known.size(); ++i)
+        if (known[found] == table[i].first) ++found;
+    CHECK_MSG(found == known.size(), "Subsequence scene_optics, halation, sabattier_film, adjacency, sabattier_paper "
+                                     "is missing: " + got);
+    int tn = 0;
+    const auto* tex = nlg::preview::module_texture_table(&tn);
+    for (int i = 0; i < tn; ++i) {  // texture from a prepass ⇔ module in the registry
+        const bool prepass = tex[i].source == nlg::preview::ModuleTextureSource::Prepass;
+        CHECK_MSG(prepass == in_registry(tex[i].module), std::string(tex[i].module) + "." + tex[i].name);
+    }
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        for (int i = 0; i < n; ++i) {  // factory creates the prepass of the entry
+            const auto p = table[i].second(ctx, pass);
+            CHECK_MSG(p && std::string(p->module_id()) == table[i].first, table[i].first);
+            CHECK_MSG(p && p->scope() == nlg::preview::prepass_scope(i),
+                      std::string(table[i].first) + ": scope() differs from module.yaml");
+        }
+    }
+    // Count: Mackie lines depend only on the baked values (module sabattier_film or sabattier_paper selected, strength > 0),
+    // halation, adjacency effects and bloom additionally on their controls
+    for (const char* name : {"warm400_sabattier_mackie", "bwneutral400_sabattier_papier_mackie"}) {
+        nlg::preview::PreviewTables tables;
+        if (!nlg::preview::load_from_directory(std::string(kRoot) + "pack_ref/" + name, tables, err)) {
+            CHECK_MSG(false, std::string(name) + ": " + err);
+            continue;
+        }
+        const auto& sf = tables.modules[nlg::preview::kModule_sabattier_film];
+        const auto& sp = tables.modules[nlg::preview::kModule_sabattier_paper];
+        const bool mackie = (sf.selected && sf.values[nlg::preview::kBaked_sabattier_film_mackie] > 0.0f) ||
+                            (sp.selected && sp.values[nlg::preview::kBaked_sabattier_paper_mackie] > 0.0f);
+        CHECK_MSG(mackie, std::string(name) + " without Mackie lines");
+        CHECK_MSG(tables.scene_ops.empty(), std::string(name) + " with light source blocks");
+        const float um = 5.0f;  // adjacency effects and Mackie lines only from σ ≥ 0.5 pixel
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmExtras extras(ctx, pass);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.halation = 0.0f;
+        s.adjacency = 0.0f;
+        s.bloom = 0.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, um, err), err);
+        const int off = extras.active_stages();
+        s.halation = 1.0f;
+        s.adjacency = 1.0f;
+        s.bloom = 1.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, um, err), err);
+        const int on = extras.active_stages();
+        const int halation = int(has_halation(tables));
+        const int adjacency = int(tables.modules[nlg::preview::kModule_adjacency].selected);
+        std::printf("    %s: Prepasses with controls 0: %d, with controls on: %d (halation %d, adjacency effects %d, bloom 1)\n",
+                    name, off, on, halation, adjacency);
+        CHECK_MSG(off == 1, std::string(name) + ": only the Mackie lines expected");
+        CHECK_MSG(on == off + halation + adjacency + 1, name);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Device limit (spec §5.5, Plan 5b, task 2): the film shader needs kFilmTextureCount textures in one stage
+// (9 in the core plus module textures, generated). The device must allow them (maxPerStageDescriptorSampledImages);
+// FilmPass::create checks that with check_texture_limit. Plus an artificially too small limit: false and both numbers.
+TEST(film_texture_count_within_device_limit) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    VkPhysicalDeviceProperties props{};
+    vkGetPhysicalDeviceProperties(ctx.physical, &props);
+    const uint32_t limit = props.limits.maxPerStageDescriptorSampledImages;
+    const uint32_t need = nlg::preview::kFilmTextureCount;
+    std::printf("    Film shader: %u textures, device allows %u\n", need, limit);
+    CHECK_MSG(need <= limit, "Device allows only " + std::to_string(limit));
+    err.clear();
+    CHECK(nlg::preview::check_texture_limit(need, limit, err) && err.empty());
+    CHECK(!nlg::preview::check_texture_limit(need, need - 1, err));
+    std::printf("    Error expected: %s\n", err.c_str());
+    CHECK(err.find(std::to_string(need)) != std::string::npos && err.find(std::to_string(need - 1)) != std::string::npos);
+    nlg::vk::destroy_context(ctx);
+}
+
+// Order global before tile (check_prepass_scopes, without GPU): a global prepass that reads the texture of a
+// strip prepass is an error; tile reads global or global reads global is allowed. Plus the generated
+// table prepass_reads: halation reads scene_optics, adjacency reads sabattier_film.
+TEST(prepass_registry_global_before_tile) {
+    using nlg::preview::PrepassScope;
+    std::string err;
+    const std::vector<nlg::preview::PrepassNode> ok = {
+        {"scene_optics", PrepassScope::Global, {}},
+        {"halation", PrepassScope::Global, {"scene_optics"}},
+        {"adjacency", PrepassScope::Tile, {"scene_optics", "halation"}},
+    };
+    CHECK_MSG(nlg::preview::check_prepass_scopes(ok, err), err);
+    const std::vector<nlg::preview::PrepassNode> bad = {
+        {"sabattier_film", PrepassScope::Tile, {}},
+        {"halation", PrepassScope::Global, {"sabattier_film"}},
+    };
+    err.clear();
+    CHECK(!nlg::preview::check_prepass_scopes(bad, err));
+    std::printf("    Error expected: %s\n", err.c_str());
+    CHECK(err.find("halation") != std::string::npos && err.find("sabattier_film") != std::string::npos);
+
+    int n = 0;
+    const auto* table = nlg::preview::prepass_table(&n);
+    auto reads_of = [&](const std::string& id) {
+        std::vector<std::string> out;
+        for (int i = 0; i < n; ++i) {
+            if (id != table[i].first) continue;
+            int nr = 0;
+            const char* const* r = nlg::preview::prepass_reads(i, &nr);
+            out.assign(r, r + nr);
+        }
+        return out;
+    };
+    auto has = [](const std::vector<std::string>& v, const char* s) {
+        return std::find(v.begin(), v.end(), std::string(s)) != v.end();
+    };
+    CHECK(reads_of("scene_optics").empty());
+    CHECK(has(reads_of("halation"), "scene_optics"));
+    CHECK(has(reads_of("adjacency"), "sabattier_film"));
+    int nr = -1;
+    CHECK(nlg::preview::prepass_reads(n, &nr) == nullptr && nr == 0);
+}
+
+// Strip margin (prepass.h contract): upper bound from the tables. The adjacency effects report their margin even at
+// control 0, because the OffscreenRenderer computes the margin once on creation and the control can change afterwards.
+TEST(film_tile_margin_independent_of_strength) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        CHECK_MSG(tables.modules[nlg::preview::kModule_adjacency].selected &&
+                      !tables.modules[nlg::preview::kModule_sabattier_film].selected &&
+                      !tables.modules[nlg::preview::kModule_sabattier_paper].selected,
+                  "warm400 without adjacency effects or with Sabattier");
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmExtras extras(ctx, pass);
+        const float um = 5.0f;
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.adjacency = 0.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, um, err), err);
+        const int off = extras.tile_margin(um);
+        s.adjacency = 1.0f;
+        pass.update(s);
+        CHECK_MSG(extras.prepare(454, 306, um, err), err);
+        const int on = extras.tile_margin(um);
+        float r = 0.0f;
+        for (int i = 0; i < 3; ++i)
+            r = std::max(r, 4.0f * tables.modules[nlg::preview::kModule_adjacency]
+                                       .values[size_t(nlg::preview::kBaked_adjacency_radius_um + i)] / um);
+        const int want = int(std::ceil(r)) + 2;  // ceil(max 4σ) plus reserve
+        std::printf("    Margin with adjacency effects 0: %d, at 1: %d, expected %d\n", off, on, want);
+        CHECK(off == on && on == want);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Shared prepass TileBlurPrepass (Plan 5b, task 4): adjacency, sabattier_film and sabattier_paper each create via
+// their factory one instance with its own configuration. module_id() reports the module name, scope() is Tile, and
+// tile_margin_px equals the values of the old class Adjacency (kinds Adjacency, MackieFilm, MackiePaper), measured before
+// the move on HEAD de7161ac. Without a selected module the margin is 0.
+TEST(tile_blur_prepass_kinds_match_modules) {
+    struct Case {
+        const char* module;
+        const char* set;    // tables with the module
+        const char* plain;  // tables in which the module blurs nothing; nullptr: set without selection of the module
+        int margin_um5, margin_um1_7, margin_plain;  // at 5 µm/px and 1.7 µm/px; plain at 5 µm/px
+    };
+    const Case cases[] = {
+        {"sabattier_film", "pack_ref/warm400_sabattier_mackie", "pack_ref/warm400_sabattier", 56, 165, 0},
+        {"adjacency", "pack_ref/warm400_sabattier_mackie", nullptr, 44, 130, 0},
+        {"sabattier_paper", "pack_ref/bwneutral400_sabattier_papier_mackie", "pack_ref/bwneutral400_sabattier_papier",
+         56, 165, 0},
+    };
+    int n = 0;
+    const auto* table = nlg::preview::prepass_table(&n);
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    for (const Case& c : cases) {
+        int idx = -1;
+        for (int i = 0; i < n; ++i)
+            if (std::string(table[i].first) == c.module) idx = i;
+        CHECK_MSG(idx >= 0, std::string("prepass_table without ") + c.module);
+        if (idx < 0) continue;
+        int mn = 0, mod = -1;
+        const auto* mods = nlg::preview::module_table(&mn);
+        for (int i = 0; i < mn; ++i)
+            if (std::string(mods[i].id) == c.module) mod = i;
+        CHECK_MSG(mod >= 0, std::string("module_table without ") + c.module);
+        if (mod < 0) continue;
+        int margins[3] = {-1, -1, -1};
+        const char* sets[2] = {c.set, c.plain ? c.plain : c.set};
+        for (int k = 0; k < 2; ++k) {
+            nlg::preview::PreviewTables tables;
+            if (!nlg::preview::load_from_directory(std::string(kRoot) + sets[k], tables, err)) {
+                CHECK_MSG(false, std::string(sets[k]) + ": " + err);
+                continue;
+            }
+            if (k == 1 && !c.plain) tables.modules[size_t(mod)].selected = false;
+            nlg::preview::FilmPass pass(ctx);
+            CHECK_MSG(pass.create(tables, err), err);
+            const auto p = table[idx].second(ctx, pass);
+            CHECK_MSG(p && std::string(p->module_id()) == c.module, c.module);
+            CHECK_MSG(p && p->scope() == nlg::preview::PrepassScope::Tile, std::string(c.module) + ": scope() is not Tile");
+            if (!p) continue;
+            const nlg::preview::FilmSettings s = pass.defaults();
+            if (k == 0) {
+                margins[0] = p->tile_margin_px(s, 5.0f);
+                margins[1] = p->tile_margin_px(s, 1.7f);
+            } else {
+                margins[2] = p->tile_margin_px(s, 5.0f);
+            }
+        }
+        std::printf("    %s: Margin at 5 µm/px %d, at 1.7 µm/px %d, %s %d (expected %d, %d, %d)\n", c.module, margins[0],
+                    margins[1], c.plain ? c.plain : "without selection",
+                    margins[2], c.margin_um5, c.margin_um1_7, c.margin_plain);
+        CHECK_MSG(margins[0] == c.margin_um5 && margins[1] == c.margin_um1_7 && margins[2] == c.margin_plain, c.module);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Module textures and inputs (Plan 2a, task 2, R11-3): unknown modules, modules without a bindable texture and
+// unknown inputs report false instead of silently doing nothing.
+TEST(film_module_unknown_is_reported) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        const float v[nlg::preview::kModuleInputCount] = {};
+        CHECK(!pass.set_module_texture("nope", VK_NULL_HANDLE, {}));
+        CHECK(!pass.set_module_texture("vignette", VK_NULL_HANDLE, {}));  // module without texture
+        CHECK(!pass.set_module_texture("halation", "nope", VK_NULL_HANDLE, {}));  // unknown texture name
+        CHECK(!pass.set_module_inputs("nope", "amount", v, 3));
+        CHECK(!pass.set_module_inputs("halation", "amount", v, 3));  // module without inputs
+        CHECK(pass.set_module_inputs("adjacency", "amount", v, 3));
+        CHECK(pass.set_module_texture("halation", VK_NULL_HANDLE, {}));
+        CHECK(pass.set_module_texture("halation", "halo", VK_NULL_HANDLE, {}));
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Named inputs (Plan 4a, task 9): set_module_inputs by module and input from module.yaml inputs. Unknown
+// module, unknown input, wrong number of values and missing values report false and change nothing; otherwise the
+// values land in their place kInput_<id>_<name>.
+TEST(film_module_inputs_by_name) {
+    using namespace nlg::preview;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        PreviewTables tables;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        const ModuleInputs before = pass.module_inputs(kModule_multi_exposure);
+        const float m[4] = {0.0f, -1.0f, 1.0f, 0.0f};
+        CHECK(!pass.set_module_inputs("nope", "matrix", m, 4));             // unknown module
+        CHECK(!pass.set_module_inputs(nullptr, "matrix", m, 4));
+        CHECK(!pass.set_module_inputs("multi_exposure", "nope", m, 4));     // unknown input
+        CHECK(!pass.set_module_inputs("multi_exposure", nullptr, m, 4));
+        CHECK(!pass.set_module_inputs("multi_exposure", "matrix", m, 3));   // wrong length
+        CHECK(!pass.set_module_inputs("multi_exposure", "matrix", m, 5));
+        CHECK(!pass.set_module_inputs("multi_exposure", "ev_last", m, 2));
+        CHECK(!pass.set_module_inputs("multi_exposure", "matrix", nullptr, 4));
+        CHECK(!pass.set_module_inputs("adjacency", "matrix", m, 4));        // input of another module
+        CHECK(std::memcmp(&before, &pass.module_inputs(kModule_multi_exposure), sizeof(ModuleInputs)) == 0);
+        CHECK(pass.set_module_inputs("multi_exposure", "matrix", m, kInputSize_multi_exposure_matrix));
+        const float* in = pass.module_inputs(kModule_multi_exposure).v;
+        for (int i = 0; i < 4; ++i) CHECK(in[kInput_multi_exposure_matrix + i] == m[i]);
+        const float ev = -0.5f;
+        CHECK(pass.set_module_inputs("multi_exposure", "ev_others", &ev, 1));
+        CHECK(in[kInput_multi_exposure_ev_others] == ev);
+        CHECK(std::isnan(in[kInput_multi_exposure_ev_last]));  // neighbor unchanged
+        // Remembered inputs (viewfinder, darkroom): the same check, replay into a new FilmPass
+        ModuleInputStore store;
+        CHECK(!store.set("multi_exposure", "nope", m, 4));
+        CHECK(!store.set("multi_exposure", "matrix", m, 2));
+        CHECK(store.set("multi_exposure", "matrix", m, 4));
+        CHECK(store.set("multi_exposure", "ev_others", &ev, 1));
+        FilmPass fresh(ctx);
+        CHECK_MSG(fresh.create(tables, err), err);
+        store.apply(fresh);
+        CHECK(std::memcmp(&pass.module_inputs(kModule_multi_exposure), &fresh.module_inputs(kModule_multi_exposure),
+                          sizeof(ModuleInputs)) == 0);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Engine-owned inputs (Plan 4b, task 3; module.yaml set_by: engine): ModuleInputStore::set, which runs via the viewfinder,
+// darkroom, C API and JNI, rejects them; inputs of the caller go through. FilmPass::set_module_inputs
+// stays internal and unrestricted (bind_multi_exposure, TileBlurPrepass, viewfinder and development set via it).
+TEST(film_module_inputs_engine_only_rejected) {
+    using namespace nlg::preview;
+    const float v[kModuleInputCount] = {};
+    ModuleInputStore store;
+    CHECK(!store.set("multi_exposure", "count", v, kInputSize_multi_exposure_count));
+    CHECK(!store.set("multi_exposure", "image_px", v, kInputSize_multi_exposure_image_px));
+    CHECK(!store.set("adjacency", "amount", v, kInputSize_adjacency_amount));
+    CHECK(!store.set("multi_exposure", "size", v, 2));  // old name
+    CHECK(store.set("multi_exposure", "ev_last", v, 1));
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        PreviewTables tables;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        const float n = 2.0f, px[2] = {640.0f, 480.0f};
+        CHECK(pass.set_module_inputs("multi_exposure", "count", &n, 1));
+        CHECK(pass.set_module_inputs("multi_exposure", "image_px", px, 2));
+        CHECK(pass.module_inputs(kModule_multi_exposure).v[kInput_multi_exposure_count] == n);
+        CHECK(pass.module_inputs(kModule_multi_exposure).v[kInput_multi_exposure_image_px + 1] == px[1]);
+        // Viewfinder: also rejected via Viewfinder::set_module_inputs
+        nlg::viewfinder::Viewfinder vf(ctx);
+        CHECK(!vf.set_module_inputs("multi_exposure", "count", &n, 1));
+        CHECK(vf.set_module_inputs("multi_exposure", "ev_last", &n, 1));
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Viewfinder values from module.yaml (without_hq, viewfinder_set; Plan 4b, task 3): for every entry from
+// module_viewfinder_values the control after preview::without_hq or preview::viewfinder_settings is at the value from
+// module.yaml, even if it was different before (set_module_param). Read via the control table.
+TEST(viewfinder_settings_follow_module_yaml) {
+    using namespace nlg::preview;
+    int count = 0;
+    const ModuleViewfinderValue* vals = module_viewfinder_values(&count);
+    CHECK(count > 0);  // the fixed list is checked by lab/tests/test_gen_modules.py (test_module_viewfinder_values)
+    for (int i = 0; i < count; ++i) {
+        const ModuleViewfinderValue& e = vals[i];
+        const std::string name = e.name;
+        FilmSettings s;
+        CHECK_MSG(set_module_param(s, name, e.value + 0.5f), name);
+        const FilmSettings out = e.without_hq_only ? without_hq(s) : viewfinder_settings(s, true);
+        bool found = false;
+        float got = 0.0f;
+#define NLG_READ_(n, qualified, c_field, p_field, def, inv) \
+    if (name == qualified) {                                \
+        found = true;                                       \
+        got = out.p_field;                                  \
+    }
+        NLG_FILM_SETTINGS_FIELDS(NLG_READ_)
+#undef NLG_READ_
+        CHECK_MSG(found, name);
+        CHECK_MSG(got == e.value, name + ": " + std::to_string(got) + " instead of " + std::to_string(e.value));
+    }
+}
+
+// Standard card (Plan 4b, task 4): every live control of a module with ui: standard acts. "Far end" is the
+// end of the range that is further from the default (also with a default at range.max). Per module
+// first all its controls from standard_live_params stand at the far end at the same time; the image differs from the image with the
+// default values (mean deviation linear > 1e-4). Then every control acts on its own: its change from the
+// default to the far end changes the image, either with the other controls of the module at the default or at the far
+// end. This way a control that acts only together with another one (hue only at strength > 0) does not fail. Without
+// standard modules the list is empty and the test passes.
+TEST(film_standard_modules_change_image) {
+    using namespace nlg::preview;
+    int count = 0;
+    const StandardLiveParam* params = standard_live_params(&count);
+    std::printf("    %d live controls with ui: standard\n", count);
+    if (count == 0) return;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        const int w = 192, h = 128;
+        // Gradient with bright patch: edges and highlights for effects that act only there
+        std::vector<float> input(size_t(w) * h * 3);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                const bool spot = x > w / 2 && x < w / 2 + 24 && y > h / 3 && y < h / 3 + 24;
+                const float Y = spot ? 4.0f : 0.02f + 0.5f * float(x) / float(w);
+                float* px = &input[(size_t(y) * w + x) * 3];
+                px[0] = Y * 0.9505f;
+                px[1] = Y;
+                px[2] = Y * 1.089f;
+            }
+        PreviewTables tables;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + kSets[0], tables, err), err);
+        FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        OffscreenRenderer r(ctx, pass);
+        CHECK_MSG(r.set_input(input, w, h, err), err);
+        auto render = [&](const FilmSettings& s) {
+            pass.update(s);
+            std::vector<float> out;
+            CHECK_MSG(r.render(out, err), err);
+            return out;
+        };
+        FilmSettings base = pass.defaults();
+        base.frame = 7;  // grain fixed
+        base.um_per_px = 36000.0f / float(w);
+        const std::vector<float> ref = render(base);
+        auto far = [](const StandardLiveParam& p) {
+            return std::abs(p.max - p.def) >= std::abs(p.min - p.def) ? p.max : p.min;
+        };
+        auto mean_diff = [](const std::vector<float>& a, const std::vector<float>& b) {
+            double d = 0.0;
+            for (size_t k = 0; k < a.size() && k < b.size(); ++k) d += std::abs(double(a[k]) - b[k]);
+            return d / double(std::max<size_t>(a.size(), 1));
+        };
+        // Controls per module (name up to the dot), in the order of the list
+        std::vector<std::pair<std::string, std::vector<int>>> modules;
+        for (int i = 0; i < count; ++i) {
+            const std::string name = params[i].name;
+            const std::string mod = name.substr(0, name.find('.'));
+            if (modules.empty() || modules.back().first != mod) modules.push_back({mod, {}});
+            modules.back().second.push_back(i);
+        }
+        for (const auto& [mod, idx] : modules) {
+            FilmSettings all = base;
+            for (int i : idx) CHECK_MSG(set_module_param(all, params[i].name, far(params[i])), params[i].name);
+            const std::vector<float> all_out = render(all);
+            const double d_all = mean_diff(all_out, ref);
+            std::printf("    %s: all %zu controls at the far end, mean deviation %.2e\n", mod.c_str(), idx.size(),
+                        d_all);
+            CHECK_MSG(d_all > 1e-4, mod + ": no effect");
+            for (int i : idx) {
+                const StandardLiveParam& p = params[i];
+                FilmSettings alone = base;
+                CHECK_MSG(set_module_param(alone, p.name, far(p)), p.name);
+                const double d_alone = mean_diff(render(alone), ref);
+                FilmSettings others = all;  // remaining controls at the far end, this one at the default
+                CHECK_MSG(set_module_param(others, p.name, p.def), p.name);
+                const double d_with = mean_diff(all_out, render(others));
+                std::printf("    %s = %g: alone %.2e, with the others at the far end %.2e\n", p.name, double(far(p)),
+                            d_alone, d_with);
+                CHECK_MSG(d_alone > 1e-4 || d_with > 1e-4, std::string(p.name) + ": no effect");
+            }
+        }
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Viewfinder (Plan 4a, task 9): set inputs persist across a film change. Viewfinder::set_module_inputs before and
+// after set_film; the new pass then has the remembered values, unset ones are at their default. Wrong names
+// or lengths are rejected by the viewfinder without remembering anything.
+TEST(viewfinder_module_inputs_survive_film_change) {
+    using namespace nlg::preview;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        PreviewTables warm, cine;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + "warm400", warm, err), err);
+        CHECK_MSG(load_from_directory(std::string(kRoot) + "cinemanight400", cine, err), err);
+        nlg::viewfinder::Viewfinder vf(ctx);
+        const float m[4] = {0.0f, -1.0f, 1.0f, 0.0f}, ev[1] = {0.5f};
+        CHECK(vf.set_module_inputs("multi_exposure", "matrix", m, 4));  // before the first film
+        CHECK(!vf.set_module_inputs("multi_exposure", "nope", m, 4));
+        CHECK(!vf.set_module_inputs("multi_exposure", "shift", m, 4));
+        CHECK_MSG(vf.set_film(&warm, err), err);
+        CHECK(vf.set_module_inputs("multi_exposure", "ev_last", ev, 1));  // with film
+        auto check = [&](const char* when) {
+            const ModuleInputs in = vf.film_module_inputs(kModule_multi_exposure);
+            bool ok = in.v[kInput_multi_exposure_ev_last] == ev[0] && std::isnan(in.v[kInput_multi_exposure_ev_others]);
+            for (int i = 0; i < 4; ++i) ok = ok && in.v[kInput_multi_exposure_matrix + i] == m[i];
+            for (int i = 0; i < 2; ++i) ok = ok && in.v[kInput_multi_exposure_shift + i] == 0.0f;
+            CHECK_MSG(ok, when);
+        };
+        check("first film");
+        CHECK_MSG(vf.set_film(&cine, err), err);
+        check("after film change");
+        CHECK_MSG(vf.set_film(&warm, err), err);
+        check("after second film change");
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Defaults of the inputs (module.yaml inputs) are at their places after create(): multi_exposure ev_last/ev_others
+// NaN (evEach), matrix identity, count, offset and size 0; adjacency amount 0; unassigned places 0. A second
+// create() resets set values.
+TEST(film_module_inputs_defaults_after_create) {
+    using namespace nlg::preview;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        PreviewTables tables;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        FilmPass pass(ctx);
+        auto check_defaults = [&] {
+            const float* in = pass.module_inputs(kModule_multi_exposure).v;
+            CHECK(in[kInput_multi_exposure_count] == 0.0f);
+            CHECK(std::isnan(in[kInput_multi_exposure_ev_last]));
+            CHECK(std::isnan(in[kInput_multi_exposure_ev_others]));
+            const float id[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+            for (int i = 0; i < 4; ++i) CHECK(in[kInput_multi_exposure_matrix + i] == id[i]);
+            for (int i = 0; i < 2; ++i) CHECK(in[kInput_multi_exposure_shift + i] == 0.0f);
+            for (int i = 0; i < 2; ++i) CHECK(in[kInput_multi_exposure_image_px + i] == 0.0f);
+            for (int i = kInput_multi_exposure_image_px + 2; i < kModuleInputCount; ++i) CHECK(in[i] == 0.0f);
+            for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(kModule_adjacency).v[i] == 0.0f);
+            for (int m = 0; m < kModuleCount; ++m) {
+                if (m == kModule_multi_exposure) continue;
+                for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(m).v[i] == 0.0f);
+            }
+        };
+        CHECK_MSG(pass.create(tables, err), err);
+        check_defaults();
+        const float ev[1] = {0.0f}, a[3] = {1.0f, 1.0f, 1.0f};
+        CHECK(pass.set_module_inputs("multi_exposure", "ev_last", ev, 1));
+        CHECK(pass.set_module_inputs("adjacency", "amount", a, 3));
+        CHECK_MSG(pass.create(tables, err), err);
+        check_defaults();
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Releasing a module texture (view = VK_NULL_HANDLE): the placeholder is bound again and the module is off; the
+// image is then equal to that with halation = 0. Afterwards the renderer destroys the prepass together with its image view without
+// it still being in the set.
+TEST(film_module_texture_null_unbinds) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    const int w = 400, h = 300;
+    std::vector<float> input(size_t(w) * h * 3);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {  // dark field with a bright square in the middle (halo around the edge)
+            const bool hi = std::abs(x - w / 2) < 30 && std::abs(y - h / 2) < 30;
+            const float Y = hi ? 40.0f : 0.02f;
+            float* px = &input[(size_t(y) * w + x) * 3];
+            px[0] = Y * 0.9505f;
+            px[1] = Y;
+            px[2] = Y * 1.089f;
+        }
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        CHECK_MSG(has_halation(tables), "warm400 without halation");
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.grain = s.adjacency = s.bloom = 0.0f;
+        std::vector<float> off, on, unbound;
+        s.halation = 0.0f;
+        pass.update(s);
+        {
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(off, err), err);
+        }
+        s.halation = 1.0f;
+        pass.update(s);
+        {
+            nlg::preview::OffscreenRenderer r(ctx, pass);  // prepass binds its image in set_input (prepare)
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(on, err), err);
+            CHECK(pass.set_module_texture("halation", VK_NULL_HANDLE, {}));
+            // prepare rebinds only on a new size; the texture therefore stays released
+            CHECK_MSG(r.render(unbound, err), err);
+        }
+        double diff_on = 0.0;
+        for (size_t i = 0; i < on.size() && i < off.size(); ++i)
+            diff_on = std::max(diff_on, double(std::fabs(on[i] - off[i])));
+        std::printf("    Halation: largest deviation on versus off %.3g\n", diff_on);
+        CHECK_MSG(diff_on > 1e-3, "halation has no effect in the test");
+        CHECK_MSG(unbound == off, "released texture: image not equal to that without halation");
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Shared share of the color layers (docs/11 §3.5): on a gray field the color grain drops clearly, the spread
+// per channel stays about the same (mirror of lab grain_cells.render_layer, mix)
+TEST(film_shader_grain_layer_share_reduces_colour_grain) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    const int w = 256, h = 256;
+    std::vector<float> input(size_t(w) * h * 3);
+    for (size_t i = 0; i < input.size(); i += 3) {  // mid-gray (XYZ, D65)
+        input[i] = 0.18f * 0.9505f;
+        input[i + 1] = 0.18f;
+        input[i + 2] = 0.18f * 1.089f;
+    }
+    double chroma[2] = {0, 0}, channel[2] = {0, 0};
+    for (int k = 0; k < 2; ++k) {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + kSets[0], tables, err), err);
+        auto& grain = tables.modules[nlg::preview::kModule_grain];
+        if (!grain.selected) {
+            std::printf("    skipped: no grain in %s\n", kSets[0]);
+            nlg::vk::destroy_context(ctx);
+            return;
+        }
+        grain.values[nlg::preview::kBaked_grain_layer_share] = k == 0 ? 0.0f : 0.7f;
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.frame = 7;
+        s.halation = s.adjacency = s.bloom = 0.0f;
+        s.um_per_px = 8.8f;
+        pass.update(s);
+        std::vector<uint8_t> rgba;
+        nlg::preview::OffscreenRenderer r(ctx, pass);
+        CHECK_MSG(r.set_input(input, w, h, err) && r.render_rgba8(rgba, nullptr, err), err);
+        double mean[3] = {0, 0, 0};
+        const size_t n = size_t(w) * h;
+        for (size_t i = 0; i < n; ++i)
+            for (int c = 0; c < 3; ++c) mean[c] += rgba[i * 4 + c];
+        for (double& m : mean) m /= double(n);
+        double cs = 0.0, ss = 0.0;
+        for (size_t i = 0; i < n; ++i) {
+            double d[3], l = 0.0;
+            for (int c = 0; c < 3; ++c) l += (d[c] = rgba[i * 4 + c] - mean[c]) / 3.0;
+            for (int c = 0; c < 3; ++c) {
+                cs += (d[c] - l) * (d[c] - l);
+                ss += d[c] * d[c];
+            }
+        }
+        chroma[k] = std::sqrt(cs / (3.0 * double(n)));
+        channel[k] = std::sqrt(ss / (3.0 * double(n)));
+    }
+    std::printf("    Color grain %.2f → %.2f, per channel %.2f → %.2f (8 bit)\n", chroma[0], chroma[1], channel[0], channel[1]);
+    CHECK(chroma[0] > 0.5);  // grain is on
+    CHECK(chroma[1] < 0.7 * chroma[0]);
+    CHECK(channel[1] > 0.8 * channel[0] && channel[1] < 1.4 * channel[0]);
+    nlg::vk::destroy_context(ctx);
+}
+
+// Double exposure (docs/26): position and weighting from the adjustment (parse_adjust: multiEv, multiTransform). The
+// earlier exposure (a bright patch) shifted 10 px to the right and weighted with −1 EV appears exactly there and
+// as bright as the same patch with half light at the shifted position without weighting. Without reciprocity the
+// exposure is linear in the light, so half weight is half light.
+TEST(film_double_exposure_shift_and_weight) {
+    const std::string dir = std::string(kRoot) + "pack_ref/warm400_neutral";
+    if (!std::ifstream(dir + "/manifest.json")) {
+        std::printf("    skipped: pack is missing\n");
+        return;
+    }
+    constexpr int W = 240, H = 160, X0 = 100, X1 = 120, Y0 = 70, Y1 = 90, kShift = 10;
+    const float D65[3] = {0.9505f, 1.0f, 1.089f};
+    auto field = [&](float bg, float y, int x0) {  // gray bg, within it a patch of brightness y from column x0
+        std::vector<float> v(size_t(W) * H * 3);
+        for (int r = 0; r < H; ++r)
+            for (int x = 0; x < W; ++x)
+                for (int c = 0; c < 3; ++c)
+                    v[(size_t(r) * W + x) * 3 + c] =
+                        D65[c] * (r >= Y0 && r < Y1 && x >= x0 && x < x0 + (X1 - X0) ? y : bg);
+        return v;
+    };
+    nlg::preview::BakeOptions adj;
+    std::string err;
+    const std::string json = "{\"multiEv\": [0, -1], \"multiTransform\": [1, 0, 0, 1, " +
+                             std::to_string(double(kShift) / W) + ", 0]}";
+    CHECK_MSG(nlg::preview::parse_adjust(json, adj, err), err);
+    CHECK(adj.multi_ev_last == 0.0 && adj.multi_ev_others == -1.0);
+    nlg::vk::Context ctx;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+        // Block multiple exposure selected, without intermittency: H = H₁ + weight · H₂ (evEach does not apply here, the
+        // weighting is set; time 0 = like the first)
+        auto& me = tables.modules[nlg::preview::kModule_multi_exposure];
+        me.selected = true;
+        me.values.assign(size_t(nlg::preview::kBakedSize_multi_exposure), 0.0f);
+        me.values[nlg::preview::kBaked_multi_exposure_ev_each] = -1.0f;
+        tables.has_reciprocity = false;     // exposure linear in the light
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.grain = 0.0f;
+        s.halation = 0.0f;   // no halo around the patch
+        s.adjacency = 0.0f;  // no adjacency effects at the patch edge
+        s.bloom = 0.0f;
+        pass.update(s);
+        auto render = [&](const std::vector<float>& extra, float ev_last, float ev_others, const float m[4], float tx,
+                          float ty) {
+            const float shift[2] = {tx, ty}, size[2] = {float(W), float(H)};
+            CHECK(pass.set_module_inputs("multi_exposure", "ev_last", &ev_last, 1));
+            CHECK(pass.set_module_inputs("multi_exposure", "ev_others", &ev_others, 1));
+            CHECK(pass.set_module_inputs("multi_exposure", "matrix", m, 4));
+            CHECK(pass.set_module_inputs("multi_exposure", "shift", shift, 2));
+            CHECK(pass.set_module_inputs("multi_exposure", "image_px", size, 2));
+            pass.update(s);
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            CHECK_MSG(r.set_input(field(0.05f, 0.05f, 0), W, H, err), err);
+            CHECK_MSG(r.add_exposure(extra, W, H, err), err);
+            std::vector<float> out;
+            CHECK_MSG(r.render(out, err), err);
+            return out;
+        };
+        const float m[4] = {float(adj.multi_m[0]), float(adj.multi_m[1]), float(adj.multi_m[2]), float(adj.multi_m[3])};
+        const float id[4] = {1, 0, 0, 1};
+        const auto shifted = render(field(0.0f, 0.4f, X0), float(adj.multi_ev_last), float(adj.multi_ev_others), m,
+                                    float(adj.multi_t[0]), float(adj.multi_t[1]));
+        const auto ref = render(field(0.0f, 0.2f, X0 + kShift), 0.0f, 0.0f, id, 0.0f, 0.0f);
+        auto lum = [&](const std::vector<float>& o, int x, int y) {
+            const float* p = &o[(size_t(y) * W + x) * 3];
+            return 0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2];
+        };
+        const int ym = (Y0 + Y1) / 2;
+        const int xm = X1 + kShift / 2;  // in the ghost image
+        const float bg = lum(shifted, 30, ym), at = lum(shifted, xm, ym), want = lum(ref, xm, ym);
+        const float left = lum(shifted, X0 + kShift / 2, ym);  // old position without shift: unexposed
+        std::printf("    Background %.4f, ghost image %.4f (expected %.4f), old position %.4f\n", bg, at, want, left);
+        CHECK(at > bg * 1.2f);                            // ghost image visible
+        CHECK(std::fabs(at - want) < 0.01f * want);       // half brightness at the shifted position
+        CHECK(std::fabs(left - bg) < 0.01f * bg);         // to the left of it no ghost image
+        double worst = 0.0;                               // whole image like the reference
+        for (size_t i = 0; i < shifted.size(); ++i) worst = std::max(worst, double(std::fabs(shifted[i] - ref[i])));
+        std::printf("    largest deviation from the reference %.5f\n", worst);
+        CHECK(worst < 0.01);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Multiple exposure as a module (Plan 2b, task 2; Plan 4a, task 9): after FilmPass::create ev_last and
+// ev_others are at their default NaN, and evEach of the block applies. A fresh FilmPass without a set weighting
+// yields the golden image (case creative of the set warm400_doppel); NaN in both changes nothing, also after a
+// set weighting, and NaN in one of the two suffices for "not set".
+TEST(film_multi_balance_default_is_ev_each) {
+    const std::string dir = std::string(kRoot) + "pack_ref/warm400_doppel";
+    const std::string golden_path = std::string(kRoot) + "golden/warm400_doppel_creative.bin";
+    nlg::json::Value info;
+    std::string err;
+    if (!nlg::test::read_json(dir + "/parity/parity.json", info, err) || !std::ifstream(golden_path)) {
+        CHECK_MSG(false, "Parity data or golden image of warm400_doppel are missing");
+        return;
+    }
+    const int h = static_cast<int>(info["shape"][0].num()), w = static_cast<int>(info["shape"][1].num());
+    std::vector<float> input, golden;
+    CHECK(read_floats(dir + "/parity/input.bin", input) && input.size() == size_t(w) * h * 3);
+    CHECK(read_floats(golden_path, golden) && golden.size() == size_t(w) * h * 3);
+    std::vector<std::vector<float>> extra;  // further exposures as in the golden test
+    if (const auto* ex = info.find("exposures"))
+        for (const auto& e : ex->array) {
+            extra.emplace_back();
+            CHECK(read_floats(dir + "/parity/" + e.str(), extra.back()));
+        }
+    CHECK(!extra.empty());
+    nlg::vk::Context ctx;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+        CHECK(tables.modules[nlg::preview::kModule_multi_exposure].selected);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.grain = 0.0f;  // as in the golden test
+        auto render = [&] {
+            pass.update(s);
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            std::vector<float> out;
+            CHECK_MSG(r.set_input(input, w, h, err), err);
+            for (const auto& e : extra) CHECK_MSG(r.add_exposure(e, w, h, err), err);
+            CHECK_MSG(r.render(out, err), err);
+            return out;
+        };
+        const std::vector<float> fresh = render();  // without set weighting
+        double mean = 0.0;
+        std::vector<double> de(fresh.size() / 3);
+        for (size_t i = 0; i < de.size(); ++i) {
+            double la[3], lb[3];
+            to_lab(&golden[i * 3], la);
+            to_lab(&fresh[i * 3], lb);
+            de[i] = delta_e2000(la, lb);
+            mean += de[i];
+        }
+        mean /= double(std::max<size_t>(de.size(), 1));
+        std::sort(de.begin(), de.end());
+        const double p95 = de.empty() ? 0.0 : de[de.size() * 95 / 100];
+        std::printf("    without set weighting against golden: ΔE2000 mean %.4f  p95 %.4f\n", mean, p95);
+        CHECK(mean <= 0.1 && p95 <= 0.3);
+        const float nan = std::numeric_limits<float>::quiet_NaN();
+        auto balance = [&](float ev_last, float ev_others) {
+            CHECK(pass.set_module_inputs("multi_exposure", "ev_last", &ev_last, 1));
+            CHECK(pass.set_module_inputs("multi_exposure", "ev_others", &ev_others, 1));
+        };
+        balance(nan, nan);
+        CHECK(render() == fresh);  // NaN means "not set": evEach
+        balance(0.0f, -1.0f);
+        const std::vector<float> weighted = render();
+        double effect = 0.0;
+        for (size_t i = 0; i < fresh.size(); ++i) effect = std::max(effect, double(std::fabs(weighted[i] - fresh[i])));
+        std::printf("    Weighting (0, −1) acts: %.3e\n", effect);
+        CHECK(effect > 1e-3);
+        balance(nan, 0.0f);  // one NaN suffices: not set
+        CHECK(render() == fresh);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Selectable modules (module.yaml selectable, Plan 3 from task 5) are off without a selection in the recipe: the pack warm400 ×
+// neutral without blocks, all module textures bound (as after FilmPass::create), inputs and intermediate state empty;
+// every selectable module with uniforms has [0].x = 0. With the first entry of its plugin from creative.json it is on
+// ([0].x = 1). Modules of the bake site output (module_bake_table) bake on bwneutral400 × baryt-glanz, because toning and
+// paper Sabattier need a black-and-white paper.
+TEST(film_selectable_modules_off_by_default) {
+    using namespace nlg::preview;
+    const std::string packs = std::string(kRoot) + "packs";
+    nlg::json::Value creative;
+    std::string err;
+    if (!nlg::test::read_json(packs + "/creative.json", creative, err)) {
+        CHECK_MSG(false, "Pack of the lab data is missing: " + err);
+        return;
+    }
+    Pack pack;
+    CHECK_MSG(pack.open(packs, err), err);
+    int count = 0;
+    const ModuleInfo* mods = module_table(&count);
+    std::vector<ModuleTextureState> textures(static_cast<size_t>(kModuleTextureCount));
+    for (auto& t : textures) t.bound = true;
+    std::vector<ModuleInputs> inputs(static_cast<size_t>(kModuleCount));
+    std::vector<ModuleCache> caches(static_cast<size_t>(kModuleCount));
+    auto first_x = [&](const PreviewTables& tables, const ModuleInfo& info) {
+        const ModuleFrame frame{1.0f, 1.0f, false, tables.um_per_px, &tables, textures.data(), inputs.data(),
+                                caches.data()};
+        FilmSettings s;
+        ModuleUbo ubo{};
+        pack_modules(s, frame, ubo);
+        return reinterpret_cast<const float(*)[4]>(&ubo)[info.ubo_offset_vec4][0];
+    };
+    PreviewTables plain;
+    CHECK_MSG(pack.bake("warm400", "neutral", 5503.0, plain, err), err);
+    std::set<std::string> checked;
+    for (int i = 0; i < count; ++i) {
+        const ModuleInfo& info = mods[i];
+        if (!info.selectable || info.ubo_count_vec4 == 0) continue;
+        CHECK_MSG(first_x(plain, info) == 0.0f, std::string(info.id) + ": on without selection");
+        const nlg::json::Value* entry = nullptr;
+        for (const auto& e : creative["modules"].array)
+            if (!entry && info.plugin && e["plugin"].str() == info.plugin) entry = &e;
+        CHECK_MSG(entry != nullptr, std::string(info.id) + ": no entry in creative.json");
+        if (!entry) continue;
+        BakeOptions options;
+        options.modules = {(*entry)["id"].str()};
+        PreviewTables chosen;
+        // Bake site from the generated bake table: modules of the site output (dodge and burn, later toning and
+        // paper Sabattier) bake on the black-and-white paper, the others on warm400 × neutral
+        const ModuleBakeInfo* bake = generated_bake_table().by_module(i);
+        const bool paper = bake && bake->site == BakeSite::Output;
+        CHECK_MSG(paper ? pack.bake("bwneutral400", "baryt-glanz", 5503.0, chosen, err, options)
+                        : pack.bake("warm400", "neutral", 5503.0, chosen, err, options),
+                  err);
+        CHECK_MSG(first_x(chosen, info) == 1.0f, std::string(info.id) + ": with " + options.modules[0] + " not on");
+        std::printf("    %s: off without selection, on with %s\n", info.id, options.modules[0].c_str());
+        checked.insert(info.id);
+    }
+    // Selectable from task 5: graduated filter and light leak, from task 6 multiple exposure and dodge and burn; the list grows
+    // with the further tasks by itself
+    for (const char* id : {"graduated", "light_leak", "multi_exposure", "dodge"})
+        CHECK_MSG(checked.count(id) == 1, std::string(id) + ": not checked");
+}

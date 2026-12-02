@@ -1,0 +1,298 @@
+{
+  "id": "nlg.film.bwcool100",
+  "ref": "nlg.film.bwcool100@0.4.0",
+  "name": "B&W Cool 100",
+  "type": "bw",
+  "dataStatus": "estimate",
+  "defaultOutput": "nlg.scan.neutral",
+  "outputs": [
+    "nlg.scan.neutral",
+    "nlg.paper.baryt-glanz",
+    "nlg.paper.baryt-matt",
+    "nlg.paper.baryt-warm",
+    "nlg.paper.pe-glanz-kondensor"
+  ],
+  "crossOutputs": [],
+  "balance": {
+    "type": "daylight",
+    "cctK": 5500.0
+  },
+  "lightCorrection": 0.35,
+  "iso": 100.0,
+  "log10HMidBox": -1.090176630349088,
+  "develop": {
+    "push": 0.0,
+    "contrast": 1.0,
+    "fog": [
+      0.12,
+      0.12,
+      0.12
+    ],
+    "dmax": [
+      2.3282399999999996,
+      2.3282399999999996,
+      2.3282399999999996
+    ],
+    "range": [
+      [
+        -5.09018,
+        2.90982
+      ],
+      [
+        -5.09018,
+        2.90982
+      ],
+      [
+        -5.09018,
+        2.90982
+      ]
+    ],
+    "pushTable": [
+      [
+        -2.0,
+        -0.2,
+        -0.2,
+        -0.2,
+        0.7,
+        0.7,
+        0.7,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        -0.1,
+        -0.1,
+        -0.1,
+        0.85,
+        0.85,
+        0.85,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.12,
+        0.12,
+        0.12,
+        1.15,
+        1.15,
+        1.15,
+        0.04,
+        0.04,
+        0.04
+      ],
+      [
+        2.0,
+        0.24,
+        0.24,
+        0.24,
+        1.3,
+        1.3,
+        1.3,
+        0.08,
+        0.08,
+        0.08
+      ],
+      [
+        3.0,
+        0.36,
+        0.36,
+        0.36,
+        1.45,
+        1.45,
+        1.45,
+        0.12,
+        0.12,
+        0.12
+      ]
+    ],
+    "reversal": false
+  },
+  "files": {
+    "layer_response": {
+      "file": "layer_response.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "d_curves": {
+      "file": "d_curves.bin",
+      "shape": [
+        3,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "dyes": {
+      "file": "dyes.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    },
+    "base": {
+      "file": "base.bin",
+      "shape": [
+        81
+      ],
+      "dtype": "float32"
+    },
+    "recip": {
+      "file": "recip.bin",
+      "shape": [
+        3,
+        512
+      ],
+      "dtype": "float32"
+    }
+  },
+  "reciprocity": {
+    "amount": 1.0,
+    "exposureTimeS": null,
+    "referenceTimeS": 0.01,
+    "logERange": [
+      -7.0,
+      5.0
+    ]
+  },
+  "halation": {
+    "amount": 1.0,
+    "radiusUm": 120.0,
+    "antiHalation": "bw-grey-base",
+    "strength": [
+      0.012,
+      0.012,
+      0.012
+    ]
+  },
+  "adjacency": {
+    "amount": [
+      0.15,
+      0.15,
+      0.15
+    ],
+    "radiusUm": [
+      55.0,
+      55.0,
+      55.0
+    ]
+  },
+  "grain": {
+    "strength": 2.5,
+    "animate": true,
+    "densityMax": [
+      2.3243661931366817
+    ],
+    "allDensityMax": [
+      2.3243661931366817,
+      2.3243661931366817,
+      2.3243661931366817
+    ],
+    "umPerPx": 25.0,
+    "model": "cells-v1",
+    "monochrome": true,
+    "layers": [
+      {
+        "dmax": [
+          0.7007902328218095,
+          1.6235759603148723
+        ],
+        "mass": [
+          0.025906955311546874,
+          0.008635651770515626
+        ]
+      }
+    ],
+    "n": 4.0,
+    "clumpUm": 10.0,
+    "cloudUm": 3.0,
+    "split": [
+      0.8,
+      0.3,
+      0.4
+    ],
+    "reversal": false,
+    "sizeFactor": 1.0
+  },
+  "defaults": {
+    "halation.strength": 0.0,
+    "scene_optics.bloom": 0.1,
+    "scene_optics.bloom_neutral": 1.0
+  },
+  "values": {
+    "film-exposure.isoSpeed": 100.0,
+    "film-exposure.logHRef": null,
+    "film-exposure.balance.type": "daylight",
+    "film-exposure.balance.cctK": 5500.0,
+    "film-exposure.lightCorrection": 0.35,
+    "film-exposure.sensitivities.red": "asset:data/film/bwcool100/sensitivity_red.csv",
+    "film-exposure.sensitivities.green": "asset:data/film/bwcool100/sensitivity_green.csv",
+    "film-exposure.sensitivities.blue": "asset:data/film/bwcool100/sensitivity_blue.csv",
+    "film-exposure.sensitivityModel": "spectra",
+    "reciprocity.amount": 1.0,
+    "reciprocity.exposureTimeS": null,
+    "reciprocity.referenceTimeS": 0.01,
+    "reciprocity.table": "asset:data/film/bwcool100/reciprocity.csv",
+    "reciprocity.extrapolate": true,
+    "halation.amount": 1.0,
+    "halation.radiusUm": 120.0,
+    "halation.strength.red": 0.012,
+    "halation.strength.green": 0.012,
+    "halation.strength.blue": 0.012,
+    "halation.antiHalation": "bw-grey-base",
+    "halation.estimate": true,
+    "develop.pushPull": 0.0,
+    "develop.pushTable": "asset:data/film/bwcool100/push.csv",
+    "develop.contrast": 1.0,
+    "develop.curves.red": "asset:data/film/bwcool100/curve_red.csv",
+    "develop.curves.green": "asset:data/film/bwcool100/curve_green.csv",
+    "develop.curves.blue": "asset:data/film/bwcool100/curve_blue.csv",
+    "adjacency.amount.red": 0.15,
+    "adjacency.amount.green": 0.15,
+    "adjacency.amount.blue": 0.15,
+    "adjacency.radiusUm.red": 55.0,
+    "adjacency.radiusUm.green": 55.0,
+    "adjacency.radiusUm.blue": 55.0,
+    "adjacency.scale": 1.0,
+    "dyes.cyan": "asset:data/film/bwcool100/dye_cyan.csv",
+    "dyes.magenta": "asset:data/film/bwcool100/dye_magenta.csv",
+    "dyes.yellow": "asset:data/film/bwcool100/dye_yellow.csv",
+    "dyes.base": "asset:data/film/bwcool100/base_density.csv",
+    "dyes.normalize": false,
+    "grain.strength": 1.0,
+    "grain.sizeFactor": 1.0,
+    "grain.rmsGranularity": 4.2,
+    "grain.process": "negative",
+    "grain.monochrome": true,
+    "grain.sharedPattern": false,
+    "grain.layerFactors.red": 1.0,
+    "grain.layerFactors.green": 1.0,
+    "grain.layerFactors.blue": 1.0,
+    "grain.coarseShareLow": 0.8,
+    "grain.coarseShareHigh": 0.3,
+    "grain.coarseDensityScale": 0.4,
+    "grain.coarseMassRatio": 3.0,
+    "grain.clumpUm": 10.0,
+    "grain.clumpSize": 4.0,
+    "grain.cloudUm": 3.0,
+    "grain.animatePreview": true
+  }
+}

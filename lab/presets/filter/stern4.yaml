@@ -1,0 +1,13 @@
+# Stern 4 – star filter with 4 rays (line grating, docs/13 §3.4)
+preset: nlg.filter.stern4
+version: 0.1.0
+kind: filter
+name: Stern 4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.starburst@^0.1
+  group: stars
+  values:
+    kind: sternfilter
+    points: '4'
+    rotationDeg: 15.0

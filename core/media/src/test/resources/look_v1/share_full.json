@@ -1,0 +1,95 @@
+{
+  "output": "cinema",
+  "settings": {
+    "ev": [
+      0.33000001311302185
+    ],
+    "strength": [
+      1
+    ],
+    "printerPoints": [
+      0,
+      1,
+      -2
+    ],
+    "contrast": [
+      1.2000000476837158
+    ],
+    "adjacency": [
+      1
+    ],
+    "shadows": [
+      0.10000000149011612
+    ],
+    "brightnessEv": [
+      -0.30000001192092896
+    ],
+    "grain": [
+      1.5
+    ],
+    "lens": [
+      8,
+      -1,
+      0.6000000238418579,
+      0.5,
+      25,
+      2,
+      0,
+      270,
+      110,
+      0.30000001192092896,
+      310,
+      0.20000000298023224,
+      4,
+      0,
+      0,
+      -3,
+      0.30000001192092896,
+      0.5,
+      0.20000000298023224,
+      0.30000001192092896,
+      90,
+      0.20000000298023224,
+      45,
+      0.20000000298023224,
+      0.03999999910593033,
+      0.800000011920929,
+      0.6000000238418579
+    ],
+    "filtrationCc": [
+      2,
+      -1,
+      10.5
+    ],
+    "halation": [
+      1
+    ],
+    "push": [
+      1
+    ]
+  },
+  "adjust": {
+    "values": {
+      "grain.animatePreview": true,
+      "grain.sizeFactor": 0.8,
+      "adjacency.amount.red": 1.25
+    },
+    "groups": {
+      "halation": "warm400"
+    },
+    "moduleValues": {
+      "graduated.angleDeg": 12.5
+    },
+    "modules": [
+      "verlauf2-weich"
+    ]
+  },
+  "format": "nlg.preset-share\/1",
+  "name": "Kino Abend",
+  "cctK": 3200,
+  "film": "cinemanight400",
+  "filters": [
+    "warm112"
+  ],
+  "aging": "dachboden20"
+}

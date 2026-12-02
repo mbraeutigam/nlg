@@ -1,0 +1,14 @@
+# Labor-Scan (working title, provisional): lab auto mode, dynamics and sharpening as with
+# minilab scanners. Calibration against real lab scans is still pending (docs/02, §2.7 B).
+preset: nlg.scan.lab
+version: 0.1.0
+kind: scanner
+name: "Labor-Scan (vorläufig)"
+base: nlg.scan.neutral@^0.1
+dataStatus: placeholder
+overrides:
+  scan:
+    grayBalance: integrate-to-gray
+    contrast: 1.35
+    dynamics: { algorithm: exposure-fusion, strength: 0.35, dehalo: 1.0 }
+    sharpen: { algorithm: usm, amount: 0.6, radiusUm: 12 }

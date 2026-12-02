@@ -1,0 +1,44 @@
+#version 450
+// Lay the layer over what has already been composited (back to front), all channels: bilinear from the grid,
+// upscaled, or for an unconvolved channel (bit ch in ident) directly at full resolution
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int x = p.x0 + int(gl_GlobalInvocationID.x), y = p.y0 + gid_y();
+    if (x >= p.x1 || y >= p.y1) return;
+    uint i = uint(y * p.W + x);
+    float a_full = alpha_at(i);
+    vec3 img = img_rgb(i);
+    vec2 w0 = unpackHalf2x16(acc[3u * i]), w1 = unpackHalf2x16(acc[3u * i + 1u]), w2 = unpackHalf2x16(acc[3u * i + 2u]);
+    vec3 c = vec3(w0.x, w0.y, w1.x), a = vec3(w1.y, w2.x, w2.y);
+    int ra = 0, rb = 0, c0 = 0, c1 = 0;
+    float ty = 0.0, tx = 0.0;
+    if (p.ident != 7) {
+        float fy = clamp((float(y - p.y0) + 0.5) / float(p.f) - 0.5, 0.0, float(p.sh - 1));
+        float fx = clamp((float(x - p.x0) + 0.5) / float(p.f) - 0.5, 0.0, float(p.sw - 1));
+        ra = int(floor(fy));
+        rb = min(ra + 1, p.sh - 1);
+        c0 = int(floor(fx));
+        c1 = min(c0 + 1, p.sw - 1);
+        ty = fy - float(ra);
+        tx = fx - float(c0);
+    }
+    for (int ch = 0; ch < 3; ++ch) {
+        vec2 ca;
+        if ((p.ident & (1 << ch)) != 0) {
+            ca = vec2(img[ch] * a_full, a_full);
+        } else {
+            vec2 top = unpackHalf2x16(outb[3 * (ra * p.sw + c0) + ch]) * (1.0 - tx) +
+                       unpackHalf2x16(outb[3 * (ra * p.sw + c1) + ch]) * tx;
+            vec2 bot = unpackHalf2x16(outb[3 * (rb * p.sw + c0) + ch]) * (1.0 - tx) +
+                       unpackHalf2x16(outb[3 * (rb * p.sw + c1) + ch]) * tx;
+            ca = top * (1.0 - ty) + bot * ty;
+        }
+        c[ch] = ca.x + (1.0 - ca.y) * c[ch];
+        a[ch] = ca.y + (1.0 - ca.y) * a[ch];
+    }
+    acc[3u * i] = packHalf2x16(c.xy);
+    acc[3u * i + 1u] = packHalf2x16(vec2(c.z, a.x));
+    acc[3u * i + 2u] = packHalf2x16(a.yz);
+}

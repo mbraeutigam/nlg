@@ -1,0 +1,2457 @@
+{
+ "plugins": {
+  "nlg.op.halation": [
+   {
+    "path": "amount",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     5.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "Stärke relativ zum Film",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm",
+    "kind": "number",
+    "default": 120.0,
+    "range": [
+     10.0,
+     1000.0
+    ],
+    "unit": "µm",
+    "level": "basic",
+    "doc": "Radius des Lichthofs",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "strength.red",
+    "kind": "number",
+    "default": 0.02,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "strength.green",
+    "kind": "number",
+    "default": 0.006,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "strength.blue",
+    "kind": "number",
+    "default": 0.0005,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "antiHalation",
+    "kind": "enum",
+    "default": "grey-base",
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": [
+     "grey-base",
+     "remjet",
+     "none",
+     "dye-layer",
+     "bw-grey-base"
+    ],
+    "optional": false
+   },
+   {
+    "path": "estimate",
+    "kind": "bool",
+    "default": true,
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "Werte geschätzt, nicht gemessen",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.adjacency": [
+   {
+    "path": "amount.red",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "amount.green",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "amount.blue",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm.red",
+    "kind": "number",
+    "default": 15.0,
+    "range": [
+     1.0,
+     200.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm.green",
+    "kind": "number",
+    "default": 15.0,
+    "range": [
+     1.0,
+     200.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm.blue",
+    "kind": "number",
+    "default": 15.0,
+    "range": [
+     1.0,
+     200.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "scale",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     3.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "Stärke der Kanteneffekte",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.grain": [
+   {
+    "path": "strength",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     3.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "1 = gemessener Film",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sizeFactor",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.25,
+     4.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "Faktor auf Korn- und Klumpengröße",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "rmsGranularity",
+    "kind": "number",
+    "default": 10.0,
+    "range": [
+     1.0,
+     80.0
+    ],
+    "unit": "RMS×1000",
+    "level": "expert",
+    "doc": "Diffuse RMS-Körnigkeit bei D = 1,0, 48-µm-Messblende",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "process",
+    "kind": "enum",
+    "default": "negative",
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": [
+     "negative",
+     "reversal"
+    ],
+    "optional": false
+   },
+   {
+    "path": "monochrome",
+    "kind": "bool",
+    "default": false,
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "ein Silberbild (Schwarzweiß)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sharedPattern",
+    "kind": "bool",
+    "default": false,
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "dieselben Körner in allen Schichten: Korn nur in der Helligkeit, kein Farbrauschen (Film ohne Farbsimulation, docs/45 §4)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "layerFactors.red",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.2,
+     3.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "layerFactors.green",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.2,
+     3.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "layerFactors.blue",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.2,
+     3.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "coarseShareLow",
+    "kind": "number",
+    "default": 0.8,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Anteil der groben Teilschicht an der Dichte bei geringer Belichtung",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "coarseShareHigh",
+    "kind": "number",
+    "default": 0.3,
+    "range": [
+     0.14,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "… bei hoher Dichte",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "coarseDensityScale",
+    "kind": "number",
+    "default": 0.4,
+    "range": [
+     0.05,
+     3.0
+    ],
+    "unit": "D",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "coarseMassRatio",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     1.0,
+     10.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Masse grobes/feines Korn",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "clumpUm",
+    "kind": "number",
+    "default": 10.0,
+    "range": [
+     0.0,
+     40.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Klumpenradius",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "clumpSize",
+    "kind": "number",
+    "default": 4.0,
+    "range": [
+     1.0,
+     50.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Körner pro Klumpen",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "cloudUm",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.2,
+     10.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Radius der Farbstoffwolke",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "animatePreview",
+    "kind": "bool",
+    "default": true,
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "im Sucher pro Frame neues Korn",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.graduated": [
+   {
+    "path": "stops",
+    "kind": "number",
+    "default": 2.0,
+    "range": [
+     0.0,
+     4.0
+    ],
+    "unit": "Blenden",
+    "level": "basic",
+    "doc": "Dichte auf der dunklen Seite",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "hardness",
+    "kind": "enum",
+    "default": "weich",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Übergang",
+    "choices": [
+     "weich",
+     "hart"
+    ],
+    "optional": false
+   },
+   {
+    "path": "angleDeg",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -180.0,
+     180.0
+    ],
+    "unit": "°",
+    "level": "basic",
+    "doc": "0 = dunkle Seite oben",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "position",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -1.0,
+     1.0
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Lage des Übergangs: −1 … 1 der halben Bildhöhe, + zur dunklen Seite",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "color",
+    "kind": "enum",
+    "default": "neutral",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": [
+     "neutral",
+     "tabak",
+     "blau"
+    ],
+    "optional": false
+   },
+   {
+    "path": "reverse",
+    "kind": "bool",
+    "default": false,
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "umgekehrter Verlauf (dichteste Stelle am Übergang)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "edgeBlurMm",
+    "kind": "number",
+    "default": 1.2,
+    "range": [
+     0.0,
+     10.0
+    ],
+    "unit": "mm",
+    "level": "expert",
+    "doc": "Unschärfe der Filterkante je mm Pupillendurchmesser (Filter direkt vor dem Objektiv)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fNumberRef",
+    "kind": "number",
+    "default": 8.0,
+    "range": [
+     1.0,
+     32.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Blende, wenn die Kamera keine angibt",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "focalLengthMm",
+    "kind": "number",
+    "default": 24.0,
+    "range": [
+     8.0,
+     600.0
+    ],
+    "unit": "mm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.light-leak": [
+   {
+    "path": "kind",
+    "kind": "enum",
+    "default": "back",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "back: Rückwand (durch die Unterlage), leader: Filmanfang, front: Balgen/Fassung",
+    "choices": [
+     "back",
+     "leader",
+     "front"
+    ],
+    "optional": false
+   },
+   {
+    "path": "strengthEv",
+    "kind": "number",
+    "default": 6.0,
+    "range": [
+     0.0,
+     14.0
+    ],
+    "unit": "EV",
+    "level": "basic",
+    "doc": "Höchste Leck-Belichtung über der Graukarte",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "edge",
+    "kind": "enum",
+    "default": "right",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Kante, an der das Licht eintritt",
+    "choices": [
+     "top",
+     "bottom",
+     "left",
+     "right"
+    ],
+    "optional": false
+   },
+   {
+    "path": "sizeMm",
+    "kind": "number",
+    "default": 6.0,
+    "range": [
+     0.5,
+     40.0
+    ],
+    "unit": "mm",
+    "level": "basic",
+    "doc": "Eindringtiefe bzw. Fleckgröße auf dem Film",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "seed",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     1000000.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Form (je Rolle fest)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "lightCctK",
+    "kind": "number",
+    "default": 5500.0,
+    "range": [
+     2500.0,
+     10000.0
+    ],
+    "unit": "K",
+    "level": "basic",
+    "doc": "Farbtemperatur des einfallenden Lichts",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "attenuation.green",
+    "kind": "number",
+    "default": 0.35,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "attenuation.blue",
+    "kind": "number",
+    "default": 0.12,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.multi-exposure": [
+   {
+    "path": "evEach",
+    "kind": "number",
+    "default": -1.0,
+    "range": [
+     -6.0,
+     3.0
+    ],
+    "unit": "EV",
+    "level": "basic",
+    "doc": "Belichtungskorrektur jeder Teilbelichtung",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "shutterS",
+    "kind": "number",
+    "default": null,
+    "range": [
+     1e-05,
+     3600.0
+    ],
+    "unit": "s",
+    "level": "basic",
+    "doc": "Zeit der weiteren Belichtungen; leer = wie die erste",
+    "choices": null,
+    "optional": true
+   },
+   {
+    "path": "intermittency",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     0.3
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Intermittenz-Effekt: n Teilbelichtungen wirken wie n^−p einer durchgehenden",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.dodge-burn": [
+   {
+    "path": "edgeEv",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -3.0,
+     3.0
+    ],
+    "unit": "EV",
+    "level": "basic",
+    "doc": "Ränder nachbelichten (+) bzw. abwedeln (−)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "edgeWidthMm",
+    "kind": "number",
+    "default": 6.0,
+    "range": [
+     0.5,
+     20.0
+    ],
+    "unit": "mm",
+    "level": "basic",
+    "doc": "Breite des Randverlaufs auf dem Film",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "edges",
+    "kind": "enum",
+    "default": "all",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": [
+     "all",
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "top-bottom",
+     "left-right"
+    ],
+    "optional": false
+   },
+   {
+    "path": "strokes",
+    "kind": "list",
+    "default": [],
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "Pinselstriche: points [[x, y], …] in mm (Bildmitte = 0, y nach oben), radiusMm, edgeMm, ev, exposure (both/soft/hard bei Splitgrade)",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.second-exposure": [
+   {
+    "path": "tau",
+    "kind": "number",
+    "default": 0.4,
+    "range": [
+     0.1,
+     0.9
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Zeitpunkt der Zweitbelichtung (Anteil der Entwicklung)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "strengthEv",
+    "kind": "number",
+    "default": 2.0,
+    "range": [
+     -4.0,
+     8.0
+    ],
+    "unit": "EV",
+    "level": "basic",
+    "doc": "Zweitbelichtung relativ zur Graukarte",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "mackie",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.0,
+     10.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Stärke der Mackie-Linien",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "mackieUm",
+    "kind": "number",
+    "default": 70.0,
+    "range": [
+     10.0,
+     300.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Diffusionsweite des Bromids",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "lightCctK",
+    "kind": "number",
+    "default": 3200.0,
+    "range": [
+     2500.0,
+     10000.0
+    ],
+    "unit": "K",
+    "level": "basic",
+    "doc": "Licht der Zweitbelichtung",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.second-exposure-paper": [
+   {
+    "path": "tau",
+    "kind": "number",
+    "default": 0.4,
+    "range": [
+     0.1,
+     0.9
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Zeitpunkt der Zweitbelichtung (Anteil der Entwicklung)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "strengthEv",
+    "kind": "number",
+    "default": 2.0,
+    "range": [
+     -4.0,
+     8.0
+    ],
+    "unit": "EV",
+    "level": "basic",
+    "doc": "Zweitbelichtung relativ zur Graukarte",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "mackie",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.0,
+     10.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Stärke der Mackie-Linien",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "mackieUm",
+    "kind": "number",
+    "default": 70.0,
+    "range": [
+     10.0,
+     300.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Diffusionsweite des Bromids",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.toning": [
+   {
+    "path": "toner",
+    "kind": "enum",
+    "default": "selen",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Tonung",
+    "choices": [
+     "selen",
+     "sepia",
+     "eisenblau"
+    ],
+    "optional": false
+   },
+   {
+    "path": "strength",
+    "kind": "number",
+    "default": 0.5,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Tonungszeit bzw. Konzentration",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "bleach",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.05,
+     1.0
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Sepia: Bleichgrad; klein = nur Lichter getont (Teiltonung)",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.glow": [
+   {
+    "path": "amount",
+    "kind": "number",
+    "default": 0.15,
+    "range": [
+     0.0,
+     0.6
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Lichtanteil im Hof bei Bezugsblende",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm",
+    "kind": "number",
+    "default": 400.0,
+    "range": [
+     20.0,
+     3000.0
+    ],
+    "unit": "µm",
+    "level": "basic",
+    "doc": "Größe des Hofs bei Bezugsblende",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fNumberRef",
+    "kind": "number",
+    "default": 2.8,
+    "range": [
+     1.0,
+     22.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Bezugsblende (offen)",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.diffusion": [
+   {
+    "path": "strength",
+    "kind": "number",
+    "default": 0.12,
+    "range": [
+     0.0,
+     0.6
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "gestreuter Lichtanteil",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm",
+    "kind": "number",
+    "default": 40.0,
+    "range": [
+     5.0,
+     1000.0
+    ],
+    "unit": "µm",
+    "level": "basic",
+    "doc": "kleinster Streuradius (50-mm-Objektiv)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "tail",
+    "kind": "number",
+    "default": 2.5,
+    "range": [
+     2.05,
+     4.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Exponent k des Ausläufers r^−k: klein = weiter Schein",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "levels",
+    "kind": "number",
+    "default": 5,
+    "range": [
+     2.0,
+     7.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Zahl der Gaußkerne (Faktor 3 je Stufe)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "focalLengthMm",
+    "kind": "number",
+    "default": 50.0,
+    "range": [
+     8.0,
+     600.0
+    ],
+    "unit": "mm",
+    "level": "expert",
+    "doc": "Brennweite: der Streuwinkel ist Filtereigenschaft, der Radius wächst mit f",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.veil": [
+   {
+    "path": "amount",
+    "kind": "number",
+    "default": 0.02,
+    "range": [
+     0.0,
+     0.2
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Streulichtanteil (Vergütungsepoche)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiusUm",
+    "kind": "number",
+    "default": 6000.0,
+    "range": [
+     500.0,
+     30000.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Breite des Kerns",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.mod.filter": [
+   {
+    "path": "kind",
+    "kind": "enum",
+    "default": "gelb",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Filter nach Wirkung (06)",
+    "choices": [
+     "gelb",
+     "orange",
+     "rot",
+     "dunkelrot",
+     "gruen",
+     "blau",
+     "neutral",
+     "konversion",
+     "kurve"
+    ],
+    "optional": false
+   },
+   {
+    "path": "compensate",
+    "kind": "bool",
+    "default": true,
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Belichtung durch den Filter messen: Filterfaktor ausgleichen",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "stops",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.0,
+     13.0
+    ],
+    "unit": "Blenden",
+    "level": "basic",
+    "doc": "Dichte des Graufilters",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "mired",
+    "kind": "number",
+    "default": 112.0,
+    "range": [
+     -250.0,
+     250.0
+    ],
+    "unit": "Mired",
+    "level": "basic",
+    "doc": "Konversion: + wärmer, − kälter",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "edgeNm",
+    "kind": "number",
+    "default": null,
+    "range": [
+     380.0,
+     780.0
+    ],
+    "unit": "nm",
+    "level": "expert",
+    "doc": "Kantenlage bzw. Mitte; leer = Standard des Filters",
+    "choices": null,
+    "optional": true
+   },
+   {
+    "path": "widthNm",
+    "kind": "number",
+    "default": 9.0,
+    "range": [
+     2.0,
+     60.0
+    ],
+    "unit": "nm",
+    "level": "expert",
+    "doc": "Steilheit der Kante",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "curve",
+    "kind": "curve",
+    "default": null,
+    "range": null,
+    "unit": "",
+    "level": "expert",
+    "doc": "eigene Transmissionskurve (nm, 0 … 1)",
+    "choices": null,
+    "optional": true
+   }
+  ],
+  "nlg.op.aging": [
+   {
+    "path": "years",
+    "kind": "number",
+    "default": 10.0,
+    "range": [
+     0.0,
+     60.0
+    ],
+    "unit": "Jahre",
+    "level": "basic",
+    "doc": "Zeit seit Ablauf",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "storage",
+    "kind": "enum",
+    "default": "room",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Lagerung",
+    "choices": [
+     "freezer",
+     "fridge",
+     "room",
+     "attic",
+     "glovebox"
+    ],
+    "optional": false
+   },
+   {
+    "path": "radiation",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     10.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "Hintergrundstrahlung (1 = normal)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fogRate.red",
+    "kind": "number",
+    "default": 0.01,
+    "range": [
+     0.0,
+     0.1
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fogRate.green",
+    "kind": "number",
+    "default": 0.01,
+    "range": [
+     0.0,
+     0.1
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fogRate.blue",
+    "kind": "number",
+    "default": 0.014,
+    "range": [
+     0.0,
+     0.1
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "radiationRate",
+    "kind": "number",
+    "default": 0.004,
+    "range": [
+     0.0,
+     0.05
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Strahlungsschleier je Jahr bei ISO 400",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "speedLossPerD",
+    "kind": "number",
+    "default": 2.0,
+    "range": [
+     0.0,
+     5.0
+    ],
+    "unit": "log H/D",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "contrastLossPerD",
+    "kind": "number",
+    "default": 0.6,
+    "range": [
+     0.0,
+     3.0
+    ],
+    "unit": "1/D",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "activationKJ",
+    "kind": "number",
+    "default": 50.0,
+    "range": [
+     20.0,
+     120.0
+    ],
+    "unit": "kJ/mol",
+    "level": "expert",
+    "doc": "Aktivierungsenergie (50 ≈ doppelte Rate je 10 °C)",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.cross-process": [
+   {
+    "path": "activity",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.5,
+     1.5
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "Aktivität des fremden Prozesses (Steigung)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fog.red",
+    "kind": "number",
+    "default": 0.04,
+    "range": [
+     -0.2,
+     0.5
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fog.green",
+    "kind": "number",
+    "default": 0.03,
+    "range": [
+     -0.2,
+     0.5
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fog.blue",
+    "kind": "number",
+    "default": 0.05,
+    "range": [
+     -0.2,
+     0.5
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.silver-retention": [
+   {
+    "path": "retained",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "zurückgehaltenes Silber: 1 = Bleichbad ganz ausgelassen, 0,3–0,6 = Teilbleiche",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "weights.red",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "weights.green",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "weights.blue",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "compensate",
+    "kind": "bool",
+    "default": true,
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Labor gleicht die höhere Dichte an der Graukarte aus (Kontrast bleibt)",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.silver-retention-print": [
+   {
+    "path": "retained",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "zurückgehaltenes Silber: 1 = Bleichbad ganz ausgelassen, 0,3–0,6 = Teilbleiche",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "weights.red",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "weights.green",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "weights.blue",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "compensate",
+    "kind": "bool",
+    "default": true,
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Labor gleicht die höhere Dichte an der Graukarte aus (Kontrast bleibt)",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.sandwich": [
+   {
+    "path": "secondEv",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -4.0,
+     4.0
+    ],
+    "unit": "EV",
+    "level": "basic",
+    "doc": "Belichtung des zweiten Negativs",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.stack": [
+   {
+    "path": "durationS",
+    "kind": "number",
+    "default": 2.0,
+    "range": [
+     0.1,
+     600.0
+    ],
+    "unit": "s",
+    "level": "basic",
+    "doc": "virtuelle Belichtungszeit",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "handheld",
+    "kind": "bool",
+    "default": false,
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Freihand: Bilder auf das erste ausrichten",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.pinhole": [
+   {
+    "path": "kind",
+    "kind": "enum",
+    "default": "loch",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "",
+    "choices": [
+     "loch",
+     "zonenplatte"
+    ],
+    "optional": false
+   },
+   {
+    "path": "diameterMm",
+    "kind": "number",
+    "default": 0.3,
+    "range": [
+     0.05,
+     3.0
+    ],
+    "unit": "mm",
+    "level": "basic",
+    "doc": "Lochdurchmesser bzw. Plattendurchmesser",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "focalLengthMm",
+    "kind": "number",
+    "default": 50.0,
+    "range": [
+     10.0,
+     300.0
+    ],
+    "unit": "mm",
+    "level": "basic",
+    "doc": "Abstand Loch – Film",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "foilUm",
+    "kind": "number",
+    "default": 50.0,
+    "range": [
+     5.0,
+     500.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Dicke der Lochfolie",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "exposureTimeS",
+    "kind": "number",
+    "default": 4.0,
+    "range": [
+     0.1,
+     3600.0
+    ],
+    "unit": "s",
+    "level": "basic",
+    "doc": "Belichtungszeit (für die Reziprozität)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "focusShare",
+    "kind": "number",
+    "default": 0.1,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Zonenplatte: Anteil im Fokus",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "haloShare",
+    "kind": "number",
+    "default": 0.25,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Zonenplatte: nullte Ordnung",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.defocus": [
+   {
+    "path": "focalLengthMm",
+    "kind": "number",
+    "default": 50.0,
+    "range": [
+     8.0,
+     600.0
+    ],
+    "unit": "mm",
+    "level": "basic",
+    "doc": "Brennweite des virtuellen Objektivs",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fNumber",
+    "kind": "number",
+    "default": 2.0,
+    "range": [
+     0.95,
+     22.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Blende, falls die virtuelle Kamera keine vorgibt (keine Bezugsblende)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "focusX",
+    "kind": "number",
+    "default": 0.5,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Fokuspunkt waagrecht (Anteil der Breite)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "focusY",
+    "kind": "number",
+    "default": 0.5,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Fokuspunkt senkrecht (Anteil der Höhe)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "nearM",
+    "kind": "number",
+    "default": 0.7,
+    "range": [
+     0.1,
+     10.0
+    ],
+    "unit": "m",
+    "level": "expert",
+    "doc": "Entfernung, die Tiefe 1 entspricht (Maßstab der relativen Tiefe)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "blades",
+    "kind": "number",
+    "default": 0,
+    "range": [
+     0,
+     18
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Lamellen (0 = rund)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "bladeRoundness",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Rundung der Lamellen: 0 eckig, 1 Kreis",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "bladeRotationDeg",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -180.0,
+     180.0
+    ],
+    "unit": "°",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "ring",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "heller Rand der Scheiben (überkorrigierte sphärische Aberration)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "soft",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "weicher Gauß-Anteil (unterkorrigierte sphärische Aberration)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sphericalAberration",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -1.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Vorzeichen und Stärke: > 0 überkorrigiert (Rand hinten hell, vorn weich), < 0 unterkorrigiert (hinten weich, vorn heller Rand)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "lcaUm",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -400.0,
+     400.0
+    ],
+    "unit": "µm",
+    "level": "basic",
+    "doc": "Längsfarbfehler: bildseitige Fokuslage Rot minus Grün (Blau gegengleich)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "bladeCurvature",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -0.9,
+     0.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Wölbung der Lamellenkanten: < 0 nach innen (Stern)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "squeeze",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     1.0,
+     2.5
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Stauchung der Pupille: senkrecht ovale Scheiben (anamorph)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "apodization",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     2.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Apodisation: Breite σ der Glocke T(ρ) = exp(−ρ²/2σ²) in Pupillenradien; 0 = aus",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "onionAmount",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     0.5
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Stärke der Zwiebelringe",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "onionRings",
+    "kind": "number",
+    "default": 8,
+    "range": [
+     1,
+     16
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Zahl der Zwiebelringe",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "mask",
+    "kind": "enum",
+    "default": "disc",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "feste Pupillenmaske aus dem Preset, überall im Bild gleich",
+    "choices": [
+     "disc",
+     "annulus",
+     "sieve",
+     "twin",
+     "slit",
+     "crescent",
+     "chroma",
+     "mesh",
+     "spider",
+     "trichroma",
+     "chromarings",
+     "spiral",
+     "checker",
+     "rings",
+     "spokes",
+     "phyllo",
+     "stripes",
+     "carpet"
+    ],
+    "optional": false
+   },
+   {
+    "path": "maskA",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     32.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "erste Zahl der Maske (siehe pupil_mask)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "maskB",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     32.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "zweite Zahl der Maske (siehe pupil_mask)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "maskAngleDeg",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -360.0,
+     360.0
+    ],
+    "unit": "°",
+    "level": "basic",
+    "doc": "Drehung der Maske",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "splitDiopter",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -3.0,
+     3.0
+    ],
+    "unit": "dpt",
+    "level": "basic",
+    "doc": "Halblinse: Die Schärfe liegt in einer Bildhälfte um so viele Dioptrien näher; 0 = aus",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "splitAngleDeg",
+    "kind": "number",
+    "default": 180.0,
+    "range": [
+     -360.0,
+     360.0
+    ],
+    "unit": "°",
+    "level": "basic",
+    "doc": "Halblinse: Richtung zur nahen Hälfte (0 rechts, 90 unten, 180 links)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "splitPos",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -1.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Halblinse: Lage der Trennlinie (0 Bildmitte, ±1 Rand)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "splitWidth",
+    "kind": "number",
+    "default": 0.15,
+    "range": [
+     0.01,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Halblinse: halbe Breite des weichen Übergangs",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "splitBand",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Streifen-Dioptrie: halbe Breite des nahen Bands um die Trennlinie; 0 = Bildhälfte",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "bladeSkew",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     0.6
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Sägezahn der Lamellen (Kreissägeblatt): Stufe je Lamelle",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "ringPower",
+    "kind": "number",
+    "default": 6.0,
+    "range": [
+     1.0,
+     32.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Breite des hellen Rands: groß = dünner Ring",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "coreAmount",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     6.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "heller Kern der Scheibe (Weichzeichner mit Hof)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "skew",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "einseitig hellere Scheibe (dezentriertes Element)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "skewAngleDeg",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -360.0,
+     360.0
+    ],
+    "unit": "°",
+    "level": "basic",
+    "doc": "Richtung zur helleren Seite",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sphericalChroma",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     -1.0,
+     1.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Sphärochromasie: Zuschlag zur sphärischen Aberration für Rot (Blau gegengleich)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "maskC",
+    "kind": "number",
+    "default": 0.0,
+    "range": [
+     0.0,
+     32.0
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "dritte Zahl der Maske (siehe pupil_mask)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "maxKernelPx",
+    "kind": "number",
+    "default": 8,
+    "range": [
+     4,
+     16
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "größter Kernradius; feine Masken brauchen 16",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "layers",
+    "kind": "number",
+    "default": 16,
+    "range": [
+     4,
+     48
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Tiefenschichten",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.starburst": [
+   {
+    "path": "kind",
+    "kind": "enum",
+    "default": "blende",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Blendensterne oder Sternfilter",
+    "choices": [
+     "blende",
+     "sternfilter"
+    ],
+    "optional": false
+   },
+   {
+    "path": "blades",
+    "kind": "number",
+    "default": 7,
+    "range": [
+     5,
+     16
+    ],
+    "unit": "",
+    "level": "basic",
+    "doc": "Zahl der Blendenlamellen",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "rounding",
+    "kind": "number",
+    "default": 0.2,
+    "range": [
+     0.0,
+     1.0
+    ],
+    "unit": "Anteil",
+    "level": "basic",
+    "doc": "Rundung der Lamellen (1 = kreisrund, keine Sterne)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "points",
+    "kind": "enum",
+    "default": "6",
+    "range": null,
+    "unit": "",
+    "level": "basic",
+    "doc": "Strahlen des Sternfilters",
+    "choices": [
+     "4",
+     "6",
+     "8"
+    ],
+    "optional": false
+   },
+   {
+    "path": "rotationDeg",
+    "kind": "number",
+    "default": 15.0,
+    "range": [
+     0.0,
+     180.0
+    ],
+    "unit": "°",
+    "level": "basic",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "strength",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.0,
+     5.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": "Stärke relativ zum Vorbild",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "lengthUm",
+    "kind": "number",
+    "default": 1500.0,
+    "range": [
+     100.0,
+     10000.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "Sternfilter: Abklinglänge bei 555 nm (Linienabstand)",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "spikeShare",
+    "kind": "number",
+    "default": 0.001,
+    "range": [
+     0.0,
+     0.01
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Blende: Lichtanteil in den Strahlen bei f/8 und scharfen Kanten",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "fNumberRef",
+    "kind": "number",
+    "default": 8.0,
+    "range": [
+     1.0,
+     32.0
+    ],
+    "unit": "",
+    "level": "expert",
+    "doc": "Blende, wenn die Kamera keine angibt",
+    "choices": null,
+    "optional": false
+   }
+  ],
+  "nlg.op.irradiation": [
+   {
+    "path": "sharpness",
+    "kind": "number",
+    "default": 1.0,
+    "range": [
+     0.25,
+     4.0
+    ],
+    "unit": "Faktor",
+    "level": "basic",
+    "doc": ">1 schärfer, <1 weicher",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sigmaUm.red",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.0,
+     50.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sigmaUm.green",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.0,
+     50.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   },
+   {
+    "path": "sigmaUm.blue",
+    "kind": "number",
+    "default": 3.0,
+    "range": [
+     0.0,
+     50.0
+    ],
+    "unit": "µm",
+    "level": "expert",
+    "doc": "",
+    "choices": null,
+    "optional": false
+   }
+  ]
+ },
+ "registry": [
+  "nlg.mod.filter",
+  "nlg.op.adjacency",
+  "nlg.op.aging",
+  "nlg.op.cross-process",
+  "nlg.op.defocus",
+  "nlg.op.develop",
+  "nlg.op.diffusion",
+  "nlg.op.dodge-burn",
+  "nlg.op.dyes",
+  "nlg.op.film-exposure",
+  "nlg.op.glow",
+  "nlg.op.graduated",
+  "nlg.op.grain",
+  "nlg.op.halation",
+  "nlg.op.irradiation",
+  "nlg.op.light-leak",
+  "nlg.op.multi-exposure",
+  "nlg.op.neutral-view",
+  "nlg.op.paper-bw",
+  "nlg.op.paper-color",
+  "nlg.op.pinhole",
+  "nlg.op.print",
+  "nlg.op.projection",
+  "nlg.op.reciprocity",
+  "nlg.op.reflection",
+  "nlg.op.sandwich",
+  "nlg.op.scan",
+  "nlg.op.second-exposure",
+  "nlg.op.second-exposure-paper",
+  "nlg.op.silver-retention",
+  "nlg.op.silver-retention-print",
+  "nlg.op.stack",
+  "nlg.op.starburst",
+  "nlg.op.toning",
+  "nlg.op.veil"
+ ],
+ "order": [
+  "nlg.op.stack",
+  "nlg.mod.filter",
+  "nlg.op.graduated",
+  "nlg.op.pinhole",
+  "nlg.op.diffusion",
+  "nlg.op.defocus",
+  "nlg.op.glow",
+  "nlg.op.starburst",
+  "nlg.op.veil",
+  "nlg.op.film-exposure",
+  "nlg.op.reciprocity",
+  "nlg.op.multi-exposure",
+  "nlg.op.light-leak",
+  "nlg.op.halation",
+  "nlg.op.irradiation",
+  "nlg.op.aging",
+  "nlg.op.cross-process",
+  "nlg.op.develop",
+  "nlg.op.second-exposure",
+  "nlg.op.adjacency",
+  "nlg.op.dyes",
+  "nlg.op.silver-retention",
+  "nlg.op.grain",
+  "nlg.op.sandwich",
+  "nlg.op.dodge-burn",
+  "nlg.op.print",
+  "nlg.op.paper-color",
+  "nlg.op.silver-retention-print",
+  "nlg.op.paper-bw",
+  "nlg.op.second-exposure-paper",
+  "nlg.op.toning",
+  "nlg.op.scan",
+  "nlg.op.projection",
+  "nlg.op.reflection",
+  "nlg.op.neutral-view"
+ ]
+}

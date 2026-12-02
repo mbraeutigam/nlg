@@ -1,0 +1,19 @@
+# Aranea 200/5 – mirror with secondary mirror struts: rings with four dark spokes (docs/43 §3). Needs kernels up to 16 px.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.aranea200
+version: 0.1.0
+kind: lens
+name: Aranea 200/5
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 5.0
+    mask: spider
+    maskA: 0.35
+    maskB: 4
+    maskC: 0.1
+    maxKernelPx: 16

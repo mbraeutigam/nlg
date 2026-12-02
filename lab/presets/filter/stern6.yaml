@@ -1,0 +1,13 @@
+# Stern 6 – star filter with 6 rays (line grating, docs/13 §3.4)
+preset: nlg.filter.stern6
+version: 0.1.0
+kind: filter
+name: Stern 6
+dataStatus: estimate
+chain:
+- plugin: nlg.op.starburst@^0.1
+  group: stars
+  values:
+    kind: sternfilter
+    points: '6'
+    rotationDeg: 15.0

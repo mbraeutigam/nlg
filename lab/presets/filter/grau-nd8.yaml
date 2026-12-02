@@ -1,0 +1,13 @@
+# Grau 3 Blenden – longer exposure time at the same aperture
+preset: nlg.filter.grau-nd8
+version: 0.1.0
+kind: filter
+name: Grau 3 Blenden
+dataStatus: exact
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: neutral
+    stops: 3.0
+    compensate: false

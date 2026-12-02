@@ -1,0 +1,60 @@
+# Toning of the black-and-white print (docs/13 §6.3): silver is converted into a compound with its own spectrum
+# (selenium, sepia, iron blue). Pure bake module without hooks, uniforms and stage.glsl: it recomputes the core table
+# paper_view (silver density → color of the print) with the spectra of the toning, the core reads it as without toning.
+# Selectable in the recipe (adjust.modules, e.g. selen), only with black-and-white paper; selected is for information
+# only.
+id: toning
+version: 1
+stage: print
+ui: own
+# Lab plugin nlg.op.toning (class Toning in lab.py): prefix of the block values (toning.strength …)
+plugin: toning
+selectable: true
+creative_role: darkroom
+variants: [eisenblau, selen, sepia, sepia-teil]
+# Order as in the plugin schema; bake_from_pack bakes all values into the table paper_view
+params:
+  toner:
+    kind: enum
+    art: baked
+    default: selen
+    choices: [selen, sepia, eisenblau]
+    level: basic
+    label: {de: Tonung, en: Toner}
+    help: {de: "Tonung", en: "Toner"}
+    pack: {path: toner}
+  strength:
+    kind: number
+    art: baked
+    default: 0.5
+    range: [0.0, 1.0]
+    unit: Anteil
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Tonungszeit bzw. Konzentration", en: "Toning time or concentration"}
+    pack: {path: strength}
+  bleach:
+    kind: number
+    art: baked
+    default: 1.0
+    range: [0.05, 1.0]
+    unit: Anteil
+    level: basic
+    label: {de: Bleiche, en: Bleach}
+    help: {de: "Sepia: Bleichgrad; klein = nur Lichter getont (Teiltonung)",
+           en: "Sepia: degree of bleaching; small = only highlights toned (partial toning)"}
+    pack: {path: bleach}
+# Baking at the site output (in black-and-white paper): paper_view completely anew, no baked values. An error without
+# black-and-white paper. Two variants in the recipe: the first one takes effect (as formerly in Pack::bake).
+bake:
+  site: output
+  out: {}
+  writes: [paper_view]
+  engine: true
+uniforms: 0
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: bwneutral400_selen, film: bwneutral400, output: baryt-glanz, cct: 5503, select: selen}
+    - {name: bwneutral400_sepia_teil, film: bwneutral400, output: baryt-glanz, cct: 5503, select: sepia-teil}
+    - {name: bwneutral400_eisenblau, film: bwneutral400, output: baryt-glanz, cct: 5503, select: eisenblau}

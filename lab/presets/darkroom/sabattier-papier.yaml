@@ -1,0 +1,12 @@
+# Sabattier (Papier) – Zweitbelichtung des Abzugs, helle Mackie-Linien (docs/13 §6.4)
+preset: nlg.darkroom.sabattier-papier
+version: 0.1.0
+kind: darkroom
+name: Sabattier (Papier)
+dataStatus: estimate
+chain:
+- plugin: nlg.op.second-exposure-paper@^0.1
+  group: sabattier
+  values:
+    tau: 0.5
+    strengthEv: 0.0

@@ -1,0 +1,129 @@
+{
+  "device": {
+    "manufacturer": "Google",
+    "model": "sdk_gphone64_x86_64",
+    "device": "emu64xa",
+    "sdk": 37,
+    "release": "17"
+  },
+  "tier": "B",
+  "cameras": [
+    {
+      "id": "1",
+      "facing": "front",
+      "tier": "A",
+      "hardwareLevel": "FULL",
+      "capabilities": [
+        "BACKWARD_COMPATIBLE",
+        "BURST_CAPTURE",
+        "LOGICAL_MULTI_CAMERA",
+        "MANUAL_POST_PROCESSING",
+        "MANUAL_SENSOR",
+        "PRIVATE_REPROCESSING",
+        "RAW",
+        "READ_SENSOR_SETTINGS",
+        "YUV_REPROCESSING"
+      ],
+      "rawSizes": [
+        "1920×1440"
+      ],
+      "rawBurstFps": 30.001416066838356,
+      "previewSize": "1920×1440",
+      "sensorOrientation": 270,
+      "physicalCameraIds": [
+        "4",
+        "5"
+      ],
+      "sensor": {
+        "activeArray": "1920×1440",
+        "physicalSizeMm": "5.6448×4.2336",
+        "cfa": "RGGB",
+        "whiteLevel": 1023,
+        "blackLevelPattern": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "isoRange": "100–1000",
+        "exposureRangeNs": "13611–10319000832",
+        "colorTransforms": true,
+        "forwardMatrices": true,
+        "referenceIlluminants": [
+          "D65",
+          "STANDARD_A"
+        ]
+      },
+      "lens": {
+        "focalLengthsMm": [
+          4.380000114440918
+        ],
+        "apertures": [
+          1.7300000190734863
+        ],
+        "distortionModel": true,
+        "intrinsics": true,
+        "minFocusDiopters": 10.204081535339355
+      }
+    },
+    {
+      "id": "10",
+      "facing": "back",
+      "tier": "B",
+      "hardwareLevel": "LIMITED",
+      "capabilities": [
+        "BACKWARD_COMPATIBLE",
+        "RAW",
+        "READ_SENSOR_SETTINGS"
+      ],
+      "rawSizes": [
+        "1280×960",
+        "1280×720",
+        "640×480",
+        "352×288",
+        "320×240"
+      ],
+      "rawBurstFps": 30.000000300000004,
+      "previewSize": "1280×960",
+      "sensorOrientation": 90,
+      "physicalCameraIds": [],
+      "sensor": {
+        "activeArray": "1280×960",
+        "physicalSizeMm": "2.56×1.92",
+        "cfa": "RGGB",
+        "whiteLevel": 1023,
+        "blackLevelPattern": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "isoRange": "25–1600",
+        "exposureRangeNs": "50000–500000000",
+        "colorTransforms": true,
+        "forwardMatrices": true,
+        "referenceIlluminants": [
+          "D50"
+        ]
+      },
+      "lens": {
+        "focalLengthsMm": [
+          1
+        ],
+        "apertures": [
+          1.399999976158142,
+          2,
+          2.799999952316284,
+          4,
+          5.599999904632568,
+          8,
+          11,
+          16
+        ],
+        "distortionModel": false,
+        "intrinsics": false,
+        "minFocusDiopters": 0.10000000149011612
+      }
+    }
+  ]
+}

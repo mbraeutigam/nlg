@@ -1,0 +1,18 @@
+# Norma 50/1.4 – modern 35 mm prime lens: round discs, at open aperture more visible
+# longitudinal chromatic aberration (docs/03 §5.1, §8). The values are estimates. They come neither from ray tracing nor from measuring
+# of a specific lens (docs/39 §14).
+preset: nlg.lens.norma50
+version: 0.1.0
+kind: lens
+name: Norma 50/1.4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 1.4
+    blades: 9
+    bladeRoundness: 0.85
+    sphericalAberration: -0.25
+    lcaUm: 60.0

@@ -1,0 +1,13 @@
+# Pertusa 50 Zonenplatte – zone plate: colored halation, only one wavelength in focus
+preset: nlg.lens.pertusa50-zone
+version: 0.1.0
+kind: lens
+name: Pertusa 50 Zonenplatte
+dataStatus: estimate
+chain:
+- plugin: nlg.op.pinhole@^0.1
+  group: pinhole
+  values:
+    kind: zonenplatte
+    diameterMm: 2.5
+    focalLengthMm: 50.0

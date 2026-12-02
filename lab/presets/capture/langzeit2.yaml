@@ -1,0 +1,11 @@
+# Langzeit 2 s – Langzeit durch Stacking: Wasser weich, Stativ (docs/13 §4.2)
+preset: nlg.capture.langzeit2
+version: 0.1.0
+kind: capture
+name: Langzeit 2 s
+dataStatus: exact
+chain:
+- plugin: nlg.op.stack@^0.1
+  group: exposure
+  values:
+    durationS: 2.0

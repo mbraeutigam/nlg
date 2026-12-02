@@ -1,0 +1,12 @@
+# Patina 35/2.8 – single coated: stray light lifts shadows (veil only; the rest follows with 03)
+preset: nlg.lens.patina35
+version: 0.1.0
+kind: lens
+name: Patina 35/2.8
+dataStatus: estimate
+chain:
+- plugin: nlg.op.veil@^0.1
+  group: veil
+  values:
+    amount: 0.035
+    radiusUm: 6000.0

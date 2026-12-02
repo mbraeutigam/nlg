@@ -1,0 +1,17 @@
+# Satin 100/2.8 – apodization lens: transmission falls off bell-shaped toward the pupil edge; creamy discs without an
+# edge, equally soft in front and behind (docs/42 §3.1).
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.satin100
+version: 0.1.0
+kind: lens
+name: Satin 100/2.8
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.8
+    apodization: 0.5
+    lcaUm: 20.0

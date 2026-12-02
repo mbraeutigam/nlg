@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gemeinsame Texte aller Bildschirme -->
+    <string name="common_back">Back</string>
+    <!-- Film-Bausteine (Kurznamen aus dem Preset-Pack), Szenenlicht, Prozess -->
+    <string name="output_neutral">Neutral scan</string>
+    <string name="output_cinema">Cinema print</string>
+    <string name="output_abzug_glanz">Color print, glossy</string>
+    <string name="output_abzug_seidenmatt">Color print, silk</string>
+    <string name="output_baryt_glanz">Baryta glossy</string>
+    <string name="output_baryt_matt">Baryta matte</string>
+    <string name="output_baryt_warm">Baryta glossy, warm</string>
+    <string name="output_pe_glanz_kondensor">RC glossy, condenser</string>
+    <string name="output_lighttable">Light table</string>
+    <string name="light_daylight">Daylight</string>
+    <string name="light_shade">Shade</string>
+    <string name="light_tungsten">Tungsten</string>
+    <string name="filter_none">No filter</string>
+    <string name="aging_none">Fresh film</string>
+    <string name="filter_yellow">Yellow</string>
+    <string name="filter_orange">Orange</string>
+    <string name="filter_red">Red</string>
+    <string name="filter_deep_red">Deep red</string>
+    <string name="filter_green">Green</string>
+    <string name="filter_blue">Blue</string>
+    <string name="filter_warm112">Warming +112 mired</string>
+    <string name="filter_cool131">Cooling −131 mired</string>
+    <string name="filter_nd8">ND 3 stops</string>
+    <string name="aging_room10">Expired: room, 10 years</string>
+    <string name="aging_fridge10">Expired: fridge, 10 years</string>
+    <string name="aging_attic20">Expired: attic, 20 years</string>
+    <string name="aging_glovebox3">Expired: glovebox, 3 summers</string>
+    <string name="process_normal">Standard process</string>
+    <string name="process_cross">Cross-processed</string>
+    <string name="light_auto">Auto</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="preset_overwrite_title">Overwrite “%1$s”?</string>
+    <string name="preset_overwrite_text">You already have a preset with this name. It will be replaced by the new one.</string>
+    <string name="preset_overwrite">Overwrite</string>
+    <!-- Einfacher Modus und Pro-Modus (docs/34 §9) -->
+    <string name="mode_simple">Simple</string>
+    <string name="mode_pro">Pro</string>
+    <string name="mode_simple_desc">Pick a film, adjust the look, shoot.</string>
+    <string name="mode_pro_desc">Every control: HDR, long exposure, double exposure, film rolls and every look setting.</string>
+    <string name="mode_state">Mode, %1$s</string>
+    <string name="mode_pro_on">Pro mode on</string>
+    <string name="mode_simple_on">Simple mode on</string>
+    <string name="mode_simple_on_roll">Simple mode on. Your roll is paused and continues in Pro mode.</string>
+    <string name="mode_simple_on_long">Simple mode on. Long exposure is off.</string>
+    <string name="mode_simple_on_roll_long">Simple mode on. Your roll is paused and continues in Pro mode. Long exposure is off.</string>
+    <string name="mode_undo">Undo</string>
+    <string name="mode_discard_double_title">Discard double exposure?</string>
+    <string name="mode_discard_double_text">Simple mode has no double exposure. The first exposure will be lost.</string>
+    <string name="mode_discard">Discard</string>
+    <string name="mode_more_in_pro">Output, light, filters and more effects are in Pro mode ›</string>
+    <string name="mode_pro_values_title">This look uses Pro settings.</string>
+    <string name="mode_pro_values_text">They still apply in Simple mode.</string>
+    <string name="mode_open_in_pro">Open in Pro mode</string>
+    <string name="mode_reset_to_film">Reset to film</string>
+</resources>

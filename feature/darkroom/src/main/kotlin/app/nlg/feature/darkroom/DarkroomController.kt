@@ -1,0 +1,373 @@
+package app.nlg.feature.darkroom
+
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.IntSize
+import app.nlg.core.engine.DarkroomSession
+import app.nlg.core.engine.ModuleInputs
+import app.nlg.core.engine.Viewfinder
+import app.nlg.core.lookui.Look
+import app.nlg.core.media.DevelopService
+import app.nlg.core.media.LookValues
+import app.nlg.core.media.PhotoStore
+import app.nlg.core.media.Recipe
+import app.nlg.core.engine.RecipeSettings
+import app.nlg.core.presets.FilmLibrary
+import app.nlg.core.presets.UserPreset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
+import java.io.File
+import kotlin.math.roundToInt
+
+/** Second look for the A/B comparison (04 §7). */
+internal data class Compare(val name: String, val look: Look, val settings: Viewfinder.FilmSettings?)
+
+/**
+ * Job for the session. [exact]: adopt controls exactly as given (own preset, return after the comparison);
+ * otherwise exposure, push, contrast, grain keep their values with the new look. [compare]: render image B.
+ */
+private data class Job(val look: Look, val settings: Viewfinder.FilmSettings?, val exact: Boolean = false,
+                       val compare: Boolean = false)
+
+/**
+ * State of the development space (docs/12 M5) beside the UI, like the ViewfinderController for the viewfinder: native
+ * session, loading the raw, jobs for the session, preview images including the before, crop and A/B comparison, look and
+ * controls, own presets, state at open ("unsaved changes") and "Entwickeln" (develop).
+ *
+ * The screen creates it with `remember`; the screen's effects call [open], [closeSession], [renderJobs],
+ * [captureBase] and [renderDetails] and so bind them to its lifetime. The native session itself belongs to the
+ * [SessionOwner]: it closes it even if the screen is left while opening or its scope has already ended.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class DarkroomController(private val context: Context) {
+    val service: DevelopService = DevelopService.get(context)
+    val library: FilmLibrary get() = service.library
+    private val worker = darkroomWorker
+    private val owner = SessionOwner<DarkroomSession>(worker) { it.close() }
+
+    /** The session is open and set up; from then on [renderJobs] and [renderDetails] run. */
+    var ready by mutableStateOf(false)
+        private set
+    /** Opening failed (undecodable DNG, missing recipe): the screen shows an error instead of "loading". */
+    var error by mutableStateOf<String?>(null)
+        private set
+    var recipe by mutableStateOf<Recipe?>(null)
+        private set
+    var multi by mutableStateOf<MultiState?>(null)  // multiple exposure (docs/26 §6)
+        private set
+    var look by mutableStateOf<Look?>(null)
+        private set
+    var settings by mutableStateOf<Viewfinder.FilmSettings?>(null)
+        private set
+    var defaults by mutableStateOf<Viewfinder.FilmSettings?>(null)
+        private set
+    var image by mutableStateOf<Bitmap?>(null)
+        private set
+    var before by mutableStateOf<Bitmap?>(null)
+        private set
+    var showBefore by mutableStateOf(false)
+    var info by mutableStateOf<DarkroomSession.Info?>(null)
+        private set
+    var userPreset by mutableStateOf<UserPreset?>(null)
+        private set
+    var userPresets by mutableStateOf(emptyList<UserPreset>())
+        private set
+    var compare by mutableStateOf<Compare?>(null)
+        private set
+    var compareImage by mutableStateOf<Bitmap?>(null)
+        private set
+    var showB by mutableStateOf(false)
+    private val jobs = MutableStateFlow<Job?>(null)
+    /** Look last baked into the native session, also image B in the A/B comparison; renderJobs sets it, renderDetails checks it. */
+    @Volatile private var baked: Look? = null
+
+    // Source for the dots on the tabs and "Bereich zurücksetzen" (reset section): the state at open
+    var base by mutableStateOf<Pair<Look, Viewfinder.FilmSettings>?>(null)
+        private set
+    private var baseMulti by mutableStateOf<MultiState?>(null)
+
+    /** Look, controls or multiple exposure differ from the state at open. */
+    val unsaved: Boolean get() = hasUnsavedChanges(base, look, settings, multi, baseMulti)
+
+    // Zoom of the image area and sharp crop (full resolution) for the visible part
+    val zoomState = ImageZoom()
+    var detail by mutableStateOf<DetailTile?>(null)
+        private set
+    var detailInfo by mutableStateOf<DarkroomSession.Detail?>(null)
+        private set
+    private var detailOffFor by mutableStateOf<Look?>(null)  // look for which there is no crop (bokeh ...)
+    private var box by mutableStateOf(IntSize.Zero)
+    @Volatile private var detailFor = IntSize.Zero  // image area size the native crop (detailInfo) was opened for
+    /** Size of the image area; a new size (fold, window resize) drops the crop placed for the old size. */
+    var detailBox: IntSize
+        get() = box
+        set(v) {
+            if (v == box) return
+            box = v
+            detail = null
+        }
+
+    // Errors only as a toast; cancellations by newer jobs (collectLatest) are not errors
+    private fun fail(t: Throwable) {
+        if (t is kotlinx.coroutines.CancellationException) throw t
+        android.widget.Toast.makeText(context, t.message ?: t.javaClass.simpleName, android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    /** Open: raw stage, look and controls from the recipe, own presets. */
+    suspend fun open(dng: File) {
+        runCatching {
+            val r = withContext(worker) { service.store.readRecipe(dng) } ?: throw IllegalStateException("recipe missing")
+            owner.open { service.openDarkroom(dng) } ?: return  // already left
+            owner.withSession { s ->
+                MultiState.of(r)?.let { m ->  // account for earlier partial exposures
+                    s.addExposures(r.exposures.map { java.io.File(dng.parentFile, it.file).absolutePath })
+                    applyMulti(s, m)
+                    multi = m
+                }
+                recipe = r
+                ready = true
+                userPresets = library.userPresets.all()
+                userPreset = r.userPreset?.let { library.userPresets.get(it) }
+                Look.of(r, r.bokeh)
+            } ?: return
+        }.onSuccess { l ->
+            look = l
+            jobs.value = Job(l, recipe?.settings?.takeIf { it.isNotEmpty() }?.let(RecipeSettings::fromNamed), exact = true)
+        }.onFailure {
+            if (it is kotlinx.coroutines.CancellationException) throw it
+            error = it.message ?: it.javaClass.simpleName
+            fail(it)
+        }
+    }
+
+    /**
+     * When leaving the screen: cancel running jobs, close the session on the engine thread (even if
+     * it is only just opening).
+     */
+    fun closeSession() {
+        owner.release()
+    }
+
+    /** Jobs for the session: bake on a new look, otherwise just render; the newest wins. */
+    suspend fun renderJobs(dng: File) {
+        if (!ready) return
+        var lastA: Look? = null
+        fun bitmap(buf: java.nio.ByteBuffer, i: DarkroomSession.Info): Bitmap {
+            val raw = Bitmap.createBitmap(i.width, i.height, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(buf) }
+            val m = PhotoStore.orientationMatrix(i.orientation)
+            val out = m?.let { Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, it, false) } ?: raw
+            if (out !== raw) raw.recycle()  // do not hold the raw version until GC after rotating
+            return out
+        }
+        jobs.collectLatest { job ->
+            job ?: return@collectLatest
+            runCatching {
+                owner.withSession { s ->
+                    if (job.look != baked) {
+                        val l = job.look
+                        val pack = library.prepare(l.film, l.output, l.adjustments.groups.values)
+                        val adjust = recipe?.let { service.darkroomAdjust(it, dng, l.adjustments, l.bokeh) }
+                            ?: l.adjustments.engineJson()
+                        s.setLook(pack.absolutePath, l.film, l.output, l.light.cctK ?: 0.0, listOfNotNull(l.filter), l.aging,
+                            l.cross, adjust = adjust)
+                        baked = l
+                    }
+                    if (job.compare) {  // image B: own controls, state of A stays
+                        compareImage = bitmap(s.render(job.settings), s.info())
+                        return@withSession
+                    }
+                    // A stale job still runs to the end because collectLatest only cancels after the native call. It must no longer
+                    // write defaults, lastA and settings: otherwise the controls would show the new state, the image the
+                    // old one, and "Entwickeln" (develop) would save a mix. `==` instead of `===`: the StateFlow does not emit a new job
+                    // with identical content, so with `===` the values would stay unwritten. The check happens right before every
+                    // write, because a new job can also arrive during defaults() or render().
+                    fun latest() = jobs.value == job
+                    var current = job.settings
+                    if (job.look != lastA || defaults == null) {
+                        val d = s.defaults()
+                        val sameOutput = lastA?.output == job.look.output && lastA?.cross == job.look.cross
+                        val old = defaults
+                        if (latest()) defaults = d
+                        current = when {
+                            job.exact || current == null -> current ?: d
+                            // New look: exposure, push, contrast, grain, halation, adjacency stay; the values of the
+                            // output (brightness, filtration, printing light) only for the same output
+                            sameOutput -> if (old != null) carryOverLens(current, old, d) else current
+                            else -> d.copy(ev = current.ev, push = current.push, contrast = current.contrast,
+                                grain = current.grain, halation = current.halation, adjacency = current.adjacency,
+                                strength = current.strength)
+                        }
+                        if (latest()) lastA = job.look
+                    }
+                    val i = s.info()
+                    info = i
+                    val shown = bitmap(s.render(current), i)
+                    if (before == null) before = shown
+                    image = shown
+                    if (latest() && (settings == null || current != job.settings)) settings = current
+                }
+            }.onFailure(::fail)
+        }
+    }
+
+    /** Record the state at open as soon as look and controls are there for the first time. */
+    fun captureBase() {
+        val l = look
+        val s = settings
+        if (base == null && l != null && s != null) {
+            base = l to s
+            baseMulti = multi
+        }
+    }
+
+    /** Sharp crop in full resolution for the visible part once zoomed (only after the gesture). */
+    suspend fun renderDetails() {
+        if (!ready) return
+        snapshotFlow { listOf(zoomState.zoom, zoomState.pan, image, detailBox, look, settings) }.collectLatest { k ->
+            kotlinx.coroutines.delay(DETAIL_DELAY_MS)  // only after the gesture
+            val img = image ?: return@collectLatest
+            val box = detailBox
+            val l = look
+            if (!detailWanted(zoomState.zoom, box, img) || l == null || detailOffFor == l) return@collectLatest
+            val fit = fitRect(box, img.width, img.height)
+            val center = zoomState.toContent(Offset(box.width / 2f, box.height / 2f), box)
+            val current = settings
+            runCatching {
+                owner.withSession { s ->
+                    // In the A/B comparison B is baked: no crop, it would be rendered with B but labeled with A
+                    if (baked != l) return@withSession null
+                    val orientation = s.info().orientation
+                    val d = detailInfo?.takeIf { detailFor == box } ?: run {
+                        // Crop: 2.5 times the area (before rotating), also covers a lot just above the threshold
+                        val upright = orientation in 5..8  // axes swapped
+                        val rw = (box.width * DETAIL_COVER).roundToInt()
+                        val rh = (box.height * DETAIL_COVER).roundToInt()
+                        s.openDetail(if (upright) rh else rw, if (upright) rw else rh)
+                    }
+                    detailInfo = d
+                    detailFor = box
+                    val frame = OrientedFrame(d.fullWidth, d.fullHeight, orientation)
+                    val (sx, sy) = frame.toSensor((center.x - fit.left) / fit.width * frame.width,
+                        (center.y - fit.top) / fit.height * frame.height)
+                    val (buf, o) = s.renderDetail(current, (sx - d.width / 2f).roundToInt(), (sy - d.height / 2f).roundToInt())
+                    val raw = Bitmap.createBitmap(d.width, d.height, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(buf) }
+                    val r = frame.toUpright(android.graphics.RectF(o[0].toFloat(), o[1].toFloat(), (o[0] + d.width).toFloat(),
+                        (o[1] + d.height).toFloat()))
+                    val tile = frame.upright(raw).also { if (it !== raw) raw.recycle() }
+                    DetailTile(tile, androidx.compose.ui.geometry.Rect(
+                        fit.left + r.left / frame.width * fit.width, fit.top + r.top / frame.height * fit.height,
+                        fit.left + r.right / frame.width * fit.width, fit.top + r.bottom / frame.height * fit.height),
+                        l, current)
+                }
+            }.onSuccess { d -> d?.let { detail = it } }.onFailure {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                detailOffFor = l  // e.g. bokeh or multiple exposure: with this look it stays at the preview zoom
+            }
+        }
+    }
+
+    fun change(l: Look = look!!, s: Viewfinder.FilmSettings? = settings, exact: Boolean = false) {
+        look = l
+        settings = s
+        jobs.value = Job(l, s, exact)
+    }
+
+    fun applyUserPreset(p: UserPreset) {
+        userPreset = p
+        change(Look.of(p), LookValues.settingsOf(p), exact = true)
+    }
+
+    /** Own preset detached (another film chosen). */
+    fun clearUserPreset() {
+        userPreset = null
+    }
+
+    fun deleteUserPreset(p: UserPreset) {
+        library.userPresets.delete(p.id)
+        userPresets = library.userPresets.all()
+        userPreset = null
+    }
+
+    /** [p] is saved and counts from now on as the own preset of this look. */
+    fun userPresetSaved(p: UserPreset) {
+        userPresets = library.userPresets.all()
+        userPreset = p
+    }
+
+    fun startCompare(c: Compare) {
+        compare = c
+        compareImage = null
+        showB = true
+        jobs.value = Job(c.look, c.settings, compare = true)
+    }
+
+    /** End the comparison and show A again with [l] and [s] exactly as before. */
+    fun endCompare(l: Look, s: Viewfinder.FilmSettings) {
+        compare = null
+        compareImage = null
+        showB = false
+        change(l, s, exact = true)
+    }
+
+    /** New weighting or position of the multiple exposure: to the session, then only redraw with [l] and [s]. */
+    fun changeMulti(m: MultiState, l: Look, s: Viewfinder.FilmSettings) {
+        multi = m
+        owner.post { applyMulti(it, m) }
+        jobs.value = Job(l, s, exact = true)  // only redraw
+    }
+
+    /** Write the recipe and develop in the background; false while recipe or look are missing. */
+    suspend fun developNow(dng: File): Boolean {
+        val r = recipe ?: return false
+        val lk = look ?: return false
+        val updated = r.copy(look = lk.toSpec(), settings = settings?.let(RecipeSettings::toNamed).orEmpty(),
+            userPreset = userPreset?.id, bokeh = lk.bokeh).let { u -> multi?.apply(u) ?: u }
+        // Development state fresh from disk, under the same lock as writing: if a development was running or had
+        // just finished while opening, the reference to its JPEG would be missing, and the new development would leave it
+        // as a duplicate in Pictures/NLG
+        recipe = withContext(Dispatchers.IO) {
+            service.store.updateRecipe(dng) { cur -> updated.copy(developed = cur?.developed ?: r.developed) }
+        }
+        service.developInBackground(dng)
+        return true
+    }
+}
+
+/** From here the sharp crop is worthwhile: one pixel of the preview would be larger than a screen pixel. */
+internal fun detailWanted(zoom: Float, box: IntSize, img: Bitmap?): Boolean {
+    img ?: return false
+    val fit = fitRect(box, img.width, img.height)
+    // Only with real zoom: without zoom the integer-downscaled preview is sometimes narrower than the area
+    return zoom > 1.01f && fit.width > 0f && zoom * fit.width / img.width > 1.05f
+}
+
+private const val DETAIL_DELAY_MS = 200L
+private const val DETAIL_COVER = 2.5f
+
+/**
+ * Engine calls of the darkroom one after another, shared by all controllers: after a rotation the new
+ * screen only opens its session once the old one has closed its own.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+private val darkroomWorker = Dispatchers.Default.limitedParallelism(1)
+
+/** Weighting and position to the session (uniforms only, no new baking). */
+private fun applyMulti(s: DarkroomSession, m: MultiState) {
+    val (last, others) = m.evs()
+    val p = m.pose.takeIf { m.count == 2 } ?: app.nlg.core.media.ExposurePose()
+    s.setModuleInputs(ModuleInputs.MULTI_EXPOSURE, ModuleInputs.MULTI_EXPOSURE_EV_LAST, floatArrayOf(last.toFloat()))
+    s.setModuleInputs(ModuleInputs.MULTI_EXPOSURE, ModuleInputs.MULTI_EXPOSURE_EV_OTHERS,
+        floatArrayOf(others.toFloat()))
+    s.setModuleInputs(ModuleInputs.MULTI_EXPOSURE, ModuleInputs.MULTI_EXPOSURE_MATRIX,
+        p.matrix().map { it.toFloat() }.toFloatArray())
+    s.setModuleInputs(ModuleInputs.MULTI_EXPOSURE, ModuleInputs.MULTI_EXPOSURE_SHIFT,
+        floatArrayOf(p.dx.toFloat(), p.dy.toFloat()))
+}

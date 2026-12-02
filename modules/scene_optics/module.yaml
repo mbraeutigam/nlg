@@ -1,0 +1,90 @@
+# Light sources, bloom and viewfinder bokeh (docs/13 §3.1, §7): blurred scene light before table A. Prepass
+# SceneOptics (modules/scene_optics/prepass/scene_optics.cpp): scene_optics_src → bokeh (viewfinder only) → copy and
+# blurs per block. The hook scene.source replaces the scene light with its result. Bokeh is not a module
+# (spec, non-goal) and stays in the prepass; FilmExtras::set_view_bokeh finds it via module_id().
+id: scene_optics
+version: 1
+stage: scene
+ui: own
+hooks:
+  scene.source: 100
+params:
+  bloom:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 2]
+    level: basic
+    label: {de: Bloom, en: Bloom}
+    help: {de: "Gestreutes Licht um helle Stellen; 1 = 100 %, 0 = aus.", en: "Scattered light around bright areas; 1 = 100 %, 0 = off."}
+    legacy:
+      name: bloom
+      c_field: bloom
+      p_field: bloom
+  bloom_highlights:
+    kind: number
+    art: live
+    default: 0.75
+    range: [0, 1]
+    level: expert
+    label: {de: Bloom nur Lichter, en: Bloom highlights only}
+    help: {de: "Anteil, der nur das Licht über der Schwelle (Y = 1) streut; 0 = ganzes Licht.", en: "Share that scatters only the light above the threshold (Y = 1); 0 = all light."}
+    legacy:
+      name: bloomHighlights
+      c_field: bloom_highlights
+      p_field: bloom_highlights
+  bloom_tint:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Bloom-Tönung, en: Bloom tint}
+    help: {de: "Stärke der Tönung des gestreuten Lichts; die Helligkeit bleibt.", en: "Strength of the tint of the scattered light; the brightness stays."}
+    legacy:
+      name: bloomTint
+      c_field: bloom_tint
+      p_field: bloom_tint
+  bloom_tint_hue:
+    kind: number
+    art: live
+    default: 30.0
+    unit: °
+    range: [0, 360]
+    level: basic
+    label: {de: Farbton der Bloom-Tönung, en: Bloom tint hue}
+    help: {de: "Farbton der Tönung in Grad.", en: "Hue of the tint in degrees."}
+    legacy:
+      name: bloomTintHue
+      c_field: bloom_tint_hue
+      p_field: bloom_tint_hue
+  bloom_neutral:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Bloom neutral, en: Bloom neutral}
+    help: {de: "Anteil, mit dem das gestreute Licht ins Weiß der Szene geht (gleiche Helligkeit).", en: "Share by which the scattered light turns to the scene white (same brightness)."}
+    legacy:
+      name: bloomNeutral
+      c_field: bloom_neutral
+      p_field: bloom_neutral
+prepass: SceneOptics
+scope: global
+textures:
+  - {name: light, source: prepass, format: rgba16f}
+# Viewfinder like photo; without HQ preview SceneOptics::set_hq(false) switches off the light-source blocks, without_hq the bloom
+viewfinder: same
+without_hq: {bloom: 0}
+reads: []
+selectable: false
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Bloom with mask "highlights only", tint and neutral share, values like the golden case bloom_tint (hue 30° =
+    # default)
+    - name: bloom
+      settings: {scene_optics.bloom: 0.8, scene_optics.bloom_highlights: 0.3, scene_optics.bloom_tint: 0.6,
+                 scene_optics.bloom_neutral: 0.4}

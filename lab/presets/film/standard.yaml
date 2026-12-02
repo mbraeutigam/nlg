@@ -1,0 +1,82 @@
+# Standard – no color simulation: layers after the standard spectral values x̄, ȳ, z̄, one gradation for all
+# layers (green curve of Warm 400), grain, halation, sharpness and adjacency effects as in Warm 400 (docs/45).
+preset: nlg.film.standard
+version: 0.1.0
+kind: film
+name: Standard
+type: color-negative
+dataStatus: model
+outputs:
+- nlg.view.farbtreu
+defaults:
+  output: nlg.view.farbtreu
+chain:
+- plugin: nlg.op.film-exposure@^0.1
+  group: color
+  values:
+    isoSpeed: 400.0
+    logHRef: null
+    balance:
+      type: daylight
+      cctK: 5500
+    lightCorrection: 0.0
+    sensitivityModel: cie1931
+- plugin: nlg.op.reciprocity@^0.1
+  group: reciprocity
+  values:
+    amount: 1.0
+    table: asset:data/film/standard/reciprocity.csv
+    referenceTimeS: 0.01
+- plugin: nlg.op.halation@^0.1
+  group: halation
+  values:
+    amount: 1.0
+    radiusUm: 120.0
+    strength:
+      red: 0.02
+      green: 0.006
+      blue: 0.0005
+    antiHalation: grey-base
+    estimate: true
+- plugin: nlg.op.irradiation@^0.1
+  group: sharpness
+  values:
+    sharpness: 1.0
+    sigmaUm:
+      red: 3.889
+      green: 3.111
+      blue: 2.8
+- plugin: nlg.op.develop@^0.1
+  group: color
+  values:
+    pushPull: 0
+    pushTable: asset:data/film/warm400/push.csv
+    contrast: 1.0
+    curves:
+      red: asset:data/film/warm400/curve_green.csv
+      green: asset:data/film/warm400/curve_green.csv
+      blue: asset:data/film/warm400/curve_green.csv
+- plugin: nlg.op.adjacency@^0.1
+  group: sharpness
+  values:
+    scale: 1.0
+    amount:
+      red: 0.12
+      green: 0.12
+      blue: 0.12
+    radiusUm:
+      red: 55.0
+      green: 55.0
+      blue: 55.0
+- plugin: nlg.op.grain@^0.1
+  group: grain
+  values:
+    strength: 1.0
+    sizeFactor: 1.0
+    rmsGranularity: 4.24
+    process: negative
+    monochrome: false
+    sharedPattern: true
+settings:
+  scene_optics.bloom: 0.1
+  scene_optics.bloom_neutral: 1.0  # bloom in the white of the scene instead of the color of the light (2026-11-19)

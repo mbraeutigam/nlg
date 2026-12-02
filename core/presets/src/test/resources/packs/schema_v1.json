@@ -1,0 +1,1594 @@
+{
+  "formatVersion": 1,
+  "groups": [
+    "color",
+    "reciprocity",
+    "halation",
+    "sharpness",
+    "grain",
+    "output",
+    "print",
+    "paper",
+    "viewing"
+  ],
+  "mixable": [
+    "halation",
+    "sharpness",
+    "grain",
+    "reciprocity"
+  ],
+  "groupFiles": {
+    "halation": [],
+    "sharpness": [],
+    "grain": [],
+    "reciprocity": [
+      "recip"
+    ]
+  },
+  "plugins": {
+    "film-exposure": {
+      "id": "nlg.op.film-exposure",
+      "group": "color",
+      "params": [
+        {
+          "path": "isoSpeed",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "ISO",
+          "range": [
+            1.0,
+            12800.0
+          ],
+          "doc": "Nennempfindlichkeit"
+        },
+        {
+          "path": "logHRef",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log lx·s",
+          "range": [
+            -5.0,
+            2.0
+          ],
+          "doc": "Belichtung der Graukarte bei Nennempfindlichkeit laut Datenblatt; leer = aus ISO-Norm berechnet"
+        },
+        {
+          "path": "balance.type",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "daylight",
+            "tungsten"
+          ],
+          "doc": "Lichtart, auf die der Film abgestimmt ist"
+        },
+        {
+          "path": "balance.cctK",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "K",
+          "range": [
+            2500.0,
+            10000.0
+          ]
+        },
+        {
+          "path": "lightCorrection",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Anteil",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "doc": "Labor-Ausgleich warmer Lichtstiche: Anteil, mit dem Licht wärmer als die Filmbalance (z. B. Glühlampe auf Tageslichtfilm) zur Balance zurückgeholt wird; kältere Lichtstiche bleiben"
+        },
+        {
+          "path": "sensitivities.red",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "log10-Empfindlichkeit Schicht red"
+        },
+        {
+          "path": "sensitivities.green",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "log10-Empfindlichkeit Schicht green"
+        },
+        {
+          "path": "sensitivities.blue",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "log10-Empfindlichkeit Schicht blue"
+        },
+        {
+          "path": "sensitivityModel",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "spectra",
+            "cie1931"
+          ],
+          "doc": "Herkunft der Schichtempfindlichkeit: eigene Spektren oder die Normspektralwerte x̄, ȳ, z̄ (Film ohne Farbsimulation, docs/45)"
+        }
+      ]
+    },
+    "reciprocity": {
+      "id": "nlg.op.reciprocity",
+      "group": "reciprocity",
+      "params": [
+        {
+          "path": "amount",
+          "kind": "number",
+          "level": "basic",
+          "device": "bake",
+          "unit": "Faktor",
+          "range": [
+            0.0,
+            2.0
+          ],
+          "doc": "Stärke des Effekts (1 = laut Hersteller)"
+        },
+        {
+          "path": "exposureTimeS",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "s",
+          "range": [
+            1e-06,
+            36000.0
+          ],
+          "doc": "Belichtungszeit; leer = Verschlusszeit der Aufnahme"
+        },
+        {
+          "path": "referenceTimeS",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "s",
+          "range": [
+            1e-05,
+            10.0
+          ],
+          "doc": "Belichtungszeit der Datenblatt-Kennlinien (Sensitometer); deren Fehler steckt schon in der Kurve"
+        },
+        {
+          "path": "table",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Spalten: Belichtungszeit (s), Korrektur in Blenden für R, G, B"
+        },
+        {
+          "path": "extrapolate",
+          "kind": "bool",
+          "level": "expert",
+          "device": "lab",
+          "doc": "über die längste Tabellenzeit hinaus mit der letzten Steigung fortsetzen"
+        }
+      ]
+    },
+    "halation": {
+      "id": "nlg.op.halation",
+      "group": "halation",
+      "params": [
+        {
+          "path": "amount",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:halation:rel",
+          "unit": "Faktor",
+          "range": [
+            0.0,
+            5.0
+          ],
+          "doc": "Stärke relativ zum Film"
+        },
+        {
+          "path": "radiusUm",
+          "kind": "number",
+          "level": "basic",
+          "device": "bake",
+          "unit": "µm",
+          "range": [
+            10.0,
+            1000.0
+          ],
+          "doc": "Radius des Lichthofs"
+        },
+        {
+          "path": "strength.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "range": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "path": "strength.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "range": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "path": "strength.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "range": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "path": "antiHalation",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "grey-base",
+            "remjet",
+            "none",
+            "dye-layer",
+            "bw-grey-base"
+          ]
+        },
+        {
+          "path": "estimate",
+          "kind": "bool",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Werte geschätzt, nicht gemessen"
+        }
+      ]
+    },
+    "develop": {
+      "id": "nlg.op.develop",
+      "group": "color",
+      "params": [
+        {
+          "path": "pushPull",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:push",
+          "unit": "Blenden",
+          "range": [
+            -2.0,
+            3.0
+          ],
+          "doc": "Entwicklung länger (+) oder kürzer (−)"
+        },
+        {
+          "path": "pushTable",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Push/Pull je Stufe: Spalten Blenden, Verschiebung R/G/B (log H), Kontrast R/G/B, Schleier R/G/B"
+        },
+        {
+          "path": "contrast",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:contrast",
+          "unit": "Faktor",
+          "range": [
+            0.5,
+            2.0
+          ],
+          "doc": "Faktor auf das Gamma aller Schichten"
+        },
+        {
+          "path": "curves.red",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Gradationskurve Schicht red"
+        },
+        {
+          "path": "curves.green",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Gradationskurve Schicht green"
+        },
+        {
+          "path": "curves.blue",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Gradationskurve Schicht blue"
+        }
+      ]
+    },
+    "adjacency": {
+      "id": "nlg.op.adjacency",
+      "group": "sharpness",
+      "params": [
+        {
+          "path": "amount.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "range": [
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "path": "amount.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "range": [
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "path": "amount.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "range": [
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "path": "radiusUm.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "unit": "µm",
+          "range": [
+            1.0,
+            200.0
+          ]
+        },
+        {
+          "path": "radiusUm.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "unit": "µm",
+          "range": [
+            1.0,
+            200.0
+          ]
+        },
+        {
+          "path": "radiusUm.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "bake",
+          "unit": "µm",
+          "range": [
+            1.0,
+            200.0
+          ]
+        },
+        {
+          "path": "scale",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:adjacency:rel",
+          "unit": "Faktor",
+          "range": [
+            0.0,
+            3.0
+          ],
+          "doc": "Stärke der Kanteneffekte"
+        }
+      ]
+    },
+    "dyes": {
+      "id": "nlg.op.dyes",
+      "group": "color",
+      "params": [
+        {
+          "path": "cyan",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "spektrale Dichte cyan, Maximum 1"
+        },
+        {
+          "path": "magenta",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "spektrale Dichte magenta, Maximum 1"
+        },
+        {
+          "path": "yellow",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "spektrale Dichte yellow, Maximum 1"
+        },
+        {
+          "path": "base",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Unterlage + Maske, absolute Dichte"
+        },
+        {
+          "path": "normalize",
+          "kind": "bool",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Farbstoffkurven auf Maximum 1 normieren (aus bei neutralem Silberbild)"
+        }
+      ]
+    },
+    "grain": {
+      "id": "nlg.op.grain",
+      "group": "grain",
+      "params": [
+        {
+          "path": "strength",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:grain:rel",
+          "unit": "Faktor",
+          "range": [
+            0.0,
+            3.0
+          ],
+          "doc": "1 = gemessener Film"
+        },
+        {
+          "path": "sizeFactor",
+          "kind": "number",
+          "level": "basic",
+          "device": "bake",
+          "unit": "Faktor",
+          "range": [
+            0.25,
+            4.0
+          ],
+          "doc": "Faktor auf Korn- und Klumpengröße"
+        },
+        {
+          "path": "rmsGranularity",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "RMS×1000",
+          "range": [
+            1.0,
+            80.0
+          ],
+          "doc": "Diffuse RMS-Körnigkeit bei D = 1,0, 48-µm-Messblende"
+        },
+        {
+          "path": "process",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "negative",
+            "reversal"
+          ]
+        },
+        {
+          "path": "monochrome",
+          "kind": "bool",
+          "level": "expert",
+          "device": "lab",
+          "doc": "ein Silberbild (Schwarzweiß)"
+        },
+        {
+          "path": "sharedPattern",
+          "kind": "bool",
+          "level": "expert",
+          "device": "lab",
+          "doc": "dieselben Körner in allen Schichten: Korn nur in der Helligkeit, kein Farbrauschen (Film ohne Farbsimulation, docs/45 §4)"
+        },
+        {
+          "path": "layerFactors.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            0.2,
+            3.0
+          ]
+        },
+        {
+          "path": "layerFactors.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            0.2,
+            3.0
+          ]
+        },
+        {
+          "path": "layerFactors.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            0.2,
+            3.0
+          ]
+        },
+        {
+          "path": "coarseShareLow",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "doc": "Anteil der groben Teilschicht an der Dichte bei geringer Belichtung"
+        },
+        {
+          "path": "coarseShareHigh",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            0.14,
+            1.0
+          ],
+          "doc": "… bei hoher Dichte"
+        },
+        {
+          "path": "coarseDensityScale",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "D",
+          "range": [
+            0.05,
+            3.0
+          ]
+        },
+        {
+          "path": "coarseMassRatio",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            1.0,
+            10.0
+          ],
+          "doc": "Masse grobes/feines Korn"
+        },
+        {
+          "path": "clumpUm",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "µm",
+          "range": [
+            0.0,
+            40.0
+          ],
+          "doc": "Klumpenradius"
+        },
+        {
+          "path": "clumpSize",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            1.0,
+            50.0
+          ],
+          "doc": "Körner pro Klumpen"
+        },
+        {
+          "path": "cloudUm",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "µm",
+          "range": [
+            0.2,
+            10.0
+          ],
+          "doc": "Radius der Farbstoffwolke"
+        },
+        {
+          "path": "animatePreview",
+          "kind": "bool",
+          "level": "basic",
+          "device": "bake",
+          "doc": "im Sucher pro Frame neues Korn"
+        }
+      ]
+    },
+    "scan": {
+      "id": "nlg.op.scan",
+      "group": "output",
+      "params": [
+        {
+          "path": "channels.red",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Kanalempfindlichkeit red (inkl. Licht)"
+        },
+        {
+          "path": "channels.green",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Kanalempfindlichkeit green (inkl. Licht)"
+        },
+        {
+          "path": "channels.blue",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab",
+          "doc": "Kanalempfindlichkeit blue (inkl. Licht)"
+        },
+        {
+          "path": "grayBalance",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "film-reference",
+            "integrate-to-gray"
+          ],
+          "doc": "film-reference: neutral unter dem Referenzlicht des Films (Lichtstiche bleiben). integrate-to-gray: Labor-Automatik, Bildmittel wird neutral."
+        },
+        {
+          "path": "contrast",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Gamma",
+          "range": [
+            0.6,
+            2.5
+          ],
+          "doc": "Steigung der Ausgabekurve an der Graukarte"
+        },
+        {
+          "path": "blackDensity",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "D",
+          "range": [
+            1.2,
+            3.5
+          ],
+          "doc": "Dichte des tiefsten Schwarz"
+        },
+        {
+          "path": "brightnessEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:brightnessEv",
+          "unit": "EV",
+          "range": [
+            -6.0,
+            6.0
+          ],
+          "doc": "Helligkeit des Scans"
+        },
+        {
+          "path": "filtration.c",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:filtrationCc:0",
+          "unit": "CC",
+          "range": [
+            -100.0,
+            100.0
+          ]
+        },
+        {
+          "path": "filtration.m",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:filtrationCc:1",
+          "unit": "CC",
+          "range": [
+            -100.0,
+            100.0
+          ]
+        },
+        {
+          "path": "filtration.y",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:filtrationCc:2",
+          "unit": "CC",
+          "range": [
+            -100.0,
+            100.0
+          ]
+        },
+        {
+          "path": "look.saturation",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Faktor",
+          "range": [
+            0.3,
+            2.5
+          ],
+          "doc": "Farbsättigung um die Graukarte (wie Zwischenschichteffekte), Grau bleibt grau"
+        },
+        {
+          "path": "look.contrast",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Faktor",
+          "range": [
+            0.5,
+            2.0
+          ],
+          "doc": "Kontrast des Films an der Graukarte"
+        },
+        {
+          "path": "look.tint.c",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "CC",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "look.tint.m",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "CC",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "look.tint.y",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "CC",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "outputSpace",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "srgb"
+          ]
+        },
+        {
+          "path": "hueKeep",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Anteil",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "doc": "Farbton sehr gesättigter Farben in der Schulter erhalten (hue.py), 0 = kanalweise Kurve"
+        },
+        {
+          "path": "opticsUm",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "µm",
+          "range": [
+            0.0,
+            50.0
+          ],
+          "doc": "Unschärfe der Scanner-Optik auf dem Film (Gauß-σ)"
+        },
+        {
+          "path": "dynamics.algorithm",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "exposure-fusion",
+            "local-laplacian",
+            "bilateral",
+            "guided",
+            "dodge",
+            "reinhard",
+            "none"
+          ],
+          "doc": "Verfahren (docs/10, §3.2)"
+        },
+        {
+          "path": "dynamics.strength",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Anteil",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "doc": "0 = nur Filmkurve"
+        },
+        {
+          "path": "dynamics.dehalo",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Anteil",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "doc": "De-Halo (docs/10, §5)"
+        },
+        {
+          "path": "sharpen.algorithm",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "none",
+            "usm",
+            "edge-aware"
+          ]
+        },
+        {
+          "path": "sharpen.amount",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Faktor",
+          "range": [
+            0.0,
+            3.0
+          ]
+        },
+        {
+          "path": "sharpen.radiusUm",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "µm",
+          "range": [
+            1.0,
+            200.0
+          ]
+        }
+      ]
+    },
+    "paper-bw": {
+      "id": "nlg.op.paper-bw",
+      "group": "paper",
+      "params": [
+        {
+          "path": "grade",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Gradation",
+          "range": [
+            -1.0,
+            5.0
+          ],
+          "doc": "−1 = 00 (weich) … 5 (hart)"
+        },
+        {
+          "path": "split",
+          "kind": "bool",
+          "level": "basic",
+          "device": "lab",
+          "doc": "Splitgrade: getrennte Belichtung mit 00 und 5"
+        },
+        {
+          "path": "softEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "EV",
+          "range": [
+            -4.0,
+            3.0
+          ],
+          "doc": "Splitgrade: weiche Belichtung (00)"
+        },
+        {
+          "path": "hardEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "EV",
+          "range": [
+            -4.0,
+            3.0
+          ],
+          "doc": "Splitgrade: harte Belichtung (5)"
+        },
+        {
+          "path": "exposureEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "EV",
+          "range": [
+            -4.0,
+            4.0
+          ],
+          "doc": "Belichtung des Abzugs"
+        },
+        {
+          "path": "enlarger",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "diffusor",
+            "kondensor"
+          ],
+          "doc": "Lichtquelle des Vergrößerers"
+        },
+        {
+          "path": "callierQ",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "range": [
+            1.0,
+            2.0
+          ],
+          "doc": "Callier-Faktor des Kondensors"
+        },
+        {
+          "path": "lampCctK",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "K",
+          "range": [
+            2500.0,
+            6500.0
+          ],
+          "doc": "Vergrößererlampe"
+        },
+        {
+          "path": "dmax",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "D",
+          "range": [
+            1.5,
+            2.8
+          ],
+          "doc": "höchste Dichte der Emulsion"
+        },
+        {
+          "path": "tone",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "neutral",
+            "warm",
+            "cold"
+          ],
+          "doc": "Bildton (Kornform des Silbers)"
+        }
+      ]
+    },
+    "reflection": {
+      "id": "nlg.op.reflection",
+      "group": "viewing",
+      "params": [
+        {
+          "path": "viewingLight",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "D50",
+            "D65",
+            "3200K"
+          ],
+          "doc": "Licht bei der Betrachtung"
+        },
+        {
+          "path": "surface",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "glanz",
+            "matt",
+            "seidenmatt"
+          ],
+          "doc": "Oberfläche des Papiers"
+        },
+        {
+          "path": "brightnessEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:brightnessEv",
+          "unit": "EV",
+          "range": [
+            -2.0,
+            2.0
+          ],
+          "doc": "Helligkeit der Betrachtung"
+        }
+      ]
+    },
+    "print": {
+      "id": "nlg.op.print",
+      "group": "print",
+      "params": [
+        {
+          "path": "printerLight",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "3200K",
+            "3400K"
+          ],
+          "doc": "Kopierlampe (Glühlampe; Wärmeschutzglas nicht spektral modelliert)"
+        },
+        {
+          "path": "timing",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "lad",
+            "fixed"
+          ],
+          "doc": "lad: Graukarte des Negativs wird visuelles Neutral der Dichte ladDensity; fixed: feste Lichter"
+        },
+        {
+          "path": "ladDensity",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "D",
+          "range": [
+            0.5,
+            1.6
+          ],
+          "doc": "Ziel-Dichte des LAD-Felds"
+        },
+        {
+          "path": "viewingLight",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "xenon",
+            "D50",
+            "D65"
+          ],
+          "doc": "Licht für das LAD-Neutral"
+        },
+        {
+          "path": "fixedLogH.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log H",
+          "range": [
+            -3.0,
+            3.0
+          ]
+        },
+        {
+          "path": "fixedLogH.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log H",
+          "range": [
+            -3.0,
+            3.0
+          ]
+        },
+        {
+          "path": "fixedLogH.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log H",
+          "range": [
+            -3.0,
+            3.0
+          ]
+        },
+        {
+          "path": "printerPoints.red",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:printerPoints:0",
+          "unit": "Punkte",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "printerPoints.green",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:printerPoints:1",
+          "unit": "Punkte",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "printerPoints.blue",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:printerPoints:2",
+          "unit": "Punkte",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "lookPoints.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -20.0,
+            20.0
+          ]
+        },
+        {
+          "path": "lookPoints.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -20.0,
+            20.0
+          ]
+        },
+        {
+          "path": "lookPoints.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -20.0,
+            20.0
+          ]
+        },
+        {
+          "path": "sensitivities.red",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "sensitivities.green",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "sensitivities.blue",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "curves.red",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "curves.green",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "curves.blue",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.cyan",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.magenta",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.yellow",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.base",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        }
+      ]
+    },
+    "projection": {
+      "id": "nlg.op.projection",
+      "group": "output",
+      "params": [
+        {
+          "path": "viewingLight",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "D50",
+            "D55",
+            "D65",
+            "3200K",
+            "3400K",
+            "xenon"
+          ],
+          "doc": "Leuchtpult (D50), Projektorlampe oder Kino-Xenonlampe (≈ Tageslicht 6000 K)"
+        },
+        {
+          "path": "flare",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Anteil",
+          "range": [
+            0.0,
+            0.05
+          ],
+          "doc": "Streulicht bei der Betrachtung, begrenzt das Schwarz"
+        },
+        {
+          "path": "brightnessEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "live:brightnessEv",
+          "unit": "EV",
+          "range": [
+            -3.0,
+            3.0
+          ],
+          "doc": "Helligkeit der Betrachtung"
+        },
+        {
+          "path": "outputSpace",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "srgb"
+          ]
+        }
+      ]
+    },
+    "paper-color": {
+      "id": "nlg.op.paper-color",
+      "group": "print",
+      "params": [
+        {
+          "path": "printerLight",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "3200K",
+            "3400K"
+          ],
+          "doc": "Kopierlampe (Glühlampe; Wärmeschutzglas nicht spektral modelliert)"
+        },
+        {
+          "path": "timing",
+          "kind": "enum",
+          "level": "basic",
+          "device": "lab",
+          "choices": [
+            "lad",
+            "fixed"
+          ],
+          "doc": "lad: Graukarte des Negativs wird visuelles Neutral der Dichte ladDensity; fixed: feste Lichter"
+        },
+        {
+          "path": "ladDensity",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "D",
+          "range": [
+            0.4,
+            1.2
+          ],
+          "doc": "Ziel-Dichte der Graukarte im Abzug (0,74 = 18 % Remission)"
+        },
+        {
+          "path": "viewingLight",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "xenon",
+            "D50",
+            "D65"
+          ],
+          "doc": "Licht für das Neutral der Lichtbestimmung (Abzug: D50)"
+        },
+        {
+          "path": "fixedLogH.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log H",
+          "range": [
+            -3.0,
+            3.0
+          ]
+        },
+        {
+          "path": "fixedLogH.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log H",
+          "range": [
+            -3.0,
+            3.0
+          ]
+        },
+        {
+          "path": "fixedLogH.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "log H",
+          "range": [
+            -3.0,
+            3.0
+          ]
+        },
+        {
+          "path": "printerPoints.red",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "printerPoints.green",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "printerPoints.blue",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -50.0,
+            50.0
+          ]
+        },
+        {
+          "path": "lookPoints.red",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -20.0,
+            20.0
+          ]
+        },
+        {
+          "path": "lookPoints.green",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -20.0,
+            20.0
+          ]
+        },
+        {
+          "path": "lookPoints.blue",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Punkte",
+          "range": [
+            -20.0,
+            20.0
+          ]
+        },
+        {
+          "path": "sensitivities.red",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "sensitivities.green",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "sensitivities.blue",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "curves.red",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "curves.green",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "curves.blue",
+          "kind": "curve",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.cyan",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.magenta",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.yellow",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        },
+        {
+          "path": "dyes.base",
+          "kind": "spectrum",
+          "level": "expert",
+          "device": "lab"
+        }
+      ]
+    },
+    "neutral-view": {
+      "id": "nlg.op.neutral-view",
+      "group": "output",
+      "params": [
+        {
+          "path": "brightnessEv",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "EV",
+          "range": [
+            -3.0,
+            3.0
+          ],
+          "doc": "Helligkeit vor der Tonkurve"
+        },
+        {
+          "path": "midGrey",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "linear",
+          "range": [
+            0.05,
+            0.5
+          ],
+          "doc": "Wert von Mittelgrau nach der Tonkurve f(c) = a·c / (1 + a·c), a = g / (1 − g)"
+        },
+        {
+          "path": "outputSpace",
+          "kind": "enum",
+          "level": "expert",
+          "device": "lab",
+          "choices": [
+            "srgb"
+          ]
+        },
+        {
+          "path": "toneContrast",
+          "kind": "number",
+          "level": "basic",
+          "device": "lab",
+          "unit": "Gamma",
+          "range": [
+            0.6,
+            2.5
+          ],
+          "doc": "Steilheit der Tonkurve an der Graukarte (1 = sanft, Steigung 1 − midGrey)"
+        },
+        {
+          "path": "hueKeep",
+          "kind": "number",
+          "level": "expert",
+          "device": "lab",
+          "unit": "Anteil",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "doc": "Farbton sehr gesättigter Farben in der Schulter erhalten (hue.py), 0 = kanalweise Kurve"
+        }
+      ]
+    }
+  }
+}

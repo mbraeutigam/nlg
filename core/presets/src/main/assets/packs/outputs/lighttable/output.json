@@ -1,0 +1,26 @@
+{
+  "id": "nlg.view.lighttable",
+  "ref": "nlg.view.lighttable@0.1.0",
+  "name": "Leuchtpult",
+  "files": {
+    "view_weights": {
+      "file": "view_weights.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    }
+  },
+  "kind": "projection",
+  "projection": {
+    "brightnessEv": 0.0,
+    "flare": 0.004
+  },
+  "values": {
+    "projection.viewingLight": "D50",
+    "projection.flare": 0.004,
+    "projection.brightnessEv": 0.0,
+    "projection.outputSpace": "srgb"
+  }
+}

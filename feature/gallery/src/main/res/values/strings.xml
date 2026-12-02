@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Galerie -->
+    <string name="gallery_title">Gallery</string>
+    <string name="gallery_empty">No photos yet. Take one in the viewfinder.</string>
+    <string name="gallery_developing">Developing %1$s…</string>
+    <string name="gallery_not_developed">Not developed yet</string>
+    <string name="gallery_recipe_film">%1$s · %2$s</string>
+    <string name="gallery_light_measured">Light measured: %1$.0f K</string>
+    <string name="gallery_status_estimate">Estimate (aged or cross-processed film)</string>
+    <string name="gallery_captured">Taken %1$s</string>
+    <string name="gallery_size">%1$d × %2$d px</string>
+    <string name="gallery_open_darkroom">Darkroom</string>
+    <string name="gallery_delete">Delete</string>
+    <string name="gallery_delete_title">Delete photo?</string>
+    <string name="gallery_delete_text">The RAW file, its recipe and the developed image will be removed from this device. You can undo this for a few seconds only.</string>
+    <plurals name="gallery_deleted">
+        <item quantity="one">%d photo deleted</item>
+        <item quantity="other">%d photos deleted</item>
+    </plurals>
+    <string name="gallery_share">Share</string>
+    <string name="gallery_export_dng">DNG</string>
+    <string name="gallery_export_tiff">TIFF 16 bit</string>
+    <string name="gallery_exporting">Exporting…</string>
+    <string name="gallery_exported_dng">DNG saved to Download/NLG.</string>
+    <string name="gallery_exported_tiff">TIFF saved to Pictures/NLG.</string>
+    <string name="gallery_selected">%1$d selected</string>
+    <string name="gallery_contact_sheet">Contact sheet</string>
+    <string name="gallery_sheet_making">Making contact sheet …</string>
+    <string name="gallery_sheet_saved">Contact sheet saved</string>
+    <string name="gallery_share_edge">Share with film border</string>
+    <string name="gallery_info">Info</string>
+    <string name="gallery_more">More</string>
+    <string name="gallery_strength">Strength %1$d %%</string>
+    <string name="gallery_border_title">Film border</string>
+    <string name="gallery_border_in_image">Photo to the edge</string>
+    <string name="gallery_border_in_image_hint">The border fades into the photo, perforation and edge print lie on top</string>
+    <string name="border_negative_35">35 mm negative</string>
+    <string name="border_slide_35">35 mm slide</string>
+    <string name="border_bw_35">35 mm B&amp;W</string>
+    <string name="border_slide_mount">Slide mount</string>
+    <string name="border_medium_66">120 · 6×6</string>
+    <string name="border_medium_67">120 · 6×7</string>
+    <string name="border_instant_square">Instant</string>
+    <string name="border_instant_mini">Instant mini</string>
+    <string name="border_instant_wide">Instant wide</string>
+    <string name="border_sheet_45">Sheet film 4×5</string>
+    <string name="gallery_rolls">Rolls</string>
+    <string name="gallery_roll_loaded">Loaded · %1$d/%2$d</string>
+    <string name="gallery_roll_lab">In the lab</string>
+    <string name="gallery_roll_lab_progress">In the lab · %1$d/%2$d</string>
+    <string name="gallery_roll_developed">%1$d frames · contact sheet</string>
+    <string name="gallery_first_exposure">Use as first exposure</string>
+    <string name="gallery_values_show">All values</string>
+    <string name="gallery_values_hide">Hide values</string>
+    <string name="gallery_copy_json">Copy JSON</string>
+    <string name="gallery_values_unchanged">Preset unchanged, no custom values</string>
+    <string name="gallery_counter">%1$d / %2$d</string>
+    <string name="gallery_to_viewfinder">To the camera</string>
+    <plurals name="gallery_delete_selected_title">
+        <item quantity="one">Delete %d photo?</item>
+        <item quantity="other">Delete %d photos?</item>
+    </plurals>
+    <plurals name="gallery_undeveloped_count">
+        <item quantity="one">%d photo not developed yet</item>
+        <item quantity="other">%d photos not developed yet</item>
+    </plurals>
+    <plurals name="gallery_developing_count">
+        <item quantity="one">%d photo is being developed</item>
+        <item quantity="other">%d photos are being developed</item>
+    </plurals>
+    <string name="gallery_develop_all">Develop all</string>
+    <string name="gallery_arrange">Sort and group</string>
+    <string name="gallery_sort_by">Sort by</string>
+    <string name="gallery_sort_captured">Date taken</string>
+    <string name="gallery_sort_name">Name</string>
+    <string name="gallery_sort_descending">Descending (newest, Z–A)</string>
+    <string name="gallery_sort_ascending">Ascending (oldest, A–Z)</string>
+    <string name="gallery_group_by">Group by</string>
+    <string name="gallery_group_none">None</string>
+    <string name="gallery_group_day">Day</string>
+    <string name="gallery_group_week_choice">Week</string>
+    <string name="gallery_group_month">Month</string>
+    <string name="gallery_group_week">Week %1$d · %2$s – %3$s</string>
+    <string name="gallery_group_select">Select all</string>
+    <string name="gallery_group_deselect">Deselect all</string>
+    <plurals name="gallery_group_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="gallery_tile_open">Open</string>
+    <string name="gallery_tile_select">Select</string>
+    <string name="gallery_tile_deselect">Deselect</string>
+    <string name="gallery_develop_now">Develop now</string>
+    <string name="gallery_exposure_info">ISO %1$d · %2$s</string>
+</resources>

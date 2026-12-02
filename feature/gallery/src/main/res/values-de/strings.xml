@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Galerie -->
+    <string name="gallery_title">Galerie</string>
+    <string name="gallery_empty">Noch keine Fotos. Im Sucher auslösen.</string>
+    <string name="gallery_developing">%1$s wird entwickelt…</string>
+    <string name="gallery_not_developed">Noch nicht entwickelt</string>
+    <string name="gallery_recipe_film">%1$s · %2$s</string>
+    <string name="gallery_light_measured">Licht gemessen: %1$.0f K</string>
+    <string name="gallery_status_estimate">Schätzung (gealterter oder cross-entwickelter Film)</string>
+    <string name="gallery_captured">Aufgenommen %1$s</string>
+    <string name="gallery_size">%1$d × %2$d px</string>
+    <string name="gallery_open_darkroom">Entwicklungsraum</string>
+    <string name="gallery_delete">Löschen</string>
+    <string name="gallery_delete_title">Foto löschen?</string>
+    <string name="gallery_delete_text">RAW-Datei, Rezept und entwickeltes Bild werden von diesem Gerät entfernt. Rückgängig machen kannst du das nur wenige Sekunden lang.</string>
+    <string name="gallery_share">Teilen</string>
+    <string name="gallery_export_dng">DNG</string>
+    <string name="gallery_export_tiff">TIFF 16 bit</string>
+    <string name="gallery_exporting">Wird exportiert…</string>
+    <string name="gallery_exported_dng">DNG in Download/NLG gespeichert.</string>
+    <string name="gallery_exported_tiff">TIFF in Bilder/NLG gespeichert.</string>
+    <string name="gallery_selected">%1$d ausgewählt</string>
+    <string name="gallery_contact_sheet">Kontaktbogen</string>
+    <string name="gallery_sheet_making">Kontaktbogen entsteht …</string>
+    <string name="gallery_sheet_saved">Kontaktbogen gespeichert</string>
+    <string name="gallery_share_edge">Mit Filmrand teilen</string>
+    <string name="gallery_info">Info</string>
+    <string name="gallery_more">Mehr</string>
+    <string name="gallery_strength">Stärke %1$d %%</string>
+    <string name="gallery_border_title">Filmrand</string>
+    <string name="gallery_border_in_image">Bild bis an den Rand</string>
+    <string name="gallery_border_in_image_hint">Der Rand läuft ins Foto aus, Perforation und Randschrift liegen darüber</string>
+    <string name="border_negative_35">Kleinbild Negativ</string>
+    <string name="border_slide_35">Kleinbild Dia</string>
+    <string name="border_bw_35">Kleinbild S/W</string>
+    <string name="border_slide_mount">Dia-Rähmchen</string>
+    <string name="border_medium_66">120 · 6×6</string>
+    <string name="border_medium_67">120 · 6×7</string>
+    <string name="border_instant_square">Sofortbild</string>
+    <string name="border_instant_mini">Sofortbild mini</string>
+    <string name="border_instant_wide">Sofortbild breit</string>
+    <string name="border_sheet_45">Planfilm 4×5</string>
+    <string name="gallery_rolls">Rollen</string>
+    <string name="gallery_roll_loaded">Eingelegt · %1$d/%2$d</string>
+    <string name="gallery_roll_lab">Im Labor</string>
+    <string name="gallery_roll_lab_progress">Im Labor · %1$d/%2$d</string>
+    <string name="gallery_roll_developed">%1$d Bilder · Kontaktbogen</string>
+    <string name="gallery_first_exposure">Als erste Belichtung verwenden</string>
+    <string name="gallery_values_show">Alle Werte</string>
+    <string name="gallery_values_hide">Werte ausblenden</string>
+    <string name="gallery_copy_json">JSON kopieren</string>
+    <string name="gallery_values_unchanged">Preset unverändert, keine eigenen Werte</string>
+    <string name="gallery_counter">%1$d / %2$d</string>
+    <string name="gallery_to_viewfinder">Zum Sucher</string>
+    <plurals name="gallery_delete_selected_title">
+        <item quantity="one">%d Foto löschen?</item>
+        <item quantity="other">%d Fotos löschen?</item>
+    </plurals>
+    <plurals name="gallery_undeveloped_count">
+        <item quantity="one">%d Foto noch nicht entwickelt</item>
+        <item quantity="other">%d Fotos noch nicht entwickelt</item>
+    </plurals>
+    <plurals name="gallery_developing_count">
+        <item quantity="one">%d Foto wird entwickelt</item>
+        <item quantity="other">%d Fotos werden entwickelt</item>
+    </plurals>
+    <string name="gallery_develop_all">Alle entwickeln</string>
+    <plurals name="gallery_deleted">
+        <item quantity="one">%d Foto gelöscht</item>
+        <item quantity="other">%d Fotos gelöscht</item>
+    </plurals>
+    <string name="gallery_arrange">Sortieren und gruppieren</string>
+    <string name="gallery_sort_by">Sortieren nach</string>
+    <string name="gallery_sort_captured">Aufnahmedatum</string>
+    <string name="gallery_sort_name">Name</string>
+    <string name="gallery_sort_descending">Absteigend (neueste, Z–A)</string>
+    <string name="gallery_sort_ascending">Aufsteigend (älteste, A–Z)</string>
+    <string name="gallery_group_by">Gruppieren nach</string>
+    <string name="gallery_group_none">Keine</string>
+    <string name="gallery_group_day">Tag</string>
+    <string name="gallery_group_week_choice">Woche</string>
+    <string name="gallery_group_month">Monat</string>
+    <string name="gallery_group_week">KW %1$d · %2$s – %3$s</string>
+    <string name="gallery_group_select">Alle auswählen</string>
+    <string name="gallery_group_deselect">Alle abwählen</string>
+    <plurals name="gallery_group_count">
+        <item quantity="one">%1$d Foto</item>
+        <item quantity="other">%1$d Fotos</item>
+    </plurals>
+    <string name="gallery_tile_open">Öffnen</string>
+    <string name="gallery_tile_select">Auswählen</string>
+    <string name="gallery_tile_deselect">Abwählen</string>
+    <string name="gallery_develop_now">Jetzt entwickeln</string>
+    <string name="gallery_exposure_info">ISO %1$d · %2$s</string>
+</resources>

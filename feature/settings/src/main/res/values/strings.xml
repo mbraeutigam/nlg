@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Einstellungen -->
+    <string name="settings_title">Settings</string>
+    <string name="privacy_p1">NLG does not send any of your data. Photos, recipes, presets and settings stay on this device and are neither backed up to Google nor transferred. NLG uses the internet for one thing only: downloading a model (such as the depth model) from the public model archive when you tap download.</string>
+    <string name="privacy_p2">Every photo is kept as a DNG with a small recipe file inside the app and as a JPEG in your gallery (Pictures/NLG). Deleting a photo in NLG removes all of them.</string>
+    <string name="privacy_p3">Location is off by default. When you switch it on, the place where a photo was taken is written into its JPEG and DNG. Shared copies leave it out unless you change this.</string>
+    <string name="privacy_p4">The camera image is processed on the device only while the viewfinder is open. It is not stored unless you take a photo.</string>
+    <string name="privacy_p5">Crash reports are off by default. When you switch them on, NLG keeps short technical reports on the device. You can read, share or delete them; they are never sent automatically.</string>
+    <string name="privacy_p6">Your own presets and the settings are files of the app and are removed when you uninstall NLG.</string>
+    <string name="settings_allow">Allow</string>
+    <string name="crash_none">No reports.</string>
+    <string name="crash_share">Share</string>
+    <string name="crash_delete_all">Delete all</string>
+    <string name="model_ready">Downloaded</string>
+    <string name="model_missing">Not downloaded</string>
+    <string name="model_loading">Downloading … %1$d %%</string>
+    <string name="model_failed">Download failed</string>
+    <string name="model_download">Download</string>
+    <string name="model_delete">Delete</string>
+    <string name="settings_info_more">More about %1$s</string>
+</resources>

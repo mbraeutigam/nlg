@@ -1,0 +1,13 @@
+# Aura 135/2.8 – soft-focus lens: glow from spherical aberration, shrinks when stopping down (glow only; bokeh follows with 03)
+preset: nlg.lens.aura135
+version: 0.1.0
+kind: lens
+name: Aura 135/2.8
+dataStatus: estimate
+chain:
+- plugin: nlg.op.glow@^0.1
+  group: glow
+  values:
+    amount: 0.22
+    radiusUm: 450.0
+    fNumberRef: 2.8

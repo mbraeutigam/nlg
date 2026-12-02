@@ -1,0 +1,17 @@
+# Baryt Glanz warm – black-and-white paper with variable grade (docs/13 §6.1; curves estimated until digitization)
+preset: nlg.paper.baryt-warm
+version: 0.1.0
+kind: paper
+name: Baryt Glanz warm
+dataStatus: estimate
+chain:
+- plugin: nlg.op.paper-bw@^0.1
+  group: paper
+  values:
+    grade: 2.0
+    tone: warm
+    enlarger: diffusor
+- plugin: nlg.op.reflection@^0.1
+  group: viewing
+  values:
+    surface: glanz

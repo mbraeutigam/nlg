@@ -1,0 +1,18 @@
+# Duplex 28/2.8 – double lines: bright edge in front of and behind the focus (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.duplex28
+version: 0.1.0
+kind: lens
+name: Duplex 28/2.8
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.8
+    blades: 6
+    bladeRoundness: 0.6
+    ring: 0.55
+    lcaUm: 40.0

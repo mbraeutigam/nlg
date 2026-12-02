@@ -1,0 +1,45 @@
+# Silver retention on the cinema print (docs/13 §5.1): deep black, less color; the lab re-determines the printing lights
+# with the silver. Lab plugin nlg.op.silver-retention-print (helpers like silver_retention from nlglab.modkit). Lab
+# only (lab_only, R47).
+id: silver_retention_print
+version: 1
+stage: print
+lab_only: true
+ui: none
+# Lab plugin nlg.op.silver-retention-print (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: silver-retention-print
+params:
+  retained:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.0, 1.0]
+    unit: "Anteil"
+    help: {de: "zurückgehaltenes Silber: 1 = Bleichbad ganz ausgelassen, 0,3–0,6 = Teilbleiche"}
+    pack: {path: retained}
+  weights_red:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 2.0]
+    pack: {path: weights.red}
+  weights_green:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 2.0]
+    pack: {path: weights.green}
+  weights_blue:
+    kind: number
+    art: lab
+    default: 0.2
+    range: [0.0, 2.0]
+    pack: {path: weights.blue}
+  compensate:
+    kind: bool
+    art: lab
+    default: true
+    help: {de: "Labor gleicht die höhere Dichte an der Graukarte aus (Kontrast bleibt)"}
+    pack: {path: compensate}
+objects:
+  weights: {level: expert, help: {de: "Silberdichte je Farbstoffmenge über dem Schleier (Schätzung)"}}

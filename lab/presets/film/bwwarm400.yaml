@@ -1,0 +1,95 @@
+# B&W Warm 400 – parametric model, own estimated values, no datasheet.
+preset: nlg.film.bwwarm400
+version: 0.4.0
+kind: film
+name: B&W Warm 400
+type: bw
+dataStatus: estimate
+defaults:
+  output: nlg.scan.neutral
+chain:
+- plugin: nlg.op.film-exposure@^0.1
+  group: color
+  values:
+    isoSpeed: 400.0
+    logHRef: null
+    balance:
+      type: daylight
+      cctK: 5500
+    sensitivities:
+      red: asset:data/film/bwwarm400/sensitivity_red.csv
+      green: asset:data/film/bwwarm400/sensitivity_green.csv
+      blue: asset:data/film/bwwarm400/sensitivity_blue.csv
+- plugin: nlg.op.reciprocity@^0.1
+  group: reciprocity
+  values:
+    amount: 1.0
+    table: asset:data/film/bwwarm400/reciprocity.csv
+    referenceTimeS: 0.01
+- plugin: nlg.op.halation@^0.1
+  group: halation
+  values:
+    amount: 1.0
+    radiusUm: 120.0
+    strength:
+      red: 0.012
+      green: 0.012
+      blue: 0.012
+    antiHalation: bw-grey-base
+    estimate: true
+- plugin: nlg.op.irradiation@^0.1
+  group: sharpness
+  values:
+    sharpness: 1.0
+    sigmaUm:
+      red: 3.111
+      green: 3.111
+      blue: 3.111
+- plugin: nlg.op.develop@^0.1
+  group: color
+  values:
+    pushPull: 0
+    pushTable: asset:data/film/bwwarm400/push.csv
+    contrast: 1.0
+    curves:
+      red: asset:data/film/bwwarm400/curve_red.csv
+      green: asset:data/film/bwwarm400/curve_green.csv
+      blue: asset:data/film/bwwarm400/curve_blue.csv
+- plugin: nlg.op.adjacency@^0.1
+  group: sharpness
+  values:
+    scale: 1.0
+    amount:
+      red: 0.15
+      green: 0.15
+      blue: 0.15
+    radiusUm:
+      red: 55.0
+      green: 55.0
+      blue: 55.0
+- plugin: nlg.op.dyes@^0.1
+  group: color
+  values:
+    cyan: asset:data/film/bwwarm400/dye_cyan.csv
+    magenta: asset:data/film/bwwarm400/dye_magenta.csv
+    yellow: asset:data/film/bwwarm400/dye_yellow.csv
+    base: asset:data/film/bwwarm400/base_density.csv
+    normalize: false
+- plugin: nlg.op.grain@^0.1
+  group: grain
+  values:
+    strength: 1.0
+    sizeFactor: 1.0
+    rmsGranularity: 10.5
+    process: negative
+    monochrome: true
+settings:
+  halation.strength: 0.0
+  scene_optics.bloom: 0.1
+  scene_optics.bloom_neutral: 1.0
+scanLook:
+  saturation: 1.0
+  contrast: 1.0
+  tint:
+    m: 5
+    y: 12

@@ -1,0 +1,308 @@
+{
+  "id": "nlg.film.cinemanight100",
+  "ref": "nlg.film.cinemanight100@0.4.0",
+  "name": "Cinema Night 100",
+  "type": "color-negative",
+  "dataStatus": "estimate",
+  "defaultOutput": "nlg.print.cinema",
+  "outputs": [
+    "nlg.scan.neutral",
+    "nlg.print.cinema",
+    "nlg.print.abzug-glanz",
+    "nlg.print.abzug-seidenmatt",
+    "nlg.paper.baryt-glanz",
+    "nlg.paper.baryt-matt",
+    "nlg.paper.baryt-warm",
+    "nlg.paper.pe-glanz-kondensor"
+  ],
+  "crossOutputs": [
+    "nlg.view.lighttable"
+  ],
+  "balance": {
+    "type": "tungsten",
+    "cctK": 3200.0
+  },
+  "lightCorrection": 0.35,
+  "iso": 100.0,
+  "log10HMidBox": -1.090176630349088,
+  "develop": {
+    "push": 0.0,
+    "contrast": 1.0,
+    "fog": [
+      0.1,
+      0.1,
+      0.12
+    ],
+    "dmax": [
+      2.05515,
+      2.0622099999999994,
+      1.73058
+    ],
+    "range": [
+      [
+        -5.09018,
+        2.90982
+      ],
+      [
+        -5.09018,
+        2.90982
+      ],
+      [
+        -5.09018,
+        2.90982
+      ]
+    ],
+    "pushTable": [
+      [
+        -2.0,
+        -0.2,
+        -0.2,
+        -0.2,
+        0.7,
+        0.7,
+        0.7,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        -0.1,
+        -0.1,
+        -0.1,
+        0.85,
+        0.85,
+        0.85,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.12,
+        0.12,
+        0.12,
+        1.15,
+        1.15,
+        1.15,
+        0.04,
+        0.04,
+        0.04
+      ],
+      [
+        2.0,
+        0.24,
+        0.24,
+        0.24,
+        1.3,
+        1.3,
+        1.3,
+        0.08,
+        0.08,
+        0.08
+      ],
+      [
+        3.0,
+        0.36,
+        0.36,
+        0.36,
+        1.45,
+        1.45,
+        1.45,
+        0.12,
+        0.12,
+        0.12
+      ]
+    ],
+    "reversal": false
+  },
+  "files": {
+    "layer_response": {
+      "file": "layer_response.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "d_curves": {
+      "file": "d_curves.bin",
+      "shape": [
+        3,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "dyes": {
+      "file": "dyes.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    },
+    "base": {
+      "file": "base.bin",
+      "shape": [
+        81
+      ],
+      "dtype": "float32"
+    }
+  },
+  "halation": {
+    "amount": 1.0,
+    "radiusUm": 120.0,
+    "antiHalation": "remjet",
+    "strength": [
+      0.004,
+      0.001,
+      0.0
+    ]
+  },
+  "adjacency": {
+    "amount": [
+      0.0,
+      0.12,
+      0.06
+    ],
+    "radiusUm": [
+      55.0,
+      55.0,
+      55.0
+    ]
+  },
+  "grain": {
+    "strength": 2.5,
+    "animate": true,
+    "densityMax": [
+      2.041987854577841,
+      2.0490058876945683,
+      1.7197427129146305
+    ],
+    "allDensityMax": [
+      2.041987854577841,
+      2.0490058876945683,
+      1.7197427129146305
+    ],
+    "umPerPx": 25.0,
+    "model": "cells-v1",
+    "monochrome": false,
+    "layers": [
+      {
+        "dmax": [
+          0.6187902396320727,
+          1.4231976149457686
+        ],
+        "mass": [
+          0.005305950939362166,
+          0.0017686503131207217
+        ]
+      },
+      {
+        "dmax": [
+          0.6208088424487544,
+          1.4281970452458137
+        ],
+        "mass": [
+          0.005619054469201177,
+          0.0018730181564003924
+        ]
+      },
+      {
+        "dmax": [
+          0.5275975360909425,
+          1.1921451768236881
+        ],
+        "mass": [
+          0.004410197918516537,
+          0.001470065972838846
+        ]
+      }
+    ],
+    "n": 4.0,
+    "clumpUm": 10.0,
+    "cloudUm": 3.0,
+    "split": [
+      0.8,
+      0.3,
+      0.4
+    ],
+    "reversal": false,
+    "sizeFactor": 1.0,
+    "layerShare": 0.7
+  },
+  "defaults": {
+    "halation.strength": 0.0,
+    "lateral_ca.strength": 12.0,
+    "lateral_ca.center": 0.03,
+    "lateral_ca.type": 1.0,
+    "lateral_ca.profile": 0.5,
+    "scene_optics.bloom": 0.1,
+    "scene_optics.bloom_neutral": 1.0
+  },
+  "values": {
+    "film-exposure.isoSpeed": 100.0,
+    "film-exposure.logHRef": null,
+    "film-exposure.balance.type": "tungsten",
+    "film-exposure.balance.cctK": 3200.0,
+    "film-exposure.lightCorrection": 0.35,
+    "film-exposure.sensitivities.red": "asset:data/film/cinemanight100/sensitivity_red.csv",
+    "film-exposure.sensitivities.green": "asset:data/film/cinemanight100/sensitivity_green.csv",
+    "film-exposure.sensitivities.blue": "asset:data/film/cinemanight100/sensitivity_blue.csv",
+    "film-exposure.sensitivityModel": "spectra",
+    "halation.amount": 1.0,
+    "halation.radiusUm": 120.0,
+    "halation.strength.red": 0.004,
+    "halation.strength.green": 0.001,
+    "halation.strength.blue": 0.0,
+    "halation.antiHalation": "remjet",
+    "halation.estimate": true,
+    "develop.pushPull": 0.0,
+    "develop.pushTable": "asset:data/film/cinemanight100/push.csv",
+    "develop.contrast": 1.0,
+    "develop.curves.red": "asset:data/film/cinemanight100/curve_red.csv",
+    "develop.curves.green": "asset:data/film/cinemanight100/curve_green.csv",
+    "develop.curves.blue": "asset:data/film/cinemanight100/curve_blue.csv",
+    "adjacency.amount.red": 0.0,
+    "adjacency.amount.green": 0.12,
+    "adjacency.amount.blue": 0.06,
+    "adjacency.radiusUm.red": 55.0,
+    "adjacency.radiusUm.green": 55.0,
+    "adjacency.radiusUm.blue": 55.0,
+    "adjacency.scale": 1.0,
+    "dyes.cyan": "asset:data/film/cinemanight100/dye_cyan.csv",
+    "dyes.magenta": "asset:data/film/cinemanight100/dye_magenta.csv",
+    "dyes.yellow": "asset:data/film/cinemanight100/dye_yellow.csv",
+    "dyes.base": "asset:data/film/cinemanight100/base_density.csv",
+    "dyes.normalize": true,
+    "grain.strength": 1.0,
+    "grain.sizeFactor": 1.0,
+    "grain.rmsGranularity": 1.98,
+    "grain.process": "negative",
+    "grain.monochrome": false,
+    "grain.sharedPattern": false,
+    "grain.layerFactors.red": 1.0,
+    "grain.layerFactors.green": 1.0,
+    "grain.layerFactors.blue": 1.0,
+    "grain.coarseShareLow": 0.8,
+    "grain.coarseShareHigh": 0.3,
+    "grain.coarseDensityScale": 0.4,
+    "grain.coarseMassRatio": 3.0,
+    "grain.clumpUm": 10.0,
+    "grain.clumpSize": 4.0,
+    "grain.cloudUm": 3.0,
+    "grain.animatePreview": true
+  }
+}

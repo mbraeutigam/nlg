@@ -1,0 +1,268 @@
+# Defocus with depth layers, blade shape, radial profile and longitudinal chromatic aberration (docs/03 §2–4, docs/35
+# K6, lenses of waves 3 and 4: docs/42, docs/43). Construction rules from the patent review (docs/39 §14) are in
+# lab.py and are binding. Lab plugin nlg.op.defocus. Lab only (lab_only, R47); the bokeh in the viewfinder is computed
+# by the prepass SceneOptics of the engine.
+id: defocus
+version: 1
+stage: scene
+lab_only: true
+ui: none
+# Lab plugin nlg.op.defocus (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: defocus
+params:
+  focal_length_mm:
+    kind: number
+    art: lab
+    default: 50.0
+    range: [8.0, 600.0]
+    unit: "mm"
+    help: {de: "Brennweite des virtuellen Objektivs"}
+    pack: {path: focalLengthMm}
+  f_number:
+    kind: number
+    art: lab
+    default: 2.0
+    range: [0.95, 22.0]
+    help: {de: "Blende, falls die virtuelle Kamera keine vorgibt (keine Bezugsblende)"}
+    pack: {path: fNumber}
+  focus_x:
+    kind: number
+    art: lab
+    default: 0.5
+    range: [0.0, 1.0]
+    help: {de: "Fokuspunkt waagrecht (Anteil der Breite)"}
+    pack: {path: focusX}
+  focus_y:
+    kind: number
+    art: lab
+    default: 0.5
+    range: [0.0, 1.0]
+    help: {de: "Fokuspunkt senkrecht (Anteil der Höhe)"}
+    pack: {path: focusY}
+  near_m:
+    kind: number
+    art: lab
+    default: 0.7
+    range: [0.1, 10.0]
+    unit: "m"
+    level: expert
+    help: {de: "Entfernung, die Tiefe 1 entspricht (Maßstab der relativen Tiefe)"}
+    pack: {path: nearM}
+  blades:
+    kind: number
+    art: lab
+    default: 0
+    range: [0, 18]
+    help: {de: "Lamellen (0 = rund)"}
+    pack: {path: blades}
+  blade_roundness:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 1.0]
+    help: {de: "Rundung der Lamellen: 0 eckig, 1 Kreis"}
+    pack: {path: bladeRoundness}
+  blade_rotation_deg:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-180.0, 180.0]
+    unit: "°"
+    level: expert
+    pack: {path: bladeRotationDeg}
+  ring:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 1.0]
+    help: {de: "heller Rand der Scheiben (überkorrigierte sphärische Aberration)"}
+    pack: {path: ring}
+  soft:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 1.0]
+    help: {de: "weicher Gauß-Anteil (unterkorrigierte sphärische Aberration)"}
+    pack: {path: soft}
+  spherical_aberration:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-1.0, 1.0]
+    help: {de: "Vorzeichen und Stärke: > 0 überkorrigiert (Rand hinten hell, vorn weich), < 0 unterkorrigiert (hinten weich, vorn heller Rand)"}
+    pack: {path: sphericalAberration}
+  lca_um:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-400.0, 400.0]
+    unit: "µm"
+    help: {de: "Längsfarbfehler: bildseitige Fokuslage Rot minus Grün (Blau gegengleich)"}
+    pack: {path: lcaUm}
+  blade_curvature:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-0.9, 0.0]
+    help: {de: "Wölbung der Lamellenkanten: < 0 nach innen (Stern)"}
+    pack: {path: bladeCurvature}
+  squeeze:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [1.0, 2.5]
+    help: {de: "Stauchung der Pupille: senkrecht ovale Scheiben (anamorph)"}
+    pack: {path: squeeze}
+  apodization:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 2.0]
+    help: {de: "Apodisation: Breite σ der Glocke T(ρ) = exp(−ρ²/2σ²) in Pupillenradien; 0 = aus"}
+    pack: {path: apodization}
+  onion_amount:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 0.5]
+    help: {de: "Stärke der Zwiebelringe"}
+    pack: {path: onionAmount}
+  onion_rings:
+    kind: number
+    art: lab
+    default: 8
+    range: [1, 16]
+    help: {de: "Zahl der Zwiebelringe"}
+    pack: {path: onionRings}
+  mask:
+    kind: enum
+    art: lab
+    default: "disc"
+    choices: ["disc", "annulus", "sieve", "twin", "slit", "crescent", "chroma", "mesh", "spider", "trichroma", "chromarings", "spiral", "checker", "rings", "spokes", "phyllo", "stripes", "carpet"]
+    help: {de: "feste Pupillenmaske aus dem Preset, überall im Bild gleich"}
+    pack: {path: mask}
+  mask_a:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 32.0]
+    help: {de: "erste Zahl der Maske (siehe pupil_mask)"}
+    pack: {path: maskA}
+  mask_b:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 32.0]
+    help: {de: "zweite Zahl der Maske (siehe pupil_mask)"}
+    pack: {path: maskB}
+  mask_angle_deg:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-360.0, 360.0]
+    unit: "°"
+    help: {de: "Drehung der Maske"}
+    pack: {path: maskAngleDeg}
+  split_diopter:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-3.0, 3.0]
+    unit: "dpt"
+    help: {de: "Halblinse: Die Schärfe liegt in einer Bildhälfte um so viele Dioptrien näher; 0 = aus"}
+    pack: {path: splitDiopter}
+  split_angle_deg:
+    kind: number
+    art: lab
+    default: 180.0
+    range: [-360.0, 360.0]
+    unit: "°"
+    help: {de: "Halblinse: Richtung zur nahen Hälfte (0 rechts, 90 unten, 180 links)"}
+    pack: {path: splitAngleDeg}
+  split_pos:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-1.0, 1.0]
+    help: {de: "Halblinse: Lage der Trennlinie (0 Bildmitte, ±1 Rand)"}
+    pack: {path: splitPos}
+  split_width:
+    kind: number
+    art: lab
+    default: 0.15
+    range: [0.01, 1.0]
+    help: {de: "Halblinse: halbe Breite des weichen Übergangs"}
+    pack: {path: splitWidth}
+  split_band:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 1.0]
+    help: {de: "Streifen-Dioptrie: halbe Breite des nahen Bands um die Trennlinie; 0 = Bildhälfte"}
+    pack: {path: splitBand}
+  blade_skew:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 0.6]
+    help: {de: "Sägezahn der Lamellen (Kreissägeblatt): Stufe je Lamelle"}
+    pack: {path: bladeSkew}
+  ring_power:
+    kind: number
+    art: lab
+    default: 6.0
+    range: [1.0, 32.0]
+    help: {de: "Breite des hellen Rands: groß = dünner Ring"}
+    pack: {path: ringPower}
+  core_amount:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 6.0]
+    help: {de: "heller Kern der Scheibe (Weichzeichner mit Hof)"}
+    pack: {path: coreAmount}
+  skew:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 1.0]
+    help: {de: "einseitig hellere Scheibe (dezentriertes Element)"}
+    pack: {path: skew}
+  skew_angle_deg:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-360.0, 360.0]
+    unit: "°"
+    help: {de: "Richtung zur helleren Seite"}
+    pack: {path: skewAngleDeg}
+  spherical_chroma:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-1.0, 1.0]
+    help: {de: "Sphärochromasie: Zuschlag zur sphärischen Aberration für Rot (Blau gegengleich)"}
+    pack: {path: sphericalChroma}
+  mask_c:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [0.0, 32.0]
+    help: {de: "dritte Zahl der Maske (siehe pupil_mask)"}
+    pack: {path: maskC}
+  max_kernel_px:
+    kind: number
+    art: lab
+    default: 8
+    range: [4, 16]
+    level: expert
+    help: {de: "größter Kernradius; feine Masken brauchen 16"}
+    pack: {path: maxKernelPx}
+  layers:
+    kind: number
+    art: lab
+    default: 16
+    range: [4, 48]
+    level: expert
+    help: {de: "Tiefenschichten"}
+    pack: {path: layers}

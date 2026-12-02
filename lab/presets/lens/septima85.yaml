@@ -1,0 +1,19 @@
+# Septima 85/1.8 – seven rounded blades, soft background, little color error (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.septima85
+version: 0.1.0
+kind: lens
+name: Septima 85/1.8
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 1.8
+    blades: 7
+    bladeRoundness: 0.5
+    soft: 0.05
+    sphericalAberration: -0.3
+    lcaUm: 25.0

@@ -1,0 +1,20 @@
+# Provenance of the dataset, schema see lab/data/PROVENANCE.md
+dataset: "lab/data/scan/neutral"
+kennung: keine
+beschreibung: "Spectral sensitivity of the scanner channels red, green, blue for the Neutral scan. Own approximation, 3 CSV files."
+herkunft:
+  quelle: "synthetically generated, no datasheet and no measurement"
+  art: "own approximation (synthetic: narrow-band Gaussian approximation)"
+lizenz:
+  rechtslage: "Own synthetic data, no third-party rights."
+  weitergabe: "Part of the repo."
+  kommerziell: "ja"
+verarbeitung:
+  schritte:
+    - "Compute Gaussian and skewed Gaussian curves with fixed peaks and write them as CSV."
+  skripte:
+    - lab/tools/make_scan_channels.py
+erzeugt_am: 2026-10-24   # Git commit 45b9401
+stand: 2026-10-24   # last Git commit 45b9401
+offene_fragen:
+  - "Replace only with own measurement of the scanner channels in the same format (AGENTS.md, Lizenzen und Quellen); datasheets are not permitted. To be clarified: when own lab scans are available (lab/README.md, status and limits)."

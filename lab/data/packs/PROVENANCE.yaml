@@ -1,0 +1,30 @@
+# Provenance of the dataset, schema see lab/data/PROVENANCE.md
+# This file is deliberately kept here and not in the app assets: pack_sign.py signs every file under packs/ (rglob), and everything there would end up in the APK.
+dataset: "core/presets/src/main/assets/packs/basis (a_coeffs.bin, a_reach.bin, a_scale.bin, cmfs.bin, d_series.bin, basis.json)"
+kennung: keine
+beschreibung: "Base data of the shipped preset pack: standard spectral values (cmfs, approximation of the CIE 1931 2° observer) and basis functions of the daylight series (d_series, own polynomials) and the table of spectral coefficients for the RGB-to-spectrum upsampling (a_*). The film and output packs next to it (packs/films, packs/outputs) are baked from lab/data/film and lab/data/print; their provenance is stated there."
+herkunft:
+  quelle: "cmfs: multi-lobe approximation after Wyman, Sloan, Shirley 2013 (JCGT 2(2)), own implementation in lab/nlglab/cie_approx.py. d_series: S0, S1, S2 as own polynomials of degree 8; the coefficients were fitted once with lab/tools/fit_daylight_basis.py to the colour-science table (BSD-3), the table itself is not part of the pack. a_*: own computation."
+  art: derived (cmfs and d_series from own formula or approximation; a_*, own fit after the method of Jakob and Hanika 2019)
+lizenz:
+  rechtslage: "Since C6 (docs/36, decision of the user 9.11.2026) cmfs.bin and d_series.bin no longer contain CIE tables but values from own formulas (approximation, method from the literature). The question of the CIE embedding license no longer applies to these files. The version of colour-science plays no role for them. The a_* tables are own computation (method from the literature, own implementation)."
+  weitergabe: "Shipped with the app."
+  kommerziell: "ja"
+verarbeitung:
+  schritte:
+    - "cmfs.bin: evaluate the approximation of the standard spectral values on the 5 nm grid 380–780 nm (lab/nlglab/cie_approx.py, via spectral.py cmfs())."
+    - "d_series.bin: evaluate the polynomials S0, S1, S2 on the 5 nm grid (cie_approx.daylight_basis, written in lab/nlglab/pack.py)."
+    - "a_coeffs.bin, a_scale.bin, a_reach.bin: fit the Jakob-Hanika table (lab/nlglab/upsampling.py) for three saturation branches."
+    - "Write everything as float32, basis.json describes grid and files; signature.json carries the signature (lab/nlglab/pack_sign.py)."
+  skripte:
+    - lab/nlglab/cie_approx.py
+    - lab/tools/fit_daylight_basis.py
+    - lab/nlglab/pack.py
+    - lab/nlglab/spectral.py
+    - lab/nlglab/upsampling.py
+    - lab/nlglab/pack_sign.py
+erzeugt_am: 2026-10-24   # first Git commit of the base files 45b9401
+stand: 2026-11-09   # cmfs and d_series from approximation (C6), not yet committed
+offene_fragen:
+  - "done (C6, 9.11.2026): CIE embedding license. cmfs and d_series come from own approximation, no inquiry to the CIE."
+  - "done (C6): version of the colour-science tables. It is irrelevant for the pack files; the table was only read once to fit the coefficients."

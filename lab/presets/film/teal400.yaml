@@ -1,0 +1,92 @@
+# Teal 400 – parametric model, own estimated values, no datasheet.
+preset: nlg.film.teal400
+version: 0.4.0
+kind: film
+name: Teal 400
+type: reversal
+dataStatus: estimate
+defaults:
+  output: nlg.view.lighttable
+chain:
+- plugin: nlg.op.film-exposure@^0.1
+  group: color
+  values:
+    isoSpeed: 400.0
+    logHRef: null
+    balance:
+      type: daylight
+      cctK: 5500
+    sensitivities:
+      red: asset:data/film/teal400/sensitivity_red.csv
+      green: asset:data/film/teal400/sensitivity_green.csv
+      blue: asset:data/film/teal400/sensitivity_blue.csv
+- plugin: nlg.op.reciprocity@^0.1
+  group: reciprocity
+  values:
+    amount: 1.0
+    table: asset:data/film/teal400/reciprocity.csv
+    referenceTimeS: 0.01
+- plugin: nlg.op.halation@^0.1
+  group: halation
+  values:
+    amount: 1.0
+    radiusUm: 120.0
+    strength:
+      red: 0.01
+      green: 0.003
+      blue: 0.0003
+    antiHalation: dye-layer
+    estimate: true
+- plugin: nlg.op.irradiation@^0.1
+  group: sharpness
+  values:
+    sharpness: 1.0
+    sigmaUm:
+      red: 3.889
+      green: 3.111
+      blue: 2.8
+- plugin: nlg.op.develop@^0.1
+  group: color
+  values:
+    pushPull: 0
+    pushTable: asset:data/film/teal400/push.csv
+    contrast: 1.0
+    curves:
+      red: asset:data/film/teal400/curve_red.csv
+      green: asset:data/film/teal400/curve_green.csv
+      blue: asset:data/film/teal400/curve_blue.csv
+- plugin: nlg.op.adjacency@^0.1
+  group: sharpness
+  values:
+    scale: 1.0
+    amount:
+      red: 0.0
+      green: 0.12
+      blue: 0.06
+    radiusUm:
+      red: 55.0
+      green: 55.0
+      blue: 55.0
+- plugin: nlg.op.dyes@^0.1
+  group: color
+  values:
+    cyan: asset:data/film/teal400/dye_cyan.csv
+    magenta: asset:data/film/teal400/dye_magenta.csv
+    yellow: asset:data/film/teal400/dye_yellow.csv
+    base: asset:data/film/teal400/base_density.csv
+    normalize: true
+- plugin: nlg.op.grain@^0.1
+  group: grain
+  values:
+    strength: 1.0
+    sizeFactor: 1.0
+    rmsGranularity: 22.63
+    process: reversal
+    monochrome: false
+settings:
+  lateral_ca.strength: 12.0
+  lateral_ca.center: 0.03
+  lateral_ca.type: 1.0
+  lateral_ca.profile: 0.5
+  scene_optics.bloom: 0.1
+  scene_optics.bloom_neutral: 1.0

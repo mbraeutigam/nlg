@@ -1,0 +1,15 @@
+cffi==2.1.1
+colour-science==0.4.7
+cryptography==50.0.2
+iniconfig==2.3.1
+numpy==2.5.4
+packaging==26.3
+pillow==13.0.0
+pluggy==1.7.0
+pycparser==3.12
+Pygments==2.21.0
+pytest==9.2.0
+PyYAML==6.0.3
+rawpy==0.28.0
+scipy==1.18.1
+tifffile==2026.10.15

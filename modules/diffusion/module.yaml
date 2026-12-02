@@ -1,0 +1,80 @@
+# Diffusion filter in front of the lens (docs/13 §3.1): power-law tail as a sum of Gaussian kernels (flou). Pure
+# bake module without hooks, uniforms and stage.glsl: it appends an entry to the list scene_ops, which the prepass
+# SceneOptics (module scene_optics) computes on the scene light. Selectable in the recipe (adjust.modules, e.g. flou1-4);
+# selected is for information only.
+id: diffusion
+version: 1
+stage: scene
+ui: own
+# Lab plugin nlg.op.diffusion (class Diffusion in lab.py): prefix of the block values (diffusion.strength …)
+plugin: diffusion
+selectable: true
+creative_role: filter
+variants: [flou-noir1-4, flou1, flou1-2, flou1-4, flou1-8]
+# Order as in the plugin schema; bake_from_pack bakes all values into scene_ops
+params:
+  strength:
+    kind: number
+    art: baked
+    default: 0.12
+    range: [0.0, 0.6]
+    unit: Anteil
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "gestreuter Lichtanteil", en: "Share of scattered light"}
+    pack: {path: strength}
+  radius_um:
+    kind: number
+    art: baked
+    default: 40.0
+    range: [5.0, 1000.0]
+    unit: µm
+    level: basic
+    label: {de: Radius, en: Radius}
+    help: {de: "kleinster Streuradius (50-mm-Objektiv)", en: "Smallest scatter radius (50 mm lens)"}
+    pack: {path: radiusUm}
+  tail:
+    kind: number
+    art: baked
+    default: 2.5
+    range: [2.05, 4.0]
+    level: basic
+    label: {de: Ausläufer, en: Tail}
+    help:
+      de: "Exponent k des Ausläufers r^−k: klein = weiter Schein"
+      en: "Exponent k of the tail r^−k: small = wide glow"
+    pack: {path: tail}
+  levels:
+    kind: number
+    art: baked
+    default: 5
+    range: [2, 7]
+    level: expert
+    label: {de: Stufen, en: Levels}
+    help: {de: "Zahl der Gaußkerne (Faktor 3 je Stufe)", en: "Number of Gaussian kernels (factor 3 per level)"}
+    pack: {path: levels}
+  focal_length_mm:
+    kind: number
+    art: baked
+    default: 50.0
+    range: [8.0, 600.0]
+    unit: mm
+    level: expert
+    label: {de: Brennweite, en: Focal length}
+    help:
+      de: "Brennweite: der Streuwinkel ist Filtereigenschaft, der Radius wächst mit f"
+      en: "Focal length: the scatter angle belongs to the filter, the radius grows with f"
+    pack: {path: focalLengthMm}
+# Baking at the site exposure: one entry diffusion in scene_ops per block in the recipe (recipe order); levels
+# limited to kMaxModuleLevels, radii to 1 … kMaxModuleRadiusUm, weights ∝ r^(2 − tail) with sum 1. Invalid
+# weights are an error ("diffusion: invalid weights"). No baked values.
+bake:
+  site: exposure
+  out: {}
+  writes: [scene_ops]
+  engine: true
+uniforms: 0
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: warm400_flou, film: warm400, output: neutral, cct: 5503, select: flou1-4}

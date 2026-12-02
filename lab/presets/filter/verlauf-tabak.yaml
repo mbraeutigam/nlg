@@ -1,0 +1,13 @@
+# Verlauf Tabak 2 Blenden – brauner Himmel
+preset: nlg.filter.verlauf-tabak
+version: 0.1.0
+kind: filter
+name: Verlauf Tabak 2 Blenden
+dataStatus: estimate
+chain:
+- plugin: nlg.op.graduated@^0.1
+  group: filter
+  values:
+    stops: 2.0
+    hardness: weich
+    color: tabak

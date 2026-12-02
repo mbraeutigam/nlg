@@ -1,0 +1,32 @@
+# Highlights: shoulder of the output over the brightness Y (linear), hue stays. Middle gray and white stay, in between
+# brighter (+) or darker (−). Runs in the hook print.color before split toning (modules/split_tone) and matte
+# (modules/matte).
+id: highlights
+version: 1
+stage: print
+ui: own
+hooks:
+  print.color: 100
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-3, 3]
+    level: basic
+    label: {de: Lichter, en: Highlights}
+    help: {de: "Schulter der Ausgabe: + heller ins Weiß, − mehr Zeichnung in den Lichtern; 0 = wie der Film.", en: "Output shoulder: + brighter into white, − more detail in the highlights; 0 = as the film."}
+    legacy:
+      name: highlights
+      c_field: highlights
+      p_field: highlights
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    - name: highlights
+      settings: {highlights.amount: 2.0}

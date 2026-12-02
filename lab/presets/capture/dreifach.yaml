@@ -1,0 +1,11 @@
+# Dreifachbelichtung – drei Belichtungen, je −1,6 EV
+preset: nlg.capture.dreifach
+version: 0.1.0
+kind: capture
+name: Dreifachbelichtung
+dataStatus: exact
+chain:
+- plugin: nlg.op.multi-exposure@^0.1
+  group: exposure
+  values:
+    evEach: -1.585

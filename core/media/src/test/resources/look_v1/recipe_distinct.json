@@ -1,0 +1,148 @@
+{
+  "settings": {
+    "ev": [
+      0.5
+    ],
+    "strength": [
+      1.5
+    ],
+    "printerPoints": [
+      8.5,
+      9.5,
+      10.5
+    ],
+    "contrast": [
+      2.5
+    ],
+    "adjacency": [
+      12.5
+    ],
+    "shadows": [
+      13.5
+    ],
+    "brightnessEv": [
+      4.5
+    ],
+    "grain": [
+      3.5
+    ],
+    "lens": [
+      15.5,
+      16.5,
+      17.5,
+      18.5,
+      19.5,
+      20.5,
+      21.5,
+      22.5,
+      23.5,
+      24.5,
+      25.5,
+      26.5,
+      27.5,
+      28.5,
+      29.5,
+      30.5,
+      31.5,
+      32.5,
+      33.5,
+      34.5,
+      35.5,
+      36.5,
+      37.5,
+      38.5,
+      39.5,
+      40.5,
+      41.5,
+      42.5,
+      43.5,
+      44.5,
+      45.5,
+      46.5,
+      47.5,
+      48.5,
+      49.5,
+      50.5,
+      51.5,
+      52.5,
+      53.5,
+      54.5,
+      55.5
+    ],
+    "filtrationCc": [
+      5.5,
+      6.5,
+      7.5
+    ],
+    "halation": [
+      11.5
+    ],
+    "push": [
+      1.25
+    ]
+  },
+  "lensNamed": {
+    "yellowing": 33.5,
+    "fringeWidthUm": 19.5,
+    "bloomNeutral": 55.5,
+    "fadeLight": 32.5,
+    "lateralCaColorOuter": 41.5,
+    "crossHighHue": 25.5,
+    "crossHigh": 26.5,
+    "bloomHighlights": 46.5,
+    "splitHighHue": 49.5,
+    "scratches": 38.5,
+    "splitHigh": 50.5,
+    "bloomTint": 53.5,
+    "fringe": 18.5,
+    "misregRxUm": 27.5,
+    "vignetteShape": 17.5,
+    "misregRyUm": 28.5,
+    "fringeThresholdEv": 20.5,
+    "textureUm": 35.5,
+    "splitBalance": 51.5,
+    "paperTexture": 34.5,
+    "fade": 31.5,
+    "bloom": 44.5,
+    "lateralCaColorInner": 40.5,
+    "dust": 36.5,
+    "fringeHue": 22.5,
+    "dustUm": 37.5,
+    "misregBxUm": 29.5,
+    "lateralCa": 15.5,
+    "misregByUm": 30.5,
+    "crossShadowHue": 23.5,
+    "splitShadowHue": 47.5,
+    "bloomTintHue": 54.5,
+    "lateralCaProfile": 43.5,
+    "fringeMode": 21.5,
+    "crossShadow": 24.5,
+    "splitShadow": 48.5,
+    "vignetteEv": 16.5,
+    "highlights": 45.5,
+    "lateralCaCenter": 39.5,
+    "matte": 52.5,
+    "lateralCaType": 42.5
+  },
+  "format": "nlg.recipe\/1",
+  "cross": false,
+  "film": "warm400",
+  "filters": [],
+  "developed": {},
+  "userPreset": null,
+  "output": "neutral",
+  "file": {
+    "colorSpace": "SRGB",
+    "aspect": "R3_2",
+    "compression": "HIGH",
+    "resolution": "FULL",
+    "fileFormat": "JPEG"
+  },
+  "cctK": 5503,
+  "capturedAt": "2026-11-30T12:00:00",
+  "aging": null,
+  "camera": {
+    "iso": 100,
+    "id": "0"
+  }
+}

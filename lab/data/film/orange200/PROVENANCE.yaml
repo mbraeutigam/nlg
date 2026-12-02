@@ -1,0 +1,19 @@
+dataset: data/film/orange200
+kennung: keine
+beschreibung: 'Orange 200: parametric model data (sensitivity, characteristic curves,
+  dyes)'
+herkunft:
+  quelle: own approximation, tools/build_film.py
+  art: own approximation
+lizenz:
+  rechtslage: own values from a model of our own; no datasheet measurements
+  weitergabe: free, like the rest of the code
+  kommerziell: ja
+verarbeitung:
+  schritte:
+  - Curve shapes and parameters in tools/build_film.py
+  - Gray balance of the reversal films in our own chain on a gray scene of our own
+  skripte:
+  - lab/tools/build_film.py
+offene_fragen:
+- Character tuned by eye, not measured

@@ -1,0 +1,21 @@
+# Rotula 58/1.4 – curved, stepwise overlapping blades: twisted stars (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.rotula58
+version: 0.1.0
+kind: lens
+name: Rotula 58/1.4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 1.4
+    blades: 5
+    bladeRoundness: 0.0
+    bladeCurvature: -0.35
+    bladeSkew: 0.3
+    ring: 0.05
+    sphericalAberration: -0.15
+    lcaUm: 50.0

@@ -1,0 +1,90 @@
+# Sabattier on black-and-white paper (docs/13 §6.4): flash through the already developed silver, with Mackie lines. The
+# hook print.paper (order 100) computes the density of the second image via the two emulsions and adds it to the
+# paper density. Prepass TileBlurPrepass (engine/src/film/tile_blur_prepass.h, configuration in
+# prepass/sabattier_paper.cpp): sabattier_paper_src delivers the first image p · D from the paper density of the whole
+# chain, adj_blur blurs it. Selectable in the recipe (adjust.modules, e.g.
+# sabattier-papier), only with black-and-white paper; on/off comes from the selection (PreviewTables::modules,
+# selected), p, q, flash, times and the Mackie values from the baked values (bake.out). Excludes
+# modules/sabattier_film (exclusive: sabattier).
+id: sabattier_paper
+version: 1
+stage: print
+ui: own
+hooks:
+  print.paper: 100
+# Lab plugin nlg.op.second-exposure-paper (class SecondExposurePaper in lab.py): prefix of the block values
+# (second-exposure-paper.strengthEv …)
+plugin: second-exposure-paper
+selectable: true
+creative_role: darkroom
+variants: [sabattier-papier]
+# Film and paper Sabattier at the same time: this module stays (later bake site output)
+exclusive: sabattier
+# Order as in the plugin schema; bake_from_pack bakes all values into bake.out
+params:
+  tau:
+    kind: number
+    art: baked
+    default: 0.4
+    range: [0.1, 0.9]
+    unit: Anteil
+    level: basic
+    label: {de: Zeitpunkt, en: Timing}
+    help: {de: "Zeitpunkt der Zweitbelichtung (Anteil der Entwicklung)", en: "Time of the second exposure (fraction of development)"}
+    pack: {path: tau}
+  strength_ev:
+    kind: number
+    art: baked
+    default: 2.0
+    range: [-4.0, 8.0]
+    unit: EV
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Zweitbelichtung relativ zur Graukarte", en: "Second exposure relative to the grey card"}
+    pack: {path: strengthEv}
+  mackie:
+    kind: number
+    art: baked
+    default: 3.0
+    range: [0.0, 10.0]
+    level: basic
+    label: {de: Mackie-Linien, en: Mackie lines}
+    help: {de: "Stärke der Mackie-Linien", en: "Strength of the Mackie lines"}
+    pack: {path: mackie}
+  mackie_um:
+    kind: number
+    art: baked
+    default: 70.0
+    range: [10.0, 300.0]
+    unit: µm
+    level: expert
+    label: {de: Weite der Mackie-Linien, en: Mackie line width}
+    help: {de: "Diffusionsweite des Bromids", en: "Diffusion width of the bromide"}
+    pack: {path: mackieUm}
+# Baking at the site output (in black-and-white paper): p(τ), q(τ), flash (4 exposures), times 00 and 5 (with
+# automatic), Mackie strength and width in µm (limited to its range), no table. An error without
+# black-and-white paper. Two variants in the recipe: the first one takes effect (as formerly in Pack::bake).
+bake:
+  site: output
+  out: {p: 1, q: 1, flash: 4, t: 2, mackie: 1, mackie_um: 1}
+  writes: []
+  engine: true
+prepass: TileBlurPrepass
+scope: tile
+textures:
+  - {name: mackie, source: prepass, format: rgba16f}
+viewfinder: same
+# print.paper_params: read name of the core (f.paper: gammas of the emulsions); the own hook is print.paper.
+# sabattier_paper_src computes the paper density over the whole chain (negative.density, print.ev: adjacency effects,
+# grain, dodge and burn): light sources, halation, film Sabattier and adjacency effects run before it.
+reads: [print.paper_params, frame.tile, negative.density, print.ev, scene_optics.light, halation.halo, sabattier_film.mackie,
+        adjacency.blurred]
+uniforms: 3
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    # without and with Mackie lines
+    - {name: bwneutral400_sabattier_papier, film: bwneutral400, output: baryt-glanz, cct: 5503,
+       select: sabattier-papier, values: {sabattier_paper.mackie: 0}}
+    - {name: bwneutral400_sabattier_papier_mackie, film: bwneutral400, output: baryt-glanz, cct: 5503,
+       select: sabattier-papier}

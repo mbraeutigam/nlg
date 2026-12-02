@@ -1,0 +1,13 @@
+# Flou Noir 1/4 – dunkle Variante: Schein ohne Schleier, Kontrast bleibt
+preset: nlg.filter.flou-noir1-4
+version: 0.1.0
+kind: filter
+name: Flou Noir 1/4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.diffusion@^0.1
+  group: glow
+  values:
+    strength: 0.1
+    radiusUm: 30.0
+    tail: 3.0

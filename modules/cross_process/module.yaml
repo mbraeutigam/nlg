@@ -1,0 +1,40 @@
+# Cross processing (docs/13 §5.2): slide film in the negative process or negative film in the slide process, activity and
+# additional fog per layer; acts through the development (develop.mod_values). Lab plugin nlg.op.cross-process. Lab only
+# (lab_only, R47): on the device cross processing stays core (core tables A and D, Pack::bake), in the recipe the
+# selection is called core.cross_process.
+id: cross_process
+version: 1
+stage: negative
+lab_only: true
+ui: none
+# Lab plugin nlg.op.cross-process (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: cross-process
+params:
+  activity:
+    kind: number
+    art: lab
+    default: 1.0
+    range: [0.5, 1.5]
+    unit: "Faktor"
+    help: {de: "Aktivität des fremden Prozesses (Steigung)"}
+    pack: {path: activity}
+  fog_red:
+    kind: number
+    art: lab
+    default: 0.04
+    range: [-0.2, 0.5]
+    pack: {path: fog.red}
+  fog_green:
+    kind: number
+    art: lab
+    default: 0.03
+    range: [-0.2, 0.5]
+    pack: {path: fog.green}
+  fog_blue:
+    kind: number
+    art: lab
+    default: 0.05
+    range: [-0.2, 0.5]
+    pack: {path: fog.blue}
+objects:
+  fog: {level: expert, help: {de: "zusätzlicher Schleier je Schicht"}}

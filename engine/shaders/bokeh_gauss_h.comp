@@ -1,0 +1,13 @@
+#version 450
+// Horizontal Gaussian (edge "nearest") for one plane of the grid (0–2 color, 3 coverage)
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int x = int(gl_GlobalInvocationID.x), y = gid_y();
+    if (x >= p.sw || y >= p.sh) return;
+    float s = 0.0;
+    for (int i = -p.gr; i <= p.gr; ++i)
+        s += prm[GAUSS_AT + i + p.gr] * small_plane(uint(y * p.sw + clamp(x + i, 0, p.sw - 1)), p.plane);
+    tmp[y * p.sw + x] = s;
+}

@@ -1,0 +1,11 @@
+# Silberrückhalt Kopie – bleach bath skipped on the cinema print: deep black, desaturated
+preset: nlg.lab.silber-kopie
+version: 0.1.0
+kind: lab
+name: Silberrückhalt Kopie
+dataStatus: estimate
+chain:
+- plugin: nlg.op.silver-retention-print@^0.1
+  group: process
+  values:
+    retained: 1.0

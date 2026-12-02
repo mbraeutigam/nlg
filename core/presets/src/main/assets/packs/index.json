@@ -1,0 +1,1730 @@
+{
+  "formatVersion": 1,
+  "films": [
+    {
+      "id": "bwcool100",
+      "name": "B&W Cool 100",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Cool",
+      "speed": 100,
+      "variantOf": null,
+      "order": 49,
+      "monochrome": true
+    },
+    {
+      "id": "bwcool200",
+      "name": "B&W Cool 200",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Cool",
+      "speed": 200,
+      "variantOf": null,
+      "order": 50,
+      "monochrome": true
+    },
+    {
+      "id": "bwcool400",
+      "name": "B&W Cool 400",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Cool",
+      "speed": 400,
+      "variantOf": null,
+      "order": 51,
+      "monochrome": true
+    },
+    {
+      "id": "bwcool800",
+      "name": "B&W Cool 800",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Cool",
+      "speed": 800,
+      "variantOf": null,
+      "order": 52,
+      "monochrome": true
+    },
+    {
+      "id": "saturated100",
+      "name": "Saturated 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Saturated",
+      "speed": 100,
+      "variantOf": null,
+      "order": 9,
+      "monochrome": false
+    },
+    {
+      "id": "saturated200",
+      "name": "Saturated 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Saturated",
+      "speed": 200,
+      "variantOf": null,
+      "order": 10,
+      "monochrome": false
+    },
+    {
+      "id": "saturated400",
+      "name": "Saturated 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Saturated",
+      "speed": 400,
+      "variantOf": null,
+      "order": 11,
+      "monochrome": false
+    },
+    {
+      "id": "saturated800",
+      "name": "Saturated 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Saturated",
+      "speed": 800,
+      "variantOf": null,
+      "order": 12,
+      "monochrome": false
+    },
+    {
+      "id": "pale100",
+      "name": "Pale 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Pale",
+      "speed": 100,
+      "variantOf": null,
+      "order": 21,
+      "monochrome": false
+    },
+    {
+      "id": "pale200",
+      "name": "Pale 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Pale",
+      "speed": 200,
+      "variantOf": null,
+      "order": 22,
+      "monochrome": false
+    },
+    {
+      "id": "pale400",
+      "name": "Pale 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Pale",
+      "speed": 400,
+      "variantOf": null,
+      "order": 23,
+      "monochrome": false
+    },
+    {
+      "id": "pale800",
+      "name": "Pale 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Pale",
+      "speed": 800,
+      "variantOf": null,
+      "order": 24,
+      "monochrome": false
+    },
+    {
+      "id": "bwneutral100",
+      "name": "B&W Neutral 100",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Neutral",
+      "speed": 100,
+      "variantOf": null,
+      "order": 53,
+      "monochrome": true
+    },
+    {
+      "id": "bwneutral200",
+      "name": "B&W Neutral 200",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Neutral",
+      "speed": 200,
+      "variantOf": null,
+      "order": 54,
+      "monochrome": true
+    },
+    {
+      "id": "bwneutral400",
+      "name": "B&W Neutral 400",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Neutral",
+      "speed": 400,
+      "variantOf": null,
+      "order": 55,
+      "monochrome": true
+    },
+    {
+      "id": "bwneutral800",
+      "name": "B&W Neutral 800",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Neutral",
+      "speed": 800,
+      "variantOf": null,
+      "order": 56,
+      "monochrome": true
+    },
+    {
+      "id": "green100",
+      "name": "Green 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Green",
+      "speed": 100,
+      "variantOf": null,
+      "order": 25,
+      "monochrome": false
+    },
+    {
+      "id": "green200",
+      "name": "Green 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Green",
+      "speed": 200,
+      "variantOf": null,
+      "order": 26,
+      "monochrome": false
+    },
+    {
+      "id": "green400",
+      "name": "Green 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Green",
+      "speed": 400,
+      "variantOf": null,
+      "order": 27,
+      "monochrome": false
+    },
+    {
+      "id": "green800",
+      "name": "Green 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Green",
+      "speed": 800,
+      "variantOf": null,
+      "order": 28,
+      "monochrome": false
+    },
+    {
+      "id": "bright100",
+      "name": "Bright 100",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Bright",
+      "speed": 100,
+      "variantOf": null,
+      "order": 17,
+      "monochrome": false
+    },
+    {
+      "id": "bright200",
+      "name": "Bright 200",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Bright",
+      "speed": 200,
+      "variantOf": null,
+      "order": 18,
+      "monochrome": false
+    },
+    {
+      "id": "bright400",
+      "name": "Bright 400",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Bright",
+      "speed": 400,
+      "variantOf": null,
+      "order": 19,
+      "monochrome": false
+    },
+    {
+      "id": "bright800",
+      "name": "Bright 800",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Bright",
+      "speed": 800,
+      "variantOf": null,
+      "order": 20,
+      "monochrome": false
+    },
+    {
+      "id": "orange100",
+      "name": "Orange 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Orange",
+      "speed": 100,
+      "variantOf": null,
+      "order": 5,
+      "monochrome": false
+    },
+    {
+      "id": "orange200",
+      "name": "Orange 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Orange",
+      "speed": 200,
+      "variantOf": null,
+      "order": 6,
+      "monochrome": false
+    },
+    {
+      "id": "orange400",
+      "name": "Orange 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Orange",
+      "speed": 400,
+      "variantOf": null,
+      "order": 7,
+      "monochrome": false
+    },
+    {
+      "id": "orange800",
+      "name": "Orange 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Orange",
+      "speed": 800,
+      "variantOf": null,
+      "order": 8,
+      "monochrome": false
+    },
+    {
+      "id": "cinemaday100",
+      "name": "Cinema Day 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Cinema Day",
+      "speed": 100,
+      "variantOf": null,
+      "order": 13,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight100",
+      "name": "Cinema Night 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": 100,
+      "variantOf": null,
+      "order": 41,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight100-halo",
+      "name": "Cinema Night 100 Glow",
+      "type": "",
+      "outputs": [
+        "nlg.print.cinema"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": null,
+      "variantOf": "cinemanight100",
+      "order": 45,
+      "monochrome": false
+    },
+    {
+      "id": "cinemaday200",
+      "name": "Cinema Day 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Cinema Day",
+      "speed": 200,
+      "variantOf": null,
+      "order": 14,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight200",
+      "name": "Cinema Night 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": 200,
+      "variantOf": null,
+      "order": 42,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight200-halo",
+      "name": "Cinema Night 200 Glow",
+      "type": "",
+      "outputs": [
+        "nlg.print.cinema"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": null,
+      "variantOf": "cinemanight200",
+      "order": 46,
+      "monochrome": false
+    },
+    {
+      "id": "cinemaday400",
+      "name": "Cinema Day 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Cinema Day",
+      "speed": 400,
+      "variantOf": null,
+      "order": 15,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight400",
+      "name": "Cinema Night 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": 400,
+      "variantOf": null,
+      "order": 43,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight400-halo",
+      "name": "Cinema Night 400 Glow",
+      "type": "",
+      "outputs": [
+        "nlg.print.cinema"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": null,
+      "variantOf": "cinemanight400",
+      "order": 47,
+      "monochrome": false
+    },
+    {
+      "id": "cinemaday800",
+      "name": "Cinema Day 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Cinema Day",
+      "speed": 800,
+      "variantOf": null,
+      "order": 16,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight800",
+      "name": "Cinema Night 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": 800,
+      "variantOf": null,
+      "order": 44,
+      "monochrome": false
+    },
+    {
+      "id": "cinemanight800-halo",
+      "name": "Cinema Night 800 Glow",
+      "type": "",
+      "outputs": [
+        "nlg.print.cinema"
+      ],
+      "defaultOutput": "nlg.print.cinema",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "tungsten",
+        "cctK": 3200.0
+      },
+      "family": "Cinema Night",
+      "speed": null,
+      "variantOf": "cinemanight800",
+      "order": 48,
+      "monochrome": false
+    },
+    {
+      "id": "blue100",
+      "name": "Blue 100",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Blue",
+      "speed": 100,
+      "variantOf": null,
+      "order": 33,
+      "monochrome": false
+    },
+    {
+      "id": "blue200",
+      "name": "Blue 200",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Blue",
+      "speed": 200,
+      "variantOf": null,
+      "order": 34,
+      "monochrome": false
+    },
+    {
+      "id": "blue400",
+      "name": "Blue 400",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Blue",
+      "speed": 400,
+      "variantOf": null,
+      "order": 35,
+      "monochrome": false
+    },
+    {
+      "id": "blue800",
+      "name": "Blue 800",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Blue",
+      "speed": 800,
+      "variantOf": null,
+      "order": 36,
+      "monochrome": false
+    },
+    {
+      "id": "bwwarm100",
+      "name": "B&W Warm 100",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Warm",
+      "speed": 100,
+      "variantOf": null,
+      "order": 57,
+      "monochrome": true
+    },
+    {
+      "id": "bwwarm200",
+      "name": "B&W Warm 200",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Warm",
+      "speed": 200,
+      "variantOf": null,
+      "order": 58,
+      "monochrome": true
+    },
+    {
+      "id": "bwwarm400",
+      "name": "B&W Warm 400",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Warm",
+      "speed": 400,
+      "variantOf": null,
+      "order": 59,
+      "monochrome": true
+    },
+    {
+      "id": "bwwarm800",
+      "name": "B&W Warm 800",
+      "type": "bw",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "B&W Warm",
+      "speed": 800,
+      "variantOf": null,
+      "order": 60,
+      "monochrome": true
+    },
+    {
+      "id": "warm100",
+      "name": "Warm 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Warm",
+      "speed": 100,
+      "variantOf": null,
+      "order": 1,
+      "monochrome": false
+    },
+    {
+      "id": "warm200",
+      "name": "Warm 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Warm",
+      "speed": 200,
+      "variantOf": null,
+      "order": 2,
+      "monochrome": false
+    },
+    {
+      "id": "warm400",
+      "name": "Warm 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Warm",
+      "speed": 400,
+      "variantOf": null,
+      "order": 3,
+      "monochrome": false
+    },
+    {
+      "id": "warm800",
+      "name": "Warm 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Warm",
+      "speed": 800,
+      "variantOf": null,
+      "order": 4,
+      "monochrome": false
+    },
+    {
+      "id": "standard",
+      "name": "Standard",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.view.farbtreu"
+      ],
+      "defaultOutput": "nlg.view.farbtreu",
+      "crossOutputs": [],
+      "dataStatus": "model",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Standard",
+      "speed": null,
+      "variantOf": null,
+      "order": 0,
+      "monochrome": false
+    },
+    {
+      "id": "neon100",
+      "name": "Neon 100",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Neon",
+      "speed": 100,
+      "variantOf": null,
+      "order": 37,
+      "monochrome": false
+    },
+    {
+      "id": "neon200",
+      "name": "Neon 200",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Neon",
+      "speed": 200,
+      "variantOf": null,
+      "order": 38,
+      "monochrome": false
+    },
+    {
+      "id": "neon400",
+      "name": "Neon 400",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Neon",
+      "speed": 400,
+      "variantOf": null,
+      "order": 39,
+      "monochrome": false
+    },
+    {
+      "id": "neon800",
+      "name": "Neon 800",
+      "type": "color-negative",
+      "outputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "defaultOutput": "nlg.scan.neutral",
+      "crossOutputs": [
+        "nlg.view.lighttable"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Neon",
+      "speed": 800,
+      "variantOf": null,
+      "order": 40,
+      "monochrome": false
+    },
+    {
+      "id": "teal100",
+      "name": "Teal 100",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Teal",
+      "speed": 100,
+      "variantOf": null,
+      "order": 29,
+      "monochrome": false
+    },
+    {
+      "id": "teal200",
+      "name": "Teal 200",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Teal",
+      "speed": 200,
+      "variantOf": null,
+      "order": 30,
+      "monochrome": false
+    },
+    {
+      "id": "teal400",
+      "name": "Teal 400",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Teal",
+      "speed": 400,
+      "variantOf": null,
+      "order": 31,
+      "monochrome": false
+    },
+    {
+      "id": "teal800",
+      "name": "Teal 800",
+      "type": "reversal",
+      "outputs": [
+        "nlg.view.lighttable"
+      ],
+      "defaultOutput": "nlg.view.lighttable",
+      "crossOutputs": [
+        "nlg.scan.neutral",
+        "nlg.print.cinema",
+        "nlg.print.abzug-glanz",
+        "nlg.print.abzug-seidenmatt",
+        "nlg.paper.baryt-glanz",
+        "nlg.paper.baryt-matt",
+        "nlg.paper.baryt-warm",
+        "nlg.paper.pe-glanz-kondensor"
+      ],
+      "dataStatus": "estimate",
+      "balance": {
+        "type": "daylight",
+        "cctK": 5500.0
+      },
+      "family": "Teal",
+      "speed": 800,
+      "variantOf": null,
+      "order": 32,
+      "monochrome": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "neutral",
+      "name": "Neutral-Scan",
+      "kind": "scan"
+    },
+    {
+      "id": "baryt-glanz",
+      "name": "Baryt Glanz",
+      "kind": "paper"
+    },
+    {
+      "id": "baryt-matt",
+      "name": "Baryt Matt",
+      "kind": "paper"
+    },
+    {
+      "id": "baryt-warm",
+      "name": "Baryt Glanz warm",
+      "kind": "paper"
+    },
+    {
+      "id": "pe-glanz-kondensor",
+      "name": "PE Glanz, Kondensor",
+      "kind": "paper"
+    },
+    {
+      "id": "cinema",
+      "name": "Cinema Print",
+      "kind": "print"
+    },
+    {
+      "id": "abzug-glanz",
+      "name": "Abzug Glanz",
+      "kind": "print"
+    },
+    {
+      "id": "abzug-seidenmatt",
+      "name": "Abzug Seidenmatt",
+      "kind": "print"
+    },
+    {
+      "id": "lighttable",
+      "name": "Leuchtpult",
+      "kind": "projection"
+    },
+    {
+      "id": "farbtreu",
+      "name": "Neutral",
+      "kind": "neutral"
+    }
+  ],
+  "defaultFilm": "standard"
+}

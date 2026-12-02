@@ -1,0 +1,13 @@
+# Flou 1/2 – diffusion filter: highlights glow, contrast drops slightly
+preset: nlg.filter.flou1-2
+version: 0.1.0
+kind: filter
+name: Flou 1/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.diffusion@^0.1
+  group: glow
+  values:
+    strength: 0.22
+    radiusUm: 40.0
+    tail: 2.4

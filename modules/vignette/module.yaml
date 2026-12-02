@@ -1,0 +1,46 @@
+# Vignette of the lens: edge falloff as a factor on the scene light before the exposure (docs/33 N1).
+# Corner = corner of the image crop (format, zoom), not of the whole input image.
+id: vignette
+version: 1
+stage: exposure
+ui: own
+hooks:
+  exposure.light: 100
+params:
+  ev:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-20, 20]
+    unit: EV
+    level: basic
+    label: {de: Vignette, en: Vignette}
+    help: {de: "Abdunklung in der Ecke in EV; negativ hellt die Ecken auf.", en: "Corner darkening in EV; negative brightens the corners."}
+    legacy:
+      name: vignetteEv
+      c_field: vignette_ev
+      p_field: vignette_ev
+  shape:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: expert
+    label: {de: Vignette-Form, en: Vignette shape}
+    help: {de: "0 weich (cos⁴-artig) … 1 hart (mechanisch).", en: "0 soft (cos⁴-like) … 1 hard (mechanical)."}
+    legacy:
+      name: vignetteShape
+      c_field: vignette_shape
+      p_field: vignette_shape
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 2
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # with image crop, values like the golden case vignette (engine/tests/test_golden.cpp)
+    - name: vignette
+      settings: {vignette.ev: -1.5, vignette.shape: 0.7}
+      frame: {frame_w: 0.8, frame_h: 1.0}

@@ -1,0 +1,107 @@
+# Lateral chromatic aberration (docs/33 §3.1): every wavelength is imaged with its own magnification; every film layer
+# exposes its own image, smeared across the wavelengths. Fills the layer light L.layer[] and L.ca_w of the core
+# (hook scene.layers), after the light sources and the modules in the hook scene.light.
+id: lateral_ca
+version: 1
+stage: scene
+ui: own
+hooks:
+  scene.layers: 100
+params:
+  strength:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-100, 100]
+    unit: ‰
+    level: basic
+    label: {de: Querfarbfehler, en: Lateral chromatic aberration}
+    help: {de: "Vergrößerung Rot gegen Grün in der Ecke in ‰ (Blau gegengleich); 0 = aus.", en: "Magnification of red against green in the corner in ‰ (blue opposite); 0 = off."}
+    legacy:
+      name: lateralCa
+      c_field: lateral_ca
+      p_field: lateral_ca
+  center:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: expert
+    label: {de: Dezentriertes Glied, en: Decentred element}
+    help: {de: "Anteil eines dezentrierten Glieds: fester Versatz im ganzen Bild, auch in der Mitte (0 … 1).", en: "Share of a decentred element: constant shift across the whole image, also in the centre (0 … 1)."}
+    legacy:
+      name: lateralCaCenter
+      c_field: lateral_ca_center
+      p_field: lateral_ca_center
+  # Formerly color strength inner/outer; no effect since 2026-11-12, kept only for old recipes and the control table
+  color_inner:
+    kind: number
+    art: live
+    default: 0.75
+    range: [0, 2]
+    level: expert
+    label: {de: Farbstärke innen (ohne Wirkung), en: Colour strength inner (no effect)}
+    help: {de: "Ohne Wirkung seit 12.11.2026; nur für alte Rezepte erhalten.", en: "No effect since 2026-11-12; kept for old recipes only."}
+    legacy:
+      name: lateralCaColorInner
+      c_field: lateral_ca_color_inner
+      p_field: lateral_ca_color_inner
+  color_outer:
+    kind: number
+    art: live
+    default: 0.66
+    range: [0, 2]
+    level: expert
+    label: {de: Farbstärke außen (ohne Wirkung), en: Colour strength outer (no effect)}
+    help: {de: "Ohne Wirkung seit 12.11.2026; nur für alte Rezepte erhalten.", en: "No effect since 2026-11-12; kept for old recipes only."}
+    legacy:
+      name: lateralCaColorOuter
+      c_field: lateral_ca_color_outer
+      p_field: lateral_ca_color_outer
+  type:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 2]
+    level: expert
+    label: {de: Objektivtyp, en: Lens type}
+    help: {de: "0 Einzellinse, 1 Achromat, 2 Apochromat: bestimmt die Farbfolge der Säume.", en: "0 singlet, 1 achromat, 2 apochromat: sets the colour sequence of the fringes."}
+    legacy:
+      name: lateralCaType
+      c_field: lateral_ca_type
+      p_field: lateral_ca_type
+  profile:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 1]
+    level: expert
+    label: {de: Verlauf, en: Profile}
+    help: {de: "0 proportional zur Bildhöhe (1. Ordnung) … 1 proportional zur Bildhöhe³ (3. Ordnung).", en: "0 proportional to image height (1st order) … 1 proportional to image height³ (3rd order)."}
+    legacy:
+      name: lateralCaProfile
+      c_field: lateral_ca_profile
+      p_field: lateral_ca_profile
+# Viewfinder: fixed samples precomputed on the CPU in four levels (lateral_ca_scene_layers_viewfinder), always all
+# three layers; the photo computes up to 48 samples per layer
+viewfinder: approx
+# Viewfinder without HQ preview: no lateral chromatic aberration
+without_hq: {strength: 0}
+textures: []
+# scene.xyz: sample of the unshifted scene. scene.lens_light: the layers lie on the light after the lens
+# (L.xyz), i.e. after the light sources. This deliberately declared coupling is where the relief next to light sources
+# comes from; the defect remains until the technical fix.
+reads: [scene.xyz, scene.lens_light]
+selectable: false
+uniforms: 102
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Lateral chromatic aberration (docs/33 §3.1): achromat, with decentered element and half 1st/3rd order
+    - name: lateral_ca
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}
+    # The same with a singlet (red/cyan and blue/yellow) and an apochromat (only violet)
+    - name: lateral_ca_singlet
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 0.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}
+    - name: lateral_ca_apochromat
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 2.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}

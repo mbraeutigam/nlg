@@ -1,0 +1,91 @@
+# Color fringing (docs/33 N1): dark side next to bright areas (highlights, purple fringing) or next to every hard edge
+# tinted, on the scene light after the lens. Second branch of the former lens_fx in the core; runs after the
+# registration offset (modules/misregister).
+id: fringe
+version: 1
+stage: scene
+ui: own
+hooks:
+  scene.light: 200
+params:
+  strength:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 3]
+    level: basic
+    label: {de: Farbsaum, en: Color fringing}
+    help: {de: "Stärke 0 … 1 färbt den Saum voll ein, bis 3 reicht er entsprechend weiter; 0 = aus.", en: "Strength 0 … 1 tints the fringe fully, up to 3 it reaches further; 0 = off."}
+    legacy:
+      name: fringe
+      c_field: fringe
+      p_field: fringe
+  width_um:
+    kind: number
+    art: live
+    default: 20.0
+    range: [1, 400]
+    unit: µm
+    level: expert
+    label: {de: Breite des Saums, en: Fringe width}
+    help: {de: "Breite auf dem Film in µm (Kleinbild-Maßstab).", en: "Width on the film in µm (35 mm scale)."}
+    legacy:
+      name: fringeWidthUm
+      c_field: fringe_width_um
+      p_field: fringe_width_um
+  threshold_ev:
+    kind: number
+    art: live
+    default: 2.5
+    range: [-10, 10]
+    unit: EV
+    level: expert
+    label: {de: Lichter ab, en: Highlights from}
+    help: {de: "Art „Lichter“: Säume nur neben Stellen ab so viel EV über Mittelgrau.", en: "Mode “highlights”: fringes only next to areas this many EV above middle grey."}
+    legacy:
+      name: fringeThresholdEv
+      c_field: fringe_threshold_ev
+      p_field: fringe_threshold_ev
+  mode:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: expert
+    label: {de: Art des Saums, en: Fringe mode}
+    help: {de: "0 an Lichtern (Purple Fringing), 1 an allen harten Kanten.", en: "0 at highlights (purple fringing), 1 at all hard edges."}
+    legacy:
+      name: fringeMode
+      c_field: fringe_mode
+      p_field: fringe_mode
+  hue:
+    kind: number
+    art: live
+    default: 285.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton des Saums, en: Fringe hue}
+    help: {de: "Farbe des Saums als Farbton in Grad (285 Violett).", en: "Fringe colour as hue in degrees (285 violet)."}
+    legacy:
+      name: fringeHue
+      c_field: fringe_hue
+      p_field: fringe_hue
+viewfinder: same
+# Viewfinder without the HQ preview: no color fringing (16 samples per pixel)
+without_hq: {strength: 0}
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 3
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Color fringing at highlights needs light above the threshold (0.18 · 2^2.5 ≈ 1.02), the color chart has none: bright
+    # area (Y 8 in the light color) in the dark (Y 0.03), like the device test lens_fringe
+    - name: fringe
+      settings: {fringe.strength: 0.8, fringe.width_um: 30.0}
+      input: bright
+    # at edges, values like the golden case fringe_edges
+    - name: fringe_edges
+      settings: {fringe.strength: 1.0, fringe.mode: 1.0}

@@ -1,0 +1,56 @@
+{
+  "id": "nlg.scan.neutral",
+  "ref": "nlg.scan.neutral@0.1.0",
+  "name": "Neutral-Scan",
+  "files": {
+    "response": {
+      "file": "response.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    }
+  },
+  "kind": "scan",
+  "scan": {
+    "blackDensity": 2.3,
+    "contrast": 1.25,
+    "k": 1.0779988012382649,
+    "e0": -0.29666925973104247,
+    "brightnessEv": 0.0,
+    "filtrationCC": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "grayBalance": "film-reference",
+    "hueKeep": 1.0
+  },
+  "values": {
+    "scan.channels.red": "asset:data/scan/neutral/channel_red.csv",
+    "scan.channels.green": "asset:data/scan/neutral/channel_green.csv",
+    "scan.channels.blue": "asset:data/scan/neutral/channel_blue.csv",
+    "scan.grayBalance": "film-reference",
+    "scan.contrast": 1.25,
+    "scan.blackDensity": 2.3,
+    "scan.brightnessEv": 0.0,
+    "scan.filtration.c": 0.0,
+    "scan.filtration.m": 0.0,
+    "scan.filtration.y": 0.0,
+    "scan.look.saturation": 1.0,
+    "scan.look.contrast": 1.0,
+    "scan.look.tint.c": 0.0,
+    "scan.look.tint.m": 0.0,
+    "scan.look.tint.y": 0.0,
+    "scan.outputSpace": "srgb",
+    "scan.hueKeep": 1.0,
+    "scan.opticsUm": 5.0,
+    "scan.dynamics.algorithm": "exposure-fusion",
+    "scan.dynamics.strength": 0.0,
+    "scan.dynamics.dehalo": 1.0,
+    "scan.sharpen.algorithm": "none",
+    "scan.sharpen.amount": 0.0,
+    "scan.sharpen.radiusUm": 12.0
+  }
+}

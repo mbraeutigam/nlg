@@ -1,0 +1,84 @@
+{
+  "id": "nlg.paper.baryt-warm",
+  "ref": "nlg.paper.baryt-warm@0.1.0",
+  "name": "Baryt Glanz warm",
+  "files": {
+    "kernels": {
+      "file": "kernels.bin",
+      "shape": [
+        81,
+        4
+      ],
+      "dtype": "float32"
+    },
+    "paper_dyes": {
+      "file": "paper_dyes.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    },
+    "paper_base": {
+      "file": "paper_base.bin",
+      "shape": [
+        81
+      ],
+      "dtype": "float32"
+    },
+    "view_weights": {
+      "file": "view_weights.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    }
+  },
+  "kind": "paper",
+  "paper": {
+    "grade": 2.0,
+    "split": false,
+    "softEv": -1.0,
+    "hardEv": -1.0,
+    "exposureEv": 0.0,
+    "q": 1.0,
+    "dmax": 2.3,
+    "gammaHard": 4.668907502301861,
+    "gammaSoft": 1.3732080889123122,
+    "rSurface": 0.004,
+    "brightnessEv": 0.0,
+    "toRgb": [
+      [
+        3.6515755758721666,
+        -1.9127456022261435,
+        -0.5722365057873902
+      ],
+      [
+        -1.1003863339397206,
+        2.189169079276895,
+        0.008887805292798368
+      ],
+      [
+        0.06335419886845042,
+        -0.21752362735900876,
+        1.568901794464256
+      ]
+    ]
+  },
+  "values": {
+    "paper-bw.grade": 2.0,
+    "paper-bw.split": false,
+    "paper-bw.softEv": -1.0,
+    "paper-bw.hardEv": -1.0,
+    "paper-bw.exposureEv": 0.0,
+    "paper-bw.enlarger": "diffusor",
+    "paper-bw.callierQ": 1.4,
+    "paper-bw.lampCctK": 3000.0,
+    "paper-bw.dmax": 2.3,
+    "paper-bw.tone": "warm",
+    "reflection.viewingLight": "D50",
+    "reflection.surface": "glanz",
+    "reflection.brightnessEv": 0.0
+  }
+}

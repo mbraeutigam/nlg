@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Einstellungen -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="privacy_p1">NLG sendet keine Daten von dir. Fotos, Rezepte, Presets und Einstellungen bleiben auf diesem Gerät und werden weder bei Google gesichert noch übertragen. Das Internet nutzt NLG nur für eines: auf deinen Tipp hin für das Laden eines Modells (z. B. des Tiefenmodells) aus dem öffentlichen Modell-Archiv.</string>
+    <string name="privacy_p2">Jedes Foto liegt als DNG mit einer kleinen Rezept-Datei in der App und als JPEG in deiner Galerie (Bilder/NLG). Löschst du ein Foto in NLG, verschwinden alle Teile.</string>
+    <string name="privacy_p3">Der Standort ist standardmäßig aus. Schaltest du ihn ein, steht der Aufnahmeort im JPEG und im DNG. Geteilte Kopien enthalten ihn nicht, solange du das nicht änderst.</string>
+    <string name="privacy_p4">Das Kamerabild wird nur verarbeitet, solange der Sucher offen ist, und nur gespeichert, wenn du auslöst.</string>
+    <string name="privacy_p5">Absturzberichte sind standardmäßig aus. Schaltest du sie ein, hebt NLG kurze technische Berichte auf dem Gerät auf. Du kannst sie lesen, teilen oder löschen; sie werden nie automatisch gesendet.</string>
+    <string name="privacy_p6">Eigene Presets und die Einstellungen sind Dateien der App und werden beim Deinstallieren entfernt.</string>
+    <string name="settings_allow">Erlauben</string>
+    <string name="crash_none">Keine Berichte.</string>
+    <string name="crash_share">Teilen</string>
+    <string name="crash_delete_all">Alle löschen</string>
+    <string name="model_ready">Geladen</string>
+    <string name="model_missing">Nicht geladen</string>
+    <string name="model_loading">Lädt … %1$d %%</string>
+    <string name="model_failed">Laden fehlgeschlagen</string>
+    <string name="model_download">Herunterladen</string>
+    <string name="model_delete">Löschen</string>
+    <string name="settings_info_more">Mehr zu %1$s</string>
+</resources>

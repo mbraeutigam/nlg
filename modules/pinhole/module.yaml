@@ -1,0 +1,67 @@
+# Pinhole camera or zone plate instead of a lens (docs/13 §3.8): PSF from disc and Airy disk, vignetting by
+# cos⁴θ and the thickness of the foil, long exposure time for reciprocity. Lab plugin nlg.op.pinhole; the kernels
+# live in nlglab.modkit (pinhole_kernels, pinhole_vignetting) because scene_optics also uses them for the preview.
+# The preview gets the entry in sceneOptics via bake_exact. Lab only (lab_only, R47).
+id: pinhole
+version: 1
+stage: scene
+lab_only: true
+ui: none
+# Lab plugin nlg.op.pinhole (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: pinhole
+params:
+  kind:
+    kind: enum
+    art: lab
+    default: "loch"
+    choices: ["loch", "zonenplatte"]
+    pack: {path: kind}
+  diameter_mm:
+    kind: number
+    art: lab
+    default: 0.3
+    range: [0.05, 3.0]
+    unit: "mm"
+    help: {de: "Lochdurchmesser bzw. Plattendurchmesser"}
+    pack: {path: diameterMm}
+  focal_length_mm:
+    kind: number
+    art: lab
+    default: 50.0
+    range: [10.0, 300.0]
+    unit: "mm"
+    help: {de: "Abstand Loch – Film"}
+    pack: {path: focalLengthMm}
+  foil_um:
+    kind: number
+    art: lab
+    default: 50.0
+    range: [5.0, 500.0]
+    unit: "µm"
+    level: expert
+    help: {de: "Dicke der Lochfolie"}
+    pack: {path: foilUm}
+  exposure_time_s:
+    kind: number
+    art: lab
+    default: 4.0
+    range: [0.1, 3600.0]
+    unit: "s"
+    help: {de: "Belichtungszeit (für die Reziprozität)"}
+    pack: {path: exposureTimeS}
+  focus_share:
+    kind: number
+    art: lab
+    default: 0.1
+    range: [0.0, 1.0]
+    level: expert
+    help: {de: "Zonenplatte: Anteil im Fokus"}
+    pack: {path: focusShare}
+  halo_share:
+    kind: number
+    art: lab
+    default: 0.25
+    range: [0.0, 1.0]
+    level: expert
+    help: {de: "Zonenplatte: nullte Ordnung"}
+    pack: {path: haloShare}

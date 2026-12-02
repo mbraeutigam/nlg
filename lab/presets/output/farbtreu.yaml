@@ -1,0 +1,15 @@
+# Neutral – color-accurate output without color simulation, only for the film "Standard" (docs/45).
+preset: nlg.view.farbtreu
+version: 0.1.0
+kind: viewer
+name: "Neutral"
+dataStatus: model
+
+chain:
+  - plugin: nlg.op.neutral-view@^0.1
+    group: output
+    values:
+      brightnessEv: 0
+      midGrey: 0.18
+      toneContrast: 1.4
+      outputSpace: srgb

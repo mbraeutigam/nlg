@@ -1,0 +1,75 @@
+// Host fuzz loop for the DNG reader (read_dng_memory): flips random bytes in each test DNG/TIFF with a fixed seed and
+// reads the result. Crashes, sanitizer reports and hangs are findings; read errors are expected.
+//
+// Build and run on the Mac (from the repo root):
+//
+//   clang++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+//       -DMAP_POPULATE=0 -Iengine/src -Iengine/include \
+//       engine/tests/fuzz_dng_host.cpp engine/src/develop/raw.cpp engine/src/develop/opcodes.cpp \
+//       engine/src/develop/ljpeg.cpp engine/src/develop/jpegdec.cpp engine/src/develop/denoise.cpp \
+//       -o /tmp/fuzz_dng_host
+//   /tmp/fuzz_dng_host lab/data/test/pixel_raw.dng [more files …] [--iterations N] [--seed S]
+//
+// -DMAP_POPULATE=0: macOS has no MAP_POPULATE (denoise.cpp, only needed for denoise_fits). Without file arguments it
+// reads lab/data/test/pixel_raw.dng. Default: 2000 iterations per file, seed 1. Not part of the device test build.
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+#include <random>
+#include <string>
+#include <vector>
+
+#include "develop/raw.h"
+
+int main(int argc, char** argv) {
+    std::vector<std::string> files;
+    int iterations = 2000;
+    uint32_t seed = 1;
+    for (int i = 1; i < argc; ++i) {
+        if (!std::strcmp(argv[i], "--iterations") && i + 1 < argc) iterations = std::atoi(argv[++i]);
+        else if (!std::strcmp(argv[i], "--seed") && i + 1 < argc) seed = uint32_t(std::strtoul(argv[++i], nullptr, 10));
+        else files.push_back(argv[i]);
+    }
+    if (files.empty()) files.push_back("lab/data/test/pixel_raw.dng");
+    for (const std::string& path : files) {
+        std::ifstream f(path, std::ios::binary);
+        const std::vector<uint8_t> orig((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        if (orig.empty()) {
+            std::fprintf(stderr, "%s: not readable\n", path.c_str());
+            return 2;
+        }
+        std::mt19937 rng(seed);
+        int ok = 0, rejected = 0;
+        {
+            nlg::develop::RawImage raw;
+            std::string err;
+            if (!nlg::develop::read_dng_memory(orig.data(), orig.size(), raw, err))
+                std::fprintf(stderr, "%s: unmodified file not readable: %s\n", path.c_str(), err.c_str());
+        }
+        for (int it = 0; it < iterations; ++it) {
+            std::vector<uint8_t> data = orig;
+            // 1 … 16 flips; most of them in the first 4 KB, where header and IFDs (tags, offsets, counts) lie
+            const int flips = 1 + int(rng() % 16);
+            for (int k = 0; k < flips; ++k) {
+                const size_t span = rng() % 4 ? std::min<size_t>(4096, data.size()) : data.size();
+                const size_t at = rng() % span;
+                switch (rng() % 4) {
+                    case 0: data[at] ^= uint8_t(1u << (rng() % 8)); break;  // one bit
+                    case 1: data[at] = uint8_t(rng()); break;               // random byte
+                    case 2: data[at] = 0xFF; break;                         // extreme values
+                    default: data[at] = 0x00; break;
+                }
+            }
+            if (rng() % 16 == 0) data.resize(rng() % data.size());  // truncated file
+            nlg::develop::RawImage raw;
+            std::string err;
+            if (nlg::develop::read_dng_memory(data.data(), data.size(), raw, err)) ++ok;
+            else ++rejected;
+        }
+        std::printf("%s: %d iterations, %d read, %d rejected, no crash\n", path.c_str(), iterations, ok, rejected);
+    }
+    return 0;
+}

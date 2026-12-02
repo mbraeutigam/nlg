@@ -1,0 +1,19 @@
+# Purpura 200/4 – long telephoto without special glass: strong color fringing in front of and behind the focus (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.purpura200
+version: 0.1.0
+kind: lens
+name: Purpura 200/4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 4.0
+    blades: 8
+    bladeRoundness: 0.6
+    ring: 0.05
+    sphericalAberration: -0.1
+    lcaUm: 220.0

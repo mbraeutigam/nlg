@@ -1,0 +1,21 @@
+# Sandwich (docs/13 §4): two negatives on top of each other in the darkroom, the densities add up including
+# base and mask twice. The second negative is a separate capture on the same film, developed normally.
+# Lab plugin nlg.op.sandwich (exact path) and the call site negative.second of the preview (after negative.density,
+# input sandwich = scene of the second negative). Lab only (lab_only, R47).
+id: sandwich
+version: 1
+stage: negative
+lab_only: true
+ui: none
+lab_hook: negative.second
+# Lab plugin nlg.op.sandwich (class in lab.py, PLUGIN); schema from params (all art: lab, paths as in the plugin)
+plugin: sandwich
+params:
+  second_ev:
+    kind: number
+    art: lab
+    default: 0.0
+    range: [-4.0, 4.0]
+    unit: "EV"
+    help: {de: "Belichtung des zweiten Negativs"}
+    pack: {path: secondEv}

@@ -1,0 +1,14 @@
+dataset: data/film/standard
+kennung: keine
+beschreibung: 'Standard: reciprocity table of the film without color simulation (docs/45)'
+herkunft:
+  quelle: derived from data/film/warm400/reciprocity.csv (own approximation)
+  art: own approximation
+lizenz:
+  rechtslage: own values from a model of our own; no datasheet measurements
+  weitergabe: free, like the rest of the code
+  kommerziell: ja
+verarbeitung:
+  schritte:
+  - Green column adopted for all three layers so that gray stays gray even at long times
+offene_fragen: []

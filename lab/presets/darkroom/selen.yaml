@@ -1,0 +1,12 @@
+# Selen – Tonung des SW-Abzugs: Schatten purpur-braun, tieferes Schwarz, archivfest (docs/13 §6.3)
+preset: nlg.darkroom.selen
+version: 0.1.0
+kind: darkroom
+name: Selen
+dataStatus: estimate
+chain:
+- plugin: nlg.op.toning@^0.1
+  group: toning
+  values:
+    toner: selen
+    strength: 0.5

@@ -1,0 +1,27 @@
+# Velum 120/4.5 – soft-focus lens with sieve aperture: discs with a center point and a ring of dots, plus a glow (docs/42 §3.7).
+# Needs kernels up to 16 px.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.velum120
+version: 0.1.0
+kind: lens
+name: Velum 120/4.5
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 4.5
+    mask: sieve
+    maskA: 16
+    maskB: 0.45
+    soft: 0.15
+    lcaUm: 30.0
+    maxKernelPx: 16
+- plugin: nlg.op.glow@^0.1
+  group: glow
+  values:
+    amount: 0.22
+    radiusUm: 450.0
+    fNumberRef: 4.5

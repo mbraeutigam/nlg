@@ -1,0 +1,72 @@
+# Misregistration (docs/33 F2): red and blue shifted against green, applied to the scene light after the lens.
+# First branch of the former lens_fx in the core; the color fringing (modules/fringe) runs after it in the same hook.
+id: misregister
+version: 1
+stage: scene
+ui: own
+hooks:
+  scene.light: 100
+params:
+  r_x_um:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-200, 200]
+    unit: µm
+    level: basic
+    label: {de: Registerversatz, en: Layer misregistration}
+    help: {de: "Versatz von Rot gegen Grün waagrecht in µm auf dem Film (Kleinbild-Maßstab).", en: "Horizontal offset of red against green in µm on the film (35 mm scale)."}
+    legacy:
+      name: misregRxUm
+      c_field: misreg_r_x_um
+      p_field: misreg_r_x_um
+  r_y_um:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-200, 200]
+    unit: µm
+    level: expert
+    label: {de: Registerversatz Rot senkrecht, en: Red misregistration vertical}
+    help: {de: "Versatz von Rot gegen Grün senkrecht in µm auf dem Film.", en: "Vertical offset of red against green in µm on the film."}
+    legacy:
+      name: misregRyUm
+      c_field: misreg_r_y_um
+      p_field: misreg_r_y_um
+  b_x_um:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-200, 200]
+    unit: µm
+    level: expert
+    label: {de: Registerversatz Blau waagrecht, en: Blue misregistration horizontal}
+    help: {de: "Versatz von Blau gegen Grün waagrecht in µm auf dem Film.", en: "Horizontal offset of blue against green in µm on the film."}
+    legacy:
+      name: misregBxUm
+      c_field: misreg_b_x_um
+      p_field: misreg_b_x_um
+  b_y_um:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-200, 200]
+    unit: µm
+    level: expert
+    label: {de: Registerversatz Blau senkrecht, en: Blue misregistration vertical}
+    help: {de: "Versatz von Blau gegen Grün senkrecht in µm auf dem Film.", en: "Vertical offset of blue against green in µm on the film."}
+    legacy:
+      name: misregByUm
+      c_field: misreg_b_y_um
+      p_field: misreg_b_y_um
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 2
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # Values like the golden case lens_fx
+    - name: misregister
+      settings: {misregister.r_x_um: 8.0, misregister.b_y_um: -6.0}

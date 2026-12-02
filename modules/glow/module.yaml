@@ -1,0 +1,56 @@
+# Glow (docs/13 §3.1): undercorrected spherical aberration, sharp core plus halo that shrinks when stopping
+# down. Pure bake module without hooks, uniforms and stage.glsl: it appends an entry to the list scene_ops,
+# which the prepass SceneOptics (module scene_optics) computes on the scene light. Selectable in the recipe (adjust.modules,
+# e.g. aura135); selected is for information only.
+id: glow
+version: 1
+stage: scene
+ui: own
+# Lab plugin nlg.op.glow (class Glow in lab.py): prefix of the block values (glow.radiusUm …)
+plugin: glow
+selectable: true
+creative_role: lens
+variants: [aura135]
+# Order as in the plugin schema; bake_from_pack bakes all values into scene_ops
+params:
+  amount:
+    kind: number
+    art: baked
+    default: 0.15
+    range: [0.0, 0.6]
+    unit: Anteil
+    level: basic
+    label: {de: Anteil, en: Amount}
+    help: {de: "Lichtanteil im Hof bei Bezugsblende", en: "Share of light in the halo at the reference aperture"}
+    pack: {path: amount}
+  radius_um:
+    kind: number
+    art: baked
+    default: 400.0
+    range: [20.0, 3000.0]
+    unit: µm
+    level: basic
+    label: {de: Radius, en: Radius}
+    help: {de: "Größe des Hofs bei Bezugsblende", en: "Size of the halo at the reference aperture"}
+    pack: {path: radiusUm}
+  f_number_ref:
+    kind: number
+    art: baked
+    default: 2.8
+    range: [1.0, 22.0]
+    level: expert
+    label: {de: Bezugsblende, en: Reference aperture}
+    help: {de: "Bezugsblende (offen)", en: "Reference aperture (wide open)"}
+    pack: {path: fNumberRef}
+# Baking at the site exposure: one entry glow in scene_ops per block in the recipe (recipe order), share · q²
+# and radius · q³ at the aperture of the camera (limited to kMaxModuleRadiusUm). No baked values.
+bake:
+  site: exposure
+  out: {}
+  writes: [scene_ops]
+  engine: true
+uniforms: 0
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: warm400_aura, film: warm400, output: neutral, cct: 5503, select: aura135}

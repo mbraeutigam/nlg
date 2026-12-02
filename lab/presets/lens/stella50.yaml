@@ -1,0 +1,20 @@
+# Stella 50/2 – concavely ground blades: stopped down, star-shaped discs (docs/42 §3.4). The star only arises from
+# the pupil shape. Fully open (f/1.4) the aperture is round; the app sets that.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.stella50
+version: 0.1.0
+kind: lens
+name: Stella 50/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.8
+    blades: 6
+    bladeRoundness: 0.0
+    bladeCurvature: -0.45
+    sphericalAberration: -0.2
+    lcaUm: 50.0

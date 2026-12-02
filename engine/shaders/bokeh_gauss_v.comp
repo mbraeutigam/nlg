@@ -1,0 +1,19 @@
+#version 450
+// Vertical Gaussian; coverage (plane 3) becomes the denominator, color fills the pixels to be filled in (numerator / denominator)
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int x = int(gl_GlobalInvocationID.x), y = gid_y();
+    if (x >= p.sw || y >= p.sh) return;
+    float s = 0.0;
+    for (int i = -p.gr; i <= p.gr; ++i) s += prm[GAUSS_AT + i + p.gr] * tmp[clamp(y + i, 0, p.sh - 1) * p.sw + x];
+    uint j = uint(y * p.sw + x);
+    if (p.plane == 3) {
+        den[j] = s;
+    } else if ((flags[j] & 2u) != 0u) {
+        vec4 v = small_px(j);
+        v[p.plane] = s / max(den[j], 1e-6);
+        set_small(j, v);
+    }
+}

@@ -1,0 +1,71 @@
+# Color crossover (docs/33 F1): density offset per color layer, blended from the shadows to the highlights according to
+# the exposure relative to middle gray (±3 stops). Runs in the hook negative.density before the adjacency effects
+# (modules/adjacency) and the grain (modules/grain). Black-and-white paper: off (no color layers).
+id: crossover
+version: 1
+stage: negative
+ui: own
+hooks:
+  negative.density: 100
+params:
+  shadow_hue:
+    kind: number
+    art: live
+    default: 120.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton Schatten, en: Shadow hue}
+    help: {de: "Farbe, zu der die Schatten kippen, als Farbton in Grad.", en: "Colour the shadows shift toward, as hue in degrees."}
+    legacy:
+      name: crossShadowHue
+      c_field: cross_shadow_hue
+      p_field: cross_shadow_hue
+  shadow:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Farbkippung Schatten, en: Shadow color shift}
+    help: {de: "Stärke der Farbkippung in den Schatten; 0 = aus.", en: "Strength of the colour shift in the shadows; 0 = off."}
+    legacy:
+      name: crossShadow
+      c_field: cross_shadow
+      p_field: cross_shadow
+  high_hue:
+    kind: number
+    art: live
+    default: 300.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton Lichter, en: Highlight hue}
+    help: {de: "Farbe, zu der die Lichter kippen, als Farbton in Grad.", en: "Colour the highlights shift toward, as hue in degrees."}
+    legacy:
+      name: crossHighHue
+      c_field: cross_high_hue
+      p_field: cross_high_hue
+  high:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Farbkippung Lichter, en: Highlight color shift}
+    help: {de: "Stärke der Farbkippung in den Lichtern; 0 = aus.", en: "Strength of the colour shift in the highlights; 0 = off."}
+    legacy:
+      name: crossHigh
+      c_field: cross_high
+      p_field: cross_high
+viewfinder: same
+textures: []
+reads: [exposure.reference]
+selectable: false
+uniforms: 2
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # color crossover in shadows and highlights with the default hues; off for black-and-white paper
+    - name: crossover
+      settings: {crossover.shadow: 0.7, crossover.high: 0.6}

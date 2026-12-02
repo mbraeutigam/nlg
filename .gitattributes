@@ -1,0 +1,10 @@
+* text=auto
+*.png binary
+*.pdf binary
+*.npz binary
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.bin binary
+# Signed preset packs: the same bytes everywhere, otherwise the signature does not match (docs/01 §9)
+core/presets/src/main/assets/packs/** -text

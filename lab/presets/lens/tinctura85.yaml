@@ -1,0 +1,18 @@
+# Tinctura 85/1.4 – spherochromatism: colored edges of the discs, warm behind, cool in front (docs/43 §3)
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.tinctura85
+version: 0.1.0
+kind: lens
+name: Tinctura 85/1.4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 1.4
+    ring: 0.15
+    sphericalAberration: -0.15
+    lcaUm: 30.0
+    sphericalChroma: 0.4

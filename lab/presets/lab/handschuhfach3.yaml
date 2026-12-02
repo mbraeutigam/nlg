@@ -1,0 +1,12 @@
+# Abgelaufen: Handschuhfach, 3 Sommer – fog, loss of speed and contrast (estimate, docs/13 §5.3)
+preset: nlg.lab.handschuhfach3
+version: 0.1.0
+kind: lab
+name: 'Abgelaufen: Handschuhfach, 3 Sommer'
+dataStatus: estimate
+chain:
+- plugin: nlg.op.aging@^0.1
+  group: aging
+  values:
+    years: 3
+    storage: glovebox

@@ -1,0 +1,13 @@
+# Ränder nachbelichten – classic: edges slightly darker, the eye stays in the picture
+preset: nlg.darkroom.rand-nachbelichten
+version: 0.1.0
+kind: darkroom
+name: Ränder nachbelichten
+dataStatus: exact
+chain:
+- plugin: nlg.op.dodge-burn@^0.1
+  group: dodge
+  values:
+    edgeEv: 0.7
+    edgeWidthMm: 6.0
+    edges: all

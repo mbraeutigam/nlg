@@ -1,0 +1,23 @@
+# Monokel 80/4 – single-element meniscus: very soft, strong color fringing in front of and behind the focus; plus a glow (docs/42 §3.8).
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.monokel80
+version: 0.1.0
+kind: lens
+name: Monokel 80/4
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 4.0
+    soft: 0.5
+    sphericalAberration: -0.9
+    lcaUm: 300.0
+- plugin: nlg.op.glow@^0.1
+  group: glow
+  values:
+    amount: 0.3
+    radiusUm: 500.0
+    fNumberRef: 4.0

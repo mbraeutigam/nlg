@@ -1,0 +1,13 @@
+# Sepia – toning of the black-and-white print: fully bleached: warm brown across the whole image (docs/13 §6.3)
+preset: nlg.darkroom.sepia
+version: 0.1.0
+kind: darkroom
+name: Sepia
+dataStatus: estimate
+chain:
+- plugin: nlg.op.toning@^0.1
+  group: toning
+  values:
+    toner: sepia
+    strength: 1.0
+    bleach: 1.0

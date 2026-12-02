@@ -1,0 +1,16 @@
+#version 450
+// Result: color / coverage per channel; the RGB result (float16) overwrites the first
+// two words per pixel in acc
+layout(local_size_x = 16, local_size_y = 16) in;
+#include "bokeh_common.glsl"
+
+void main() {
+    int x = int(gl_GlobalInvocationID.x), y = gid_y();
+    if (x >= p.W || y >= p.H) return;
+    uint i = uint(y * p.W + x);
+    vec2 w0 = unpackHalf2x16(acc[3u * i]), w1 = unpackHalf2x16(acc[3u * i + 1u]), w2 = unpackHalf2x16(acc[3u * i + 2u]);
+    vec3 c = vec3(w0.x, w0.y, w1.x), a = vec3(w1.y, w2.x, w2.y);
+    vec3 r = c / max(a, vec3(1e-6));
+    acc[3u * i] = packHalf2x16(r.xy);
+    acc[3u * i + 1u] = packHalf2x16(vec2(r.z, 0.0));
+}

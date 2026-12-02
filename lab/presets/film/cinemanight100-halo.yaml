@@ -1,0 +1,32 @@
+# Cinema Night 100 Glow – parametric: Cinema Night 100 without backing layer, red halation (own estimate).
+preset: nlg.film.cinemanight100-halo
+version: 0.4.0
+kind: film
+name: Cinema Night 100 Glow
+dataStatus: estimate
+base: nlg.film.cinemanight100@^0.4
+settings:
+  adjacency.strength: 0.0
+  lateral_ca.strength: 12.0
+  lateral_ca.center: 0.03
+  lateral_ca.type: 1.0
+  lateral_ca.profile: 0.5
+  scene_optics.bloom: 0.1
+  scene_optics.bloom_neutral: 1.0
+overrides:
+  halation:
+    antiHalation: none
+    radiusUm: 230.0
+    strength:
+      red: 0.25
+      green: 0.06
+      blue: 0.005
+  develop:
+    curves:
+      red: asset:data/film/cinemanight100-halo/curve_red.csv
+      green: asset:data/film/cinemanight100-halo/curve_green.csv
+      blue: asset:data/film/cinemanight100-halo/curve_blue.csv
+printLook:
+  red: -1
+  green: 0
+  blue: 3

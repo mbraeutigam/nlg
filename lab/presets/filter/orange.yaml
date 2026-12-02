@@ -1,0 +1,12 @@
+# Orange – cut-off filter 545 nm: clear sky contrast, smooths skin (black and white, also works on color film)
+preset: nlg.filter.orange
+version: 0.1.0
+kind: filter
+name: Orange
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: orange
+    compensate: true

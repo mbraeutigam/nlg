@@ -1,0 +1,12 @@
+# Dunkelrot – cut-off filter 630 nm: almost black sky (black and white, also works on color film)
+preset: nlg.filter.dunkelrot
+version: 0.1.0
+kind: filter
+name: Dunkelrot
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: dunkelrot
+    compensate: true

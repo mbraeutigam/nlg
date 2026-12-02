@@ -1,0 +1,12 @@
+# Eisenblau – toning of the black-and-white print: Prussian blue with intensification (docs/13 §6.3)
+preset: nlg.darkroom.eisenblau
+version: 0.1.0
+kind: darkroom
+name: Eisenblau
+dataStatus: estimate
+chain:
+- plugin: nlg.op.toning@^0.1
+  group: toning
+  values:
+    toner: eisenblau
+    strength: 0.7

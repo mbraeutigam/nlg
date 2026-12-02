@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kurzfassung des Looks in den Metadaten des JPEGs (docs/09 §3.6) -->
+    <string name="look_exposure">Exposure</string>
+    <string name="look_contrast">Contrast</string>
+    <string name="look_grain">Grain</string>
+    <string name="look_shadows">Shadows</string>
+    <string name="look_cross">Cross</string>
+    <string name="look_light">Light</string>
+</resources>

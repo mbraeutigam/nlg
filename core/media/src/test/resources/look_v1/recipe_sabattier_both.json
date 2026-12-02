@@ -1,0 +1,156 @@
+{
+  "settings": {
+    "ev": [
+      0
+    ],
+    "strength": [
+      1
+    ],
+    "printerPoints": [
+      0,
+      0,
+      0
+    ],
+    "contrast": [
+      1
+    ],
+    "adjacency": [
+      1
+    ],
+    "shadows": [
+      0
+    ],
+    "brightnessEv": [
+      0
+    ],
+    "grain": [
+      1
+    ],
+    "lens": [
+      0,
+      0,
+      0.5,
+      0,
+      20,
+      2.5,
+      0,
+      285,
+      120,
+      0,
+      300,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      80,
+      0,
+      40,
+      0,
+      0,
+      0.75,
+      0.6600000262260437,
+      0,
+      1,
+      0,
+      0,
+      0.75,
+      220,
+      0,
+      45,
+      0,
+      0,
+      0,
+      0,
+      30,
+      0
+    ],
+    "filtrationCc": [
+      0,
+      0,
+      0
+    ],
+    "halation": [
+      1
+    ],
+    "push": [
+      0
+    ]
+  },
+  "lensNamed": {
+    "yellowing": 0,
+    "fringeWidthUm": 20,
+    "bloomNeutral": 0,
+    "fadeLight": 0,
+    "lateralCaColorOuter": 0.6600000262260437,
+    "crossHighHue": 300,
+    "crossHigh": 0,
+    "bloomHighlights": 0.75,
+    "splitHighHue": 45,
+    "scratches": 0,
+    "splitHigh": 0,
+    "bloomTint": 0,
+    "fringe": 0,
+    "misregRxUm": 0,
+    "vignetteShape": 0.5,
+    "misregRyUm": 0,
+    "fringeThresholdEv": 2.5,
+    "textureUm": 80,
+    "splitBalance": 0,
+    "paperTexture": 0,
+    "fade": 0,
+    "bloom": 0,
+    "lateralCaColorInner": 0.75,
+    "dust": 0,
+    "fringeHue": 285,
+    "dustUm": 40,
+    "misregBxUm": 0,
+    "lateralCa": 0,
+    "misregByUm": 0,
+    "crossShadowHue": 120,
+    "splitShadowHue": 220,
+    "bloomTintHue": 30,
+    "lateralCaProfile": 1,
+    "fringeMode": 0,
+    "crossShadow": 0,
+    "splitShadow": 0,
+    "vignetteEv": 0,
+    "highlights": 0,
+    "lateralCaCenter": 0,
+    "matte": 0,
+    "lateralCaType": "single"
+  },
+  "format": "nlg.recipe\/1",
+  "cross": false,
+  "film": "bwneutral400",
+  "filters": [],
+  "developed": {},
+  "userPreset": null,
+  "output": "baryt-glanz",
+  "file": {
+    "colorSpace": "SRGB",
+    "aspect": "R3_2",
+    "compression": "HIGH",
+    "resolution": "FULL",
+    "fileFormat": "JPEG"
+  },
+  "adjust": {
+    "values": {},
+    "groups": {},
+    "modules": [
+      "sabattier-film",
+      "sabattier-papier"
+    ]
+  },
+  "cctK": 5503,
+  "capturedAt": "2026-11-30T12:00:00",
+  "aging": null,
+  "camera": {
+    "iso": 100,
+    "id": "0"
+  }
+}

@@ -1,0 +1,12 @@
+# Langzeit freihand 1 s – long exposure by stacking: frames aligned to the first, moving parts stay blurred (docs/13 §4.2)
+preset: nlg.capture.langzeit-freihand
+version: 0.1.0
+kind: capture
+name: Langzeit freihand 1 s
+dataStatus: exact
+chain:
+- plugin: nlg.op.stack@^0.1
+  group: exposure
+  values:
+    durationS: 1.0
+    handheld: true

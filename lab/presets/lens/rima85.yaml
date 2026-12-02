@@ -1,0 +1,17 @@
+# Rima 85/2 – slit aperture: blur as horizontal strokes, almost sharp across them (docs/42 §4, K2).
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/42 §2).
+preset: nlg.lens.rima85
+version: 0.1.0
+kind: lens
+name: Rima 85/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    mask: slit
+    maskA: 0.14
+    maxKernelPx: 16

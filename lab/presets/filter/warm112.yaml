@@ -1,0 +1,12 @@
+# Konversion warm +112 Mired – tungsten film in daylight (Planck ratio, exact)
+preset: nlg.filter.warm112
+version: 0.1.0
+kind: filter
+name: Konversion warm +112 Mired
+dataStatus: exact
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: konversion
+    mired: 112.0

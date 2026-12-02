@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="look_exposure">Belichtung</string>
+    <string name="look_contrast">Kontrast</string>
+    <string name="look_grain">Korn</string>
+    <string name="look_shadows">Schatten</string>
+    <string name="look_cross">Cross</string>
+    <string name="look_light">Licht</string>
+</resources>

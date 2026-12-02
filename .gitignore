@@ -1,0 +1,64 @@
+# Python environment and build leftovers
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Generated and can be recreated at any time:
+# Jakob-Hanika table (python -m nlglab table), check images, comparisons, measurement results
+lab/cache/
+lab/out/
+
+# Manufacturer datasheets: never in the repo. Since 2026-11-12 none are in the repo any more; the film data come from the
+# own model (lab/tools/build_film.py). The rule stays as a safeguard.
+lab/sources/datasheets/*.pdf
+
+# Mapping of the source IDs (DS-xx, V-xx) to manufacturers, products and document numbers: local only (docs/36)
+lab/private/
+
+# Android/Gradle
+.gradle/
+build/
+.cxx/
+.kotlin/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Upload key for the Play Store and its credentials: local only
+keystore.properties
+*.jks
+*.keystore
+
+# Crash logs of the Java VM
+hs_err_pid*.log
+replay_pid*.log
+
+# Signing keys of the preset packs: local only, never in the repository (docs/01 §9)
+lab/keys/
+
+# Folder metadata of the macOS Finder
+.DS_Store
+
+# Local Claude settings (permissions of this machine)
+.claude/settings.local.json
+
+# Third-party agent skills: local only, not in the repository (skills-lock.json stays checked in)
+.agents/skills/
+
+# Leftovers of an aborted pack export (pack.py export_all writes and swaps these sibling folders)
+core/presets/src/main/assets/packs.tmp/
+core/presets/src/main/assets/packs.old/
+
+# Untracked working notes
+.superpowers/
+
+# Local agent tooling (third-party skills, lock file): not part of the published repository
+.claude/skills/
+.agents/
+skills-lock.json
+
+# AI working notes (plans with local paths and device data): local only, not published
+docs/superpowers/

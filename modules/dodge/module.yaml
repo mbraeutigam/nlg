@@ -1,0 +1,88 @@
+# Dodge and burn (docs/13 §6.2): EV on the exposure of the print or the reconstructed exposure of the
+# scan, baked as a texture at ¼ resolution (table print_ev). In the hook print.ev the module adds the value of the texture
+# to the start value 0 of the core. Selectable in the recipe (adjust.modules, e.g. rand-nachbelichten); on/off comes from
+# the selection (PreviewTables::modules, selected), the EV map from the table print_ev.
+id: dodge
+version: 1
+stage: print
+ui: own
+hooks:
+  print.ev: 100
+# Lab plugin nlg.op.dodge-burn (class DodgeBurn in lab.py): prefix of the block values (dodge-burn.edgeEv …)
+plugin: dodge-burn
+selectable: true
+creative_role: darkroom
+variants: [himmel-nachbelichten, pinsel, rand-nachbelichten]
+# Order as in the plugin schema; bake_from_pack bakes all values into the table print_ev
+params:
+  edge_ev:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [-3.0, 3.0]
+    unit: EV
+    level: basic
+    label: {de: Ränder, en: Edges}
+    help: {de: "Ränder nachbelichten (+) bzw. abwedeln (−)", en: "Burn (+) or dodge (−) the edges"}
+    pack: {path: edgeEv}
+  edge_width_mm:
+    kind: number
+    art: baked
+    default: 6.0
+    range: [0.5, 20.0]
+    unit: mm
+    level: basic
+    label: {de: Randbreite, en: Edge width}
+    help: {de: "Breite des Randverlaufs auf dem Film", en: "Width of the edge falloff on the film"}
+    pack: {path: edgeWidthMm}
+  edges:
+    kind: enum
+    art: baked
+    default: all
+    choices: [all, top, bottom, left, right, top-bottom, left-right]
+    level: basic
+    label: {de: Welche Ränder, en: Which edges}
+    pack: {path: edges}
+  strokes:
+    kind: list
+    art: baked
+    default: []
+    level: expert
+    label: {de: Pinselstriche, en: Brush strokes}
+    help:
+      de: "Pinselstriche: points [[x, y], …] in mm (Bildmitte = 0, y nach oben), radiusMm, edgeMm, ev, exposure (both/soft/hard bei Splitgrade)"
+      en: "Brush strokes: points [[x, y], …] in mm (frame centre = 0, y up), radiusMm, edgeMm, ev, exposure (both/soft/hard with split grade)"
+    pack: {path: strokes}
+    # Schema of the strokes (Plan 5b, task 6): engine, lab and app validate third-party recipes with it. Limits as before in
+    # the three validators by hand: baking costs one pass over print_ev per stroke and segment (¼ resolution,
+    # about 750,000 values at 12 MP); 16 strokes with 64 points each are at most 1008 segments, a little over a second on
+    # the device. Only points is required, the other fields have defaults in the module.
+    items:
+      max: 16
+      noun: stroke
+      noun_plural: strokes
+      fields:
+        points: {kind: points, min: 1, max: 64, range: [-100.0, 100.0], unit: mm}
+        radiusMm: {kind: number, range: [0.0, 50.0], optional: true}
+        edgeMm: {kind: number, range: [0.0, 50.0], optional: true}
+        ev: {kind: number, range: [-3.0, 3.0], optional: true}
+        exposure: {kind: enum, choices: [both, soft, hard], optional: true}
+# Baking at the site output (after the paper): only the table print_ev (1, h/4, w/4) in EV, no baked values. Two
+# variants in the recipe: the first one acts (as formerly in Pack::bake).
+bake:
+  site: output
+  out: {}
+  writes: [print_ev]
+  engine: true
+textures:
+  - {name: ev, source: baked, format: r16f}
+viewfinder: same
+# Texture at ¼ resolution stretched onto the output image via quarter_coord (f.geo)
+reads: [frame.geo]
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: warm400_rand, film: warm400, output: neutral, cct: 5503, select: rand-nachbelichten}
+    - {name: cinemanight400_rand, film: cinemanight400, output: cinema, cct: 3200, select: rand-nachbelichten}
+    - {name: bwneutral400_himmel, film: bwneutral400, output: baryt-glanz, cct: 5503, select: himmel-nachbelichten}

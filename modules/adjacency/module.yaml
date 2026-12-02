@@ -1,0 +1,124 @@
+# Adjacency effects of development (docs/02 §2.4, docs/12 M4): D' = D + a · (D − G_σ ⊛ D) per layer. Prepass
+# TileBlurPrepass (engine/src/film/tile_blur_prepass.h, configuration in prepass/adjacency.cpp): adjacency_src computes
+# the density up to negative.develop (with halation and film Sabattier), adj_blur blurs it per layer; the hook
+# negative.density reads the result. Amount a and
+# radius per layer are baked (bake), the prepass reports a (0 where σ < 0.5 pixel) as an input.
+id: adjacency
+version: 1
+stage: negative
+ui: own
+hooks:
+  negative.density: 200
+# Input of the prepass (after_prepare in prepass/adjacency.cpp via FilmPass::set_module_inputs): amount a per
+# layer, 0 where σ < 0.5 pixel; only the engine sets it (set_by: engine)
+inputs:
+  - {name: amount, size: 3, set_by: engine}
+# Lab plugin nlg.op.adjacency (class Adjacency in lab.py): prefix of the pack and recipe keys
+# (adjacency.amount.red …)
+plugin: adjacency
+# Order as in the plugin schema. Amount and radius per layer are baked by Pack::adjust_film (film.json, the amount times
+# preset scale); the live control strength is the plugin value scale (factor on the preset value).
+params:
+  amount_red:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [0.0, 2.0]
+    level: expert
+    label: {de: Stärke Rot, en: Amount red}
+    pack: {path: amount.red}
+  amount_green:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [0.0, 2.0]
+    level: expert
+    label: {de: Stärke Grün, en: Amount green}
+    pack: {path: amount.green}
+  amount_blue:
+    kind: number
+    art: baked
+    default: 0.0
+    range: [0.0, 2.0]
+    level: expert
+    label: {de: Stärke Blau, en: Amount blue}
+    pack: {path: amount.blue}
+  radius_um_red:
+    kind: number
+    art: baked
+    default: 15.0
+    range: [1.0, 200.0]
+    unit: µm
+    level: expert
+    label: {de: Radius Rot, en: Radius red}
+    pack: {path: radiusUm.red}
+  radius_um_green:
+    kind: number
+    art: baked
+    default: 15.0
+    range: [1.0, 200.0]
+    unit: µm
+    level: expert
+    label: {de: Radius Grün, en: Radius green}
+    pack: {path: radiusUm.green}
+  radius_um_blue:
+    kind: number
+    art: baked
+    default: 15.0
+    range: [1.0, 200.0]
+    unit: µm
+    level: expert
+    label: {de: Radius Blau, en: Radius blue}
+    pack: {path: radiusUm.blue}
+  strength:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.0, 3.0]
+    unit: Faktor
+    level: basic
+    label: {de: Kanteneffekte, en: Adjacency effects}
+    help: {de: "Stärke der Kanteneffekte", en: "Strength of the adjacency effects"}
+    legacy:
+      name: adjacency
+      c_field: adjacency
+      p_field: adjacency
+    pack: {path: scale, relative: true}
+# Objects in the plugin schema (path start of pack.path): level as in the plugin before Plan 3 (3dcee046), there without
+# text
+objects:
+  amount:
+    level: expert
+    label: {de: Stärke je Schicht, en: Amount per layer}
+  radiusUm:
+    level: expert
+    label: {de: Radius je Schicht, en: Radius per layer}
+# Baking at the site film (not selectable: on every bake, selected only with a section adjacency in film.json):
+# amount a per layer (already times preset scale) and radius per layer in µm; no table. Until Plan 5b separate
+# fields in PreviewTables.
+bake:
+  site: film
+  out: {amount: 3, radius_um: 3}
+  writes: []
+  engine: true
+prepass: TileBlurPrepass
+scope: tile
+textures:
+  - {name: blurred, source: prepass, format: rgba16f}
+viewfinder: same
+# Viewfinder without the HQ preview: no adjacency effects (the prepass then does not draw)
+without_hq: {strength: 0}
+# adjacency_src computes the chain up to negative.develop: light sources, halation and film Sabattier (with Mackie
+# lines) run before. The Mackie lines of the paper conversely read this result (modules/sabattier_paper).
+reads: [negative.develop, frame.tile, scene_optics.light, halation.halo, sabattier_film.mackie]
+selectable: false
+uniforms: 1
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  cases:
+    # adjacency effects on, only if the film has them
+    - name: adjacency
+      settings: {adjacency.strength: 1.0}
+      when: {manifest: adjacency}
+  # off in the cases of other modules
+  off: {adjacency.strength: 0.0}

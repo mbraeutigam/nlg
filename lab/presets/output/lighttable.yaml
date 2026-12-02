@@ -1,0 +1,15 @@
+# Slide on the light table (D50), as a person views it (docs/02, §2.7 C).
+preset: nlg.view.lighttable
+version: 0.1.0
+kind: viewer
+name: "Leuchtpult"
+dataStatus: model
+
+chain:
+  - plugin: nlg.op.projection@^0.1
+    group: output
+    values:
+      viewingLight: D50
+      flare: 0.004
+      brightnessEv: 0
+      outputSpace: srgb

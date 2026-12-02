@@ -1,0 +1,19 @@
+# Turbina 50/2 – pinwheel with six curved vanes (docs/43 §4). Needs kernels up to 16 px.
+# The values are estimates. They come neither from ray tracing nor from measuring a specific lens
+# (docs/39 §14). One pupil for the whole image, no field zones (docs/43 §2).
+preset: nlg.lens.turbina50
+version: 0.1.0
+kind: lens
+name: Turbina 50/2
+dataStatus: estimate
+chain:
+- plugin: nlg.op.defocus@^0.1
+  group: bokeh
+  values:
+    focalLengthMm: 50.0
+    fNumber: 2.0
+    mask: spiral
+    maskA: 0.5
+    maskB: 0.5
+    maskC: 6
+    maxKernelPx: 16

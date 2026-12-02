@@ -1,0 +1,101 @@
+{
+  "id": "nlg.print.cinema",
+  "ref": "nlg.print.cinema@0.2.0",
+  "name": "Cinema Print",
+  "files": {
+    "view_weights": {
+      "file": "view_weights.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "print_w": {
+      "file": "print_w.bin",
+      "shape": [
+        81,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "print_curves": {
+      "file": "print_curves.bin",
+      "shape": [
+        3,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "print_dyes": {
+      "file": "print_dyes.bin",
+      "shape": [
+        3,
+        81
+      ],
+      "dtype": "float32"
+    },
+    "print_base": {
+      "file": "print_base.bin",
+      "shape": [
+        81
+      ],
+      "dtype": "float32"
+    }
+  },
+  "kind": "print",
+  "projection": {
+    "brightnessEv": 0.0,
+    "flare": 0.002
+  },
+  "print": {
+    "range": [
+      [
+        -1.6,
+        3.6
+      ],
+      [
+        -1.6,
+        3.6
+      ],
+      [
+        -1.6,
+        3.6
+      ]
+    ],
+    "printerPoints": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "values": {
+    "print.printerLight": "3200K",
+    "print.timing": "lad",
+    "print.ladDensity": 1.0,
+    "print.viewingLight": "xenon",
+    "print.fixedLogH.red": 0.0,
+    "print.fixedLogH.green": 0.0,
+    "print.fixedLogH.blue": 0.0,
+    "print.printerPoints.red": 0.0,
+    "print.printerPoints.green": 0.0,
+    "print.printerPoints.blue": 0.0,
+    "print.lookPoints.red": 0.0,
+    "print.lookPoints.green": 0.0,
+    "print.lookPoints.blue": 0.0,
+    "print.sensitivities.red": "asset:data/print/cinemaprint/sensitivity_red.csv",
+    "print.sensitivities.green": "asset:data/print/cinemaprint/sensitivity_green.csv",
+    "print.sensitivities.blue": "asset:data/print/cinemaprint/sensitivity_blue.csv",
+    "print.curves.red": "asset:data/print/cinemaprint/curve_red.csv",
+    "print.curves.green": "asset:data/print/cinemaprint/curve_green.csv",
+    "print.curves.blue": "asset:data/print/cinemaprint/curve_blue.csv",
+    "print.dyes.cyan": "asset:data/print/cinemaprint/dye_cyan.csv",
+    "print.dyes.magenta": "asset:data/print/cinemaprint/dye_magenta.csv",
+    "print.dyes.yellow": "asset:data/print/cinemaprint/dye_yellow.csv",
+    "print.dyes.base": "asset:data/print/cinemaprint/base_density.csv",
+    "projection.viewingLight": "xenon",
+    "projection.flare": 0.002,
+    "projection.brightnessEv": 0.0,
+    "projection.outputSpace": "srgb"
+  }
+}

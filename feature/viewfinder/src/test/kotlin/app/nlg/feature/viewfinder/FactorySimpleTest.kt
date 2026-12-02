@@ -1,0 +1,73 @@
+package app.nlg.feature.viewfinder
+
+import app.nlg.core.engine.Viewfinder
+import app.nlg.core.lookui.BloomColor
+import app.nlg.core.lookui.Character
+import app.nlg.core.lookui.LookSteps
+import app.nlg.core.lookui.ToneColor
+import app.nlg.core.lookui.Warmth
+import app.nlg.core.presets.OutputKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+/** Simple mode of the factory: what counts as a Pro value, and the dice of the look card. */
+class FactorySimpleTest {
+    private val d = Viewfinder.FilmSettings(filtrationCc = listOf(10f, 20f, 30f), printerPoints = listOf(25f, 25f, 25f),
+        contrast = 1.1f, grain = 0.8f)
+
+    /** Every row of the card moved away from the film. */
+    private fun cardEdited(kind: OutputKind): Viewfinder.FilmSettings {
+        var s = d.copy(strength = 0.5f, push = 1f, grain = 2f, halation = 3f, bloom = 0.25f, vignetteEv = 1f,
+            adjacency = 0f, matte = 1f, splitBalance = 1f)
+        s = LookSteps.withBrightness(s, d, 6)
+        s = LookSteps.withContrast(s, d, 0)
+        s = LookSteps.withHighlights(s, d, 4)
+        s = LookSteps.withShadows(s, d, 0)
+        s = Warmth.with(s, d, kind, 100f)
+        s = LookSteps.withToneShadows(s, ToneColor.BLUE)
+        s = LookSteps.withToneHighlights(s, ToneColor.GOLD)
+        return LookSteps.withBloomColor(s, BloomColor.RED)
+    }
+
+    @Test
+    fun cardValuesAreNoProValues() {
+        for (kind in listOf(OutputKind.SCAN, OutputKind.PRINT, OutputKind.PAPER))
+            assertFalse(kind.name, tunedBeyondCard(cardEdited(kind), d, kind))
+        assertFalse(tunedBeyondCard(LookSteps.withBloomColor(d.copy(bloom = 1f), BloomColor.WHITE), d, OutputKind.SCAN))
+    }
+
+    @Test
+    fun realProValuesCount() {
+        val s = cardEdited(OutputKind.SCAN)
+        assertTrue(tunedBeyondCard(s.copy(brightnessEv = 0.5f), d, OutputKind.SCAN))
+        assertTrue(tunedBeyondCard(s.copy(lateralCa = 1f), d, OutputKind.SCAN))
+        assertTrue(tunedBeyondCard(s.copy(filtrationCc = listOf(s.filtrationCc[0], 25f, s.filtrationCc[2])), d, OutputKind.SCAN))
+        assertTrue(tunedBeyondCard(s.copy(matte = 0.5f), d, OutputKind.SCAN))
+        // Red filtration without the matching blue is not the card's warmth
+        assertTrue(tunedBeyondCard(d.copy(filtrationCc = listOf(12f, 20f, 30f)), d, OutputKind.SCAN))
+    }
+
+    @Test
+    fun diceKeepsProValuesAndStrength() {
+        val kind = OutputKind.SCAN
+        val old = cardEdited(kind).copy(brightnessEv = 0.4f, lateralCa = 2f, strength = 0.5f,
+            filtrationCc = listOf(10f, 22f, 30f))
+        val next = d.copy(filtrationCc = listOf(5f, 15f, 40f), contrast = 0.9f)
+        repeat(20) { seed ->
+            val n = diceCardValues(old, d, next, kind, Character.MATTE, Random(seed))
+            assertEquals(0.4f, n.brightnessEv, 1e-4f)
+            assertEquals(2f, n.lateralCa, 1e-4f)
+            assertEquals(0.5f, n.strength, 1e-4f)
+            assertEquals(1f, n.matte, 1e-4f)
+            // Green keeps its offset from the film, the card values are steps relative to the new film
+            assertEquals(17f, n.filtrationCc[1], 1e-3f)
+            assertTrue(LookSteps.WARMTH.any { kotlin.math.abs(it - Warmth.of(n, next, kind)) < 1e-2f })
+            assertTrue(LookSteps.CONTRAST.any { kotlin.math.abs(it * next.contrast - n.contrast) < 1e-4f })
+            assertFalse(tunedBeyondCard(n.copy(brightnessEv = 0f, lateralCa = 0f, filtrationCc = listOf(n.filtrationCc[0], 15f,
+                n.filtrationCc[2])), next, kind))
+        }
+    }
+}

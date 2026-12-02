@@ -1,0 +1,47 @@
+# Veil (docs/13 §3.1): stray light in the lens (coating), very wide kernel, lifts the shadows and lowers the
+# contrast. Pure bake module without hooks, uniforms and stage.glsl: it appends an entry to the list scene_ops, which
+# the prepass SceneOptics (module scene_optics) applies to the scene light. Selectable in the recipe (adjust.modules,
+# e.g. patina35); selected serves for information only.
+id: veil
+version: 1
+stage: scene
+ui: own
+# Lab plugin nlg.op.veil (class Veil in lab.py): prefix of the block values (veil.amount …)
+plugin: veil
+selectable: true
+creative_role: lens
+variants: [patina35]
+# Order as in the plugin schema; bake_from_pack bakes all values into scene_ops
+params:
+  amount:
+    kind: number
+    art: baked
+    default: 0.02
+    range: [0.0, 0.2]
+    unit: Anteil
+    level: basic
+    label: {de: Anteil, en: Amount}
+    help: {de: "Streulichtanteil (Vergütungsepoche)", en: "Share of stray light (coating era)"}
+    pack: {path: amount}
+  radius_um:
+    kind: number
+    art: baked
+    default: 6000.0
+    range: [500.0, 30000.0]
+    unit: µm
+    level: expert
+    label: {de: Breite, en: Width}
+    help: {de: "Breite des Kerns", en: "Width of the kernel"}
+    pack: {path: radiusUm}
+# Baking at the site exposure: one entry veil in scene_ops per block in the recipe (recipe order), radius
+# limited to kMaxModuleRadiusUm. No baked values.
+bake:
+  site: exposure
+  out: {}
+  writes: [scene_ops]
+  engine: true
+uniforms: 0
+# Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
+parity:
+  sets:
+    - {name: cinemanight400_patina, film: cinemanight400, output: cinema, cct: 3200, select: patina35}
