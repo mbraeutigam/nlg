@@ -1,5 +1,57 @@
 # Notes for Agents
 
+## Project Overview
+
+NLG is an Android camera app that simulates analog film and lenses physically, starting from the raw sensor data
+(see `README.md`). Every film or lens look is a preset: a chain of plugins whose values come from measured data. The
+app is free (F-Droid and Google Play) and licensed under Apache-2.0.
+
+- App ID `de.mb.nlg`; the debug build is `de.mb.nlg.dev` (`applicationIdSuffix`), so both can be installed side by side.
+- `minSdk` 29, `targetSdk`/`compileSdk` 37, NDK 30.0.16248370.
+- UI in Kotlin/Jetpack Compose (Material You), rendering in a native C++/Vulkan engine.
+
+## Repository Layout
+
+| Path | Content |
+|---|---|
+| `app/` | Application module: navigation, wiring, license list (`LicenseListTask`) |
+| `core/engine` | Kotlin side of the native engine (JNI, Vulkan surface) |
+| `core/camera` | Camera2: raw burst, metadata, viewfinder stream |
+| `core/media` | DNG writing/reading, recipe, MediaStore output |
+| `core/presets`, `core/lookui`, `core/models`, `core/settings`, `core/design` | Presets, look controls, model download, settings, design system |
+| `feature/viewfinder`, `feature/gallery`, `feature/darkroom`, `feature/settings` | Screens |
+| `engine/` | C++/Vulkan engine (CMake), shaders, native tests in `engine/tests` |
+| `modules/<id>/` | Effects of the film shader as modules with a `module.yaml` (docs/46) |
+| `lab/` | Python reference model (`nlglab`), preset and pack builder, generator `tools/gen_modules.py` |
+| `docs/` | Design documents, numbered (`docs/NN-*.md`); docs/12 describes toolchain, structure and test strategy |
+| `devices/` | Capability reports of test devices (Pixel 11 Pro, emulator API 37) |
+| `fdroid/`, `fastlane/` | F-Droid recipe and store metadata |
+
+The engine output is compared against the lab (parity tests, ΔE2000 thresholds in docs/12 §6). If you change the film
+model, change the lab and the engine together.
+
+## Build and Test
+
+- Build the debug APK: `./gradlew :app:assembleDebug`
+- JVM unit tests: `./gradlew testDebugUnitTest` (or the task of one module, e.g. `:core:media:testDebugUnitTest`).
+- Instrumented tests: install the APKs and run them with `adb shell am instrument -w ...`. Do not use
+  `connectedAndroidTest`: it uninstalls the app together with its photos.
+- Native engine tests run on a device or emulator: `bash engine/run_tests.sh [filter]` (environment variables are
+  explained at the top of the script).
+- Lab: `cd lab && python -m venv .venv && .venv/bin/pip install -e .`, tests with `PYTHONUTF8=1 .venv/bin/python -m pytest -q`.
+- Run tests on the emulator. Use the Pixel only when the user asks for it explicitly. Run only the tests that are
+  affected by the change, not the full device suite.
+- Start the app on a device only with `adb shell am start -n ...`, never with `monkey`.
+
+## Conventions
+
+- Keep the existing module structure; new code goes into the matching `core/` or `feature/` module.
+- Paths of local tools and secrets live in `local.properties` and `keystore.properties` (see
+  `keystore.properties.example`); never commit them.
+- ML models are downloaded at runtime from the public model repository; never bundle them in the APK.
+- Release-only switches live in `gradle.properties` (e.g. `nlg.release.location`).
+- Commit each verified step locally; push only when the user asks for it.
+
 ## Language
 
 - The project language is English: replies, status updates, docs, comments and commit messages are written in English.
