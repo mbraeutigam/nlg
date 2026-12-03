@@ -7,7 +7,8 @@
 #
 # Notes on the build entry (fdroiddata allows no comments there: `fdroid rewritemeta` removes them):
 # - No `submodules: true` (the schema allows only true, false is the default): init fetches only libjxl and the
-#   three parts of it that the engine builds (brotli, highway, skcms).
+#   three parts of it that the engine builds (brotli, highway, skcms). init runs in app/ and uses `git -C` because
+#   `fdroid lint` rejects `cd ... &&`.
 # - prebuild: core/engine/build.gradle.kts needs CMake 4.1.2 (externalNativeBuild.cmake.version).
 # - scanignore: the preset packs are generated data from the lab (`python -m nlglab pack-export`), signed with the
 #   project key; the engine checks this signature.
@@ -36,8 +37,8 @@ Builds:
     commit: v1.0.0
     subdir: app
     init:
-      - cd .. && git submodule update --init engine/third_party/libjxl
-      - cd engine/third_party/libjxl && git submodule update --init third_party/brotli
+      - git -C .. submodule update --init engine/third_party/libjxl
+      - git -C ../engine/third_party/libjxl submodule update --init third_party/brotli
         third_party/highway third_party/skcms
     gradle:
       - yes
