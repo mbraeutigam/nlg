@@ -4,6 +4,19 @@
 # Note for the merge request: development started in October 2026 (dated entries in docs/, e.g. lab/WORK_PLAN.md
 # from 24.10.2026). The public repository starts with one commit because the history was rewritten for the
 # open-source release (3.12.2026).
+#
+# Notes on the build entry (fdroiddata allows no comments there: `fdroid rewritemeta` removes them):
+# - No `submodules: true` (the schema allows only true, false is the default): init fetches only libjxl and the
+#   three parts of it that the engine builds (brotli, highway, skcms).
+# - prebuild: core/engine/build.gradle.kts needs CMake 4.1.2 (externalNativeBuild.cmake.version).
+# - scanignore: the preset packs are generated data from the lab (`python -m nlglab pack-export`), signed with the
+#   project key; the engine checks this signature.
+# - scandelete: the TIFF files are test inputs; the libjxl and brotli entries are test data, Java and JS bindings and
+#   tool scripts. The engine builds only the C/C++ libraries (BUILD_TESTING and JPEGXL_ENABLE_TOOLS are off,
+#   BROTLI_DISABLE_TESTS is on).
+# - gradle yes: release build without flavors, unsigned without keystore.properties; F-Droid signs it.
+# - ndk: same as ndkVersion in core/engine/build.gradle.kts and app/build.gradle.kts (NDK r30).
+# Everything below this header is in the canonical `fdroid rewritemeta` format.
 Categories:
   - Graphics
   - Multimedia
@@ -22,19 +35,13 @@ Builds:
     versionCode: 1
     commit: v1.0.0
     subdir: app
-    # No `submodules: true` (the schema allows only true, and false is the default): init fetches only libjxl and
-    # the three parts of it that the engine builds (brotli, highway, skcms). The other libjxl submodules
-    # (googletest, libpng, zlib, libjpeg-turbo, lcms, sjpeg, testdata) are not needed.
     init:
       - cd .. && git submodule update --init engine/third_party/libjxl
-      - cd engine/third_party/libjxl && git submodule update --init third_party/brotli third_party/highway third_party/skcms
-    # core/engine/build.gradle.kts needs CMake 4.1.2 (externalNativeBuild.cmake.version).
-    prebuild:
-      - sdkmanager "cmake;4.1.2"
-    # Generated data, not code: the preset packs come from the lab (lab/README.md, `python -m nlglab pack-export`)
-    # and are signed with the project key, the engine checks this signature. The TIFF files are test inputs only.
-    # The libjxl and brotli entries are test data, Java and JS bindings and tool scripts: the engine builds only the
-    # C/C++ libraries (BUILD_TESTING and JPEGXL_ENABLE_TOOLS are off, BROTLI_DISABLE_TESTS is on).
+      - cd engine/third_party/libjxl && git submodule update --init third_party/brotli
+        third_party/highway third_party/skcms
+    gradle:
+      - yes
+    prebuild: sdkmanager "cmake;4.1.2"
     scanignore:
       - core/presets/src/main/assets/packs
     scandelete:
@@ -43,10 +50,6 @@ Builds:
       - engine/third_party/libjxl/third_party/brotli/java
       - engine/third_party/libjxl/third_party/brotli/js
       - engine/third_party/libjxl/tools/scripts
-    # Release build (no flavors): unsigned without keystore.properties, F-Droid signs it.
-    gradle:
-      - yes
-    # Same as ndkVersion in core/engine/build.gradle.kts and app/build.gradle.kts (NDK r30).
     ndk: 30.0.16248370
 
 AutoUpdateMode: Version
