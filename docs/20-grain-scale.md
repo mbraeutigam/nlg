@@ -23,7 +23,7 @@ Pixel noise disappears as soon as you view the photo reduced. On a phone this is
 
 ## 3. Result on the Pixel
 
-The same photo (Kino Nacht 400, street at night) developed anew, image `assets/20/korn_vorher_nachher.jpg`:
+The same photo (Kino Nacht 400, street at night) developed anew, image `assets/20/grain_before_after.jpg`:
 
 - **100%:** The grain has form, with clumps over a few pixels instead of single-pixel speckles.
 - **Phone size:** On smooth areas (house wall) the grain is visible, before barely.
@@ -33,7 +33,7 @@ The same photo (Kino Nacht 400, street at night) developed anew, image `assets/2
 
 The spread at the 48 µm measuring aperture now corresponds to the data sheet: Warm 400 RMS 4, measured ≈ 0.0045. Before, it was ≈ 0.0067. Fine-grained color films therefore stay restrained, as with real film.
 
-**Base strength 3 (user decision, 04.11.2026):** First, after comparing strength 1 and 2, double applied. At phone size the grain was still too delicate with that. After a comparison of 2×, 3×, 4× and 6× (`assets/20/korn_staerken.jpg`), triple the data sheet now applies (`GRAIN_APP_GAIN` in `lab/nlglab/pack.py`, `grain.strength` in the pack). The "Korn" (grain) control acts relative to it. 1 is this strength. The lab model itself stays with the measured film.
+**Base strength 3 (user decision, 04.11.2026):** First, after comparing strength 1 and 2, double applied. At phone size the grain was still too delicate with that. After a comparison of 2×, 3×, 4× and 6× (`assets/20/grain_strengths.jpg`), triple the data sheet now applies (`GRAIN_APP_GAIN` in `lab/nlglab/pack.py`, `grain.strength` in the pack). The "Korn" (grain) control acts relative to it. 1 is this strength. The lab model itself stays with the measured film.
 
 **Base strength 2 (user decision, 24.11.2026):** On 04.11.2026 the user chose triple when the photo still reduced the grain via mip levels. Since 12.11.2026 (docs/41 §7.3) this reduction is missing, and the grain in the photo was about twice as strong. Reason: The user found bright walls "grainy". It was demonstrably the colored grain of warm400 (warm100 without grain: color noise 2.0 instead of 11.5). The new exposure target 0.18 in the viewfinder made it more visible. Comparison on the Pixel (photo NLG_20261124_163442_917, wall at 100%, noise in 8 bit for Y / Cb / Cr):
 
