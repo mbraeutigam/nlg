@@ -33,10 +33,16 @@ Builds:
       - sdkmanager "cmake;4.1.2"
     # Generated data, not code: the preset packs come from the lab (lab/README.md, `python -m nlglab pack-export`)
     # and are signed with the project key, the engine checks this signature. The TIFF files are test inputs only.
+    # The libjxl and brotli entries are test data, Java and JS bindings and tool scripts: the engine builds only the
+    # C/C++ libraries (BUILD_TESTING and JPEGXL_ENABLE_TOOLS are off, BROTLI_DISABLE_TESTS is on).
     scanignore:
       - core/presets/src/main/assets/packs
     scandelete:
       - core/media/src/test/resources/tiff
+      - engine/third_party/libjxl/third_party/brotli/tests/testdata
+      - engine/third_party/libjxl/third_party/brotli/java
+      - engine/third_party/libjxl/third_party/brotli/js
+      - engine/third_party/libjxl/tools/scripts
     # Release build (no flavors): unsigned without keystore.properties, F-Droid signs it.
     gradle:
       - yes
