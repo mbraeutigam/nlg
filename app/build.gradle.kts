@@ -25,7 +25,7 @@ android {
         applicationId = "de.mb.nlg" // fixed on 2026-11-02 (docs/12 §8); immutable after the first release
         minSdk = 29
         targetSdk = 37
-        versionCode = 1  // increase on every upload to the Play Console
+        versionCode = 1  // increase on every release (F-Droid reads it from the tag)
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["listener"] = "app.nlg.FreshLookListener"  // remembered look is fresh for each test (docs/22)
@@ -46,7 +46,7 @@ android {
         release {
             ndk {
                 abiFilters += "arm64-v8a"  // the store needs only arm64
-                debugSymbolLevel = "SYMBOL_TABLE"  // native symbols for Play crash reports
+                debugSymbolLevel = "SYMBOL_TABLE"  // native symbol table for crash analysis
             }
             signingConfig = signingConfigs.findByName("release")
             // R8: shrink code and remove unused resources (APK size); rules in proguard-rules.pro
@@ -58,6 +58,11 @@ android {
     // Release without location: manifest that removes the location permissions
     if (!providers.gradleProperty("nlg.release.location").get().toBoolean())
         sourceSets.getByName("release").manifest.srcFile("src/releaseNoLocation/AndroidManifest.xml")
+    // No dependency metadata block in the APK and bundle (encrypted with Google's key; F-Droid and reproducible builds)
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -150,7 +150,7 @@ class ModelStore internal constructor(private val dir: File) {
     }
 
     companion object {
-        /** Public model repo (the app repo is private). */
+        /** Public model repo, separate from the app repo (models are not part of the APK). */
         private const val RELEASES = "https://github.com/mbraeutigam/nlg-models/releases/download"
 
         /** Depth Anything V2 Small (Apache-2.0), converted with lab/tools/convert_depth.py, input 518 × 518. */
