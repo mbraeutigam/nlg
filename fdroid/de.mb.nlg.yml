@@ -27,7 +27,7 @@ Builds:
     submodules: false
     init:
       - cd .. && git submodule update --init engine/third_party/libjxl
-      - cd ../engine/third_party/libjxl && git submodule update --init third_party/brotli third_party/highway third_party/skcms
+      - cd engine/third_party/libjxl && git submodule update --init third_party/brotli third_party/highway third_party/skcms
     # core/engine/build.gradle.kts needs CMake 4.1.2 (externalNativeBuild.cmake.version).
     prebuild:
       - sdkmanager "cmake;4.1.2"
@@ -42,11 +42,6 @@ Builds:
       - yes
     # Same as ndkVersion in core/engine/build.gradle.kts and app/build.gradle.kts (NDK r30).
     ndk: 30.0.16248370
-    # AGP 9.5 and Gradle 9.8 need JDK 17 or newer (JDK 21 recommended), see the sudo: block below.
-    sudo:
-      - apt-get update
-      - apt-get install -y -t trixie openjdk-21-jdk-headless
-      - update-alternatives --auto java
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
