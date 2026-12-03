@@ -82,7 +82,7 @@ H is thus directly in the units of the datasheet curves (log lx·s).
 
 ## 6. Preview
 
-The live preview in camera mode has its own document: [07 – Live Preview](07-live-vorschau.md). Short version:
+The live preview in camera mode has its own document: [07 – Live Preview](07-live-preview.md). Short version:
 - Two input paths: **raw live** (tier A, exact color path) and **YUV approximation** (ISP set neutral without automatic white balance, plus device-specific linearization).
 - Same presets and values as in development. Pointwise parts run as baked LUTs. Spatial effects are simplified.
 - Goal: 30 fps at 1080p, adaptive quality when hot, measurable deviation from development.

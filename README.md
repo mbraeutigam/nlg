@@ -62,21 +62,21 @@ flowchart TD
 
 | Document | Content |
 |---|---|
-| [01 – Architecture & Plugin Pipeline](docs/01-architektur-pipeline.md) | Plugins, presets & recipes, domains, slots, graph compiler, packs, security, tests |
-| [02 – Film Simulation](docs/02-filmsimulation.md) | Film plugins, spectral film model, grain, halation, print/scan, preset format, film catalog, quality gates |
-| [03 – Lens Simulation](docs/03-objektivsimulation.md) | Depth, bokeh renderer, dreamy, chromatic aberration (add/remove), lens lab, lens presets |
-| [04 – Capture & App](docs/04-aufnahme-app.md) | Camera2, raw pipeline, virtual camera, preview, operating concept, performance budgets |
-| [05 – Roadmap & Risks](docs/05-roadmap-risiken.md) | Phases, team, risks, first steps |
-| [06 – Names & Brands](docs/06-namen.md) | Naming rules, naming system for films, lenses and output, trademark research |
-| [07 – Live Preview](docs/07-live-vorschau.md) | Viewfinder with film and lens simulation in real time: data flow, input paths, live plugins, film zebra, budget, adaptive quality |
+| [01 – Architecture & Plugin Pipeline](docs/01-architecture-pipeline.md) | Plugins, presets & recipes, domains, slots, graph compiler, packs, security, tests |
+| [02 – Film Simulation](docs/02-film-simulation.md) | Film plugins, spectral film model, grain, halation, print/scan, preset format, film catalog, quality gates |
+| [03 – Lens Simulation](docs/03-lens-simulation.md) | Depth, bokeh renderer, dreamy, chromatic aberration (add/remove), lens lab, lens presets |
+| [04 – Capture & App](docs/04-capture-app.md) | Camera2, raw pipeline, virtual camera, preview, operating concept, performance budgets |
+| [05 – Roadmap & Risks](docs/05-roadmap-risks.md) | Phases, team, risks, first steps |
+| [06 – Names & Brands](docs/06-names.md) | Naming rules, naming system for films, lenses and output, trademark research |
+| [07 – Live Preview](docs/07-live-preview.md) | Viewfinder with film and lens simulation in real time: data flow, input paths, live plugins, film zebra, budget, adaptive quality |
 | [08 – Performance Review](docs/08-performance-review.md) | Energy efficiency of the live preview: breakdown of the film chain, measured LUT sizes and number formats, pass structure, bandwidth, saving measures, measurement protocol |
-| [12 – App Implementation](docs/12-app-umsetzung.md) | Toolchain, project structure, Kotlin ↔ C++ split, data contract with the lab, test strategy, milestones M0–M6 up to the internal beta |
+| [12 – App Implementation](docs/12-app-implementation.md) | Toolchain, project structure, Kotlin ↔ C++ split, data contract with the lab, test strategy, milestones M0–M6 up to the internal beta |
 | [Lab – Reference Model](lab/README.md) | Python reference: own parametric film model (`lab/tools/build_film.py`), 56 film presets (13 families in four speeds), outputs |
-| [09 – Settings](docs/09-einstellungen.md) | Settings page: groups, options and implementation (formats, compression, resolution, aspect ratio, location, viewfinder, grid, horizon, quick access, color space, Ultra HDR, depth data) |
-| [10 – Sharpening, Dynamics (HDR), De-Halo](docs/10-schaerfung-dynamik-dehalo.md) | HDR capture, switchable dynamics methods (default: exposure fusion), sharpening methods, de-halo for dynamics and gain maps |
-| [11 – Film Grain](docs/11-filmkorn.md) | Organic, physical grain: crystals, sublayers, clumps, resolution-independent rendering, calibration |
-| [13 – Creative Blocks](docs/13-kreativ-bausteine.md) | 18 new plugins: light sources (bloom), color and graduated filters, stars, flares, anamorphic, tilt-shift, pinhole, multiple and long exposure, silver retention, cross processing, aging, light leak, black-and-white paper, dodge and burn, toning, Sabattier. Also preparatory work, preview folding, waves K1–K3 |
-| [46 – Modules of the Render Pipeline](docs/46-module.md) | Stages and hooks, structure of `modules/<id>/`, fields of the `module.yaml`, generator `gen_modules.py`, `Prepass` interface, vignette example, limits of the framework |
+| [09 – Settings](docs/09-settings.md) | Settings page: groups, options and implementation (formats, compression, resolution, aspect ratio, location, viewfinder, grid, horizon, quick access, color space, Ultra HDR, depth data) |
+| [10 – Sharpening, Dynamics (HDR), De-Halo](docs/10-sharpening-dynamics-dehalo.md) | HDR capture, switchable dynamics methods (default: exposure fusion), sharpening methods, de-halo for dynamics and gain maps |
+| [11 – Film Grain](docs/11-film-grain.md) | Organic, physical grain: crystals, sublayers, clumps, resolution-independent rendering, calibration |
+| [13 – Creative Blocks](docs/13-creative-blocks.md) | 18 new plugins: light sources (bloom), color and graduated filters, stars, flares, anamorphic, tilt-shift, pinhole, multiple and long exposure, silver retention, cross processing, aging, light leak, black-and-white paper, dodge and burn, toning, Sabattier. Also preparatory work, preview folding, waves K1–K3 |
+| [46 – Modules of the Render Pipeline](docs/46-modules.md) | Stages and hooks, structure of `modules/<id>/`, fields of the `module.yaml`, generator `gen_modules.py`, `Prepass` interface, vignette example, limits of the framework |
 
 ## Positioning
 

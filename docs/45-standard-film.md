@@ -77,7 +77,7 @@ The inverse does not calculate back push, contrast and exposure index. As with a
 
 ## 3. Preview and engine
 
-The preview stages are modules with hooks (docs/46-module.md).
+The preview stages are modules with hooks (docs/46-modules.md).
 
 - The shared calculation steps are in `lab/nlglab/neutral.py` (lab and lab baking `pack_bake.py`). `engine/src/film/pack.cpp` (`neutral_rel_table`) calculates them again.
 - The inverse is one-dimensional per layer. The pack stores it as a 1D table `neutral_curves` (3 × 1024: relative exposure over the density 0 … amountMax) in the slot of the print curves (binding 9, `print_curves`). Table B stays empty.

@@ -8,7 +8,7 @@ from functools import cache
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-DOC46 = REPO / "docs" / "46-module.md"
+DOC46 = REPO / "docs" / "46-modules.md"
 README = REPO / "modules" / "README.md"
 GEN = REPO / "lab" / "tools" / "gen_modules.py"
 
@@ -90,7 +90,7 @@ def _exists(p: str) -> bool:
         return False
     if p in OPTIONAL_MODULE_PARTS:
         return True
-    if re.fullmatch(r"docs/\d\d", p):  # short form docs/46 for docs/46-module.md
+    if re.fullmatch(r"docs/\d\d", p):  # short form docs/46 for docs/46-modules.md
         return any((REPO / "docs").glob(p.removeprefix("docs/") + "-*.md"))
     bases = [REPO, REPO / "lab", REPO / "modules", *[d for d in (REPO / "modules").iterdir() if d.is_dir()]]
     for base in bases:
@@ -101,8 +101,8 @@ def _exists(p: str) -> bool:
 
 def test_docs_point_to_module_chapter():
     """The technical documents on stages and blocks refer to the chapter on modules."""
-    for name in ("02-filmsimulation.md", "13-kreativ-bausteine.md", "33-neue-bausteine.md", "45-standardfilm.md"):
-        assert "46-module.md" in (REPO / "docs" / name).read_text(encoding="utf-8"), name
+    for name in ("02-film-simulation.md", "13-creative-blocks.md", "33-new-blocks.md", "45-standard-film.md"):
+        assert "46-modules.md" in (REPO / "docs" / name).read_text(encoding="utf-8"), name
 
 
 def test_module_guide_paths_exist():

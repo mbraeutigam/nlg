@@ -14,7 +14,7 @@ Every block is a plugin with a parameter schema (01, §2). Presets assign it val
 
 ## 1. Overview
 
-Note: Several of these blocks run in the film preview as modules of the modular pipeline (structure and hooks: docs/46-module.md).
+Note: Several of these blocks run in the film preview as modules of the modular pipeline (structure and hooks: docs/46-modules.md).
 
 | No. | Block | Plugin | Slot (domain) | Preview in the viewfinder | Wave |
 |---|---|---|---|---|---|

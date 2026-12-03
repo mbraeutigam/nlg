@@ -24,7 +24,7 @@ All plugin IDs carry the prefix `nlg.op.` (e.g. `nlg.op.grain`).
 
 ## 2. The Model Step by Step
 
-Note: docs/46-module.md describes how the stages of the film preview hook into the shader as modules with hooks.
+Note: docs/46-modules.md describes how the stages of the film preview hook into the shader as modules with hooks.
 
 ### 2.1 From Sensor to Spectrum (`film-exposure`)
 

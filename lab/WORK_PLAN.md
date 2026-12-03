@@ -40,7 +40,7 @@ As of 12.11.2026: The datasheet level has been replaced. All films and outputs c
 - [x] Saving measures, measurement protocol for devices → `docs/08-performance-review.md`
 
 ## Commissioned later (during the round)
-- [x] Plan the settings page → docs/09-einstellungen.md
+- [x] Plan the settings page → docs/09-settings.md
 - [x] Plan sharpening methods (switchable in the settings)
 - [x] Implement dynamics setting in presets + several HDR methods (default: industry standard)
 - [x] Plan de-halo algorithm for HDR computation (and use it for the implementation in the lab)

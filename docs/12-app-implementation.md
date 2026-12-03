@@ -381,7 +381,7 @@ After that, phase 2 from 05 follows: multi-frame merge, raw live preview, depth 
 
 ## 9. Work List of Open Items (Status 25.10.2026)
 
-This list comes from the statuses in §7 and `lab/ARBEITSPLAN.md`. We tick an item off after the commit. "Blocked" means: the item needs hardware, people or data that are missing here.
+This list comes from the statuses in §7 and `lab/WORK_PLAN.md`. We tick an item off after the commit. "Blocked" means: the item needs hardware, people or data that are missing here.
 
 **Doable without a device (emulator, lab):**
 - [x] M2: cross-fade when switching films (07 §6, ≈ 150 ms)

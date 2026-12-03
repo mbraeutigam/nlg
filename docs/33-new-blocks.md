@@ -13,7 +13,7 @@ Plan dated 7.11.2026.
 - 13 schema plugins per film in the pack: `film-exposure`, `halation`, `develop`, `adjacency`, `dyes`, `grain`, `reciprocity`, `scan`, `print`, `projection`, `paper-color`, `reflection`, `paper-bw`. `irradiation` exists only in the lab (decision of 26.11.2026: not in pack, photo and viewfinder).
 - Planned but not built: edge lettering, dust and scratches.
 
-Note: The blocks of this document (among them the vignette) exist in the film preview as modules (structure and hooks: docs/46-module.md). The grain does not come from here but from docs/02.
+Note: The blocks of this document (among them the vignette) exist in the film preview as modules (structure and hooks: docs/46-modules.md). The grain does not come from here but from docs/02.
 
 ## 1. Goals
 

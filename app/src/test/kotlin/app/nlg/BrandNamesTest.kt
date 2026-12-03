@@ -36,7 +36,7 @@ class BrandNamesTest {
      * Patent review (docs/39) and the plans that summarize it: companies appear there as patent holders, not as
      * models for a product. Only these words (checksums) are allowed, and only in these files.
      */
-    private val patentDocs = setOf("39-patentpruefung.md", "42-objektive-welle-3.md", "43-objektive-welle-4.md")
+    private val patentDocs = setOf("39-patent-review.md", "42-lenses-wave-3.md", "43-lenses-wave-4.md")
     private val patentHolders = setOf("059e8127", "7a535665", "8035d8fc", "86178211", "9f1e3965", "bf895aab", "e794f4fb",
         "ee9021c8")
 
