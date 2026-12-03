@@ -11,7 +11,7 @@
       0.6369435846051197
     ]
   },
-  "bwcool100|baryt-glanz": {
+  "bwcool100|baryta-glossy": {
     "autoScale": 10.573917088132566,
     "grayExposures": [
       0.004592061996675656,
@@ -20,7 +20,7 @@
       0.046104465799467656
     ]
   },
-  "bwcool100|baryt-matt": {
+  "bwcool100|baryta-matte": {
     "autoScale": 10.573917088132566,
     "grayExposures": [
       0.004592061996675656,
@@ -29,7 +29,7 @@
       0.046104465799467656
     ]
   },
-  "bwcool100|baryt-warm": {
+  "bwcool100|baryta-warm": {
     "autoScale": 10.573917088132566,
     "grayExposures": [
       0.004592061996675656,
@@ -38,7 +38,7 @@
       0.046104465799467656
     ]
   },
-  "bwcool100|pe-glanz-kondensor": {
+  "bwcool100|rc-glossy-condenser": {
     "autoScale": 25.031866584329386,
     "grayExposures": [
       0.0019397707579190378,
@@ -59,7 +59,7 @@
       0.650483470969676
     ]
   },
-  "bwcool200|baryt-glanz": {
+  "bwcool200|baryta-glossy": {
     "autoScale": 11.136761879027356,
     "grayExposures": [
       0.00435998213339312,
@@ -68,7 +68,7 @@
       0.043774375716363195
     ]
   },
-  "bwcool200|baryt-matt": {
+  "bwcool200|baryta-matte": {
     "autoScale": 11.136761879027356,
     "grayExposures": [
       0.00435998213339312,
@@ -77,7 +77,7 @@
       0.043774375716363195
     ]
   },
-  "bwcool200|baryt-warm": {
+  "bwcool200|baryta-warm": {
     "autoScale": 11.136761879027356,
     "grayExposures": [
       0.00435998213339312,
@@ -86,7 +86,7 @@
       0.043774375716363195
     ]
   },
-  "bwcool200|pe-glanz-kondensor": {
+  "bwcool200|rc-glossy-condenser": {
     "autoScale": 26.916927321538076,
     "grayExposures": [
       0.001803923688479844,
@@ -107,7 +107,7 @@
       0.6629432954551513
     ]
   },
-  "bwcool400|baryt-glanz": {
+  "bwcool400|baryta-glossy": {
     "autoScale": 11.746675236491814,
     "grayExposures": [
       0.004133602218402208,
@@ -116,7 +116,7 @@
       0.04150151331687019
     ]
   },
-  "bwcool400|baryt-matt": {
+  "bwcool400|baryta-matte": {
     "autoScale": 11.746675236491814,
     "grayExposures": [
       0.004133602218402208,
@@ -125,7 +125,7 @@
       0.04150151331687019
     ]
   },
-  "bwcool400|baryt-warm": {
+  "bwcool400|baryta-warm": {
     "autoScale": 11.746675236491814,
     "grayExposures": [
       0.004133602218402208,
@@ -134,7 +134,7 @@
       0.04150151331687019
     ]
   },
-  "bwcool400|pe-glanz-kondensor": {
+  "bwcool400|rc-glossy-condenser": {
     "autoScale": 29.003066678700453,
     "grayExposures": [
       0.001674170643895112,
@@ -155,7 +155,7 @@
       0.6744426886977898
     ]
   },
-  "bwcool800|baryt-glanz": {
+  "bwcool800|baryta-glossy": {
     "autoScale": 12.411577533571547,
     "grayExposures": [
       0.0039121604554357035,
@@ -164,7 +164,7 @@
       0.03927823013936649
     ]
   },
-  "bwcool800|baryt-matt": {
+  "bwcool800|baryta-matte": {
     "autoScale": 12.411577533571547,
     "grayExposures": [
       0.0039121604554357035,
@@ -173,7 +173,7 @@
       0.03927823013936649
     ]
   },
-  "bwcool800|baryt-warm": {
+  "bwcool800|baryta-warm": {
     "autoScale": 12.411577533571547,
     "grayExposures": [
       0.0039121604554357035,
@@ -182,7 +182,7 @@
       0.03927823013936649
     ]
   },
-  "bwcool800|pe-glanz-kondensor": {
+  "bwcool800|rc-glossy-condenser": {
     "autoScale": 31.327140357556967,
     "grayExposures": [
       0.0015499685659849827,
@@ -245,7 +245,7 @@
       2.2713860966688
     ]
   },
-  "saturated100|abzug-glanz": {
+  "saturated100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -269,7 +269,7 @@
       -0.33755736972177885
     ]
   },
-  "saturated100|abzug-seidenmatt": {
+  "saturated100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -293,7 +293,7 @@
       -0.33755736972177885
     ]
   },
-  "saturated100|baryt-glanz": {
+  "saturated100|baryta-glossy": {
     "autoScale": 23.044906367745163,
     "grayExposures": [
       0.0022438560185397303,
@@ -302,7 +302,7 @@
       0.02309857183063202
     ]
   },
-  "saturated100|baryt-matt": {
+  "saturated100|baryta-matte": {
     "autoScale": 23.044906367745163,
     "grayExposures": [
       0.0022438560185397303,
@@ -311,7 +311,7 @@
       0.02309857183063202
     ]
   },
-  "saturated100|baryt-warm": {
+  "saturated100|baryta-warm": {
     "autoScale": 23.044906367745163,
     "grayExposures": [
       0.0022438560185397303,
@@ -320,7 +320,7 @@
       0.02309857183063202
     ]
   },
-  "saturated100|pe-glanz-kondensor": {
+  "saturated100|rc-glossy-condenser": {
     "autoScale": 61.26866945517027,
     "grayExposures": [
       0.0008376416807204922,
@@ -402,7 +402,7 @@
       2.297422166024056
     ]
   },
-  "saturated200|abzug-glanz": {
+  "saturated200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -426,7 +426,7 @@
       -0.3152531951171291
     ]
   },
-  "saturated200|abzug-seidenmatt": {
+  "saturated200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -450,7 +450,7 @@
       -0.3152531951171291
     ]
   },
-  "saturated200|baryt-glanz": {
+  "saturated200|baryta-glossy": {
     "autoScale": 23.93288016048919,
     "grayExposures": [
       0.0021780335533677906,
@@ -459,7 +459,7 @@
       0.022389346191608813
     ]
   },
-  "saturated200|baryt-matt": {
+  "saturated200|baryta-matte": {
     "autoScale": 23.93288016048919,
     "grayExposures": [
       0.0021780335533677906,
@@ -468,7 +468,7 @@
       0.022389346191608813
     ]
   },
-  "saturated200|baryt-warm": {
+  "saturated200|baryta-warm": {
     "autoScale": 23.93288016048919,
     "grayExposures": [
       0.0021780335533677906,
@@ -477,7 +477,7 @@
       0.022389346191608813
     ]
   },
-  "saturated200|pe-glanz-kondensor": {
+  "saturated200|rc-glossy-condenser": {
     "autoScale": 64.11899200393155,
     "grayExposures": [
       0.0008083920341938202,
@@ -559,7 +559,7 @@
       2.3253192545227632
     ]
   },
-  "saturated400|abzug-glanz": {
+  "saturated400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -583,7 +583,7 @@
       -0.2914251747309895
     ]
   },
-  "saturated400|abzug-seidenmatt": {
+  "saturated400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -607,7 +607,7 @@
       -0.2914251747309895
     ]
   },
-  "saturated400|baryt-glanz": {
+  "saturated400|baryta-glossy": {
     "autoScale": 24.915060666619496,
     "grayExposures": [
       0.002110115600654541,
@@ -616,7 +616,7 @@
       0.02165899362558131
     ]
   },
-  "saturated400|baryt-matt": {
+  "saturated400|baryta-matte": {
     "autoScale": 24.915060666619496,
     "grayExposures": [
       0.002110115600654541,
@@ -625,7 +625,7 @@
       0.02165899362558131
     ]
   },
-  "saturated400|baryt-warm": {
+  "saturated400|baryta-warm": {
     "autoScale": 24.915060666619496,
     "grayExposures": [
       0.002110115600654541,
@@ -634,7 +634,7 @@
       0.02165899362558131
     ]
   },
-  "saturated400|pe-glanz-kondensor": {
+  "saturated400|rc-glossy-condenser": {
     "autoScale": 67.27870812847897,
     "grayExposures": [
       0.000778450136066324,
@@ -716,7 +716,7 @@
       2.355322824977497
     ]
   },
-  "saturated800|abzug-glanz": {
+  "saturated800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -740,7 +740,7 @@
       -0.2658799681158297
     ]
   },
-  "saturated800|abzug-seidenmatt": {
+  "saturated800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -764,7 +764,7 @@
       -0.2658799681158297
     ]
   },
-  "saturated800|baryt-glanz": {
+  "saturated800|baryta-glossy": {
     "autoScale": 26.007503970734476,
     "grayExposures": [
       0.002039944699250366,
@@ -773,7 +773,7 @@
       0.020906047156880863
     ]
   },
-  "saturated800|baryt-matt": {
+  "saturated800|baryta-matte": {
     "autoScale": 26.007503970734476,
     "grayExposures": [
       0.002039944699250366,
@@ -782,7 +782,7 @@
       0.020906047156880863
     ]
   },
-  "saturated800|baryt-warm": {
+  "saturated800|baryta-warm": {
     "autoScale": 26.007503970734476,
     "grayExposures": [
       0.002039944699250366,
@@ -791,7 +791,7 @@
       0.020906047156880863
     ]
   },
-  "saturated800|pe-glanz-kondensor": {
+  "saturated800|rc-glossy-condenser": {
     "autoScale": 70.8002488427116,
     "grayExposures": [
       0.0007477705664277685,
@@ -873,7 +873,7 @@
       2.2826751633363873
     ]
   },
-  "pale100|abzug-glanz": {
+  "pale100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -897,7 +897,7 @@
       -0.2604083569724691
     ]
   },
-  "pale100|abzug-seidenmatt": {
+  "pale100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -921,7 +921,7 @@
       -0.2604083569724691
     ]
   },
-  "pale100|baryt-glanz": {
+  "pale100|baryta-glossy": {
     "autoScale": 31.982115516734122,
     "grayExposures": [
       0.0014111552387625031,
@@ -930,7 +930,7 @@
       0.014785522754583745
     ]
   },
-  "pale100|baryt-matt": {
+  "pale100|baryta-matte": {
     "autoScale": 31.982115516734122,
     "grayExposures": [
       0.0014111552387625031,
@@ -939,7 +939,7 @@
       0.014785522754583745
     ]
   },
-  "pale100|baryt-warm": {
+  "pale100|baryta-warm": {
     "autoScale": 31.982115516734122,
     "grayExposures": [
       0.0014111552387625031,
@@ -948,7 +948,7 @@
       0.014785522754583745
     ]
   },
-  "pale100|pe-glanz-kondensor": {
+  "pale100|rc-glossy-condenser": {
     "autoScale": 104.88761516017733,
     "grayExposures": [
       0.00041417787005377,
@@ -1030,7 +1030,7 @@
       2.308575620037117
     ]
   },
-  "pale200|abzug-glanz": {
+  "pale200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -1054,7 +1054,7 @@
       -0.23550329940981557
     ]
   },
-  "pale200|abzug-seidenmatt": {
+  "pale200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -1078,7 +1078,7 @@
       -0.23550329940981557
     ]
   },
-  "pale200|baryt-glanz": {
+  "pale200|baryta-glossy": {
     "autoScale": 33.5848332470868,
     "grayExposures": [
       0.0013497720663462778,
@@ -1087,7 +1087,7 @@
       0.014128065676808698
     ]
   },
-  "pale200|baryt-matt": {
+  "pale200|baryta-matte": {
     "autoScale": 33.5848332470868,
     "grayExposures": [
       0.0013497720663462778,
@@ -1096,7 +1096,7 @@
       0.014128065676808698
     ]
   },
-  "pale200|baryt-warm": {
+  "pale200|baryta-warm": {
     "autoScale": 33.5848332470868,
     "grayExposures": [
       0.0013497720663462778,
@@ -1105,7 +1105,7 @@
       0.014128065676808698
     ]
   },
-  "pale200|pe-glanz-kondensor": {
+  "pale200|rc-glossy-condenser": {
     "autoScale": 111.90380150077755,
     "grayExposures": [
       0.00039106531161945963,
@@ -1187,7 +1187,7 @@
       2.3354432747096974
     ]
   },
-  "pale400|abzug-glanz": {
+  "pale400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -1211,7 +1211,7 @@
       -0.20967746974505957
     ]
   },
-  "pale400|abzug-seidenmatt": {
+  "pale400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -1235,7 +1235,7 @@
       -0.20967746974505957
     ]
   },
-  "pale400|baryt-glanz": {
+  "pale400|baryta-glossy": {
     "autoScale": 35.32761131107062,
     "grayExposures": [
       0.0012890890235682814,
@@ -1244,7 +1244,7 @@
       0.013478888836390628
     ]
   },
-  "pale400|baryt-matt": {
+  "pale400|baryta-matte": {
     "autoScale": 35.32761131107062,
     "grayExposures": [
       0.0012890890235682814,
@@ -1253,7 +1253,7 @@
       0.013478888836390628
     ]
   },
-  "pale400|baryt-warm": {
+  "pale400|baryta-warm": {
     "autoScale": 35.32761131107062,
     "grayExposures": [
       0.0012890890235682814,
@@ -1262,7 +1262,7 @@
       0.013478888836390628
     ]
   },
-  "pale400|pe-glanz-kondensor": {
+  "pale400|rc-glossy-condenser": {
     "autoScale": 119.63220798314467,
     "grayExposures": [
       0.000368568640967391,
@@ -1344,7 +1344,7 @@
       2.363937982199615
     ]
   },
-  "pale800|abzug-glanz": {
+  "pale800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -1368,7 +1368,7 @@
       -0.1822980455343754
     ]
   },
-  "pale800|abzug-seidenmatt": {
+  "pale800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -1392,7 +1392,7 @@
       -0.1822980455343754
     ]
   },
-  "pale800|baryt-glanz": {
+  "pale800|baryta-glossy": {
     "autoScale": 37.26920430566527,
     "grayExposures": [
       0.0012278928271171675,
@@ -1401,7 +1401,7 @@
       0.012825048373238007
     ]
   },
-  "pale800|baryt-matt": {
+  "pale800|baryta-matte": {
     "autoScale": 37.26920430566527,
     "grayExposures": [
       0.0012278928271171675,
@@ -1410,7 +1410,7 @@
       0.012825048373238007
     ]
   },
-  "pale800|baryt-warm": {
+  "pale800|baryta-warm": {
     "autoScale": 37.26920430566527,
     "grayExposures": [
       0.0012278928271171675,
@@ -1419,7 +1419,7 @@
       0.012825048373238007
     ]
   },
-  "pale800|pe-glanz-kondensor": {
+  "pale800|rc-glossy-condenser": {
     "autoScale": 128.3560881461663,
     "grayExposures": [
       0.0003462449900580056,
@@ -1459,7 +1459,7 @@
       0.6061645102741772
     ]
   },
-  "bwneutral100|baryt-glanz": {
+  "bwneutral100|baryta-glossy": {
     "autoScale": 9.560835056299574,
     "grayExposures": [
       0.00507864454626477,
@@ -1468,7 +1468,7 @@
       0.05098977190648224
     ]
   },
-  "bwneutral100|baryt-matt": {
+  "bwneutral100|baryta-matte": {
     "autoScale": 9.560835056299574,
     "grayExposures": [
       0.00507864454626477,
@@ -1477,7 +1477,7 @@
       0.05098977190648224
     ]
   },
-  "bwneutral100|baryt-warm": {
+  "bwneutral100|baryta-warm": {
     "autoScale": 9.560835056299574,
     "grayExposures": [
       0.00507864454626477,
@@ -1486,7 +1486,7 @@
       0.05098977190648224
     ]
   },
-  "bwneutral100|pe-glanz-kondensor": {
+  "bwneutral100|rc-glossy-condenser": {
     "autoScale": 21.739879400655752,
     "grayExposures": [
       0.002233502859953686,
@@ -1507,7 +1507,7 @@
       0.6221978975345703
     ]
   },
-  "bwneutral200|baryt-glanz": {
+  "bwneutral200|baryta-glossy": {
     "autoScale": 10.05080548390127,
     "grayExposures": [
       0.0048310638280869,
@@ -1516,7 +1516,7 @@
       0.04850405268881864
     ]
   },
-  "bwneutral200|baryt-matt": {
+  "bwneutral200|baryta-matte": {
     "autoScale": 10.05080548390127,
     "grayExposures": [
       0.0048310638280869,
@@ -1525,7 +1525,7 @@
       0.04850405268881864
     ]
   },
-  "bwneutral200|baryt-warm": {
+  "bwneutral200|baryta-warm": {
     "autoScale": 10.05080548390127,
     "grayExposures": [
       0.0048310638280869,
@@ -1534,7 +1534,7 @@
       0.04850405268881864
     ]
   },
-  "bwneutral200|pe-glanz-kondensor": {
+  "bwneutral200|rc-glossy-condenser": {
     "autoScale": 23.315470815399095,
     "grayExposures": [
       0.002082569260593407,
@@ -1555,7 +1555,7 @@
       0.636943656275658
     ]
   },
-  "bwneutral400|baryt-glanz": {
+  "bwneutral400|baryta-glossy": {
     "autoScale": 10.573917224257045,
     "grayExposures": [
       0.0045920619375592435,
@@ -1564,7 +1564,7 @@
       0.04610446520593675
     ]
   },
-  "bwneutral400|baryt-matt": {
+  "bwneutral400|baryta-matte": {
     "autoScale": 10.573917224257045,
     "grayExposures": [
       0.0045920619375592435,
@@ -1573,7 +1573,7 @@
       0.04610446520593675
     ]
   },
-  "bwneutral400|baryt-warm": {
+  "bwneutral400|baryta-warm": {
     "autoScale": 10.573917224257045,
     "grayExposures": [
       0.0045920619375592435,
@@ -1582,7 +1582,7 @@
       0.04610446520593675
     ]
   },
-  "bwneutral400|pe-glanz-kondensor": {
+  "bwneutral400|rc-glossy-condenser": {
     "autoScale": 25.031867035480055,
     "grayExposures": [
       0.001939770722958447,
@@ -1603,7 +1603,7 @@
       0.6504838094872605
     ]
   },
-  "bwneutral800|baryt-glanz": {
+  "bwneutral800|baryta-glossy": {
     "autoScale": 11.136762025884595,
     "grayExposures": [
       0.0043599820758993026,
@@ -1612,7 +1612,7 @@
       0.043774375139123224
     ]
   },
-  "bwneutral800|baryt-matt": {
+  "bwneutral800|baryta-matte": {
     "autoScale": 11.136762025884595,
     "grayExposures": [
       0.0043599820758993026,
@@ -1621,7 +1621,7 @@
       0.043774375139123224
     ]
   },
-  "bwneutral800|baryt-warm": {
+  "bwneutral800|baryta-warm": {
     "autoScale": 11.136762025884595,
     "grayExposures": [
       0.0043599820758993026,
@@ -1630,7 +1630,7 @@
       0.043774375139123224
     ]
   },
-  "bwneutral800|pe-glanz-kondensor": {
+  "bwneutral800|rc-glossy-condenser": {
     "autoScale": 26.91692781846206,
     "grayExposures": [
       0.0018039236551768993,
@@ -1693,7 +1693,7 @@
       2.2827569135269177
     ]
   },
-  "green100|abzug-glanz": {
+  "green100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -1717,7 +1717,7 @@
       -0.27785128985385366
     ]
   },
-  "green100|abzug-seidenmatt": {
+  "green100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -1741,7 +1741,7 @@
       -0.27785128985385366
     ]
   },
-  "green100|baryt-glanz": {
+  "green100|baryta-glossy": {
     "autoScale": 28.565317008950935,
     "grayExposures": [
       0.0016134773707688192,
@@ -1750,7 +1750,7 @@
       0.016873809128229018
     ]
   },
-  "green100|baryt-matt": {
+  "green100|baryta-matte": {
     "autoScale": 28.565317008950935,
     "grayExposures": [
       0.0016134773707688192,
@@ -1759,7 +1759,7 @@
       0.016873809128229018
     ]
   },
-  "green100|baryt-warm": {
+  "green100|baryta-warm": {
     "autoScale": 28.565317008950935,
     "grayExposures": [
       0.0016134773707688192,
@@ -1768,7 +1768,7 @@
       0.016873809128229018
     ]
   },
-  "green100|pe-glanz-kondensor": {
+  "green100|rc-glossy-condenser": {
     "autoScale": 87.608511580387,
     "grayExposures": [
       0.0005076687520217655,
@@ -1850,7 +1850,7 @@
       2.3086865486214196
     ]
   },
-  "green200|abzug-glanz": {
+  "green200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -1874,7 +1874,7 @@
       -0.2535753096709159
     ]
   },
-  "green200|abzug-seidenmatt": {
+  "green200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -1898,7 +1898,7 @@
       -0.2535753096709159
     ]
   },
-  "green200|baryt-glanz": {
+  "green200|baryta-glossy": {
     "autoScale": 29.888671906921534,
     "grayExposures": [
       0.0015501191926128662,
@@ -1907,7 +1907,7 @@
       0.016193594780385775
     ]
   },
-  "green200|baryt-matt": {
+  "green200|baryta-matte": {
     "autoScale": 29.888671906921534,
     "grayExposures": [
       0.0015501191926128662,
@@ -1916,7 +1916,7 @@
       0.016193594780385775
     ]
   },
-  "green200|baryt-warm": {
+  "green200|baryta-warm": {
     "autoScale": 29.888671906921534,
     "grayExposures": [
       0.0015501191926128662,
@@ -1925,7 +1925,7 @@
       0.016193594780385775
     ]
   },
-  "green200|pe-glanz-kondensor": {
+  "green200|rc-glossy-condenser": {
     "autoScale": 92.93531820223552,
     "grayExposures": [
       0.0004825044835027599,
@@ -2007,7 +2007,7 @@
       2.3355748380660786
     ]
   },
-  "green400|abzug-glanz": {
+  "green400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2031,7 +2031,7 @@
       -0.2284220785136865
     ]
   },
-  "green400|abzug-seidenmatt": {
+  "green400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2055,7 +2055,7 @@
       -0.2284220785136865
     ]
   },
-  "green400|baryt-glanz": {
+  "green400|baryta-glossy": {
     "autoScale": 31.321005540508263,
     "grayExposures": [
       0.0014872838482352638,
@@ -2064,7 +2064,7 @@
       0.015519845551606818
     ]
   },
-  "green400|baryt-matt": {
+  "green400|baryta-matte": {
     "autoScale": 31.321005540508263,
     "grayExposures": [
       0.0014872838482352638,
@@ -2073,7 +2073,7 @@
       0.015519845551606818
     ]
   },
-  "green400|baryt-warm": {
+  "green400|baryta-warm": {
     "autoScale": 31.321005540508263,
     "grayExposures": [
       0.0014872838482352638,
@@ -2082,7 +2082,7 @@
       0.015519845551606818
     ]
   },
-  "green400|pe-glanz-kondensor": {
+  "green400|rc-glossy-condenser": {
     "autoScale": 98.7623579106036,
     "grayExposures": [
       0.00045787628530512086,
@@ -2164,7 +2164,7 @@
       2.3640788465436833
     ]
   },
-  "green800|abzug-glanz": {
+  "green800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2188,7 +2188,7 @@
       -0.2017800327987233
     ]
   },
-  "green800|abzug-seidenmatt": {
+  "green800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2212,7 +2212,7 @@
       -0.2017800327987233
     ]
   },
-  "green800|baryt-glanz": {
+  "green800|baryta-glossy": {
     "autoScale": 32.908908087627154,
     "grayExposures": [
       0.0014237031002172578,
@@ -2221,7 +2221,7 @@
       0.014839008887935337
     ]
   },
-  "green800|baryt-matt": {
+  "green800|baryta-matte": {
     "autoScale": 32.908908087627154,
     "grayExposures": [
       0.0014237031002172578,
@@ -2230,7 +2230,7 @@
       0.014839008887935337
     ]
   },
-  "green800|baryt-warm": {
+  "green800|baryta-warm": {
     "autoScale": 32.908908087627154,
     "grayExposures": [
       0.0014237031002172578,
@@ -2239,7 +2239,7 @@
       0.014839008887935337
     ]
   },
-  "green800|pe-glanz-kondensor": {
+  "green800|rc-glossy-condenser": {
     "autoScale": 105.29220294795255,
     "grayExposures": [
       0.0004332953133314065,
@@ -2322,7 +2322,7 @@
       3.9224380941928647
     ]
   },
-  "bright100|abzug-glanz|cross": {
+  "bright100|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2346,7 +2346,7 @@
       1.3588774068716443
     ]
   },
-  "bright100|abzug-seidenmatt|cross": {
+  "bright100|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2370,7 +2370,7 @@
       1.3588774068716443
     ]
   },
-  "bright100|baryt-glanz|cross": {
+  "bright100|baryta-glossy|cross": {
     "autoScale": 676.5430984538648,
     "grayExposures": [
       8.286129815237744e-05,
@@ -2379,7 +2379,7 @@
       0.0008056615670681037
     ]
   },
-  "bright100|baryt-matt|cross": {
+  "bright100|baryta-matte|cross": {
     "autoScale": 676.5430984538648,
     "grayExposures": [
       8.286129815237744e-05,
@@ -2388,7 +2388,7 @@
       0.0008056615670681037
     ]
   },
-  "bright100|baryt-warm|cross": {
+  "bright100|baryta-warm|cross": {
     "autoScale": 676.5430984538648,
     "grayExposures": [
       8.286129815237744e-05,
@@ -2397,7 +2397,7 @@
       0.0008056615670681037
     ]
   },
-  "bright100|pe-glanz-kondensor|cross": {
+  "bright100|rc-glossy-condenser|cross": {
     "autoScale": 3297.1745936679326,
     "grayExposures": [
       1.5538044064232937e-05,
@@ -2461,7 +2461,7 @@
       4.109684730940311
     ]
   },
-  "bright200|abzug-glanz|cross": {
+  "bright200|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2485,7 +2485,7 @@
       1.565197692966828
     ]
   },
-  "bright200|abzug-seidenmatt|cross": {
+  "bright200|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2509,7 +2509,7 @@
       1.565197692966828
     ]
   },
-  "bright200|baryt-glanz|cross": {
+  "bright200|baryta-glossy|cross": {
     "autoScale": 1011.2916846896725,
     "grayExposures": [
       5.365924467449592e-05,
@@ -2518,7 +2518,7 @@
       0.0005308283612322512
     ]
   },
-  "bright200|baryt-matt|cross": {
+  "bright200|baryta-matte|cross": {
     "autoScale": 1011.2916846896725,
     "grayExposures": [
       5.365924467449592e-05,
@@ -2527,7 +2527,7 @@
       0.0005308283612322512
     ]
   },
-  "bright200|baryt-warm|cross": {
+  "bright200|baryta-warm|cross": {
     "autoScale": 1011.2916846896725,
     "grayExposures": [
       5.365924467449592e-05,
@@ -2536,7 +2536,7 @@
       0.0005308283612322512
     ]
   },
-  "bright200|pe-glanz-kondensor|cross": {
+  "bright200|rc-glossy-condenser|cross": {
     "autoScale": 5427.804686312831,
     "grayExposures": [
       9.238422878315683e-06,
@@ -2600,7 +2600,7 @@
       4.514772196519121
     ]
   },
-  "bright400|abzug-glanz|cross": {
+  "bright400|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2624,7 +2624,7 @@
       1.9928277389536717
     ]
   },
-  "bright400|abzug-seidenmatt|cross": {
+  "bright400|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2648,7 +2648,7 @@
       1.9928277389536717
     ]
   },
-  "bright400|baryt-glanz|cross": {
+  "bright400|baryta-glossy|cross": {
     "autoScale": 2314.112390990103,
     "grayExposures": [
       2.2870372055530132e-05,
@@ -2657,7 +2657,7 @@
       0.0002308024285854601
     ]
   },
-  "bright400|baryt-matt|cross": {
+  "bright400|baryta-matte|cross": {
     "autoScale": 2314.112390990103,
     "grayExposures": [
       2.2870372055530132e-05,
@@ -2666,7 +2666,7 @@
       0.0002308024285854601
     ]
   },
-  "bright400|baryt-warm|cross": {
+  "bright400|baryta-warm|cross": {
     "autoScale": 2314.112390990103,
     "grayExposures": [
       2.2870372055530132e-05,
@@ -2675,7 +2675,7 @@
       0.0002308024285854601
     ]
   },
-  "bright400|pe-glanz-kondensor|cross": {
+  "bright400|rc-glossy-condenser|cross": {
     "autoScale": 15182.625861909728,
     "grayExposures": [
       3.252097954035269e-06,
@@ -2739,7 +2739,7 @@
       4.653047953683845
     ]
   },
-  "bright800|abzug-glanz|cross": {
+  "bright800|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2763,7 +2763,7 @@
       2.1568672848298474
     ]
   },
-  "bright800|abzug-seidenmatt|cross": {
+  "bright800|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2787,7 +2787,7 @@
       2.1568672848298474
     ]
   },
-  "bright800|baryt-glanz|cross": {
+  "bright800|baryta-glossy|cross": {
     "autoScale": 3483.293027707323,
     "grayExposures": [
       1.470608353687024e-05,
@@ -2796,7 +2796,7 @@
       0.00015173501395940878
     ]
   },
-  "bright800|baryt-matt|cross": {
+  "bright800|baryta-matte|cross": {
     "autoScale": 3483.293027707323,
     "grayExposures": [
       1.470608353687024e-05,
@@ -2805,7 +2805,7 @@
       0.00015173501395940878
     ]
   },
-  "bright800|baryt-warm|cross": {
+  "bright800|baryta-warm|cross": {
     "autoScale": 3483.293027707323,
     "grayExposures": [
       1.470608353687024e-05,
@@ -2814,7 +2814,7 @@
       0.00015173501395940878
     ]
   },
-  "bright800|pe-glanz-kondensor|cross": {
+  "bright800|rc-glossy-condenser|cross": {
     "autoScale": 25412.293248422768,
     "grayExposures": [
       1.915111754373998e-06,
@@ -2877,7 +2877,7 @@
       2.226970333655882
     ]
   },
-  "orange100|abzug-glanz": {
+  "orange100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -2901,7 +2901,7 @@
       -0.3444332527453815
     ]
   },
-  "orange100|abzug-seidenmatt": {
+  "orange100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -2925,7 +2925,7 @@
       -0.3444332527453815
     ]
   },
-  "orange100|baryt-glanz": {
+  "orange100|baryta-glossy": {
     "autoScale": 25.474441088157217,
     "grayExposures": [
       0.001921271706744501,
@@ -2934,7 +2934,7 @@
       0.01987934250269085
     ]
   },
-  "orange100|baryt-matt": {
+  "orange100|baryta-matte": {
     "autoScale": 25.474441088157217,
     "grayExposures": [
       0.001921271706744501,
@@ -2943,7 +2943,7 @@
       0.01987934250269085
     ]
   },
-  "orange100|baryt-warm": {
+  "orange100|baryta-warm": {
     "autoScale": 25.474441088157217,
     "grayExposures": [
       0.001921271706744501,
@@ -2952,7 +2952,7 @@
       0.01987934250269085
     ]
   },
-  "orange100|pe-glanz-kondensor": {
+  "orange100|rc-glossy-condenser": {
     "autoScale": 74.24607366399728,
     "grayExposures": [
       0.0006499961171400478,
@@ -3034,7 +3034,7 @@
       2.2511253693103406
     ]
   },
-  "orange200|abzug-glanz": {
+  "orange200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -3058,7 +3058,7 @@
       -0.32232671120560474
     ]
   },
-  "orange200|abzug-seidenmatt": {
+  "orange200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -3082,7 +3082,7 @@
       -0.32232671120560474
     ]
   },
-  "orange200|baryt-glanz": {
+  "orange200|baryta-glossy": {
     "autoScale": 26.546908969748696,
     "grayExposures": [
       0.0018555250643363384,
@@ -3091,7 +3091,7 @@
       0.019173860511901522
     ]
   },
-  "orange200|baryt-matt": {
+  "orange200|baryta-matte": {
     "autoScale": 26.546908969748696,
     "grayExposures": [
       0.0018555250643363384,
@@ -3100,7 +3100,7 @@
       0.019173860511901522
     ]
   },
-  "orange200|baryt-warm": {
+  "orange200|baryta-warm": {
     "autoScale": 26.546908969748696,
     "grayExposures": [
       0.0018555250643363384,
@@ -3109,7 +3109,7 @@
       0.019173860511901522
     ]
   },
-  "orange200|pe-glanz-kondensor": {
+  "orange200|rc-glossy-condenser": {
     "autoScale": 78.25339813381883,
     "grayExposures": [
       0.000622259435250913,
@@ -3191,7 +3191,7 @@
       2.276164438056486
     ]
   },
-  "orange400|abzug-glanz": {
+  "orange400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -3215,7 +3215,7 @@
       -0.29943861589066434
     ]
   },
-  "orange400|abzug-seidenmatt": {
+  "orange400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -3239,7 +3239,7 @@
       -0.29943861589066434
     ]
   },
-  "orange400|baryt-glanz": {
+  "orange400|baryta-glossy": {
     "autoScale": 27.700888904140623,
     "grayExposures": [
       0.0017900308980445042,
@@ -3248,7 +3248,7 @@
       0.018472235319536814
     ]
   },
-  "orange400|baryt-matt": {
+  "orange400|baryta-matte": {
     "autoScale": 27.700888904140623,
     "grayExposures": [
       0.0017900308980445042,
@@ -3257,7 +3257,7 @@
       0.018472235319536814
     ]
   },
-  "orange400|baryt-warm": {
+  "orange400|baryta-warm": {
     "autoScale": 27.700888904140623,
     "grayExposures": [
       0.0017900308980445042,
@@ -3266,7 +3266,7 @@
       0.018472235319536814
     ]
   },
-  "orange400|pe-glanz-kondensor": {
+  "orange400|rc-glossy-condenser": {
     "autoScale": 82.59593335493098,
     "grayExposures": [
       0.0005949382643766415,
@@ -3348,7 +3348,7 @@
       2.302699811906572
     ]
   },
-  "orange800|abzug-glanz": {
+  "orange800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -3372,7 +3372,7 @@
       -0.27521356041969103
     ]
   },
-  "orange800|abzug-seidenmatt": {
+  "orange800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -3396,7 +3396,7 @@
       -0.27521356041969103
     ]
   },
-  "orange800|baryt-glanz": {
+  "orange800|baryta-glossy": {
     "autoScale": 28.972259284344563,
     "grayExposures": [
       0.0017234460346543968,
@@ -3405,7 +3405,7 @@
       0.017760151148396693
     ]
   },
-  "orange800|baryt-matt": {
+  "orange800|baryta-matte": {
     "autoScale": 28.972259284344563,
     "grayExposures": [
       0.0017234460346543968,
@@ -3414,7 +3414,7 @@
       0.017760151148396693
     ]
   },
-  "orange800|baryt-warm": {
+  "orange800|baryta-warm": {
     "autoScale": 28.972259284344563,
     "grayExposures": [
       0.0017234460346543968,
@@ -3423,7 +3423,7 @@
       0.017760151148396693
     ]
   },
-  "orange800|pe-glanz-kondensor": {
+  "orange800|rc-glossy-condenser": {
     "autoScale": 87.41394721912157,
     "grayExposures": [
       0.0005674829067758025,
@@ -3505,7 +3505,7 @@
       2.2855948947445257
     ]
   },
-  "cinemaday100|abzug-glanz": {
+  "cinemaday100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -3529,7 +3529,7 @@
       -0.27439859305987935
     ]
   },
-  "cinemaday100|abzug-seidenmatt": {
+  "cinemaday100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -3553,7 +3553,7 @@
       -0.27439859305987935
     ]
   },
-  "cinemaday100|baryt-glanz": {
+  "cinemaday100|baryta-glossy": {
     "autoScale": 29.564836850018594,
     "grayExposures": [
       0.0015884160547770996,
@@ -3562,7 +3562,7 @@
       0.01652965118708207
     ]
   },
-  "cinemaday100|baryt-matt": {
+  "cinemaday100|baryta-matte": {
     "autoScale": 29.564836850018594,
     "grayExposures": [
       0.0015884160547770996,
@@ -3571,7 +3571,7 @@
       0.01652965118708207
     ]
   },
-  "cinemaday100|baryt-warm": {
+  "cinemaday100|baryta-warm": {
     "autoScale": 29.564836850018594,
     "grayExposures": [
       0.0015884160547770996,
@@ -3580,7 +3580,7 @@
       0.01652965118708207
     ]
   },
-  "cinemaday100|pe-glanz-kondensor": {
+  "cinemaday100|rc-glossy-condenser": {
     "autoScale": 92.15290510412136,
     "grayExposures": [
       0.0004967511313249962,
@@ -3662,7 +3662,7 @@
       2.065477255363607
     ]
   },
-  "cinemanight100|abzug-glanz": {
+  "cinemanight100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -3686,7 +3686,7 @@
       -0.4758946996929531
     ]
   },
-  "cinemanight100|abzug-seidenmatt": {
+  "cinemanight100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -3710,7 +3710,7 @@
       -0.4758946996929531
     ]
   },
-  "cinemanight100|baryt-glanz": {
+  "cinemanight100|baryta-glossy": {
     "autoScale": 20.530677754947074,
     "grayExposures": [
       0.002331232524921126,
@@ -3719,7 +3719,7 @@
       0.02417828930847098
     ]
   },
-  "cinemanight100|baryt-matt": {
+  "cinemanight100|baryta-matte": {
     "autoScale": 20.530677754947074,
     "grayExposures": [
       0.002331232524921126,
@@ -3728,7 +3728,7 @@
       0.02417828930847098
     ]
   },
-  "cinemanight100|baryt-warm": {
+  "cinemanight100|baryta-warm": {
     "autoScale": 20.530677754947074,
     "grayExposures": [
       0.002331232524921126,
@@ -3737,7 +3737,7 @@
       0.02417828930847098
     ]
   },
-  "cinemanight100|pe-glanz-kondensor": {
+  "cinemanight100|rc-glossy-condenser": {
     "autoScale": 58.242521089760196,
     "grayExposures": [
       0.0008077573162281738,
@@ -3862,7 +3862,7 @@
       2.311642677752732
     ]
   },
-  "cinemaday200|abzug-glanz": {
+  "cinemaday200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -3886,7 +3886,7 @@
       -0.24997845346833664
     ]
   },
-  "cinemaday200|abzug-seidenmatt": {
+  "cinemaday200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -3910,7 +3910,7 @@
       -0.24997845346833664
     ]
   },
-  "cinemaday200|baryt-glanz": {
+  "cinemaday200|baryta-glossy": {
     "autoScale": 30.963825762492686,
     "grayExposures": [
       0.0015251564040378047,
@@ -3919,7 +3919,7 @@
       0.0158522157912746
     ]
   },
-  "cinemaday200|baryt-matt": {
+  "cinemaday200|baryta-matte": {
     "autoScale": 30.963825762492686,
     "grayExposures": [
       0.0015251564040378047,
@@ -3928,7 +3928,7 @@
       0.0158522157912746
     ]
   },
-  "cinemaday200|baryt-warm": {
+  "cinemaday200|baryta-warm": {
     "autoScale": 30.963825762492686,
     "grayExposures": [
       0.0015251564040378047,
@@ -3937,7 +3937,7 @@
       0.0158522157912746
     ]
   },
-  "cinemaday200|pe-glanz-kondensor": {
+  "cinemaday200|rc-glossy-condenser": {
     "autoScale": 97.85626754721042,
     "grayExposures": [
       0.00047178092628910774,
@@ -4019,7 +4019,7 @@
       2.083015809049002
     ]
   },
-  "cinemanight200|abzug-glanz": {
+  "cinemanight200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -4043,7 +4043,7 @@
       -0.4592110080183475
     ]
   },
-  "cinemanight200|abzug-seidenmatt": {
+  "cinemanight200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -4067,7 +4067,7 @@
       -0.4592110080183475
     ]
   },
-  "cinemanight200|baryt-glanz": {
+  "cinemanight200|baryta-glossy": {
     "autoScale": 21.26620839871537,
     "grayExposures": [
       0.0022620604616450978,
@@ -4076,7 +4076,7 @@
       0.02343311644157835
     ]
   },
-  "cinemanight200|baryt-matt": {
+  "cinemanight200|baryta-matte": {
     "autoScale": 21.26620839871537,
     "grayExposures": [
       0.0022620604616450978,
@@ -4085,7 +4085,7 @@
       0.02343311644157835
     ]
   },
-  "cinemanight200|baryt-warm": {
+  "cinemanight200|baryta-warm": {
     "autoScale": 21.26620839871537,
     "grayExposures": [
       0.0022620604616450978,
@@ -4094,7 +4094,7 @@
       0.02343311644157835
     ]
   },
-  "cinemanight200|pe-glanz-kondensor": {
+  "cinemanight200|rc-glossy-condenser": {
     "autoScale": 61.02490293405078,
     "grayExposures": [
       0.0007766104760574894,
@@ -4219,7 +4219,7 @@
       2.339085992490763
     ]
   },
-  "cinemaday400|abzug-glanz": {
+  "cinemaday400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -4243,7 +4243,7 @@
       -0.22427016161681562
     ]
   },
-  "cinemaday400|abzug-seidenmatt": {
+  "cinemaday400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -4267,7 +4267,7 @@
       -0.22427016161681562
     ]
   },
-  "cinemaday400|baryt-glanz": {
+  "cinemaday400|baryta-glossy": {
     "autoScale": 32.50376248420335,
     "grayExposures": [
       0.001461471720260198,
@@ -4276,7 +4276,7 @@
       0.015171216844924507
     ]
   },
-  "cinemaday400|baryt-matt": {
+  "cinemaday400|baryta-matte": {
     "autoScale": 32.50376248420335,
     "grayExposures": [
       0.001461471720260198,
@@ -4285,7 +4285,7 @@
       0.015171216844924507
     ]
   },
-  "cinemaday400|baryt-warm": {
+  "cinemaday400|baryta-warm": {
     "autoScale": 32.50376248420335,
     "grayExposures": [
       0.001461471720260198,
@@ -4294,7 +4294,7 @@
       0.015171216844924507
     ]
   },
-  "cinemaday400|pe-glanz-kondensor": {
+  "cinemaday400|rc-glossy-condenser": {
     "autoScale": 104.19895398292606,
     "grayExposures": [
       0.00044698319843660555,
@@ -4376,7 +4376,7 @@
       2.101087564918568
     ]
   },
-  "cinemanight400|abzug-glanz": {
+  "cinemanight400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -4400,7 +4400,7 @@
       -0.4420263715867641
     ]
   },
-  "cinemanight400|abzug-seidenmatt": {
+  "cinemanight400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -4424,7 +4424,7 @@
       -0.4420263715867641
     ]
   },
-  "cinemanight400|baryt-glanz": {
+  "cinemanight400|baryta-glossy": {
     "autoScale": 22.04880493227926,
     "grayExposures": [
       0.0021930827565064125,
@@ -4433,7 +4433,7 @@
       0.022691225679217285
     ]
   },
-  "cinemanight400|baryt-matt": {
+  "cinemanight400|baryta-matte": {
     "autoScale": 22.04880493227926,
     "grayExposures": [
       0.0021930827565064125,
@@ -4442,7 +4442,7 @@
       0.022691225679217285
     ]
   },
-  "cinemanight400|baryt-warm": {
+  "cinemanight400|baryta-warm": {
     "autoScale": 22.04880493227926,
     "grayExposures": [
       0.0021930827565064125,
@@ -4451,7 +4451,7 @@
       0.022691225679217285
     ]
   },
-  "cinemanight400|pe-glanz-kondensor": {
+  "cinemanight400|rc-glossy-condenser": {
     "autoScale": 64.00972841286632,
     "grayExposures": [
       0.0007458948602313383,
@@ -4576,7 +4576,7 @@
       2.368465499715701
     ]
   },
-  "cinemaday800|abzug-glanz": {
+  "cinemaday800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -4600,7 +4600,7 @@
       -0.19677113835942056
     ]
   },
-  "cinemaday800|abzug-seidenmatt": {
+  "cinemaday800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -4624,7 +4624,7 @@
       -0.19677113835942056
     ]
   },
-  "cinemaday800|baryt-glanz": {
+  "cinemaday800|baryta-glossy": {
     "autoScale": 34.23053197005514,
     "grayExposures": [
       0.0013964967517293106,
@@ -4633,7 +4633,7 @@
       0.014477491685984993
     ]
   },
-  "cinemaday800|baryt-matt": {
+  "cinemaday800|baryta-matte": {
     "autoScale": 34.23053197005514,
     "grayExposures": [
       0.0013964967517293106,
@@ -4642,7 +4642,7 @@
       0.014477491685984993
     ]
   },
-  "cinemaday800|baryt-warm": {
+  "cinemaday800|baryta-warm": {
     "autoScale": 34.23053197005514,
     "grayExposures": [
       0.0013964967517293106,
@@ -4651,7 +4651,7 @@
       0.014477491685984993
     ]
   },
-  "cinemaday800|pe-glanz-kondensor": {
+  "cinemaday800|rc-glossy-condenser": {
     "autoScale": 111.38586693503828,
     "grayExposures": [
       0.0004220420074824233,
@@ -4733,7 +4733,7 @@
       2.120135775347311
     ]
   },
-  "cinemanight800|abzug-glanz": {
+  "cinemanight800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -4757,7 +4757,7 @@
       -0.4239201283061074
     ]
   },
-  "cinemanight800|abzug-seidenmatt": {
+  "cinemanight800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -4781,7 +4781,7 @@
       -0.4239201283061074
     ]
   },
-  "cinemanight800|baryt-glanz": {
+  "cinemanight800|baryta-glossy": {
     "autoScale": 22.901602085679876,
     "grayExposures": [
       0.002122814265291472,
@@ -4790,7 +4790,7 @@
       0.021936704457695938
     ]
   },
-  "cinemanight800|baryt-matt": {
+  "cinemanight800|baryta-matte": {
     "autoScale": 22.901602085679876,
     "grayExposures": [
       0.002122814265291472,
@@ -4799,7 +4799,7 @@
       0.021936704457695938
     ]
   },
-  "cinemanight800|baryt-warm": {
+  "cinemanight800|baryta-warm": {
     "autoScale": 22.901602085679876,
     "grayExposures": [
       0.002122814265291472,
@@ -4808,7 +4808,7 @@
       0.021936704457695938
     ]
   },
-  "cinemanight800|pe-glanz-kondensor": {
+  "cinemanight800|rc-glossy-condenser": {
     "autoScale": 67.28937550741384,
     "grayExposures": [
       0.0007149629283007607,
@@ -4934,7 +4934,7 @@
       2.752289773670099
     ]
   },
-  "blue100|abzug-glanz|cross": {
+  "blue100|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -4958,7 +4958,7 @@
       0.1274717341367349
     ]
   },
-  "blue100|abzug-seidenmatt|cross": {
+  "blue100|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -4982,7 +4982,7 @@
       0.1274717341367349
     ]
   },
-  "blue100|baryt-glanz|cross": {
+  "blue100|baryta-glossy|cross": {
     "autoScale": 73.07186951591396,
     "grayExposures": [
       0.000901962023097572,
@@ -4991,7 +4991,7 @@
       0.008291024975199453
     ]
   },
-  "blue100|baryt-matt|cross": {
+  "blue100|baryta-matte|cross": {
     "autoScale": 73.07186951591396,
     "grayExposures": [
       0.000901962023097572,
@@ -5000,7 +5000,7 @@
       0.008291024975199453
     ]
   },
-  "blue100|baryt-warm|cross": {
+  "blue100|baryta-warm|cross": {
     "autoScale": 73.07186951591396,
     "grayExposures": [
       0.000901962023097572,
@@ -5009,7 +5009,7 @@
       0.008291024975199453
     ]
   },
-  "blue100|pe-glanz-kondensor|cross": {
+  "blue100|rc-glossy-condenser|cross": {
     "autoScale": 225.21159906903935,
     "grayExposures": [
       0.0002770891925210518,
@@ -5073,7 +5073,7 @@
       2.6510919729736284
     ]
   },
-  "blue200|abzug-glanz|cross": {
+  "blue200|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -5097,7 +5097,7 @@
       0.06262360769883796
     ]
   },
-  "blue200|abzug-seidenmatt|cross": {
+  "blue200|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -5121,7 +5121,7 @@
       0.06262360769883796
     ]
   },
-  "blue200|baryt-glanz|cross": {
+  "blue200|baryta-glossy|cross": {
     "autoScale": 69.70791609290904,
     "grayExposures": [
       0.0008897538671252017,
@@ -5130,7 +5130,7 @@
       0.008443622670048497
     ]
   },
-  "blue200|baryt-matt|cross": {
+  "blue200|baryta-matte|cross": {
     "autoScale": 69.70791609290904,
     "grayExposures": [
       0.0008897538671252017,
@@ -5139,7 +5139,7 @@
       0.008443622670048497
     ]
   },
-  "blue200|baryt-warm|cross": {
+  "blue200|baryta-warm|cross": {
     "autoScale": 69.70791609290904,
     "grayExposures": [
       0.0008897538671252017,
@@ -5148,7 +5148,7 @@
       0.008443622670048497
     ]
   },
-  "blue200|pe-glanz-kondensor|cross": {
+  "blue200|rc-glossy-condenser|cross": {
     "autoScale": 225.66620743339473,
     "grayExposures": [
       0.0002629144930244725,
@@ -5212,7 +5212,7 @@
       3.0257455263838167
     ]
   },
-  "blue400|abzug-glanz|cross": {
+  "blue400|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -5236,7 +5236,7 @@
       0.43528769870111406
     ]
   },
-  "blue400|abzug-seidenmatt|cross": {
+  "blue400|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -5260,7 +5260,7 @@
       0.43528769870111406
     ]
   },
-  "blue400|baryt-glanz|cross": {
+  "blue400|baryta-glossy|cross": {
     "autoScale": 136.4811526622825,
     "grayExposures": [
       0.0004558328227680625,
@@ -5269,7 +5269,7 @@
       0.004235470674860171
     ]
   },
-  "blue400|baryt-matt|cross": {
+  "blue400|baryta-matte|cross": {
     "autoScale": 136.4811526622825,
     "grayExposures": [
       0.0004558328227680625,
@@ -5278,7 +5278,7 @@
       0.004235470674860171
     ]
   },
-  "blue400|baryt-warm|cross": {
+  "blue400|baryta-warm|cross": {
     "autoScale": 136.4811526622825,
     "grayExposures": [
       0.0004558328227680625,
@@ -5287,7 +5287,7 @@
       0.004235470674860171
     ]
   },
-  "blue400|pe-glanz-kondensor|cross": {
+  "blue400|rc-glossy-condenser|cross": {
     "autoScale": 497.3429958101898,
     "grayExposures": [
       0.00011577465914281693,
@@ -5351,7 +5351,7 @@
       3.1729064509364155
     ]
   },
-  "blue800|abzug-glanz|cross": {
+  "blue800|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -5375,7 +5375,7 @@
       0.6024881509549195
     ]
   },
-  "blue800|abzug-seidenmatt|cross": {
+  "blue800|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -5399,7 +5399,7 @@
       0.6024881509549195
     ]
   },
-  "blue800|baryt-glanz|cross": {
+  "blue800|baryta-glossy|cross": {
     "autoScale": 192.17428905444046,
     "grayExposures": [
       0.0003122967148358317,
@@ -5408,7 +5408,7 @@
       0.002930136367696791
     ]
   },
-  "blue800|baryt-matt|cross": {
+  "blue800|baryta-matte|cross": {
     "autoScale": 192.17428905444046,
     "grayExposures": [
       0.0003122967148358317,
@@ -5417,7 +5417,7 @@
       0.002930136367696791
     ]
   },
-  "blue800|baryt-warm|cross": {
+  "blue800|baryta-warm|cross": {
     "autoScale": 192.17428905444046,
     "grayExposures": [
       0.0003122967148358317,
@@ -5426,7 +5426,7 @@
       0.002930136367696791
     ]
   },
-  "blue800|pe-glanz-kondensor|cross": {
+  "blue800|rc-glossy-condenser|cross": {
     "autoScale": 766.33562819175,
     "grayExposures": [
       7.20800101677597e-05,
@@ -5447,7 +5447,7 @@
       0.637617749537172
     ]
   },
-  "bwwarm100|baryt-glanz": {
+  "bwwarm100|baryta-glossy": {
     "autoScale": 10.265991301515447,
     "grayExposures": [
       0.004729799723212807,
@@ -5456,7 +5456,7 @@
       0.04748735747362748
     ]
   },
-  "bwwarm100|baryt-matt": {
+  "bwwarm100|baryta-matte": {
     "autoScale": 10.265991301515447,
     "grayExposures": [
       0.004729799723212807,
@@ -5465,7 +5465,7 @@
       0.04748735747362748
     ]
   },
-  "bwwarm100|baryt-warm": {
+  "bwwarm100|baryta-warm": {
     "autoScale": 10.265991301515447,
     "grayExposures": [
       0.004729799723212807,
@@ -5474,7 +5474,7 @@
       0.04748735747362748
     ]
   },
-  "bwwarm100|pe-glanz-kondensor": {
+  "bwwarm100|rc-glossy-condenser": {
     "autoScale": 24.01730222773376,
     "grayExposures": [
       0.0020217126118496002,
@@ -5495,7 +5495,7 @@
       0.6571390983037695
     ]
   },
-  "bwwarm200|baryt-glanz": {
+  "bwwarm200|baryta-glossy": {
     "autoScale": 10.810329730665229,
     "grayExposures": [
       0.004491637537999952,
@@ -5504,7 +5504,7 @@
       0.04509620066197694
     ]
   },
-  "bwwarm200|baryt-matt": {
+  "bwwarm200|baryta-matte": {
     "autoScale": 10.810329730665229,
     "grayExposures": [
       0.004491637537999952,
@@ -5513,7 +5513,7 @@
       0.04509620066197694
     ]
   },
-  "bwwarm200|baryt-warm": {
+  "bwwarm200|baryta-warm": {
     "autoScale": 10.810329730665229,
     "grayExposures": [
       0.004491637537999952,
@@ -5522,7 +5522,7 @@
       0.04509620066197694
     ]
   },
-  "bwwarm200|pe-glanz-kondensor": {
+  "bwwarm200|rc-glossy-condenser": {
     "autoScale": 25.818885497762444,
     "grayExposures": [
       0.0018806420912560655,
@@ -5543,7 +5543,7 @@
       0.675535839777555
     ]
   },
-  "bwwarm400|baryt-glanz": {
+  "bwwarm400|baryta-glossy": {
     "autoScale": 11.384867713567568,
     "grayExposures": [
       0.004264966799618378,
@@ -5552,7 +5552,7 @@
       0.042820418385296245
     ]
   },
-  "bwwarm400|baryt-matt": {
+  "bwwarm400|baryta-matte": {
     "autoScale": 11.384867713567568,
     "grayExposures": [
       0.004264966799618378,
@@ -5561,7 +5561,7 @@
       0.042820418385296245
     ]
   },
-  "bwwarm400|baryt-warm": {
+  "bwwarm400|baryta-warm": {
     "autoScale": 11.384867713567568,
     "grayExposures": [
       0.004264966799618378,
@@ -5570,7 +5570,7 @@
       0.042820418385296245
     ]
   },
-  "bwwarm400|pe-glanz-kondensor": {
+  "bwwarm400|rc-glossy-condenser": {
     "autoScale": 27.760172381385335,
     "grayExposures": [
       0.00174912756842145,
@@ -5591,7 +5591,7 @@
       0.6925367439296533
     ]
   },
-  "bwwarm800|baryt-glanz": {
+  "bwwarm800|baryta-glossy": {
     "autoScale": 11.994165417484234,
     "grayExposures": [
       0.004048308583907911,
@@ -5600,7 +5600,7 @@
       0.04064516219240769
     ]
   },
-  "bwwarm800|baryt-matt": {
+  "bwwarm800|baryta-matte": {
     "autoScale": 11.994165417484234,
     "grayExposures": [
       0.004048308583907911,
@@ -5609,7 +5609,7 @@
       0.04064516219240769
     ]
   },
-  "bwwarm800|baryt-warm": {
+  "bwwarm800|baryta-warm": {
     "autoScale": 11.994165417484234,
     "grayExposures": [
       0.004048308583907911,
@@ -5618,7 +5618,7 @@
       0.04064516219240769
     ]
   },
-  "bwwarm800|pe-glanz-kondensor": {
+  "bwwarm800|rc-glossy-condenser": {
     "autoScale": 29.862146532302088,
     "grayExposures": [
       0.001626007787614645,
@@ -5681,7 +5681,7 @@
       2.2186583532491495
     ]
   },
-  "warm100|abzug-glanz": {
+  "warm100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -5705,7 +5705,7 @@
       -0.3366074289470091
     ]
   },
-  "warm100|abzug-seidenmatt": {
+  "warm100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -5729,7 +5729,7 @@
       -0.3366074289470091
     ]
   },
-  "warm100|baryt-glanz": {
+  "warm100|baryta-glossy": {
     "autoScale": 26.907598345924477,
     "grayExposures": [
       0.001747166978527802,
@@ -5738,7 +5738,7 @@
       0.01817712801116858
     ]
   },
-  "warm100|baryt-matt": {
+  "warm100|baryta-matte": {
     "autoScale": 26.907598345924477,
     "grayExposures": [
       0.001747166978527802,
@@ -5747,7 +5747,7 @@
       0.01817712801116858
     ]
   },
-  "warm100|baryt-warm": {
+  "warm100|baryta-warm": {
     "autoScale": 26.907598345924477,
     "grayExposures": [
       0.001747166978527802,
@@ -5756,7 +5756,7 @@
       0.01817712801116858
     ]
   },
-  "warm100|pe-glanz-kondensor": {
+  "warm100|rc-glossy-condenser": {
     "autoScale": 81.84439674915133,
     "grayExposures": [
       0.0005599615416987901,
@@ -5838,7 +5838,7 @@
       2.2425818741293284
     ]
   },
-  "warm200|abzug-glanz": {
+  "warm200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -5862,7 +5862,7 @@
       -0.3141069127554832
     ]
   },
-  "warm200|abzug-seidenmatt": {
+  "warm200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -5886,7 +5886,7 @@
       -0.3141069127554832
     ]
   },
-  "warm200|baryt-glanz": {
+  "warm200|baryta-glossy": {
     "autoScale": 28.102914706594408,
     "grayExposures": [
       0.0016819309263676014,
@@ -5895,7 +5895,7 @@
       0.01747743408465439
     ]
   },
-  "warm200|baryt-matt": {
+  "warm200|baryta-matte": {
     "autoScale": 28.102914706594408,
     "grayExposures": [
       0.0016819309263676014,
@@ -5904,7 +5904,7 @@
       0.01747743408465439
     ]
   },
-  "warm200|baryt-warm": {
+  "warm200|baryta-warm": {
     "autoScale": 28.102914706594408,
     "grayExposures": [
       0.0016819309263676014,
@@ -5913,7 +5913,7 @@
       0.01747743408465439
     ]
   },
-  "warm200|pe-glanz-kondensor": {
+  "warm200|rc-glossy-condenser": {
     "autoScale": 86.62689790864364,
     "grayExposures": [
       0.0005333915028277943,
@@ -5978,7 +5978,7 @@
       2.2673930316502156
     ]
   },
-  "warm400|abzug-glanz": {
+  "warm400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6002,7 +6002,7 @@
       -0.29078723029783937
     ]
   },
-  "warm400|abzug-seidenmatt": {
+  "warm400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6026,7 +6026,7 @@
       -0.29078723029783937
     ]
   },
-  "warm400|baryt-glanz": {
+  "warm400|baryta-glossy": {
     "autoScale": 29.394200205658468,
     "grayExposures": [
       0.0016170653024076428,
@@ -6035,7 +6035,7 @@
       0.016782706424336796
     ]
   },
-  "warm400|baryt-matt": {
+  "warm400|baryta-matte": {
     "autoScale": 29.394200205658468,
     "grayExposures": [
       0.0016170653024076428,
@@ -6044,7 +6044,7 @@
       0.016782706424336796
     ]
   },
-  "warm400|baryt-warm": {
+  "warm400|baryta-warm": {
     "autoScale": 29.394200205658468,
     "grayExposures": [
       0.0016170653024076428,
@@ -6053,7 +6053,7 @@
       0.016782706424336796
     ]
   },
-  "warm400|pe-glanz-kondensor": {
+  "warm400|rc-glossy-condenser": {
     "autoScale": 91.84474717339408,
     "grayExposures": [
       0.0005073138143611815,
@@ -6135,7 +6135,7 @@
       2.2937003154208515
     ]
   },
-  "warm800|abzug-glanz": {
+  "warm800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6159,7 +6159,7 @@
       -0.26607892346665385
     ]
   },
-  "warm800|abzug-seidenmatt": {
+  "warm800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6183,7 +6183,7 @@
       -0.26607892346665385
     ]
   },
-  "warm800|baryt-glanz": {
+  "warm800|baryta-glossy": {
     "autoScale": 30.822895586621083,
     "grayExposures": [
       0.0015512515195248292,
@@ -6192,7 +6192,7 @@
       0.016078884311622417
     ]
   },
-  "warm800|baryt-matt": {
+  "warm800|baryta-matte": {
     "autoScale": 30.822895586621083,
     "grayExposures": [
       0.0015512515195248292,
@@ -6201,7 +6201,7 @@
       0.016078884311622417
     ]
   },
-  "warm800|baryt-warm": {
+  "warm800|baryta-warm": {
     "autoScale": 30.822895586621083,
     "grayExposures": [
       0.0015512515195248292,
@@ -6210,7 +6210,7 @@
       0.016078884311622417
     ]
   },
-  "warm800|pe-glanz-kondensor": {
+  "warm800|rc-glossy-condenser": {
     "autoScale": 97.67580533326509,
     "grayExposures": [
       0.0004812095752356903,
@@ -6293,7 +6293,7 @@
       2.3927791654491752
     ]
   },
-  "neon100|abzug-glanz": {
+  "neon100|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6317,7 +6317,7 @@
       -0.1764062989197714
     ]
   },
-  "neon100|abzug-seidenmatt": {
+  "neon100|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6341,7 +6341,7 @@
       -0.1764062989197714
     ]
   },
-  "neon100|baryt-glanz": {
+  "neon100|baryta-glossy": {
     "autoScale": 32.40927457814566,
     "grayExposures": [
       0.0013984605294503727,
@@ -6350,7 +6350,7 @@
       0.014629482940184603
     ]
   },
-  "neon100|baryt-matt": {
+  "neon100|baryta-matte": {
     "autoScale": 32.40927457814566,
     "grayExposures": [
       0.0013984605294503727,
@@ -6359,7 +6359,7 @@
       0.014629482940184603
     ]
   },
-  "neon100|baryt-warm": {
+  "neon100|baryta-warm": {
     "autoScale": 32.40927457814566,
     "grayExposures": [
       0.0013984605294503727,
@@ -6368,7 +6368,7 @@
       0.014629482940184603
     ]
   },
-  "neon100|pe-glanz-kondensor": {
+  "neon100|rc-glossy-condenser": {
     "autoScale": 102.34615338991686,
     "grayExposures": [
       0.00042563170797277274,
@@ -6450,7 +6450,7 @@
       2.4221399951080835
     ]
   },
-  "neon200|abzug-glanz": {
+  "neon200|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6474,7 +6474,7 @@
       -0.14908248201527335
     ]
   },
-  "neon200|abzug-seidenmatt": {
+  "neon200|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6498,7 +6498,7 @@
       -0.14908248201527335
     ]
   },
-  "neon200|baryt-glanz": {
+  "neon200|baryta-glossy": {
     "autoScale": 34.03435149361335,
     "grayExposures": [
       0.0013387325737445569,
@@ -6507,7 +6507,7 @@
       0.013988340706701213
     ]
   },
-  "neon200|baryt-matt": {
+  "neon200|baryta-matte": {
     "autoScale": 34.03435149361335,
     "grayExposures": [
       0.0013387325737445569,
@@ -6516,7 +6516,7 @@
       0.013988340706701213
     ]
   },
-  "neon200|baryt-warm": {
+  "neon200|baryta-warm": {
     "autoScale": 34.03435149361335,
     "grayExposures": [
       0.0013387325737445569,
@@ -6525,7 +6525,7 @@
       0.013988340706701213
     ]
   },
-  "neon200|pe-glanz-kondensor": {
+  "neon200|rc-glossy-condenser": {
     "autoScale": 109.05605300151888,
     "grayExposures": [
       0.00040292734802308726,
@@ -6607,7 +6607,7 @@
       2.452570173966667
     ]
   },
-  "neon400|abzug-glanz": {
+  "neon400|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6631,7 +6631,7 @@
       -0.12079203830899848
     ]
   },
-  "neon400|abzug-seidenmatt": {
+  "neon400|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6655,7 +6655,7 @@
       -0.12079203830899848
     ]
   },
-  "neon400|baryt-glanz": {
+  "neon400|baryta-glossy": {
     "autoScale": 35.79919131708001,
     "grayExposures": [
       0.0012797776131668406,
@@ -6664,7 +6664,7 @@
       0.01335628450641264
     ]
   },
-  "neon400|baryt-matt": {
+  "neon400|baryta-matte": {
     "autoScale": 35.79919131708001,
     "grayExposures": [
       0.0012797776131668406,
@@ -6673,7 +6673,7 @@
       0.01335628450641264
     ]
   },
-  "neon400|baryt-warm": {
+  "neon400|baryta-warm": {
     "autoScale": 35.79919131708001,
     "grayExposures": [
       0.0012797776131668406,
@@ -6682,7 +6682,7 @@
       0.01335628450641264
     ]
   },
-  "neon400|pe-glanz-kondensor": {
+  "neon400|rc-glossy-condenser": {
     "autoScale": 116.4280490828825,
     "grayExposures": [
       0.00038082100275173525,
@@ -6764,7 +6764,7 @@
       2.4848291395789905
     ]
   },
-  "neon800|abzug-glanz": {
+  "neon800|print-glossy": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6788,7 +6788,7 @@
       -0.0908337393339354
     ]
   },
-  "neon800|abzug-seidenmatt": {
+  "neon800|print-silk": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6812,7 +6812,7 @@
       -0.0908337393339354
     ]
   },
-  "neon800|baryt-glanz": {
+  "neon800|baryta-glossy": {
     "autoScale": 37.763083024809774,
     "grayExposures": [
       0.0012203892453295818,
@@ -6821,7 +6821,7 @@
       0.012720445234875772
     ]
   },
-  "neon800|baryt-matt": {
+  "neon800|baryta-matte": {
     "autoScale": 37.763083024809774,
     "grayExposures": [
       0.0012203892453295818,
@@ -6830,7 +6830,7 @@
       0.012720445234875772
     ]
   },
-  "neon800|baryt-warm": {
+  "neon800|baryta-warm": {
     "autoScale": 37.763083024809774,
     "grayExposures": [
       0.0012203892453295818,
@@ -6839,7 +6839,7 @@
       0.012720445234875772
     ]
   },
-  "neon800|pe-glanz-kondensor": {
+  "neon800|rc-glossy-condenser": {
     "autoScale": 124.72817208691366,
     "grayExposures": [
       0.00035886457020153017,
@@ -6922,7 +6922,7 @@
       3.265927533618992
     ]
   },
-  "teal100|abzug-glanz|cross": {
+  "teal100|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -6946,7 +6946,7 @@
       0.5695305881036569
     ]
   },
-  "teal100|abzug-seidenmatt|cross": {
+  "teal100|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -6970,7 +6970,7 @@
       0.5695305881036569
     ]
   },
-  "teal100|baryt-glanz|cross": {
+  "teal100|baryta-glossy|cross": {
     "autoScale": 134.72005057455672,
     "grayExposures": [
       0.0005335620098755982,
@@ -6979,7 +6979,7 @@
       0.004665692982297339
     ]
   },
-  "teal100|baryt-matt|cross": {
+  "teal100|baryta-matte|cross": {
     "autoScale": 134.72005057455672,
     "grayExposures": [
       0.0005335620098755982,
@@ -6988,7 +6988,7 @@
       0.004665692982297339
     ]
   },
-  "teal100|baryt-warm|cross": {
+  "teal100|baryta-warm|cross": {
     "autoScale": 134.72005057455672,
     "grayExposures": [
       0.0005335620098755982,
@@ -6997,7 +6997,7 @@
       0.004665692982297339
     ]
   },
-  "teal100|pe-glanz-kondensor|cross": {
+  "teal100|rc-glossy-condenser|cross": {
     "autoScale": 446.3933694092784,
     "grayExposures": [
       0.00014896333937628568,
@@ -7061,7 +7061,7 @@
       3.2671239927489513
     ]
   },
-  "teal200|abzug-glanz|cross": {
+  "teal200|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -7085,7 +7085,7 @@
       0.570536696950101
     ]
   },
-  "teal200|abzug-seidenmatt|cross": {
+  "teal200|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -7109,7 +7109,7 @@
       0.570536696950101
     ]
   },
-  "teal200|baryt-glanz|cross": {
+  "teal200|baryta-glossy|cross": {
     "autoScale": 134.8945759666999,
     "grayExposures": [
       0.0005329769784621502,
@@ -7118,7 +7118,7 @@
       0.004660003527062281
     ]
   },
-  "teal200|baryt-matt|cross": {
+  "teal200|baryta-matte|cross": {
     "autoScale": 134.8945759666999,
     "grayExposures": [
       0.0005329769784621502,
@@ -7127,7 +7127,7 @@
       0.004660003527062281
     ]
   },
-  "teal200|baryt-warm|cross": {
+  "teal200|baryta-warm|cross": {
     "autoScale": 134.8945759666999,
     "grayExposures": [
       0.0005329769784621502,
@@ -7136,7 +7136,7 @@
       0.004660003527062281
     ]
   },
-  "teal200|pe-glanz-kondensor|cross": {
+  "teal200|rc-glossy-condenser|cross": {
     "autoScale": 447.04966537328755,
     "grayExposures": [
       0.00014876873327415477,
@@ -7200,7 +7200,7 @@
       3.2679742346753855
     ]
   },
-  "teal400|abzug-glanz|cross": {
+  "teal400|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -7224,7 +7224,7 @@
       0.5712574932359012
     ]
   },
-  "teal400|abzug-seidenmatt|cross": {
+  "teal400|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -7248,7 +7248,7 @@
       0.5712574932359012
     ]
   },
-  "teal400|baryt-glanz|cross": {
+  "teal400|baryta-glossy|cross": {
     "autoScale": 135.02376795611514,
     "grayExposures": [
       0.0005325325989352791,
@@ -7257,7 +7257,7 @@
       0.004655762352629182
     ]
   },
-  "teal400|baryt-matt|cross": {
+  "teal400|baryta-matte|cross": {
     "autoScale": 135.02376795611514,
     "grayExposures": [
       0.0005325325989352791,
@@ -7266,7 +7266,7 @@
       0.004655762352629182
     ]
   },
-  "teal400|baryt-warm|cross": {
+  "teal400|baryta-warm|cross": {
     "autoScale": 135.02376795611514,
     "grayExposures": [
       0.0005325325989352791,
@@ -7275,7 +7275,7 @@
       0.004655762352629182
     ]
   },
-  "teal400|pe-glanz-kondensor|cross": {
+  "teal400|rc-glossy-condenser|cross": {
     "autoScale": 447.52723452394133,
     "grayExposures": [
       0.0001486217881301325,
@@ -7339,7 +7339,7 @@
       3.268174376150075
     ]
   },
-  "teal800|abzug-glanz|cross": {
+  "teal800|print-glossy|cross": {
     "toRgb": [
       [
         3.864182418505854,
@@ -7363,7 +7363,7 @@
       0.5714394673649351
     ]
   },
-  "teal800|abzug-seidenmatt|cross": {
+  "teal800|print-silk|cross": {
     "toRgb": [
       [
         3.859488932825028,
@@ -7387,7 +7387,7 @@
       0.5714394673649351
     ]
   },
-  "teal800|baryt-glanz|cross": {
+  "teal800|baryta-glossy|cross": {
     "autoScale": 135.06439266528864,
     "grayExposures": [
       0.0005323679969325482,
@@ -7396,7 +7396,7 @@
       0.004654352998020034
     ]
   },
-  "teal800|baryt-matt|cross": {
+  "teal800|baryta-matte|cross": {
     "autoScale": 135.06439266528864,
     "grayExposures": [
       0.0005323679969325482,
@@ -7405,7 +7405,7 @@
       0.004654352998020034
     ]
   },
-  "teal800|baryt-warm|cross": {
+  "teal800|baryta-warm|cross": {
     "autoScale": 135.06439266528864,
     "grayExposures": [
       0.0005323679969325482,
@@ -7414,7 +7414,7 @@
       0.004654352998020034
     ]
   },
-  "teal800|pe-glanz-kondensor|cross": {
+  "teal800|rc-glossy-condenser|cross": {
     "autoScale": 447.66169619724764,
     "grayExposures": [
       0.0001485689932143477,

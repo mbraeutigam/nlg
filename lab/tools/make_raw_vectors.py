@@ -19,7 +19,7 @@ from nlglab.sources import chart, raw
 from nlglab.spectral import cmfs, illuminant
 
 # Development (docs/12 M3): per case these film × output pairs from the pack, grain off
-DEVELOP = [("warm400", "neutral"), ("cinemanight400", "cinema"), ("teal100", "lighttable"), ("bwneutral400", "baryt-glanz")]
+DEVELOP = [("warm400", "neutral"), ("cinemanight400", "cinema"), ("teal100", "lighttable"), ("bwneutral400", "baryta-glossy")]
 
 PROXY_SIZE = 640
 PROXY_LOOKS = [

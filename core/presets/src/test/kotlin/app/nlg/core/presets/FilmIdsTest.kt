@@ -27,6 +27,12 @@ class FilmIdsTest {
         )
         for ((old, new) in expected) assertEquals(old, new, FilmIds.current(old))
         assertEquals("cinema", FilmIds.output("kinema"))
+        assertEquals("print-glossy", FilmIds.output("abzug-glanz"))
+        assertEquals("print-silk", FilmIds.output("abzug-seidenmatt"))
+        assertEquals("baryta-glossy", FilmIds.output("baryt-glanz"))
+        assertEquals("baryta-matte", FilmIds.output("baryt-matt"))
+        assertEquals("baryta-warm", FilmIds.output("baryt-warm"))
+        assertEquals("rc-glossy-condenser", FilmIds.output("pe-glanz-kondensor"))
         assertEquals("neutral", FilmIds.output("neutral"))
     }
 

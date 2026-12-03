@@ -57,8 +57,8 @@ GRAIN_LAYER_SHARE = 0.7
 VIEW_W, VIEW_H = 1440, 1080  # viewfinder geometry
 
 # Compatible outputs per film type (negative: scan, cinema print, color and B&W paper; slide: light table; B&W: scan, paper)
-COLOR_PAPERS = ["nlg.print.abzug-glanz", "nlg.print.abzug-seidenmatt"]  # color print process, color negative only
-PAPERS = ["nlg.paper.baryt-glanz", "nlg.paper.baryt-matt", "nlg.paper.baryt-warm", "nlg.paper.pe-glanz-kondensor"]
+COLOR_PAPERS = ["nlg.print.print-glossy", "nlg.print.print-silk"]  # color print process, color negative only
+PAPERS = ["nlg.paper.baryta-glossy", "nlg.paper.baryta-matte", "nlg.paper.baryta-warm", "nlg.paper.rc-glossy-condenser"]
 OUTPUTS_BY_TYPE = {
     "color-negative": ["nlg.scan.neutral", "nlg.print.cinema", *COLOR_PAPERS, *PAPERS],
     "reversal": ["nlg.view.lighttable"],

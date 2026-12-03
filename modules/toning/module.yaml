@@ -55,6 +55,6 @@ uniforms: 0
 # Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
 parity:
   sets:
-    - {name: bwneutral400_selen, film: bwneutral400, output: baryt-glanz, cct: 5503, select: selen}
-    - {name: bwneutral400_sepia_teil, film: bwneutral400, output: baryt-glanz, cct: 5503, select: sepia-teil}
-    - {name: bwneutral400_eisenblau, film: bwneutral400, output: baryt-glanz, cct: 5503, select: eisenblau}
+    - {name: bwneutral400_selen, film: bwneutral400, output: baryta-glossy, cct: 5503, select: selen}
+    - {name: bwneutral400_sepia_teil, film: bwneutral400, output: baryta-glossy, cct: 5503, select: sepia-teil}
+    - {name: bwneutral400_eisenblau, film: bwneutral400, output: baryta-glossy, cct: 5503, select: eisenblau}

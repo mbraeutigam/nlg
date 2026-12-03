@@ -85,4 +85,4 @@ parity:
   sets:
     - {name: warm400_rand, film: warm400, output: neutral, cct: 5503, select: rand-nachbelichten}
     - {name: cinemanight400_rand, film: cinemanight400, output: cinema, cct: 3200, select: rand-nachbelichten}
-    - {name: bwneutral400_himmel, film: bwneutral400, output: baryt-glanz, cct: 5503, select: himmel-nachbelichten}
+    - {name: bwneutral400_himmel, film: bwneutral400, output: baryta-glossy, cct: 5503, select: himmel-nachbelichten}

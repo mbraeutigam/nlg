@@ -105,7 +105,7 @@ export_set() {  # name, film, output (empty = default), light
 export_set warm400 warm400 "" D55
 export_set cinemanight400 cinemanight400 "" 3200K
 export_set teal100 teal100 "" D55
-export_set bwneutral400_baryt bwneutral400 baryt-glanz D55
+export_set bwneutral400_baryt bwneutral400 baryta-glossy D55
 export_set standard standard "" 3200K
 stamp preview "$H_LAB"
 # Preset packs and reference of the baking on the device (docs/12 §5)
@@ -135,8 +135,8 @@ pack_ref() {  # name, film, output, color temperature, filters (comma-separated)
 pack_ref warm400_neutral warm400 neutral 5503
 pack_ref cinemanight400_cinema cinemanight400 cinema 3200
 pack_ref teal100_lighttable teal100 lighttable 5503
-pack_ref bwneutral400_baryt bwneutral400 baryt-glanz 5503
-pack_ref warm400_abzug warm400 abzug-glanz 5503
+pack_ref bwneutral400_baryt bwneutral400 baryta-glossy 5503
+pack_ref warm400_abzug warm400 print-glossy 5503
 pack_ref standard_farbtreu standard farbtreu 3200
 pack_ref standard_farbtreu_kalt standard farbtreu 7500
 pack_ref bwneutral400_rot bwneutral400 neutral 5503 rot

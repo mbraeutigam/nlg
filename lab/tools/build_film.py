@@ -124,7 +124,7 @@ HALO = dict(radiusUm=230.0, print=dict(red=-1, green=0, blue=3),
 PRINTS: dict[str, dict] = {
     "cinemaprint": dict(name="Cinema Print", gamma=3.5, dmax=4.2, sens_w=0.5, dye_w=1.3, x_mid=1.0, peaks=(450.0, 548.0, 685.0),
                         base=(0.03, 0.12), dye_peaks=(450.0, 548.0, 668.0)),
-    "abzug": dict(name="Abzug", gamma=3.5, dmax=3.2, sens_w=0.6, dye_w=1.2, x_mid=-1.6, peaks=(455.0, 545.0, 690.0),
+    "print": dict(name="Abzug", gamma=3.5, dmax=3.2, sens_w=0.6, dye_w=1.2, x_mid=-1.6, peaks=(455.0, 545.0, 690.0),
                   base=(0.08, 0.05), dye_peaks=(445.0, 545.0, 660.0)),
 }
 
@@ -436,12 +436,12 @@ def build_outputs() -> None:
             {"plugin": "nlg.op.projection@^0.1", "group": "output",
              "values": {"viewingLight": "xenon", "flare": 0.002, "brightnessEv": 0, "outputSpace": "srgb"}}]},
     }
-    for sid, surface, name in (("abzug-glanz", "glanz", "Abzug Glanz"),
-                               ("abzug-seidenmatt", "seidenmatt", "Abzug Seidenmatt")):
+    for sid, surface, name in (("print-glossy", "glanz", "Abzug Glanz"),
+                               ("print-silk", "seidenmatt", "Abzug Seidenmatt")):
         docs[sid] = {"preset": f"nlg.print.{sid}", "name": name, "chain": [
             {"plugin": "nlg.op.paper-color@^0.1", "group": "print",
              "values": {"printerLight": "3200K", "timing": "lad", "ladDensity": 0.74, "viewingLight": "D50",
-                        "printerPoints": {"red": 0, "green": 0, "blue": 0}} | assets("abzug")},
+                        "printerPoints": {"red": 0, "green": 0, "blue": 0}} | assets("print")},
             {"plugin": "nlg.op.reflection@^0.1", "group": "viewing",
              "values": {"viewingLight": "D50", "surface": surface, "brightnessEv": 0}}]}
     for sid, d in docs.items():

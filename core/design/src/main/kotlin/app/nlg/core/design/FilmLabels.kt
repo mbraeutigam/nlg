@@ -14,12 +14,12 @@ object FilmLabels {
     fun output(id: String): Int? = when (id) {
         "neutral" -> R.string.output_neutral
         "cinema" -> R.string.output_cinema
-        "abzug-glanz" -> R.string.output_abzug_glanz
-        "abzug-seidenmatt" -> R.string.output_abzug_seidenmatt
-        "baryt-glanz" -> R.string.output_baryt_glanz
-        "baryt-matt" -> R.string.output_baryt_matt
-        "baryt-warm" -> R.string.output_baryt_warm
-        "pe-glanz-kondensor" -> R.string.output_pe_glanz_kondensor
+        "print-glossy" -> R.string.output_print_glossy
+        "print-silk" -> R.string.output_print_silk
+        "baryta-glossy" -> R.string.output_baryta_glossy
+        "baryta-matte" -> R.string.output_baryta_matte
+        "baryta-warm" -> R.string.output_baryta_warm
+        "rc-glossy-condenser" -> R.string.output_rc_glossy_condenser
         "lighttable" -> R.string.output_lighttable
         else -> null
     }

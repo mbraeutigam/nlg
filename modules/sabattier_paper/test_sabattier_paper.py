@@ -153,7 +153,7 @@ def test_strength_reference_uses_mackie_source_of_main_image(monkeypatch):
 
     lab = reg.LAB["sabattier_paper"]
     scene, _ = chart.scene(illuminant("D55"))
-    tables = bake(PresetLibrary(LAB_ROOT), "bwneutral400", "baryt-glanz", illuminant="D55", width_px=scene.shape[1],
+    tables = bake(PresetLibrary(LAB_ROOT), "bwneutral400", "baryta-glossy", illuminant="D55", width_px=scene.shape[1],
                   height_px=scene.shape[0])
     tables.manifest.setdefault("modules", {})["sabattier_paper"] = {
         "selected": True, "values": _sab(mackie=3.0, mackie_um=400.0)}

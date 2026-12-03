@@ -157,8 +157,8 @@ TEST(pack_illuminant_daylight_and_tungsten) {
 TEST(pack_bake_scan_matches_lab) { compare_case("warm400_neutral", "warm400", "neutral", 5503.0); }
 TEST(pack_bake_print_matches_lab) { compare_case("cinemanight400_cinema", "cinemanight400", "cinema", 3200.0); }
 TEST(pack_bake_projection_matches_lab) { compare_case("teal100_lighttable", "teal100", "lighttable", 5503.0); }
-TEST(pack_bake_paper_matches_lab) { compare_case("bwneutral400_baryt", "bwneutral400", "baryt-glanz", 5503.0); }
-TEST(pack_bake_color_paper_matches_lab) { compare_case("warm400_abzug", "warm400", "abzug-glanz", 5503.0); }
+TEST(pack_bake_paper_matches_lab) { compare_case("bwneutral400_baryt", "bwneutral400", "baryta-glossy", 5503.0); }
+TEST(pack_bake_color_paper_matches_lab) { compare_case("warm400_abzug", "warm400", "print-glossy", 5503.0); }
 TEST(pack_bake_neutral_matches_lab) {  // film "Standard" (docs/45): inversion of the curves, matrix to sRGB, bloom from the factory
     compare_case("standard_farbtreu", "standard", "farbtreu", 3200.0);
     compare_case("standard_farbtreu_kalt", "standard", "farbtreu", 7500.0);
@@ -233,7 +233,7 @@ TEST(pack_lens_defaults_color_only) {  // factory lateral CA for color films, no
     CHECK_MSG(pack.open(kPackDir, err), err);
     PreviewTables c, bw;
     CHECK_MSG(pack.bake("warm400", "neutral", 5503.0, c, err), err);
-    CHECK_MSG(pack.bake("bwneutral400", "baryt-glanz", 5503.0, bw, err), err);
+    CHECK_MSG(pack.bake("bwneutral400", "baryta-glossy", 5503.0, bw, err), err);
     using Defaults = std::vector<std::pair<std::string, float>>;
     // Achromat, graduated filter half 1st/3rd order
     CHECK((c.setting_defaults == Defaults{{"lateral_ca.strength", 12.0f}, {"lateral_ca.center", 0.03f},
@@ -259,7 +259,7 @@ TEST(pack_defaults_applied_to_settings) {
           s.lateral_ca_profile == 0.5f);
     CHECK(s.lateral_ca_color_inner == 0.75f && s.lateral_ca_color_outer == 0.66f && s.bloom == 0.1f);
     CHECK(s.halation == 1.0f && s.adjacency == 1.0f && s.grain == 1.0f);
-    CHECK_MSG(pack.bake("bwneutral400", "baryt-glanz", 5503.0, t, err), err);
+    CHECK_MSG(pack.bake("bwneutral400", "baryta-glossy", 5503.0, t, err), err);
     FilmSettings bw;
     for (const auto& [name, value] : t.setting_defaults) CHECK(nlg::core::set_setting(bw, name, value));
     CHECK(bw.halation == 0.0f && bw.adjacency == 1.0f && bw.lateral_ca == 0.0f && bw.lateral_ca_profile == 1.0f);
@@ -668,16 +668,16 @@ TEST(pack_bake_light_leak_matches_lab) {
 TEST(pack_bake_darkroom_matches_lab) {
     compare_modules("warm400_rand", "warm400", "neutral", 5503.0, with_modules({"rand-nachbelichten"}));
     compare_modules("cinemanight400_rand", "cinemanight400", "cinema", 3200.0, with_modules({"rand-nachbelichten"}));
-    compare_modules("bwneutral400_himmel", "bwneutral400", "baryt-glanz", 5503.0, with_modules({"himmel-nachbelichten"}));
-    compare_modules("bwneutral400_selen", "bwneutral400", "baryt-glanz", 5503.0, with_modules({"selen"}));
-    compare_modules("bwneutral400_sepia_teil", "bwneutral400", "baryt-glanz", 5503.0, with_modules({"sepia-teil"}));
-    compare_modules("bwneutral400_eisenblau", "bwneutral400", "baryt-glanz", 5503.0, with_modules({"eisenblau"}));
+    compare_modules("bwneutral400_himmel", "bwneutral400", "baryta-glossy", 5503.0, with_modules({"himmel-nachbelichten"}));
+    compare_modules("bwneutral400_selen", "bwneutral400", "baryta-glossy", 5503.0, with_modules({"selen"}));
+    compare_modules("bwneutral400_sepia_teil", "bwneutral400", "baryta-glossy", 5503.0, with_modules({"sepia-teil"}));
+    compare_modules("bwneutral400_eisenblau", "bwneutral400", "baryta-glossy", 5503.0, with_modules({"eisenblau"}));
     compare_modules("warm400_sabattier", "warm400", "neutral", 5503.0,
                     with_modules({"sabattier-film"}, {{"second-exposure.mackie", 0.0}}));
-    compare_modules("bwneutral400_sabattier_papier", "bwneutral400", "baryt-glanz", 5503.0,
+    compare_modules("bwneutral400_sabattier_papier", "bwneutral400", "baryta-glossy", 5503.0,
                     with_modules({"sabattier-papier"}, {{"second-exposure-paper.mackie", 0.0}}));
     compare_modules("warm400_sabattier_mackie", "warm400", "neutral", 5503.0, with_modules({"sabattier-film"}));
-    compare_modules("bwneutral400_sabattier_papier_mackie", "bwneutral400", "baryt-glanz", 5503.0,
+    compare_modules("bwneutral400_sabattier_papier_mackie", "bwneutral400", "baryta-glossy", 5503.0,
                     with_modules({"sabattier-papier"}));
 }
 
@@ -1069,7 +1069,7 @@ TEST(pack_module_selection_sabattier) {
         for (int k = 0; k < 3; ++k) CHECK(f.values[size_t(kBaked_sabattier_film_h2 + k)] > 0.0f);
         CHECK(f.values[kBaked_sabattier_film_mackie_um] == 70.0f);
     }
-    const PreviewTables paper = bake("bwneutral400", "baryt-glanz", {"sabattier-papier"});
+    const PreviewTables paper = bake("bwneutral400", "baryta-glossy", {"sabattier-papier"});
     const auto& p = paper.modules[kModule_sabattier_paper];
     CHECK(p.selected && !paper.modules[kModule_sabattier_film].selected);
     CHECK(p.values.size() == size_t(kBakedSize_sabattier_paper));
@@ -1080,7 +1080,7 @@ TEST(pack_module_selection_sabattier) {
     }
     for (const auto& mods : {std::vector<std::string>{"sabattier-film", "sabattier-papier"},
                              std::vector<std::string>{"sabattier-papier", "sabattier-film"}}) {
-        const PreviewTables both = bake("bwneutral400", "baryt-glanz", mods);
+        const PreviewTables both = bake("bwneutral400", "baryta-glossy", mods);
         CHECK_MSG(!both.modules[kModule_sabattier_film].selected && both.modules[kModule_sabattier_paper].selected,
                   mods[0]);
         CHECK_MSG(both.modules[kModule_sabattier_paper].values == p.values, mods[0] + ": baked values like alone");
@@ -1121,7 +1121,7 @@ TEST(pack_bake_toning_toner) {
     CHECK_MSG(pack.open(kPackDir, err), err);
     auto bake = [&](std::vector<std::string> mods, std::vector<std::pair<std::string, double>> values = {}) {
         PreviewTables t;
-        CHECK_MSG(pack.bake("bwneutral400", "baryt-glanz", 5503.0, t, err, with_modules(std::move(mods), values)), err);
+        CHECK_MSG(pack.bake("bwneutral400", "baryta-glossy", 5503.0, t, err, with_modules(std::move(mods), values)), err);
         return t;
     };
     const PreviewTables plain = bake({}), selen = bake({"selen"}), sepia = bake({"sepia"}), blau = bake({"eisenblau"});
@@ -1334,13 +1334,13 @@ TEST(pack_module_selection_toning_and_lights) {
         const Table* pv = t.table("paper_view");
         return pv ? pv->data : std::vector<uint16_t>{};
     };
-    const PreviewTables plain = bake("bwneutral400", "baryt-glanz", {});
-    const PreviewTables selen = bake("bwneutral400", "baryt-glanz", {"selen"});
-    const PreviewTables sepia = bake("bwneutral400", "baryt-glanz", {"sepia"});
+    const PreviewTables plain = bake("bwneutral400", "baryta-glossy", {});
+    const PreviewTables selen = bake("bwneutral400", "baryta-glossy", {"selen"});
+    const PreviewTables sepia = bake("bwneutral400", "baryta-glossy", {"sepia"});
     CHECK(selen.modules[kModule_toning].selected && selen.modules[kModule_toning].values.empty());
     CHECK(!view(selen).empty() && view(selen) != view(plain) && view(selen) != view(sepia));
-    const PreviewTables ss = bake("bwneutral400", "baryt-glanz", {"selen", "sepia"});
-    const PreviewTables ps = bake("bwneutral400", "baryt-glanz", {"sepia", "selen"});
+    const PreviewTables ss = bake("bwneutral400", "baryta-glossy", {"selen", "sepia"});
+    const PreviewTables ps = bake("bwneutral400", "baryta-glossy", {"sepia", "selen"});
     CHECK_MSG(view(ss) == view(selen), "selen, sepia: like selen alone");
     CHECK_MSG(view(ps) == view(sepia), "sepia, selen: like sepia alone");
     PreviewTables t;

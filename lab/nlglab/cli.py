@@ -755,7 +755,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pack-bake", help="Bake preview tables from a pack (reference for the engine)")
     p.add_argument("--pack", required=True)
     p.add_argument("--film", required=True)
-    p.add_argument("--output", required=True, help="Output short name, e.g. neutral, cinema, baryt-glanz")
+    p.add_argument("--output", required=True, help="Output short name, e.g. neutral, cinema, baryta-glossy")
     p.add_argument("--cct", type=float, default=5503.0)
     p.add_argument("--filters", default="", help="Front filters from creative.json, comma-separated (e.g. rot)")
     p.add_argument("--aging", default="", help="Aging from creative.json (e.g. zimmer10)")

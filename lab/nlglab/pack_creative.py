@@ -43,7 +43,7 @@ def export_modules(lib) -> list[dict]:
         if short not in plugins or plugins[short][1] != role:
             continue
         film = "nlg.film.bwneutral400" if short in ("toning", "second-exposure-paper") else "nlg.film.warm400"
-        output = "nlg.paper.baryt-glanz" if film.endswith("bwneutral400") else None
+        output = "nlg.paper.baryta-glossy" if film.endswith("bwneutral400") else None
         pipe = build(lib, film, output, None, None, {role: [ref]})
         plugin = next(p for p in pipe.plugins if p.short == short)
         out.append({"id": ref.split(".")[-1], "ref": ref, "name": doc.get("name", ref), "plugin": short,

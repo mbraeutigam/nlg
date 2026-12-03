@@ -15,9 +15,9 @@ import kotlin.random.Random
 class FactoryDiceTest {
     private val ch = FactoryDice.Choices(
         films = listOf("warm400", "green400", "bwneutral400"),
-        outputs = { if (it == "bwneutral400") listOf("neutral", "baryt-glanz") else listOf("neutral", "abzug-glanz", "cinema") },
+        outputs = { if (it == "bwneutral400") listOf("neutral", "baryta-glossy") else listOf("neutral", "print-glossy", "cinema") },
         crossOutputs = { if (it == "bwneutral400") emptyList() else listOf("lighttable") },
-        outputKind = { OutputKind.of(when (it) { "neutral" -> "scan"; "cinema" -> "print"; "baryt-glanz" -> "paper"; else -> "projection" }) },
+        outputKind = { OutputKind.of(when (it) { "neutral" -> "scan"; "cinema" -> "print"; "baryta-glossy" -> "paper"; else -> "projection" }) },
         filters = listOf("orange", "rot", "warm112"),
         agings = listOf("zimmer10", "dachboden20"),
         modules = listOf("aura135" to "optics", "verlauf2-weich" to "graduated", "balgen" to "leak", "selen" to "darkroom"),

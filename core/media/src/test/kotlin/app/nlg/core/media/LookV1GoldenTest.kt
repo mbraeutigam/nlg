@@ -79,11 +79,11 @@ class LookV1GoldenTest {
 
     /** Catalog as in PresetShareTest, with the films, filters and blocks of the engine's test packs. */
     private val catalog = object : PresetShare.Catalog {
-        private val color = listOf("neutral", "cinema", "abzug-glanz", "abzug-seidenmatt", "baryt-glanz")
+        private val color = listOf("neutral", "cinema", "print-glossy", "print-silk", "baryta-glossy")
         override fun hasFilm(id: String) = id in setOf("warm400", "cinemanight400", "teal100", "bwneutral400", "standard")
         override fun outputsOf(film: String) = when (film) {
             "teal100" -> listOf("lighttable")
-            "bwneutral400" -> listOf("neutral", "baryt-glanz", "baryt-matt")
+            "bwneutral400" -> listOf("neutral", "baryta-glossy", "baryta-matte")
             "standard" -> listOf("farbtreu")
             else -> color
         }

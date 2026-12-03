@@ -32,7 +32,7 @@ python -m nlglab preview-export --film warm400          # tables and manifest.js
 python -m nlglab chart --film bwneutral400 --filter rot      # creative blocks (docs/13): front filter
 python -m nlglab chart --film warm400 --lab zimmer10 --lab rueckwand --filter flou1-4 --lens aura135
 python -m nlglab render a.dng --film warm400 --capture doppel --second b.dng   # double exposure
-python -m nlglab chart --film bwneutral400 --output baryt-glanz --set output/paper-bw.grade=4 --darkroom selen
+python -m nlglab chart --film bwneutral400 --output baryta-glossy --set output/paper-bw.grade=4 --darkroom selen
 python -m nlglab render a.dng --film bwneutral400 --capture langzeit2 --frames folge/   # long exposure by stacking
 python -m nlglab chart --film warm400 --lab silber-negativ --lens blendenstern7     # silver retention, stars
 ```
@@ -53,7 +53,7 @@ Change values with `--set role/plugin.param=value` (role `film` or `output`), mi
 | `nlglab/modkit.py` | Public interface for modules: blurring, tables, color spaces, Sabattier, filter density, pixel grid (docs/46 §6) |
 | `nlglab/masks.py` | Masks in mm; front filters (`modules/filter`), aging (`modules/film_aging`), graduated filter, light leak, multiple exposure and dodging: `modules/<id>/lab.py`; light sources: `modules/glow`, `modules/veil`, `modules/diffusion` |
 | `plugins/paper.py` | Black-and-white paper and reflected light. K2 lives in modules (`lab_only`, docs/46 §3.5): silver retention (`silver_retention*`), cross processing (`cross_process`), stars (`starburst`), pinhole (`pinhole`), defocus (`defocus`), irradiation (`irradiation`), long exposure (`stack`) and sandwich (`sandwich`); Sabattier: `modkit` and `modules/sabattier_*` |
-| `presets/darkroom/`, `presets/output/baryt-*.yaml` | Darkroom blocks and black-and-white papers (docs/13 §6) |
+| `presets/darkroom/`, `presets/output/baryta-*.yaml` | Darkroom blocks and black-and-white papers (docs/13 §6) |
 | `data/film/`, `data/print/` | generated model data: sensitivities, layer curves, dyes, push (`push.csv`) and reciprocity tables per film |
 | `tools/` | Tools, see below |
 

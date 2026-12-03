@@ -29,7 +29,7 @@ class PendingExposuresTest {
     @Test fun missingPartsAreDroppedAndOldFormatIsRead() {
         val dir = tmp.newFolder("shots")
         val a = File(dir, "A_m1.exp").apply { writeText("x") }
-        File(dir, "pending.json").writeText("""{"film":"bwwarm400","output":"baryt-matt","parts":["A_m1.exp","gone.exp"]}""")
+        File(dir, "pending.json").writeText("""{"film":"bwwarm400","output":"baryta-matte","parts":["A_m1.exp","gone.exp"]}""")
         val st = PendingExposures(dir).load()!!
         assertEquals(listOf(a), st.parts.map { it.file }); assertEquals(2, st.total)
         a.delete()

@@ -1,7 +1,7 @@
 {
-  "id": "nlg.paper.baryt-glanz",
-  "ref": "nlg.paper.baryt-glanz@0.1.0",
-  "name": "Baryt Glanz",
+  "id": "nlg.paper.baryta-warm",
+  "ref": "nlg.paper.baryta-warm@0.1.0",
+  "name": "Baryt Glanz warm",
   "files": {
     "kernels": {
       "file": "kernels.bin",
@@ -76,7 +76,7 @@
     "paper-bw.callierQ": 1.4,
     "paper-bw.lampCctK": 3000.0,
     "paper-bw.dmax": 2.3,
-    "paper-bw.tone": "neutral",
+    "paper-bw.tone": "warm",
     "reflection.viewingLight": "D50",
     "reflection.surface": "glanz",
     "reflection.brightnessEv": 0.0

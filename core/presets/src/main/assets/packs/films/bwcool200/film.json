@@ -7,10 +7,10 @@
   "defaultOutput": "nlg.scan.neutral",
   "outputs": [
     "nlg.scan.neutral",
-    "nlg.paper.baryt-glanz",
-    "nlg.paper.baryt-matt",
-    "nlg.paper.baryt-warm",
-    "nlg.paper.pe-glanz-kondensor"
+    "nlg.paper.baryta-glossy",
+    "nlg.paper.baryta-matte",
+    "nlg.paper.baryta-warm",
+    "nlg.paper.rc-glossy-condenser"
   ],
   "crossOutputs": [],
   "balance": {

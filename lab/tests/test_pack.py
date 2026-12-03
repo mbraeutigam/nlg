@@ -33,8 +33,8 @@ def test_illuminant_from_cct_matches_lab(pack, cct):
 
 @pytest.mark.parametrize("film,output,output_id,cct", [
     ("warm400", "neutral", "nlg.scan.neutral", 5503.0),
-    ("warm400", "baryt-glanz", "nlg.paper.baryt-glanz", 5503.0),
-    ("warm400", "abzug-glanz", "nlg.print.abzug-glanz", 5503.0),
+    ("warm400", "baryta-glossy", "nlg.paper.baryta-glossy", 5503.0),
+    ("warm400", "print-glossy", "nlg.print.print-glossy", 5503.0),
     ("teal100", "lighttable", "nlg.view.lighttable", 5503.0),
     ("cinemanight400", "cinema", "nlg.print.cinema", 3200.0),
     ("bwneutral400", "neutral", "nlg.scan.neutral", 4300.0),
@@ -431,12 +431,12 @@ MODULE_CASES = [  # film, output (pack), output (lab), module, role
     ("teal100", "lighttable", "nlg.view.lighttable", "filmanfang", "lab"),
     ("warm400", "neutral", "nlg.scan.neutral", "balgen", "lab"),
     ("warm400", "neutral", "nlg.scan.neutral", "rand-nachbelichten", "darkroom"),
-    ("bwneutral400", "baryt-glanz", "nlg.paper.baryt-glanz", "himmel-nachbelichten", "darkroom"),
-    ("bwneutral400", "baryt-glanz", "nlg.paper.baryt-glanz", "selen", "darkroom"),
-    ("bwneutral400", "baryt-glanz", "nlg.paper.baryt-glanz", "sepia-teil", "darkroom"),
-    ("bwneutral400", "baryt-glanz", "nlg.paper.baryt-glanz", "eisenblau", "darkroom"),
+    ("bwneutral400", "baryta-glossy", "nlg.paper.baryta-glossy", "himmel-nachbelichten", "darkroom"),
+    ("bwneutral400", "baryta-glossy", "nlg.paper.baryta-glossy", "selen", "darkroom"),
+    ("bwneutral400", "baryta-glossy", "nlg.paper.baryta-glossy", "sepia-teil", "darkroom"),
+    ("bwneutral400", "baryta-glossy", "nlg.paper.baryta-glossy", "eisenblau", "darkroom"),
     ("warm400", "neutral", "nlg.scan.neutral", "sabattier-film", "darkroom"),
-    ("bwneutral400", "baryt-glanz", "nlg.paper.baryt-glanz", "sabattier-papier", "darkroom"),
+    ("bwneutral400", "baryta-glossy", "nlg.paper.baryta-glossy", "sabattier-papier", "darkroom"),
     ("warm400", "neutral", "nlg.scan.neutral", "doppel", "capture"),
 ]
 

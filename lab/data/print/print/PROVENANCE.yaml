@@ -1,4 +1,4 @@
-dataset: data/print/abzug
+dataset: data/print/print
 kennung: keine
 beschreibung: 'Kopierfilm/Papier Abzug: parametrische Modelldaten (Empfindlichkeit,
   characteristic curves, dyes)'

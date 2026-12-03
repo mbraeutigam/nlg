@@ -43,10 +43,10 @@ class FilmPackTest {
             for (a in library.agings) viewfinder.setFilmFromPack(warm.absolutePath, "warm400", "neutral", 5503.0, aging = a.id)
             assertTrue("Creative blocks missing", library.filters.size >= 9 && library.agings.size >= 4)
             // Creative blocks in the viewfinder (docs/13 §7): every block; toning and Sabattier on paper with black-and-white paper
-            val baryt = library.prepare("bwneutral400", "baryt-glanz")
+            val baryt = library.prepare("bwneutral400", "baryta-glossy")
             for (m in library.modules) {
                 val adjust = """{"modules": ["${m.id}"]}"""
-                if (m.paperOnly) viewfinder.setFilmFromPack(baryt.absolutePath, "bwneutral400", "baryt-glanz", 5503.0, adjust = adjust)
+                if (m.paperOnly) viewfinder.setFilmFromPack(baryt.absolutePath, "bwneutral400", "baryta-glossy", 5503.0, adjust = adjust)
                 else viewfinder.setFilmFromPack(warm.absolutePath, "warm400", "neutral", 5503.0, adjust = adjust)
             }
             assertTrue("too few creative blocks: ${library.modules.size}", library.modules.size >= 20)

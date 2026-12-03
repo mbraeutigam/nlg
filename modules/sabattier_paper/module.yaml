@@ -84,7 +84,7 @@ uniforms: 3
 parity:
   sets:
     # without and with Mackie lines
-    - {name: bwneutral400_sabattier_papier, film: bwneutral400, output: baryt-glanz, cct: 5503,
+    - {name: bwneutral400_sabattier_papier, film: bwneutral400, output: baryta-glossy, cct: 5503,
        select: sabattier-papier, values: {sabattier_paper.mackie: 0}}
-    - {name: bwneutral400_sabattier_papier_mackie, film: bwneutral400, output: baryt-glanz, cct: 5503,
+    - {name: bwneutral400_sabattier_papier_mackie, film: bwneutral400, output: baryta-glossy, cct: 5503,
        select: sabattier-papier}

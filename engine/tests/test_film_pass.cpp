@@ -1457,7 +1457,7 @@ TEST(film_multi_balance_default_is_ev_each) {
 // Selectable modules (module.yaml selectable, Plan 3 from task 5) are off without a selection in the recipe: the pack warm400 ×
 // neutral without blocks, all module textures bound (as after FilmPass::create), inputs and intermediate state empty;
 // every selectable module with uniforms has [0].x = 0. With the first entry of its plugin from creative.json it is on
-// ([0].x = 1). Modules of the bake site output (module_bake_table) bake on bwneutral400 × baryt-glanz, because toning and
+// ([0].x = 1). Modules of the bake site output (module_bake_table) bake on bwneutral400 × baryta-glossy, because toning and
 // paper Sabattier need a black-and-white paper.
 TEST(film_selectable_modules_off_by_default) {
     using namespace nlg::preview;
@@ -1503,7 +1503,7 @@ TEST(film_selectable_modules_off_by_default) {
         // paper Sabattier) bake on the black-and-white paper, the others on warm400 × neutral
         const ModuleBakeInfo* bake = generated_bake_table().by_module(i);
         const bool paper = bake && bake->site == BakeSite::Output;
-        CHECK_MSG(paper ? pack.bake("bwneutral400", "baryt-glanz", 5503.0, chosen, err, options)
+        CHECK_MSG(paper ? pack.bake("bwneutral400", "baryta-glossy", 5503.0, chosen, err, options)
                         : pack.bake("warm400", "neutral", 5503.0, chosen, err, options),
                   err);
         CHECK_MSG(first_x(chosen, info) == 1.0f, std::string(info.id) + ": with " + options.modules[0] + " not on");

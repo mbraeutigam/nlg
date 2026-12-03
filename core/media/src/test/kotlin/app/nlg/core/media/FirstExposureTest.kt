@@ -25,7 +25,7 @@ class FirstExposureTest {
         val (pending, old) = started(dir)
         val dng = File(dir, "NLG_1.dng").apply { writeText("dng") }
         val part = File(dir, "NLG_2_g1.exp")
-        startFirstExposure(pending, dng, part, "bwwarm400", "baryt-matt")
+        startFirstExposure(pending, dng, part, "bwwarm400", "baryta-matte")
         assertFalse(old.exists())
         assertEquals("dng", part.readText())
         assertFalse(File(dir, part.name + ".tmp").exists())
@@ -39,7 +39,7 @@ class FirstExposureTest {
         val (pending, old) = started(dir)
         val part = File(dir, "NLG_2_g1.exp")
         try {
-            startFirstExposure(pending, File(dir, "fehlt.dng"), part, "bwwarm400", "baryt-matt")
+            startFirstExposure(pending, File(dir, "fehlt.dng"), part, "bwwarm400", "baryta-matte")
             fail("copy should fail")
         } catch (_: Exception) {
         }

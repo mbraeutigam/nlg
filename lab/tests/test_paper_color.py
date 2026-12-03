@@ -9,7 +9,7 @@ from nlglab.sources import chart
 from nlglab.spectral import illuminant
 
 
-def setup(library, output="nlg.print.abzug-glanz", overrides=None):
+def setup(library, output="nlg.print.print-glossy", overrides=None):
     ill = illuminant("D55")
     pipe = build(library, "warm400", output, overrides={"film/grain.strength": 0.0, **(overrides or {})})
     ctx = Context(illuminant=ill, illuminant_label="D55")
@@ -51,7 +51,7 @@ def test_matte_surface_lifts_black(library):
         pipe, ctx, ill = setup(library, output)
         return run(pipe, chart.flat_scene(ill, 0.18 / 2**6, size=4), ctx).mean()
 
-    assert black("nlg.print.abzug-seidenmatt") > black("nlg.print.abzug-glanz")
+    assert black("nlg.print.print-silk") > black("nlg.print.print-glossy")
 
 
 def test_printer_points_shift_color(library):
@@ -64,6 +64,6 @@ def test_printer_points_shift_color(library):
 
 
 def test_paper_is_offered_for_negatives_only():
-    assert "nlg.print.abzug-glanz" in OUTPUTS_BY_TYPE["color-negative"]
-    assert "nlg.print.abzug-glanz" not in OUTPUTS_BY_TYPE["reversal"]
-    assert "nlg.print.abzug-glanz" not in OUTPUTS_BY_TYPE["bw"]
+    assert "nlg.print.print-glossy" in OUTPUTS_BY_TYPE["color-negative"]
+    assert "nlg.print.print-glossy" not in OUTPUTS_BY_TYPE["reversal"]
+    assert "nlg.print.print-glossy" not in OUTPUTS_BY_TYPE["bw"]

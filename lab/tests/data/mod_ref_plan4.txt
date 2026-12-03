@@ -10,13 +10,13 @@ mod_ref teal100_filmanfang teal100 lighttable 5503 filmanfang
 mod_ref warm400_balgen warm400 neutral 5503 balgen --module-set light-leak.seed=7
 mod_ref warm400_rand warm400 neutral 5503 rand-nachbelichten
 mod_ref cinemanight400_rand cinemanight400 cinema 3200 rand-nachbelichten
-mod_ref bwneutral400_himmel bwneutral400 baryt-glanz 5503 himmel-nachbelichten
-mod_ref bwneutral400_selen bwneutral400 baryt-glanz 5503 selen
-mod_ref bwneutral400_sepia_teil bwneutral400 baryt-glanz 5503 sepia-teil
-mod_ref bwneutral400_eisenblau bwneutral400 baryt-glanz 5503 eisenblau
+mod_ref bwneutral400_himmel bwneutral400 baryta-glossy 5503 himmel-nachbelichten
+mod_ref bwneutral400_selen bwneutral400 baryta-glossy 5503 selen
+mod_ref bwneutral400_sepia_teil bwneutral400 baryta-glossy 5503 sepia-teil
+mod_ref bwneutral400_eisenblau bwneutral400 baryta-glossy 5503 eisenblau
 mod_ref warm400_sabattier warm400 neutral 5503 sabattier-film --module-set second-exposure.mackie=0
-mod_ref bwneutral400_sabattier_papier bwneutral400 baryt-glanz 5503 sabattier-papier --module-set second-exposure-paper.mackie=0
+mod_ref bwneutral400_sabattier_papier bwneutral400 baryta-glossy 5503 sabattier-papier --module-set second-exposure-paper.mackie=0
 mod_ref warm400_sabattier_mackie warm400 neutral 5503 sabattier-film
-mod_ref bwneutral400_sabattier_papier_mackie bwneutral400 baryt-glanz 5503 sabattier-papier
+mod_ref bwneutral400_sabattier_papier_mackie bwneutral400 baryta-glossy 5503 sabattier-papier
 mod_ref warm400_doppel warm400 neutral 5503 doppel
 mod_ref cinemanight400_dreifach cinemanight400 cinema 3200 dreifach --module-set multi-exposure.intermittency=0.2

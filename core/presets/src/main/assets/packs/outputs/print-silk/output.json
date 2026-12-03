@@ -1,7 +1,7 @@
 {
-  "id": "nlg.print.abzug-glanz",
-  "ref": "nlg.print.abzug-glanz@0.2.0",
-  "name": "Abzug Glanz",
+  "id": "nlg.print.print-silk",
+  "ref": "nlg.print.print-silk@0.2.0",
+  "name": "Abzug Seidenmatt",
   "files": {
     "view_weights": {
       "file": "view_weights.bin",
@@ -49,7 +49,7 @@
     "flare": 0.0
   },
   "reflection": {
-    "rSurface": 0.004
+    "rSurface": 0.01
   },
   "print": {
     "range": [
@@ -86,18 +86,18 @@
     "paper-color.lookPoints.red": 0.0,
     "paper-color.lookPoints.green": 0.0,
     "paper-color.lookPoints.blue": 0.0,
-    "paper-color.sensitivities.red": "asset:data/print/abzug/sensitivity_red.csv",
-    "paper-color.sensitivities.green": "asset:data/print/abzug/sensitivity_green.csv",
-    "paper-color.sensitivities.blue": "asset:data/print/abzug/sensitivity_blue.csv",
-    "paper-color.curves.red": "asset:data/print/abzug/curve_red.csv",
-    "paper-color.curves.green": "asset:data/print/abzug/curve_green.csv",
-    "paper-color.curves.blue": "asset:data/print/abzug/curve_blue.csv",
-    "paper-color.dyes.cyan": "asset:data/print/abzug/dye_cyan.csv",
-    "paper-color.dyes.magenta": "asset:data/print/abzug/dye_magenta.csv",
-    "paper-color.dyes.yellow": "asset:data/print/abzug/dye_yellow.csv",
-    "paper-color.dyes.base": "asset:data/print/abzug/base_density.csv",
+    "paper-color.sensitivities.red": "asset:data/print/print/sensitivity_red.csv",
+    "paper-color.sensitivities.green": "asset:data/print/print/sensitivity_green.csv",
+    "paper-color.sensitivities.blue": "asset:data/print/print/sensitivity_blue.csv",
+    "paper-color.curves.red": "asset:data/print/print/curve_red.csv",
+    "paper-color.curves.green": "asset:data/print/print/curve_green.csv",
+    "paper-color.curves.blue": "asset:data/print/print/curve_blue.csv",
+    "paper-color.dyes.cyan": "asset:data/print/print/dye_cyan.csv",
+    "paper-color.dyes.magenta": "asset:data/print/print/dye_magenta.csv",
+    "paper-color.dyes.yellow": "asset:data/print/print/dye_yellow.csv",
+    "paper-color.dyes.base": "asset:data/print/print/base_density.csv",
     "reflection.viewingLight": "D50",
-    "reflection.surface": "glanz",
+    "reflection.surface": "seidenmatt",
     "reflection.brightnessEv": 0.0
   }
 }

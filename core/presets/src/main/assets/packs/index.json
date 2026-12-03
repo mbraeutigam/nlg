@@ -7,10 +7,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -31,10 +31,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -55,10 +55,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -79,10 +79,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -104,12 +104,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -133,12 +133,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -162,12 +162,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -191,12 +191,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -220,12 +220,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -249,12 +249,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -278,12 +278,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -307,12 +307,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -335,10 +335,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -359,10 +359,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -383,10 +383,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -407,10 +407,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -432,12 +432,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -461,12 +461,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -490,12 +490,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -519,12 +519,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -552,12 +552,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -581,12 +581,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -610,12 +610,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -639,12 +639,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -664,12 +664,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -693,12 +693,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -722,12 +722,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -751,12 +751,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -780,12 +780,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -809,12 +809,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -860,12 +860,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -889,12 +889,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -940,12 +940,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -969,12 +969,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -1020,12 +1020,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -1049,12 +1049,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.print.cinema",
       "crossOutputs": [
@@ -1104,12 +1104,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1133,12 +1133,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1162,12 +1162,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1191,12 +1191,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1215,10 +1215,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -1239,10 +1239,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -1263,10 +1263,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -1287,10 +1287,10 @@
       "type": "bw",
       "outputs": [
         "nlg.scan.neutral",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [],
@@ -1312,12 +1312,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1341,12 +1341,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1370,12 +1370,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1399,12 +1399,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1448,12 +1448,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1477,12 +1477,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1506,12 +1506,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1535,12 +1535,12 @@
       "outputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "defaultOutput": "nlg.scan.neutral",
       "crossOutputs": [
@@ -1568,12 +1568,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1597,12 +1597,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1626,12 +1626,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1655,12 +1655,12 @@
       "crossOutputs": [
         "nlg.scan.neutral",
         "nlg.print.cinema",
-        "nlg.print.abzug-glanz",
-        "nlg.print.abzug-seidenmatt",
-        "nlg.paper.baryt-glanz",
-        "nlg.paper.baryt-matt",
-        "nlg.paper.baryt-warm",
-        "nlg.paper.pe-glanz-kondensor"
+        "nlg.print.print-glossy",
+        "nlg.print.print-silk",
+        "nlg.paper.baryta-glossy",
+        "nlg.paper.baryta-matte",
+        "nlg.paper.baryta-warm",
+        "nlg.paper.rc-glossy-condenser"
       ],
       "dataStatus": "estimate",
       "balance": {
@@ -1681,22 +1681,22 @@
       "kind": "scan"
     },
     {
-      "id": "baryt-glanz",
+      "id": "baryta-glossy",
       "name": "Baryt Glanz",
       "kind": "paper"
     },
     {
-      "id": "baryt-matt",
+      "id": "baryta-matte",
       "name": "Baryt Matt",
       "kind": "paper"
     },
     {
-      "id": "baryt-warm",
+      "id": "baryta-warm",
       "name": "Baryt Glanz warm",
       "kind": "paper"
     },
     {
-      "id": "pe-glanz-kondensor",
+      "id": "rc-glossy-condenser",
       "name": "PE Glanz, Kondensor",
       "kind": "paper"
     },
@@ -1706,12 +1706,12 @@
       "kind": "print"
     },
     {
-      "id": "abzug-glanz",
+      "id": "print-glossy",
       "name": "Abzug Glanz",
       "kind": "print"
     },
     {
-      "id": "abzug-seidenmatt",
+      "id": "print-silk",
       "name": "Abzug Seidenmatt",
       "kind": "print"
     },

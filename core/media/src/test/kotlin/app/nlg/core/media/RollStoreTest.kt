@@ -71,7 +71,7 @@ class RollStoreTest {
     @Test fun onlyOneLoadedRoll() {
         val store = RollStore(tmp.newFolder("rolls"))
         store.load("orange400", "neutral", 24, 0.0, t0)
-        assertTrue(runCatching { store.load("bwwarm400", "baryt-matt", 36, 0.0, t0.plusMinutes(1)) }.isFailure)
+        assertTrue(runCatching { store.load("bwwarm400", "baryta-matte", 36, 0.0, t0.plusMinutes(1)) }.isFailure)
     }
 
     @Test fun jsonRoundTripAndRecipeFields() {

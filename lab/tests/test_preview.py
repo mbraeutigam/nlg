@@ -329,7 +329,7 @@ def test_render_visits_hooks_in_stage_order(kind, strength, monkeypatch):
     reference calls hooks a second time; the order of the first calls stays."""
     from nlglab.gen import modules as gen_modules
 
-    film, output = ("warm400", None) if kind == "scan" else ("bwneutral400", "baryt-glanz")
+    film, output = ("warm400", None) if kind == "scan" else ("bwneutral400", "baryta-glossy")
     scene, _ = chart.scene(illuminant("D55"))
     tables = bake(LIB, film, output, illuminant="D55", width_px=scene.shape[1], height_px=scene.shape[0])
     assert tables.manifest["output"]["kind"] == kind
@@ -588,7 +588,7 @@ def test_strength_uses_exposure_light_hook(small_tables, monkeypatch):
 # lab passes log_h and the density on unrounded. Output kinds: neutral (Standard), scan (warm400), cinema
 # (print copy, cinemanight400) and baryta (black-and-white paper)
 UNROUNDED_CASES = {"neutral": ("standard", None, "3200K"), "scan": ("warm400", None, "D55"),
-                   "cinema": ("cinemanight400", None, "3200K"), "baryt": ("bwneutral400", "baryt-glanz", "D55")}
+                   "cinema": ("cinemanight400", None, "3200K"), "baryt": ("bwneutral400", "baryta-glossy", "D55")}
 
 
 @pytest.fixture(scope="module", params=list(UNROUNDED_CASES))

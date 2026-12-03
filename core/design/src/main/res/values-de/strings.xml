@@ -5,12 +5,12 @@
     <!-- Film-Bausteine (Kurznamen aus dem Preset-Pack), Szenenlicht, Prozess -->
     <string name="output_neutral">Neutral-Scan</string>
     <string name="output_cinema">Kinokopie</string>
-    <string name="output_abzug_glanz">Abzug Glanz</string>
-    <string name="output_abzug_seidenmatt">Abzug Seidenmatt</string>
-    <string name="output_baryt_glanz">Baryt glänzend</string>
-    <string name="output_baryt_matt">Baryt matt</string>
-    <string name="output_baryt_warm">Baryt glänzend, warm</string>
-    <string name="output_pe_glanz_kondensor">PE glänzend, Kondensor</string>
+    <string name="output_print_glossy">Abzug Glanz</string>
+    <string name="output_print_silk">Abzug Seidenmatt</string>
+    <string name="output_baryta_glossy">Baryt glänzend</string>
+    <string name="output_baryta_matte">Baryt matt</string>
+    <string name="output_baryta_warm">Baryt glänzend, warm</string>
+    <string name="output_rc_glossy_condenser">PE glänzend, Kondensor</string>
     <string name="output_lighttable">Leuchtpult</string>
     <string name="light_daylight">Tageslicht</string>
     <string name="light_shade">Schatten</string>

@@ -11,12 +11,12 @@ warm400_sabattier	warm400	neutral	5503	sabattier-film	second-exposure.mackie=0
 warm400_sabattier_mackie	warm400	neutral	5503	sabattier-film	
 warm400_rand	warm400	neutral	5503	rand-nachbelichten	
 cinemanight400_rand	cinemanight400	cinema	3200	rand-nachbelichten	
-bwneutral400_himmel	bwneutral400	baryt-glanz	5503	himmel-nachbelichten	
-bwneutral400_sabattier_papier	bwneutral400	baryt-glanz	5503	sabattier-papier	second-exposure-paper.mackie=0
-bwneutral400_sabattier_papier_mackie	bwneutral400	baryt-glanz	5503	sabattier-papier	
+bwneutral400_himmel	bwneutral400	baryta-glossy	5503	himmel-nachbelichten	
+bwneutral400_sabattier_papier	bwneutral400	baryta-glossy	5503	sabattier-papier	second-exposure-paper.mackie=0
+bwneutral400_sabattier_papier_mackie	bwneutral400	baryta-glossy	5503	sabattier-papier	
 warm400_flou	warm400	neutral	5503	flou1-4	
 warm400_aura	warm400	neutral	5503	aura135	
-bwneutral400_selen	bwneutral400	baryt-glanz	5503	selen	
-bwneutral400_sepia_teil	bwneutral400	baryt-glanz	5503	sepia-teil	
-bwneutral400_eisenblau	bwneutral400	baryt-glanz	5503	eisenblau	
+bwneutral400_selen	bwneutral400	baryta-glossy	5503	selen	
+bwneutral400_sepia_teil	bwneutral400	baryta-glossy	5503	sepia-teil	
+bwneutral400_eisenblau	bwneutral400	baryta-glossy	5503	eisenblau	
 cinemanight400_patina	cinemanight400	cinema	3200	patina35	

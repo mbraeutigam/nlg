@@ -1,7 +1,7 @@
 {
-  "id": "nlg.paper.pe-glanz-kondensor",
-  "ref": "nlg.paper.pe-glanz-kondensor@0.1.0",
-  "name": "PE Glanz, Kondensor",
+  "id": "nlg.paper.baryta-glossy",
+  "ref": "nlg.paper.baryta-glossy@0.1.0",
+  "name": "Baryt Glanz",
   "files": {
     "kernels": {
       "file": "kernels.bin",
@@ -42,7 +42,7 @@
     "softEv": -1.0,
     "hardEv": -1.0,
     "exposureEv": 0.0,
-    "q": 1.4,
+    "q": 1.0,
     "dmax": 2.3,
     "gammaHard": 4.668907502301861,
     "gammaSoft": 1.3732080889123122,
@@ -72,11 +72,11 @@
     "paper-bw.softEv": -1.0,
     "paper-bw.hardEv": -1.0,
     "paper-bw.exposureEv": 0.0,
-    "paper-bw.enlarger": "kondensor",
+    "paper-bw.enlarger": "diffusor",
     "paper-bw.callierQ": 1.4,
     "paper-bw.lampCctK": 3000.0,
     "paper-bw.dmax": 2.3,
-    "paper-bw.tone": "cold",
+    "paper-bw.tone": "neutral",
     "reflection.viewingLight": "D50",
     "reflection.surface": "glanz",
     "reflection.brightnessEv": 0.0

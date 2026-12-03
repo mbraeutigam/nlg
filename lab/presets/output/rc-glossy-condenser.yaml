@@ -1,5 +1,5 @@
 # PE Glanz, Kondensor – black-and-white paper with variable grade (docs/13 §6.1; curves estimated until digitization)
-preset: nlg.paper.pe-glanz-kondensor
+preset: nlg.paper.rc-glossy-condenser
 version: 0.1.0
 kind: paper
 name: PE Glanz, Kondensor

@@ -7,6 +7,7 @@ package app.nlg.core.presets
  * - 2026-11-14: only 100, 200, 400 and 800 per family; dropped steps point to the next one.
  * - 2026-11-24: descriptive identifiers instead of fantasy names (docs/06), e.g. "sienna400" → "warm400",
  *   "kinema400t" → "cinemanight400", output "kinema" → "cinema".
+ * - 2026-12-03: English output identifiers, e.g. "abzug-glanz" → "print-glossy", "baryt-glanz" → "baryta-glossy".
  */
 object FilmIds {
     private val FAMILIES = mapOf(
@@ -33,7 +34,12 @@ object FilmIds {
         put("viridian50", "teal100")
     }
 
-    private val OUTPUTS = mapOf("kinema" to "cinema")
+    private val OUTPUTS = mapOf(
+        "kinema" to "cinema",
+        "abzug-glanz" to "print-glossy", "abzug-seidenmatt" to "print-silk",
+        "baryt-glanz" to "baryta-glossy", "baryt-matt" to "baryta-matte", "baryt-warm" to "baryta-warm",
+        "pe-glanz-kondensor" to "rc-glossy-condenser",
+    )
 
     /** Current identifier for [id]; unknown and current identifiers stay as they are. */
     fun current(id: String): String = RENAMED[id] ?: id

@@ -1,5 +1,5 @@
 # Baryt Matt – black-and-white paper with variable grade (docs/13 §6.1; curves estimated until digitization)
-preset: nlg.paper.baryt-matt
+preset: nlg.paper.baryta-matte
 version: 0.1.0
 kind: paper
 name: Baryt Matt

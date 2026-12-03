@@ -90,7 +90,7 @@ def test_preview_matches_exact(film, light, points):
 # --- Black-and-white paper (13, §6.1) -------------------------------------------------------------------------
 
 
-def paper_lab(film="bwneutral400", output="baryt-glanz", ov=None, extras=None):
+def paper_lab(film="bwneutral400", output="baryta-glossy", ov=None, extras=None):
     ill = illuminant("D55")
     scene, boxes = chart.scene(ill)
     pipe = build(LIB, film, output, dict(NO_GRAIN, **(ov or {})), extras=extras)
@@ -119,18 +119,18 @@ def test_split_grade_base_equals_grade_two_and_hard_time_deepens_shadows():
 
 def test_color_negative_prints_flatter_and_condenser_harder():
     assert contrast(paper_lab("warm400")) < contrast(paper_lab("bwneutral400"))
-    assert contrast(paper_lab(output="pe-glanz-kondensor")) > contrast(paper_lab())
+    assert contrast(paper_lab(output="rc-glossy-condenser")) > contrast(paper_lab())
 
 
 def test_paper_tone_and_surface():
-    neutral, warm, matt = paper_lab(), paper_lab(output="baryt-warm"), paper_lab(output="baryt-matt")
+    neutral, warm, matt = paper_lab(), paper_lab(output="baryta-warm"), paper_lab(output="baryta-matte")
     assert np.hypot(neutral[21, 1], neutral[21, 2]) < 0.5
     assert warm[21, 2] > 5.0  # warm image tone
     assert matt[23, 0] > neutral[23, 0] + 3  # matte surface: flatter black
 
 
-@pytest.mark.parametrize("film,output,extras", [("bwneutral400", "baryt-glanz", None), ("warm400", "baryt-warm", None),
-                                                 ("bwneutral400", "pe-glanz-kondensor", {"darkroom": ["rand-nachbelichten"]})])
+@pytest.mark.parametrize("film,output,extras", [("bwneutral400", "baryta-glossy", None), ("warm400", "baryta-warm", None),
+                                                 ("bwneutral400", "rc-glossy-condenser", {"darkroom": ["rand-nachbelichten"]})])
 def test_paper_preview_matches_exact(film, output, extras):
     ill = illuminant("D55")
     scene, _ = chart.scene(ill)
@@ -182,7 +182,7 @@ def test_toning_needs_paper():
 def test_toning_preview_matches_exact(toner):
     ill = illuminant("D55")
     scene, _ = chart.scene(ill)
-    tables = bake(LIB, "bwneutral400", "baryt-glanz", extras={"darkroom": [toner]}, width_px=scene.shape[1], height_px=scene.shape[0])
+    tables = bake(LIB, "bwneutral400", "baryta-glossy", extras={"darkroom": [toner]}, width_px=scene.shape[1], height_px=scene.shape[0])
     pipe, ctx = exact_pipeline(LIB, tables, extra=NO_GRAIN)
     prepare(pipe, ctx)
     ref = run(pipe, scene, ctx)
@@ -232,15 +232,15 @@ def test_mackie_lines_at_edges():
 def test_sabattier_both_in_chain_keeps_paper(order):
     # Exact path (preview.bake): film and paper Sabattier in the chain → only sabattier_paper selected in the manifest
     # (exclusive, module_bake.exclusive_keep), with the same baked values as alone
-    alone = bake(LIB, "bwneutral400", "baryt-glanz", extras={"darkroom": ["sabattier-papier"]}, width_px=64, height_px=48)
-    both = bake(LIB, "bwneutral400", "baryt-glanz", extras={"darkroom": order}, width_px=64, height_px=48)
+    alone = bake(LIB, "bwneutral400", "baryta-glossy", extras={"darkroom": ["sabattier-papier"]}, width_px=64, height_px=48)
+    both = bake(LIB, "bwneutral400", "baryta-glossy", extras={"darkroom": order}, width_px=64, height_px=48)
     assert "sabattier_film" not in both.manifest["modules"]
     assert both.manifest["modules"]["sabattier_paper"] == alone.manifest["modules"]["sabattier_paper"]
     assert both.manifest["modules"]["sabattier_paper"]["selected"] is True
 
 
 @pytest.mark.parametrize("film,output,preset", [("bwneutral400", None, "sabattier-film"), ("warm400", None, "sabattier-film"),
-                                                ("bwneutral400", "baryt-glanz", "sabattier-papier")])
+                                                ("bwneutral400", "baryta-glossy", "sabattier-papier")])
 def test_sabattier_preview_matches_exact(film, output, preset):
     ill = illuminant("D55")
     scene, _ = chart.scene(ill)
