@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 
-/** Expands tone and effects if collapsed, since initially only film is open; this makes their rows visible for the test. */
+/** Expands tone and effects if collapsed (e.g. restored state); this makes their rows visible for the test. */
 internal fun ComposeTestRule.openLookSections() {
     for ((section, row) in listOf("tone" to "simple_row_contrast", "effects" to "simple_row_grain")) {
         waitForIdle()

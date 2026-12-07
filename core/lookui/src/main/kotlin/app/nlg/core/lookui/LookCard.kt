@@ -122,14 +122,17 @@ enum class BloomColor(val label: Int, val hue: Float?) {
 
 object LookSteps {
     val STRENGTH = listOf(0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f)
-    /** Thirds of a stop relative to the film. */
-    val BRIGHTNESS = listOf(-1f, -2f / 3, -1f / 3, 0f, 1f / 3, 2f / 3, 1f)
+    /** Thirds of a stop relative to the film, −2 … +2 EV. */
+    val BRIGHTNESS = (-6..6).map { it / 3f }
     /** Factor on the contrast of the film. */
     val CONTRAST = listOf(0.7f, 0.85f, 1f, 1.2f, 1.4f)
-    /** Highlights: shoulder relative to the film (− more detail, + earlier into white). */
-    val HIGHLIGHTS = listOf(-2f, -1f, 0f, 1f, 2f)
-    /** Relative to the film's black point. */
-    val SHADOWS = listOf(-1f, -0.5f, 0f, 0.5f, 1f)
+    /**
+     * Highlights: shoulder relative to the film (− more detail, + earlier into white); −5 … +5 in steps of 0.6 up to the
+     * engine limit ±3 (k = ±0.9, the curve stays increasing).
+     */
+    val HIGHLIGHTS = (-5..5).map { it * 0.6f }
+    /** Relative to the film's black point, −5 … +5 in steps of 0.5. */
+    val SHADOWS = (-5..5).map { it * 0.5f }
     /** Mired relative to the film (+ = warmer). */
     val WARMTH = listOf(-100f, -50f, 0f, 50f, 100f)
     val GRAIN = listOf(0f, 0.5f, 1f, 1.5f, 2f)
@@ -178,10 +181,13 @@ object LookSteps {
     fun signed(i: Int, steps: List<Float>): String =
         (i - steps.size / 2).let { if (it > 0) "+$it" else if (it < 0) "−${-it}" else "0" }
 
-    /** Thirds of a stop: −1, −⅔, −⅓, 0, +⅓, +⅔, +1. */
+    /** Thirds of a stop: −2, −1⅔, …, −⅓, 0, +⅓, …, +2. */
     fun brightness(i: Int): String {
         val n = i - BRIGHTNESS.size / 2
-        val mag = when (abs(n)) { 0 -> return "0"; 1 -> "⅓"; 2 -> "⅔"; else -> "1" }
+        if (n == 0) return "0"
+        val whole = abs(n) / 3
+        val third = when (abs(n) % 3) { 1 -> "⅓"; 2 -> "⅔"; else -> "" }
+        val mag = if (whole == 0) third else "$whole$third"
         return (if (n > 0) "+" else "−") + mag
     }
 

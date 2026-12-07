@@ -15,28 +15,34 @@ class LookCardTest {
 
     @Test
     fun zeroIsTheFilm() {
-        assertEquals(3, LookSteps.brightnessIndex(film, film))
+        assertEquals(6, LookSteps.brightnessIndex(film, film))
         assertEquals(2, LookSteps.contrastIndex(film, film))
-        assertEquals(2, LookSteps.shadowsIndex(film, film))
-        assertEquals("0", LookSteps.brightness(3))
+        assertEquals(5, LookSteps.shadowsIndex(film, film))
+        assertEquals(5, LookSteps.highlightsIndex(film, film))
+        assertEquals("0", LookSteps.brightness(6))
         assertEquals("0", LookSteps.signed(2, LookSteps.CONTRAST))
     }
 
     @Test
     fun stepsAreRelativeToTheFilm() {
-        val s = LookSteps.withBrightness(film, film, 6)
+        val s = LookSteps.withBrightness(film, film, 9)
         assertEquals(1.3f, s.ev, 1e-5f)
-        assertEquals("+1", LookSteps.brightness(6))
+        assertEquals("+1", LookSteps.brightness(9))
+        assertEquals(2.3f, LookSteps.withBrightness(film, film, 12).ev, 1e-5f)
+        assertEquals("+1⅔", LookSteps.brightness(11))
+        assertEquals("−2", LookSteps.brightness(0))
         assertEquals(1.2f * 1.4f, LookSteps.withContrast(film, film, 4).contrast, 1e-5f)
-        assertEquals(-0.4f, LookSteps.withShadows(film, film, 1).shadows, 1e-5f)
-        assertEquals(1.1f, LookSteps.withShadows(film, film, 4).shadows, 1e-5f)  // black point in the range −3 … +3
-        assertEquals("−2", LookSteps.signed(0, LookSteps.SHADOWS))
+        assertEquals(-0.4f, LookSteps.withShadows(film, film, 4).shadows, 1e-5f)
+        assertEquals(2.6f, LookSteps.withShadows(film, film, 10).shadows, 1e-5f)  // black point in the range −3 … +3
+        assertEquals("−5", LookSteps.signed(0, LookSteps.SHADOWS))
+        assertEquals(3f, LookSteps.withHighlights(film, film, 10).highlights, 1e-5f)  // ±5 reaches the engine limit ±3
+        assertEquals("+5", LookSteps.signed(10, LookSteps.HIGHLIGHTS))
     }
 
     @Test
     fun valuesFromProShowTheNearestStep() {
         val between = film.copy(ev = film.ev + 0.45f)  // between +⅓ and +⅔
-        assertEquals(4, LookSteps.brightnessIndex(between, film))
+        assertEquals(7, LookSteps.brightnessIndex(between, film))
         assertEquals(2, LookSteps.nearest(LookSteps.GRAIN, 1.1f))
         assertEquals(3, LookSteps.nearest(LookSteps.GLOW, 1.8f))
     }
@@ -185,7 +191,7 @@ class LookCardTest {
         assertFalse(LookSteps.toneChanged(film, film, OutputKind.SCAN))
         assertFalse(LookSteps.effectsChanged(film, film, null))
 
-        val brighter = LookSteps.withBrightness(film, film, 6)
+        val brighter = LookSteps.withBrightness(film, film, 9)
         assertTrue(LookSteps.toneChanged(brighter, film, OutputKind.SCAN))
         assertFalse(LookSteps.effectsChanged(brighter, film, null))
 

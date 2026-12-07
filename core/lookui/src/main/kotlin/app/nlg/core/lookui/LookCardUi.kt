@@ -114,7 +114,7 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
              filmPreview: (suspend (String) -> Bitmap?)? = null) {
     Column(modifier.fillMaxWidth().testTag("simple_card"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // --- Film ---
-        Section(stringResource(R.string.look_section_film), "film", { drawFilmIcon(it) }, initiallyOpen = true,
+        Section(stringResource(R.string.look_section_film), "film", { drawFilmIcon(it) },
             changed = LookSteps.filmChanged(s, d)) {
             val films = library.carouselFilms
             val current = film?.let { library.carouselFilmFor(it) }
@@ -257,12 +257,12 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
 }
 
 /**
- * Section as a tinted card with a round icon in the title; tapping the title collapses and expands it. Initially only
- * Film is open ([initiallyOpen]), which shortens the page; [tag] keeps the remembered state apart per section. When collapsed
+ * Section as a tinted card with a round icon in the title; tapping the title collapses and expands it. Initially all
+ * sections are open ([initiallyOpen]); [tag] keeps the remembered state apart per section. When collapsed
  * the title shows "geändert" (changed) with [changed], also for TalkBack.
  */
 @Composable
-private fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit, initiallyOpen: Boolean = false,
+private fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit, initiallyOpen: Boolean = true,
                     changed: Boolean = false, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var open by androidx.compose.runtime.saveable.rememberSaveable(tag) { androidx.compose.runtime.mutableStateOf(initiallyOpen) }
@@ -334,14 +334,17 @@ private fun StepRow(r: LookRow, label: String, values: List<String>, selected: I
     RowHeader(r, label, values.getOrElse(selected) { "–" })
     val n = values.size
     val descriptions = values.map { stringResource(R.string.look_row_description, label, it) }
-    val bead: Dp = 36.dp
+    // Beads shrink with many steps so that they do not overlap (36 dp at most, a small gap between them)
+    fun beadFor(width: Dp): Dp = minOf(36.dp, width / n - 2.dp)
     BoxWithConstraints(Modifier.fillMaxWidth().height(56.dp).pointerInput(n) {
         detectHorizontalDragGestures { change, _ ->
-            val step = (size.width - bead.toPx()) / (n - 1)
-            val i = ((change.position.x - bead.toPx() / 2) / step).roundToInt().coerceIn(0, n - 1)
+            val bead = beadFor(size.width.toDp()).toPx()
+            val step = (size.width - bead) / (n - 1)
+            val i = ((change.position.x - bead / 2) / step).roundToInt().coerceIn(0, n - 1)
             pick(i)
         }
     }) {
+        val bead = beadFor(maxWidth)
         val gap = (maxWidth - bead) / (n - 1)
         val pos by animateDpAsState(gap * selected, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow), label = "pos")
         // String and colored path from "0" to the choice

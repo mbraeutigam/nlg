@@ -107,10 +107,10 @@ The plan defines settings, design, interface, operation and the switch. The user
 | | Empfindlichkeit (speed) | e.g. 160 · 400 · 800 | only for families (then 19th row) | Member of the family |
 | | Stärke (strength) | 25 · 50 · 75 · 100 · 150 · 200 % | always | `strength` |
 | | Entwicklung (development) | −2 … +2 steps (push/pull) | always | `push` |
-| Ton | Helligkeit (brightness) | −1 · −⅔ · −⅓ · 0 · +⅓ · +⅔ · +1 | always | `ev` |
+| Ton | Helligkeit (brightness) | −2 … +2 EV in thirds (−2 · −1⅔ · … · 0 · … · +1⅔ · +2) | always | `ev` |
 | | Kontrast (contrast) | −2 … +2 (factor 0.7 · 0.85 · 1 · 1.2 · 1.4) | always | `contrast` |
-| | Lichter (highlights) | −2 … +2 (shoulder toward the film: − more detail, + earlier into white) | always | `highlights` |
-| | Schatten (shadows) | −2 … +2 (−1 · −0.5 · 0 · +0.5 · +1) | always | `shadows` |
+| | Lichter (highlights) | −5 … +5 (0.6 each, ±5 = engine limit ±3; shoulder toward the film: − more detail, + earlier into white) | always | `highlights` |
+| | Schatten (shadows) | −5 … +5 (0.5 each, −2.5 … +2.5) | always | `shadows` |
 | | Wärme (warmth) | −2 … +2 (50 mired each), at the ends "kühler" (cooler) and "wärmer" (warmer) | not for B&W paper | Lab filtration or printing light (`withWarmth`). For slide film, color filter in the light of light table or projector |
 | | Tonung Schatten (toning shadows) | Aus · Blau · Cyan · Grün · Gold · Orange · Rot · Magenta | always | `splitShadow`, `splitShadowHue` |
 | | Tonung Lichter (toning highlights) | like Tonung Schatten | always | `splitHigh`, `splitHighHue` |
