@@ -1,0 +1,38 @@
+# Autochrome Lumière (1907): random mosaic of dyed potato-starch grains (orange-red, green, blue-violet) in front of a
+# panchromatic black-and-white reversal emulsion, gaps filled with carbon black. Pastel colors from broad filters; the
+# grain mosaic shows where a grain covers at least ~2 output pixels, otherwise (and in the viewfinder) only its average.
+id: autochrome
+version: 1
+stage: print
+ui: standard
+title: {de: Autochrom, en: Autochrome}
+hooks:
+  print.color: 500
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Autochrom-Platte (0 = aus).", en: "Share of the Autochrome plate (0 = off)."}
+  grain_um:
+    kind: number
+    art: live
+    default: 12.0
+    range: [5, 300]
+    unit: µm
+    level: basic
+    label: {de: Korngröße, en: Grain size}
+    help: {de: "Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner).", en: "Size of the starch grains on the film in µm (real plates 10–15 µm; larger = clumps of grains of one color)."}
+viewfinder: approx
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    # The parity chart has ~79 µm per pixel: 300 µm grains cover ~3.8 px, so the full mosaic is compared
+    - name: autochrome
+      settings: {autochrome.amount: 1.0, autochrome.grain_um: 300.0}

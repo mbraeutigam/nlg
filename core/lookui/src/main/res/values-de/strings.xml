@@ -26,6 +26,7 @@
     <string name="look_section_film">Film</string>
     <string name="look_section_tone">Ton</string>
     <string name="look_section_effects">Effekte</string>
+    <string name="look_section_special">Spezialeffekte</string>
     <string name="look_film">Film</string>
     <string name="look_speed">Empfindlichkeit</string>
     <string name="look_strength">Stärke</string>

@@ -1,0 +1,36 @@
+# Color infrared film (false color like Kodak Aerochrome): near infrared → red, red → green, green → blue (blue blocked by
+# the yellow filter). The phone sensor sees no infrared (IR-cut filter); the module estimates it from the visible light,
+# with extra infrared for green foliage (red edge of chlorophyll). A creative estimate, not a measurement.
+id: infrared
+version: 1
+stage: exposure
+ui: standard
+title: {de: Infrarot, en: Infrared}
+hooks:
+  exposure.light: 300
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Falschfarben (0 = aus, 1 = voller Infrarotfilm).", en: "Share of the false colors (0 = off, 1 = full infrared film)."}
+  foliage:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 2]
+    level: basic
+    label: {de: Laub, en: Foliage}
+    help: {de: "Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot.", en: "Estimated infrared of green foliage: higher = foliage redder."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: infrared
+      settings: {infrared.amount: 1.0, infrared.foliage: 1.5}

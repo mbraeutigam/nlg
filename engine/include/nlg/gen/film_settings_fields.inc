@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 56
+#define NLG_FILM_SETTING_COUNT 99
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -17,6 +17,21 @@ float bloom_highlights;  // scene_optics.bloom_highlights: Bloom nur Lichter
 float bloom_tint;  // scene_optics.bloom_tint: Bloom-Tönung
 float bloom_tint_hue;  // scene_optics.bloom_tint_hue: Farbton der Bloom-Tönung
 float bloom_neutral;  // scene_optics.bloom_neutral: Bloom neutral
+float haze_density;  // haze.density: Dichte
+float haze_horizon;  // haze.horizon: Horizont
+float haze_blue;  // haze.blue: Blaustich
+float haze_airlight;  // haze.airlight: Helligkeit des Dunstes
+float motion_blur_length;  // motion_blur.length: Weg
+float motion_blur_angle;  // motion_blur.angle: Richtung
+float motion_blur_flash;  // motion_blur.flash: Blitz am Ende
+float zoom_burst_amount;  // zoom_burst.amount: Stärke
+float zoom_burst_center_x;  // zoom_burst.center_x: Mitte waagrecht
+float zoom_burst_center_y;  // zoom_burst.center_y: Mitte senkrecht
+float prism_amount;  // prism.amount: Stärke
+float prism_offset;  // prism.offset: Versatz
+float prism_angle;  // prism.angle: Richtung
+float prism_coverage;  // prism.coverage: Facette
+float prism_dispersion;  // prism.dispersion: Regenbogen
 float misreg_r_x_um;  // misregister.r_x_um: Registerversatz
 float misreg_r_y_um;  // misregister.r_y_um: Registerversatz Rot senkrecht
 float misreg_b_x_um;  // misregister.b_x_um: Registerversatz Blau waagrecht
@@ -26,6 +41,13 @@ float fringe_width_um;  // fringe.width_um: Breite des Saums
 float fringe_threshold_ev;  // fringe.threshold_ev: Lichter ab
 float fringe_mode;  // fringe.mode: Art des Saums
 float fringe_hue;  // fringe.hue: Farbton des Saums
+float lens_ghosts_amount;  // lens_ghosts.amount: Stärke
+float lens_ghosts_coating;  // lens_ghosts.coating: Vergütung
+float lens_ghosts_blur;  // lens_ghosts.blur: Unschärfe
+float anamorphic_amount;  // anamorphic.amount: Stärke
+float anamorphic_length;  // anamorphic.length: Länge
+float anamorphic_hue;  // anamorphic.hue: Farbton
+float anamorphic_saturation;  // anamorphic.saturation: Sättigung
 float lateral_ca;  // lateral_ca.strength: Querfarbfehler
 float lateral_ca_center;  // lateral_ca.center: Dezentriertes Glied
 float lateral_ca_color_inner;  // lateral_ca.color_inner: Farbstärke innen (ohne Wirkung)
@@ -34,6 +56,11 @@ float lateral_ca_type;  // lateral_ca.type: Objektivtyp
 float lateral_ca_profile;  // lateral_ca.profile: Verlauf
 float vignette_ev;  // vignette.ev: Vignette
 float vignette_shape;  // vignette.shape: Vignette-Form
+float collodion_amount;  // collodion.amount: Stärke
+float collodion_ortho;  // collodion.ortho: Orthochromatisch
+float collodion_edge;  // collodion.edge: Plattenrand
+float infrared_amount;  // infrared.amount: Stärke
+float infrared_foliage;  // infrared.foliage: Laub
 float halation;  // halation.strength: Halation
 float cross_shadow_hue;  // crossover.shadow_hue: Farbton Schatten
 float cross_shadow;  // crossover.shadow: Farbkippung Schatten
@@ -41,6 +68,11 @@ float cross_high_hue;  // crossover.high_hue: Farbton Lichter
 float cross_high;  // crossover.high: Farbkippung Lichter
 float adjacency;  // adjacency.strength: Kanteneffekte
 float grain;  // grain.strength: Korn
+float reticulation_amount;  // reticulation.amount: Stärke
+float reticulation_cell_um;  // reticulation.cell_um: Zellgröße
+float uneven_dev_mottle;  // uneven_dev.mottle: Wolken
+float uneven_dev_surge;  // uneven_dev.surge: Perforationsfahnen
+float uneven_dev_scale_mm;  // uneven_dev.scale_mm: Fleckengröße
 float highlights;  // highlights.amount: Lichter
 float split_shadow_hue;  // split_tone.shadow_hue: Farbton Schatten
 float split_shadow;  // split_tone.shadow: Tonung Schatten
@@ -48,6 +80,11 @@ float split_high_hue;  // split_tone.high_hue: Farbton Lichter
 float split_high;  // split_tone.high: Tonung Lichter
 float split_balance;  // split_tone.balance: Balance
 float matte;  // matte.amount: Matt
+float lith_amount;  // lith.amount: Stärke
+float lith_contrast;  // lith.contrast: Infektiöse Entwicklung
+float lith_warmth;  // lith.warmth: Wärme
+float autochrome_amount;  // autochrome.amount: Stärke
+float autochrome_grain_um;  // autochrome.grain_um: Korngröße
 float fade;  // aging.fade: Ausbleichen
 float fade_light;  // aging.fade_light: Im Licht gelagert
 float yellowing;  // aging.yellowing: Vergilbung
@@ -56,3 +93,9 @@ float texture_um;  // paper_texture.size_um: Strukturgröße
 float dust;  // dust.amount: Staub
 float dust_um;  // dust.size_um: Staubgröße
 float scratches;  // dust.scratches: Kratzer
+float newton_amount;  // newton.amount: Stärke
+float newton_count;  // newton.count: Anzahl
+float newton_size_mm;  // newton.size_mm: Größe
+float newton_seed;  // newton.seed: Lage
+float instant_chem_amount;  // instant_chem.amount: Stärke
+float instant_chem_cast;  // instant_chem.cast: Farbstich

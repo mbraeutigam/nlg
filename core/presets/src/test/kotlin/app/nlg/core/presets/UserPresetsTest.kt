@@ -73,7 +73,16 @@ class UserPresetsTest {
     fun knobsWithoutPropertyRoundTrip() {
         val names = FilmSettingFields.QUALIFIED.filterIndexed { i, _ -> '.' in FilmSettingFields.NAMES[i] }
         Assume.assumeTrue("no control without a property", names.isNotEmpty())
-        val settings = names.associateWith { FilmSettingFields.DEFAULTS[FilmSettingFields.indexOf(it)] + 0.25f }
+        // a value away from the default, inside the range of the control (halfway to an end of the range)
+        val settings = names.associateWith { n ->
+            val d = FilmSettingFields.DEFAULTS[FilmSettingFields.indexOf(n)]
+            val r = app.nlg.core.presets.gen.ModuleCatalog.param(n)?.range
+            when {
+                r == null -> d + 0.25f
+                d < r.endInclusive -> ((d + r.endInclusive.toFloat()) / 2f)
+                else -> ((d + r.start.toFloat()) / 2f)
+            }
+        }
         val p = UserPreset(id = "u-2", name = "Ohne Eigenschaft", film = "warm400", output = "neutral",
             settings = mapOf("core.ev" to 0.5f) + settings)
         val back = UserPreset.fromJson(p.toJson())

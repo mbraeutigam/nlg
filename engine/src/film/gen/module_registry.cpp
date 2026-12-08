@@ -11,10 +11,18 @@ namespace nlg::preview {
 
 // Pack functions of the modules (modules/<id>/engine.cpp)
 void pack_scene_optics(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_haze(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_motion_blur(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_zoom_burst(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_prism(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_misregister(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_fringe(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_lens_ghosts(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_anamorphic(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lateral_ca(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_vignette(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_collodion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_infrared(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_graduated(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_multi_exposure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_light_leak(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -23,14 +31,20 @@ void pack_sabattier_film(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_crossover(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_adjacency(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_grain(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_reticulation(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_uneven_dev(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dodge(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_sabattier_paper(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_highlights(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_split_tone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_matte(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_lith(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dust(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_newton(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_instant_chem(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 
 namespace {
 
@@ -38,26 +52,40 @@ namespace {
 // within ModuleUbo (0 without uniforms, without pack function), selectable, short name of the lab plugin
 constexpr ModuleInfo kModules[] = {
     {"scene_optics", 0, 1, &pack_scene_optics, false, nullptr},
-    {"misregister", 1, 2, &pack_misregister, false, nullptr},
-    {"fringe", 3, 3, &pack_fringe, false, nullptr},
-    {"lateral_ca", 6, 102, &pack_lateral_ca, false, nullptr},
-    {"vignette", 108, 2, &pack_vignette, false, nullptr},
-    {"graduated", 110, 2, &pack_graduated, true, "graduated"},
-    {"multi_exposure", 112, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"light_leak", 116, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 117, 3, &pack_halation, false, "halation"},
-    {"sabattier_film", 120, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 123, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 125, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 126, 8, &pack_grain, false, "grain"},
-    {"dodge", 134, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 135, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 138, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 139, 3, &pack_split_tone, false, nullptr},
-    {"matte", 142, 1, &pack_matte, false, nullptr},
-    {"aging", 143, 2, &pack_aging, false, nullptr},
-    {"paper_texture", 145, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 146, 2, &pack_dust, false, nullptr},
+    {"haze", 1, 3, &pack_haze, false, nullptr},
+    {"motion_blur", 4, 2, &pack_motion_blur, false, nullptr},
+    {"zoom_burst", 6, 1, &pack_zoom_burst, false, nullptr},
+    {"prism", 7, 2, &pack_prism, false, nullptr},
+    {"misregister", 9, 2, &pack_misregister, false, nullptr},
+    {"fringe", 11, 3, &pack_fringe, false, nullptr},
+    {"lens_ghosts", 14, 6, &pack_lens_ghosts, false, nullptr},
+    {"anamorphic", 20, 2, &pack_anamorphic, false, nullptr},
+    {"lateral_ca", 22, 102, &pack_lateral_ca, false, nullptr},
+    {"vignette", 124, 2, &pack_vignette, false, nullptr},
+    {"collodion", 126, 2, &pack_collodion, false, nullptr},
+    {"infrared", 128, 1, &pack_infrared, false, nullptr},
+    {"graduated", 129, 2, &pack_graduated, true, "graduated"},
+    {"multi_exposure", 131, 4, &pack_multi_exposure, true, "multi-exposure"},
+    {"light_leak", 135, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 136, 3, &pack_halation, false, "halation"},
+    {"sabattier_film", 139, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 142, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 144, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 145, 8, &pack_grain, false, "grain"},
+    {"reticulation", 153, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 154, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 156, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 157, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 160, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 161, 3, &pack_split_tone, false, nullptr},
+    {"matte", 164, 1, &pack_matte, false, nullptr},
+    {"lith", 165, 1, &pack_lith, false, nullptr},
+    {"autochrome", 166, 1, &pack_autochrome, false, nullptr},
+    {"aging", 167, 2, &pack_aging, false, nullptr},
+    {"paper_texture", 169, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 170, 2, &pack_dust, false, nullptr},
+    {"newton", 172, 6, &pack_newton, false, nullptr},
+    {"instant_chem", 178, 3, &pack_instant_chem, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -73,10 +101,18 @@ const ModuleInfo* module_table(int* count) {
 
 void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u) {
     pack_scene_optics(s, frame, u.scene_optics);
+    pack_haze(s, frame, u.haze);
+    pack_motion_blur(s, frame, u.motion_blur);
+    pack_zoom_burst(s, frame, u.zoom_burst);
+    pack_prism(s, frame, u.prism);
     pack_misregister(s, frame, u.misregister);
     pack_fringe(s, frame, u.fringe);
+    pack_lens_ghosts(s, frame, u.lens_ghosts);
+    pack_anamorphic(s, frame, u.anamorphic);
     pack_lateral_ca(s, frame, u.lateral_ca);
     pack_vignette(s, frame, u.vignette);
+    pack_collodion(s, frame, u.collodion);
+    pack_infrared(s, frame, u.infrared);
     pack_graduated(s, frame, u.graduated);
     pack_multi_exposure(s, frame, u.multi_exposure);
     pack_light_leak(s, frame, u.light_leak);
@@ -85,14 +121,20 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_crossover(s, frame, u.crossover);
     pack_adjacency(s, frame, u.adjacency);
     pack_grain(s, frame, u.grain);
+    pack_reticulation(s, frame, u.reticulation);
+    pack_uneven_dev(s, frame, u.uneven_dev);
     pack_dodge(s, frame, u.dodge);
     pack_sabattier_paper(s, frame, u.sabattier_paper);
     pack_highlights(s, frame, u.highlights);
     pack_split_tone(s, frame, u.split_tone);
     pack_matte(s, frame, u.matte);
+    pack_lith(s, frame, u.lith);
+    pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
     pack_paper_texture(s, frame, u.paper_texture);
     pack_dust(s, frame, u.dust);
+    pack_newton(s, frame, u.newton);
+    pack_instant_chem(s, frame, u.instant_chem);
 }
 
 // Bake functions of baked module textures (modules/<id>/engine.cpp)
@@ -456,6 +498,66 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.bloom_neutral = v;
         return true;
     }
+    if (name == "haze.density") {
+        s.haze_density = v;
+        return true;
+    }
+    if (name == "haze.horizon") {
+        s.haze_horizon = v;
+        return true;
+    }
+    if (name == "haze.blue") {
+        s.haze_blue = v;
+        return true;
+    }
+    if (name == "haze.airlight") {
+        s.haze_airlight = v;
+        return true;
+    }
+    if (name == "motion_blur.length") {
+        s.motion_blur_length = v;
+        return true;
+    }
+    if (name == "motion_blur.angle") {
+        s.motion_blur_angle = v;
+        return true;
+    }
+    if (name == "motion_blur.flash") {
+        s.motion_blur_flash = v;
+        return true;
+    }
+    if (name == "zoom_burst.amount") {
+        s.zoom_burst_amount = v;
+        return true;
+    }
+    if (name == "zoom_burst.center_x") {
+        s.zoom_burst_center_x = v;
+        return true;
+    }
+    if (name == "zoom_burst.center_y") {
+        s.zoom_burst_center_y = v;
+        return true;
+    }
+    if (name == "prism.amount") {
+        s.prism_amount = v;
+        return true;
+    }
+    if (name == "prism.offset") {
+        s.prism_offset = v;
+        return true;
+    }
+    if (name == "prism.angle") {
+        s.prism_angle = v;
+        return true;
+    }
+    if (name == "prism.coverage") {
+        s.prism_coverage = v;
+        return true;
+    }
+    if (name == "prism.dispersion") {
+        s.prism_dispersion = v;
+        return true;
+    }
     if (name == "misregister.r_x_um") {
         s.misreg_r_x_um = v;
         return true;
@@ -492,6 +594,34 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.fringe_hue = v;
         return true;
     }
+    if (name == "lens_ghosts.amount") {
+        s.lens_ghosts_amount = v;
+        return true;
+    }
+    if (name == "lens_ghosts.coating") {
+        s.lens_ghosts_coating = v;
+        return true;
+    }
+    if (name == "lens_ghosts.blur") {
+        s.lens_ghosts_blur = v;
+        return true;
+    }
+    if (name == "anamorphic.amount") {
+        s.anamorphic_amount = v;
+        return true;
+    }
+    if (name == "anamorphic.length") {
+        s.anamorphic_length = v;
+        return true;
+    }
+    if (name == "anamorphic.hue") {
+        s.anamorphic_hue = v;
+        return true;
+    }
+    if (name == "anamorphic.saturation") {
+        s.anamorphic_saturation = v;
+        return true;
+    }
     if (name == "lateral_ca.strength") {
         s.lateral_ca = v;
         return true;
@@ -524,6 +654,26 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.vignette_shape = v;
         return true;
     }
+    if (name == "collodion.amount") {
+        s.collodion_amount = v;
+        return true;
+    }
+    if (name == "collodion.ortho") {
+        s.collodion_ortho = v;
+        return true;
+    }
+    if (name == "collodion.edge") {
+        s.collodion_edge = v;
+        return true;
+    }
+    if (name == "infrared.amount") {
+        s.infrared_amount = v;
+        return true;
+    }
+    if (name == "infrared.foliage") {
+        s.infrared_foliage = v;
+        return true;
+    }
     if (name == "halation.strength") {
         s.halation = v;
         return true;
@@ -552,6 +702,26 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.grain = v;
         return true;
     }
+    if (name == "reticulation.amount") {
+        s.reticulation_amount = v;
+        return true;
+    }
+    if (name == "reticulation.cell_um") {
+        s.reticulation_cell_um = v;
+        return true;
+    }
+    if (name == "uneven_dev.mottle") {
+        s.uneven_dev_mottle = v;
+        return true;
+    }
+    if (name == "uneven_dev.surge") {
+        s.uneven_dev_surge = v;
+        return true;
+    }
+    if (name == "uneven_dev.scale_mm") {
+        s.uneven_dev_scale_mm = v;
+        return true;
+    }
     if (name == "highlights.amount") {
         s.highlights = v;
         return true;
@@ -578,6 +748,26 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "matte.amount") {
         s.matte = v;
+        return true;
+    }
+    if (name == "lith.amount") {
+        s.lith_amount = v;
+        return true;
+    }
+    if (name == "lith.contrast") {
+        s.lith_contrast = v;
+        return true;
+    }
+    if (name == "lith.warmth") {
+        s.lith_warmth = v;
+        return true;
+    }
+    if (name == "autochrome.amount") {
+        s.autochrome_amount = v;
+        return true;
+    }
+    if (name == "autochrome.grain_um") {
+        s.autochrome_grain_um = v;
         return true;
     }
     if (name == "aging.fade") {
@@ -610,6 +800,30 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "dust.scratches") {
         s.scratches = v;
+        return true;
+    }
+    if (name == "newton.amount") {
+        s.newton_amount = v;
+        return true;
+    }
+    if (name == "newton.count") {
+        s.newton_count = v;
+        return true;
+    }
+    if (name == "newton.size_mm") {
+        s.newton_size_mm = v;
+        return true;
+    }
+    if (name == "newton.seed") {
+        s.newton_seed = v;
+        return true;
+    }
+    if (name == "instant_chem.amount") {
+        s.instant_chem_amount = v;
+        return true;
+    }
+    if (name == "instant_chem.cast") {
+        s.instant_chem_cast = v;
         return true;
     }
     if (name == "core.ev") {
@@ -663,10 +877,60 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     return false;
 }
 
-// No module with ui: standard and live controls yet
+namespace {
+
+// Live controls of the modules with ui: standard in module and YAML order
+constexpr StandardLiveParam kStandardLiveParams[] = {
+    {"haze.density", 0.0f, 0.5f, 0.0f},
+    {"haze.horizon", 0.0f, 1.0f, 0.45f},
+    {"haze.blue", 0.0f, 4.0f, 1.5f},
+    {"haze.airlight", -3.0f, 5.0f, 2.0f},
+    {"motion_blur.length", 0.0f, 0.1f, 0.0f},
+    {"motion_blur.angle", 0.0f, 360.0f, 0.0f},
+    {"motion_blur.flash", 0.0f, 1.0f, 0.0f},
+    {"zoom_burst.amount", 0.0f, 0.5f, 0.0f},
+    {"zoom_burst.center_x", 0.0f, 1.0f, 0.5f},
+    {"zoom_burst.center_y", 0.0f, 1.0f, 0.5f},
+    {"prism.amount", 0.0f, 1.0f, 0.0f},
+    {"prism.offset", 0.0f, 0.3f, 0.08f},
+    {"prism.angle", 0.0f, 360.0f, 0.0f},
+    {"prism.coverage", 0.0f, 1.0f, 0.5f},
+    {"prism.dispersion", 0.0f, 1.0f, 0.5f},
+    {"lens_ghosts.amount", 0.0f, 1.0f, 0.0f},
+    {"lens_ghosts.coating", 0.0f, 1.0f, 0.0f},
+    {"lens_ghosts.blur", 0.0f, 1.0f, 0.5f},
+    {"anamorphic.amount", 0.0f, 1.0f, 0.0f},
+    {"anamorphic.length", 0.05f, 1.0f, 0.4f},
+    {"anamorphic.hue", 0.0f, 360.0f, 220.0f},
+    {"anamorphic.saturation", 0.0f, 1.0f, 0.8f},
+    {"collodion.amount", 0.0f, 1.0f, 0.0f},
+    {"collodion.ortho", 0.0f, 1.0f, 0.0f},
+    {"collodion.edge", 0.0f, 1.0f, 0.5f},
+    {"infrared.amount", 0.0f, 1.0f, 0.0f},
+    {"infrared.foliage", 0.0f, 2.0f, 1.0f},
+    {"reticulation.amount", 0.0f, 1.0f, 0.0f},
+    {"reticulation.cell_um", 30.0f, 400.0f, 120.0f},
+    {"uneven_dev.mottle", 0.0f, 1.0f, 0.0f},
+    {"uneven_dev.surge", 0.0f, 1.0f, 0.0f},
+    {"uneven_dev.scale_mm", 0.5f, 20.0f, 4.0f},
+    {"lith.amount", 0.0f, 1.0f, 0.0f},
+    {"lith.contrast", 0.0f, 2.0f, 1.0f},
+    {"lith.warmth", 0.0f, 1.0f, 0.7f},
+    {"autochrome.amount", 0.0f, 1.0f, 0.0f},
+    {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
+    {"newton.amount", 0.0f, 1.0f, 0.0f},
+    {"newton.count", 1.0f, 4.0f, 2.0f},
+    {"newton.size_mm", 1.0f, 20.0f, 6.0f},
+    {"newton.seed", 0.0f, 99.0f, 0.0f},
+    {"instant_chem.amount", 0.0f, 1.0f, 0.0f},
+    {"instant_chem.cast", -1.0f, 1.0f, 0.0f},
+};
+
+}  // namespace
+
 const StandardLiveParam* standard_live_params(int* count) {
-    *count = 0;
-    return nullptr;
+    *count = static_cast<int>(sizeof(kStandardLiveParams) / sizeof(kStandardLiveParams[0]));
+    return kStandardLiveParams;
 }
 
 }  // namespace nlg::preview

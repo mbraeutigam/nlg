@@ -1,0 +1,37 @@
+# Instant film chemistry: rollers spread the reagent from the pod at one end of the frame over the image. Where it does
+# not reach (far edge, corners) the image stays undeveloped; uneven roller pressure leaves faint bands; fresh prints have
+# a cool cast. Deterministic smooth functions (sums of sines with fixed phases), parity exact.
+id: instant_chem
+version: 1
+stage: aging
+ui: standard
+title: {de: Sofortbild-Chemie, en: Instant film chemistry}
+hooks:
+  aging.color: 500
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).", en: "Undeveloped patches at the far edge and roller marks (0 = off)."}
+  cast:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-1, 1]
+    level: basic
+    label: {de: Farbstich, en: Color cast}
+    help: {de: "Farbstich frischer Sofortbilder: −1 warm, +1 kühl (Cyan-Grün), 0 = keiner.", en: "Cast of fresh instant prints: −1 warm, +1 cool (cyan-green), 0 = none."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: instant_chem
+      settings: {instant_chem.amount: 1.0, instant_chem.cast: 0.6}
+      frame: {frame_w: 0.8, frame_h: 1.0}

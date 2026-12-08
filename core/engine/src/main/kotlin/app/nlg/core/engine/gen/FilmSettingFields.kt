@@ -4,7 +4,7 @@ package app.nlg.core.engine
 /** Controls of the film preview in engine order (field table film_settings_fields.h). */
 object FilmSettingFields {
     /** Number of values in the engine array. */
-    const val COUNT: Int = 56
+    const val COUNT: Int = 99
 
     /**
      * Name per value as in [Viewfinder.FilmSettings], lists per element with index ("filtrationCc[0]"); controls
@@ -28,6 +28,21 @@ object FilmSettingFields {
         "bloomTint",
         "bloomTintHue",
         "bloomNeutral",
+        "haze.density",
+        "haze.horizon",
+        "haze.blue",
+        "haze.airlight",
+        "motion_blur.length",
+        "motion_blur.angle",
+        "motion_blur.flash",
+        "zoom_burst.amount",
+        "zoom_burst.center_x",
+        "zoom_burst.center_y",
+        "prism.amount",
+        "prism.offset",
+        "prism.angle",
+        "prism.coverage",
+        "prism.dispersion",
         "misregRxUm",
         "misregRyUm",
         "misregBxUm",
@@ -37,6 +52,13 @@ object FilmSettingFields {
         "fringeThresholdEv",
         "fringeMode",
         "fringeHue",
+        "lens_ghosts.amount",
+        "lens_ghosts.coating",
+        "lens_ghosts.blur",
+        "anamorphic.amount",
+        "anamorphic.length",
+        "anamorphic.hue",
+        "anamorphic.saturation",
         "lateralCa",
         "lateralCaCenter",
         "lateralCaColorInner",
@@ -45,6 +67,11 @@ object FilmSettingFields {
         "lateralCaProfile",
         "vignetteEv",
         "vignetteShape",
+        "collodion.amount",
+        "collodion.ortho",
+        "collodion.edge",
+        "infrared.amount",
+        "infrared.foliage",
         "halation",
         "crossShadowHue",
         "crossShadow",
@@ -52,6 +79,11 @@ object FilmSettingFields {
         "crossHigh",
         "adjacency",
         "grain",
+        "reticulation.amount",
+        "reticulation.cell_um",
+        "uneven_dev.mottle",
+        "uneven_dev.surge",
+        "uneven_dev.scale_mm",
         "highlights",
         "splitShadowHue",
         "splitShadow",
@@ -59,6 +91,11 @@ object FilmSettingFields {
         "splitHigh",
         "splitBalance",
         "matte",
+        "lith.amount",
+        "lith.contrast",
+        "lith.warmth",
+        "autochrome.amount",
+        "autochrome.grain_um",
         "fade",
         "fadeLight",
         "yellowing",
@@ -67,6 +104,12 @@ object FilmSettingFields {
         "dust",
         "dustUm",
         "scratches",
+        "newton.amount",
+        "newton.count",
+        "newton.size_mm",
+        "newton.seed",
+        "instant_chem.amount",
+        "instant_chem.cast",
     )
 
     /** Qualified name <module>.<control> per value (recipe format 3, catalog). */
@@ -88,6 +131,21 @@ object FilmSettingFields {
         "scene_optics.bloom_tint",
         "scene_optics.bloom_tint_hue",
         "scene_optics.bloom_neutral",
+        "haze.density",
+        "haze.horizon",
+        "haze.blue",
+        "haze.airlight",
+        "motion_blur.length",
+        "motion_blur.angle",
+        "motion_blur.flash",
+        "zoom_burst.amount",
+        "zoom_burst.center_x",
+        "zoom_burst.center_y",
+        "prism.amount",
+        "prism.offset",
+        "prism.angle",
+        "prism.coverage",
+        "prism.dispersion",
         "misregister.r_x_um",
         "misregister.r_y_um",
         "misregister.b_x_um",
@@ -97,6 +155,13 @@ object FilmSettingFields {
         "fringe.threshold_ev",
         "fringe.mode",
         "fringe.hue",
+        "lens_ghosts.amount",
+        "lens_ghosts.coating",
+        "lens_ghosts.blur",
+        "anamorphic.amount",
+        "anamorphic.length",
+        "anamorphic.hue",
+        "anamorphic.saturation",
         "lateral_ca.strength",
         "lateral_ca.center",
         "lateral_ca.color_inner",
@@ -105,6 +170,11 @@ object FilmSettingFields {
         "lateral_ca.profile",
         "vignette.ev",
         "vignette.shape",
+        "collodion.amount",
+        "collodion.ortho",
+        "collodion.edge",
+        "infrared.amount",
+        "infrared.foliage",
         "halation.strength",
         "crossover.shadow_hue",
         "crossover.shadow",
@@ -112,6 +182,11 @@ object FilmSettingFields {
         "crossover.high",
         "adjacency.strength",
         "grain.strength",
+        "reticulation.amount",
+        "reticulation.cell_um",
+        "uneven_dev.mottle",
+        "uneven_dev.surge",
+        "uneven_dev.scale_mm",
         "highlights.amount",
         "split_tone.shadow_hue",
         "split_tone.shadow",
@@ -119,6 +194,11 @@ object FilmSettingFields {
         "split_tone.high",
         "split_tone.balance",
         "matte.amount",
+        "lith.amount",
+        "lith.contrast",
+        "lith.warmth",
+        "autochrome.amount",
+        "autochrome.grain_um",
         "aging.fade",
         "aging.fade_light",
         "aging.yellowing",
@@ -127,6 +207,12 @@ object FilmSettingFields {
         "dust.amount",
         "dust.size_um",
         "dust.scratches",
+        "newton.amount",
+        "newton.count",
+        "newton.size_mm",
+        "newton.seed",
+        "instant_chem.amount",
+        "instant_chem.cast",
     )
 
     /** Default per value (preview::FilmSettings{} of the engine, strength instead of "neutral"). */
@@ -148,6 +234,21 @@ object FilmSettingFields {
         0.0f, // bloomTint
         30.0f, // bloomTintHue
         0.0f, // bloomNeutral
+        0.0f, // haze.density
+        0.45f, // haze.horizon
+        1.5f, // haze.blue
+        2.0f, // haze.airlight
+        0.0f, // motion_blur.length
+        0.0f, // motion_blur.angle
+        0.0f, // motion_blur.flash
+        0.0f, // zoom_burst.amount
+        0.5f, // zoom_burst.center_x
+        0.5f, // zoom_burst.center_y
+        0.0f, // prism.amount
+        0.08f, // prism.offset
+        0.0f, // prism.angle
+        0.5f, // prism.coverage
+        0.5f, // prism.dispersion
         0.0f, // misregRxUm
         0.0f, // misregRyUm
         0.0f, // misregBxUm
@@ -157,6 +258,13 @@ object FilmSettingFields {
         2.5f, // fringeThresholdEv
         0.0f, // fringeMode
         285.0f, // fringeHue
+        0.0f, // lens_ghosts.amount
+        0.0f, // lens_ghosts.coating
+        0.5f, // lens_ghosts.blur
+        0.0f, // anamorphic.amount
+        0.4f, // anamorphic.length
+        220.0f, // anamorphic.hue
+        0.8f, // anamorphic.saturation
         0.0f, // lateralCa
         0.0f, // lateralCaCenter
         0.75f, // lateralCaColorInner
@@ -165,6 +273,11 @@ object FilmSettingFields {
         1.0f, // lateralCaProfile
         0.0f, // vignetteEv
         0.5f, // vignetteShape
+        0.0f, // collodion.amount
+        0.0f, // collodion.ortho
+        0.5f, // collodion.edge
+        0.0f, // infrared.amount
+        1.0f, // infrared.foliage
         1.0f, // halation
         120.0f, // crossShadowHue
         0.0f, // crossShadow
@@ -172,6 +285,11 @@ object FilmSettingFields {
         0.0f, // crossHigh
         1.0f, // adjacency
         1.0f, // grain
+        0.0f, // reticulation.amount
+        120.0f, // reticulation.cell_um
+        0.0f, // uneven_dev.mottle
+        0.0f, // uneven_dev.surge
+        4.0f, // uneven_dev.scale_mm
         0.0f, // highlights
         220.0f, // splitShadowHue
         0.0f, // splitShadow
@@ -179,6 +297,11 @@ object FilmSettingFields {
         0.0f, // splitHigh
         0.0f, // splitBalance
         0.0f, // matte
+        0.0f, // lith.amount
+        1.0f, // lith.contrast
+        0.7f, // lith.warmth
+        0.0f, // autochrome.amount
+        12.0f, // autochrome.grain_um
         0.0f, // fade
         0.0f, // fadeLight
         0.0f, // yellowing
@@ -187,6 +310,12 @@ object FilmSettingFields {
         0.0f, // dust
         40.0f, // dustUm
         0.0f, // scratches
+        0.0f, // newton.amount
+        2.0f, // newton.count
+        6.0f, // newton.size_mm
+        0.0f, // newton.seed
+        0.0f, // instant_chem.amount
+        0.0f, // instant_chem.cast
     )
 
     private val byQualified: Map<String, Int> = QUALIFIED.withIndex().associate { (i, q) -> q to i }
@@ -222,6 +351,21 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     bloomTint,
     bloomTintHue,
     bloomNeutral,
+    extra["haze.density"] ?: 0.0f,
+    extra["haze.horizon"] ?: 0.45f,
+    extra["haze.blue"] ?: 1.5f,
+    extra["haze.airlight"] ?: 2.0f,
+    extra["motion_blur.length"] ?: 0.0f,
+    extra["motion_blur.angle"] ?: 0.0f,
+    extra["motion_blur.flash"] ?: 0.0f,
+    extra["zoom_burst.amount"] ?: 0.0f,
+    extra["zoom_burst.center_x"] ?: 0.5f,
+    extra["zoom_burst.center_y"] ?: 0.5f,
+    extra["prism.amount"] ?: 0.0f,
+    extra["prism.offset"] ?: 0.08f,
+    extra["prism.angle"] ?: 0.0f,
+    extra["prism.coverage"] ?: 0.5f,
+    extra["prism.dispersion"] ?: 0.5f,
     misregRxUm,
     misregRyUm,
     misregBxUm,
@@ -231,6 +375,13 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     fringeThresholdEv,
     fringeMode,
     fringeHue,
+    extra["lens_ghosts.amount"] ?: 0.0f,
+    extra["lens_ghosts.coating"] ?: 0.0f,
+    extra["lens_ghosts.blur"] ?: 0.5f,
+    extra["anamorphic.amount"] ?: 0.0f,
+    extra["anamorphic.length"] ?: 0.4f,
+    extra["anamorphic.hue"] ?: 220.0f,
+    extra["anamorphic.saturation"] ?: 0.8f,
     lateralCa,
     lateralCaCenter,
     lateralCaColorInner,
@@ -239,6 +390,11 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     lateralCaProfile,
     vignetteEv,
     vignetteShape,
+    extra["collodion.amount"] ?: 0.0f,
+    extra["collodion.ortho"] ?: 0.0f,
+    extra["collodion.edge"] ?: 0.5f,
+    extra["infrared.amount"] ?: 0.0f,
+    extra["infrared.foliage"] ?: 1.0f,
     halation,
     crossShadowHue,
     crossShadow,
@@ -246,6 +402,11 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     crossHigh,
     adjacency,
     grain,
+    extra["reticulation.amount"] ?: 0.0f,
+    extra["reticulation.cell_um"] ?: 120.0f,
+    extra["uneven_dev.mottle"] ?: 0.0f,
+    extra["uneven_dev.surge"] ?: 0.0f,
+    extra["uneven_dev.scale_mm"] ?: 4.0f,
     highlights,
     splitShadowHue,
     splitShadow,
@@ -253,6 +414,11 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     splitHigh,
     splitBalance,
     matte,
+    extra["lith.amount"] ?: 0.0f,
+    extra["lith.contrast"] ?: 1.0f,
+    extra["lith.warmth"] ?: 0.7f,
+    extra["autochrome.amount"] ?: 0.0f,
+    extra["autochrome.grain_um"] ?: 12.0f,
     fade,
     fadeLight,
     yellowing,
@@ -261,6 +427,12 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     dust,
     dustUm,
     scratches,
+    extra["newton.amount"] ?: 0.0f,
+    extra["newton.count"] ?: 2.0f,
+    extra["newton.size_mm"] ?: 6.0f,
+    extra["newton.seed"] ?: 0.0f,
+    extra["instant_chem.amount"] ?: 0.0f,
+    extra["instant_chem.cast"] ?: 0.0f,
 )
 
 /** Counterpart of [packFields]; [v] has exactly [FilmSettingFields.COUNT] values. */
@@ -278,45 +450,46 @@ internal fun unpackFields(v: FloatArray): Viewfinder.FilmSettings = Viewfinder.F
     bloomTint = v[14],
     bloomTintHue = v[15],
     bloomNeutral = v[16],
-    misregRxUm = v[17],
-    misregRyUm = v[18],
-    misregBxUm = v[19],
-    misregByUm = v[20],
-    fringe = v[21],
-    fringeWidthUm = v[22],
-    fringeThresholdEv = v[23],
-    fringeMode = v[24],
-    fringeHue = v[25],
-    lateralCa = v[26],
-    lateralCaCenter = v[27],
-    lateralCaColorInner = v[28],
-    lateralCaColorOuter = v[29],
-    lateralCaType = v[30],
-    lateralCaProfile = v[31],
-    vignetteEv = v[32],
-    vignetteShape = v[33],
-    halation = v[34],
-    crossShadowHue = v[35],
-    crossShadow = v[36],
-    crossHighHue = v[37],
-    crossHigh = v[38],
-    adjacency = v[39],
-    grain = v[40],
-    highlights = v[41],
-    splitShadowHue = v[42],
-    splitShadow = v[43],
-    splitHighHue = v[44],
-    splitHigh = v[45],
-    splitBalance = v[46],
-    matte = v[47],
-    fade = v[48],
-    fadeLight = v[49],
-    yellowing = v[50],
-    paperTexture = v[51],
-    textureUm = v[52],
-    dust = v[53],
-    dustUm = v[54],
-    scratches = v[55],
+    misregRxUm = v[32],
+    misregRyUm = v[33],
+    misregBxUm = v[34],
+    misregByUm = v[35],
+    fringe = v[36],
+    fringeWidthUm = v[37],
+    fringeThresholdEv = v[38],
+    fringeMode = v[39],
+    fringeHue = v[40],
+    lateralCa = v[48],
+    lateralCaCenter = v[49],
+    lateralCaColorInner = v[50],
+    lateralCaColorOuter = v[51],
+    lateralCaType = v[52],
+    lateralCaProfile = v[53],
+    vignetteEv = v[54],
+    vignetteShape = v[55],
+    halation = v[61],
+    crossShadowHue = v[62],
+    crossShadow = v[63],
+    crossHighHue = v[64],
+    crossHigh = v[65],
+    adjacency = v[66],
+    grain = v[67],
+    highlights = v[73],
+    splitShadowHue = v[74],
+    splitShadow = v[75],
+    splitHighHue = v[76],
+    splitHigh = v[77],
+    splitBalance = v[78],
+    matte = v[79],
+    fade = v[85],
+    fadeLight = v[86],
+    yellowing = v[87],
+    paperTexture = v[88],
+    textureUm = v[89],
+    dust = v[90],
+    dustUm = v[91],
+    scratches = v[92],
+    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 2.0f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("zoom_burst.amount", v[24], 0.0f).withExtra("zoom_burst.center_x", v[25], 0.5f).withExtra("zoom_burst.center_y", v[26], 0.5f).withExtra("prism.amount", v[27], 0.0f).withExtra("prism.offset", v[28], 0.08f).withExtra("prism.angle", v[29], 0.0f).withExtra("prism.coverage", v[30], 0.5f).withExtra("prism.dispersion", v[31], 0.5f).withExtra("lens_ghosts.amount", v[41], 0.0f).withExtra("lens_ghosts.coating", v[42], 0.0f).withExtra("lens_ghosts.blur", v[43], 0.5f).withExtra("anamorphic.amount", v[44], 0.0f).withExtra("anamorphic.length", v[45], 0.4f).withExtra("anamorphic.hue", v[46], 220.0f).withExtra("anamorphic.saturation", v[47], 0.8f).withExtra("collodion.amount", v[56], 0.0f).withExtra("collodion.ortho", v[57], 0.0f).withExtra("collodion.edge", v[58], 0.5f).withExtra("infrared.amount", v[59], 0.0f).withExtra("infrared.foliage", v[60], 1.0f).withExtra("reticulation.amount", v[68], 0.0f).withExtra("reticulation.cell_um", v[69], 120.0f).withExtra("uneven_dev.mottle", v[70], 0.0f).withExtra("uneven_dev.surge", v[71], 0.0f).withExtra("uneven_dev.scale_mm", v[72], 4.0f).withExtra("lith.amount", v[80], 0.0f).withExtra("lith.contrast", v[81], 1.0f).withExtra("lith.warmth", v[82], 0.7f).withExtra("autochrome.amount", v[83], 0.0f).withExtra("autochrome.grain_um", v[84], 12.0f).withExtra("newton.amount", v[93], 0.0f).withExtra("newton.count", v[94], 2.0f).withExtra("newton.size_mm", v[95], 6.0f).withExtra("newton.seed", v[96], 0.0f).withExtra("instant_chem.amount", v[97], 0.0f).withExtra("instant_chem.cast", v[98], 0.0f),
 )
 
 /** Value of the control with the qualified name <module>.<control>, null for an unknown name. */
@@ -338,6 +511,21 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "scene_optics.bloom_tint" -> bloomTint
     "scene_optics.bloom_tint_hue" -> bloomTintHue
     "scene_optics.bloom_neutral" -> bloomNeutral
+    "haze.density" -> extra["haze.density"] ?: 0.0f
+    "haze.horizon" -> extra["haze.horizon"] ?: 0.45f
+    "haze.blue" -> extra["haze.blue"] ?: 1.5f
+    "haze.airlight" -> extra["haze.airlight"] ?: 2.0f
+    "motion_blur.length" -> extra["motion_blur.length"] ?: 0.0f
+    "motion_blur.angle" -> extra["motion_blur.angle"] ?: 0.0f
+    "motion_blur.flash" -> extra["motion_blur.flash"] ?: 0.0f
+    "zoom_burst.amount" -> extra["zoom_burst.amount"] ?: 0.0f
+    "zoom_burst.center_x" -> extra["zoom_burst.center_x"] ?: 0.5f
+    "zoom_burst.center_y" -> extra["zoom_burst.center_y"] ?: 0.5f
+    "prism.amount" -> extra["prism.amount"] ?: 0.0f
+    "prism.offset" -> extra["prism.offset"] ?: 0.08f
+    "prism.angle" -> extra["prism.angle"] ?: 0.0f
+    "prism.coverage" -> extra["prism.coverage"] ?: 0.5f
+    "prism.dispersion" -> extra["prism.dispersion"] ?: 0.5f
     "misregister.r_x_um" -> misregRxUm
     "misregister.r_y_um" -> misregRyUm
     "misregister.b_x_um" -> misregBxUm
@@ -347,6 +535,13 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "fringe.threshold_ev" -> fringeThresholdEv
     "fringe.mode" -> fringeMode
     "fringe.hue" -> fringeHue
+    "lens_ghosts.amount" -> extra["lens_ghosts.amount"] ?: 0.0f
+    "lens_ghosts.coating" -> extra["lens_ghosts.coating"] ?: 0.0f
+    "lens_ghosts.blur" -> extra["lens_ghosts.blur"] ?: 0.5f
+    "anamorphic.amount" -> extra["anamorphic.amount"] ?: 0.0f
+    "anamorphic.length" -> extra["anamorphic.length"] ?: 0.4f
+    "anamorphic.hue" -> extra["anamorphic.hue"] ?: 220.0f
+    "anamorphic.saturation" -> extra["anamorphic.saturation"] ?: 0.8f
     "lateral_ca.strength" -> lateralCa
     "lateral_ca.center" -> lateralCaCenter
     "lateral_ca.color_inner" -> lateralCaColorInner
@@ -355,6 +550,11 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "lateral_ca.profile" -> lateralCaProfile
     "vignette.ev" -> vignetteEv
     "vignette.shape" -> vignetteShape
+    "collodion.amount" -> extra["collodion.amount"] ?: 0.0f
+    "collodion.ortho" -> extra["collodion.ortho"] ?: 0.0f
+    "collodion.edge" -> extra["collodion.edge"] ?: 0.5f
+    "infrared.amount" -> extra["infrared.amount"] ?: 0.0f
+    "infrared.foliage" -> extra["infrared.foliage"] ?: 1.0f
     "halation.strength" -> halation
     "crossover.shadow_hue" -> crossShadowHue
     "crossover.shadow" -> crossShadow
@@ -362,6 +562,11 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "crossover.high" -> crossHigh
     "adjacency.strength" -> adjacency
     "grain.strength" -> grain
+    "reticulation.amount" -> extra["reticulation.amount"] ?: 0.0f
+    "reticulation.cell_um" -> extra["reticulation.cell_um"] ?: 120.0f
+    "uneven_dev.mottle" -> extra["uneven_dev.mottle"] ?: 0.0f
+    "uneven_dev.surge" -> extra["uneven_dev.surge"] ?: 0.0f
+    "uneven_dev.scale_mm" -> extra["uneven_dev.scale_mm"] ?: 4.0f
     "highlights.amount" -> highlights
     "split_tone.shadow_hue" -> splitShadowHue
     "split_tone.shadow" -> splitShadow
@@ -369,6 +574,11 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "split_tone.high" -> splitHigh
     "split_tone.balance" -> splitBalance
     "matte.amount" -> matte
+    "lith.amount" -> extra["lith.amount"] ?: 0.0f
+    "lith.contrast" -> extra["lith.contrast"] ?: 1.0f
+    "lith.warmth" -> extra["lith.warmth"] ?: 0.7f
+    "autochrome.amount" -> extra["autochrome.amount"] ?: 0.0f
+    "autochrome.grain_um" -> extra["autochrome.grain_um"] ?: 12.0f
     "aging.fade" -> fade
     "aging.fade_light" -> fadeLight
     "aging.yellowing" -> yellowing
@@ -377,6 +587,12 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "dust.amount" -> dust
     "dust.size_um" -> dustUm
     "dust.scratches" -> scratches
+    "newton.amount" -> extra["newton.amount"] ?: 0.0f
+    "newton.count" -> extra["newton.count"] ?: 2.0f
+    "newton.size_mm" -> extra["newton.size_mm"] ?: 6.0f
+    "newton.seed" -> extra["newton.seed"] ?: 0.0f
+    "instant_chem.amount" -> extra["instant_chem.amount"] ?: 0.0f
+    "instant_chem.cast" -> extra["instant_chem.cast"] ?: 0.0f
     else -> null
 }
 
@@ -399,6 +615,21 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "scene_optics.bloom_tint" -> copy(bloomTint = value)
     "scene_optics.bloom_tint_hue" -> copy(bloomTintHue = value)
     "scene_optics.bloom_neutral" -> copy(bloomNeutral = value)
+    "haze.density" -> copy(extra = extra.withExtra("haze.density", value, 0.0f))
+    "haze.horizon" -> copy(extra = extra.withExtra("haze.horizon", value, 0.45f))
+    "haze.blue" -> copy(extra = extra.withExtra("haze.blue", value, 1.5f))
+    "haze.airlight" -> copy(extra = extra.withExtra("haze.airlight", value, 2.0f))
+    "motion_blur.length" -> copy(extra = extra.withExtra("motion_blur.length", value, 0.0f))
+    "motion_blur.angle" -> copy(extra = extra.withExtra("motion_blur.angle", value, 0.0f))
+    "motion_blur.flash" -> copy(extra = extra.withExtra("motion_blur.flash", value, 0.0f))
+    "zoom_burst.amount" -> copy(extra = extra.withExtra("zoom_burst.amount", value, 0.0f))
+    "zoom_burst.center_x" -> copy(extra = extra.withExtra("zoom_burst.center_x", value, 0.5f))
+    "zoom_burst.center_y" -> copy(extra = extra.withExtra("zoom_burst.center_y", value, 0.5f))
+    "prism.amount" -> copy(extra = extra.withExtra("prism.amount", value, 0.0f))
+    "prism.offset" -> copy(extra = extra.withExtra("prism.offset", value, 0.08f))
+    "prism.angle" -> copy(extra = extra.withExtra("prism.angle", value, 0.0f))
+    "prism.coverage" -> copy(extra = extra.withExtra("prism.coverage", value, 0.5f))
+    "prism.dispersion" -> copy(extra = extra.withExtra("prism.dispersion", value, 0.5f))
     "misregister.r_x_um" -> copy(misregRxUm = value)
     "misregister.r_y_um" -> copy(misregRyUm = value)
     "misregister.b_x_um" -> copy(misregBxUm = value)
@@ -408,6 +639,13 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "fringe.threshold_ev" -> copy(fringeThresholdEv = value)
     "fringe.mode" -> copy(fringeMode = value)
     "fringe.hue" -> copy(fringeHue = value)
+    "lens_ghosts.amount" -> copy(extra = extra.withExtra("lens_ghosts.amount", value, 0.0f))
+    "lens_ghosts.coating" -> copy(extra = extra.withExtra("lens_ghosts.coating", value, 0.0f))
+    "lens_ghosts.blur" -> copy(extra = extra.withExtra("lens_ghosts.blur", value, 0.5f))
+    "anamorphic.amount" -> copy(extra = extra.withExtra("anamorphic.amount", value, 0.0f))
+    "anamorphic.length" -> copy(extra = extra.withExtra("anamorphic.length", value, 0.4f))
+    "anamorphic.hue" -> copy(extra = extra.withExtra("anamorphic.hue", value, 220.0f))
+    "anamorphic.saturation" -> copy(extra = extra.withExtra("anamorphic.saturation", value, 0.8f))
     "lateral_ca.strength" -> copy(lateralCa = value)
     "lateral_ca.center" -> copy(lateralCaCenter = value)
     "lateral_ca.color_inner" -> copy(lateralCaColorInner = value)
@@ -416,6 +654,11 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "lateral_ca.profile" -> copy(lateralCaProfile = value)
     "vignette.ev" -> copy(vignetteEv = value)
     "vignette.shape" -> copy(vignetteShape = value)
+    "collodion.amount" -> copy(extra = extra.withExtra("collodion.amount", value, 0.0f))
+    "collodion.ortho" -> copy(extra = extra.withExtra("collodion.ortho", value, 0.0f))
+    "collodion.edge" -> copy(extra = extra.withExtra("collodion.edge", value, 0.5f))
+    "infrared.amount" -> copy(extra = extra.withExtra("infrared.amount", value, 0.0f))
+    "infrared.foliage" -> copy(extra = extra.withExtra("infrared.foliage", value, 1.0f))
     "halation.strength" -> copy(halation = value)
     "crossover.shadow_hue" -> copy(crossShadowHue = value)
     "crossover.shadow" -> copy(crossShadow = value)
@@ -423,6 +666,11 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "crossover.high" -> copy(crossHigh = value)
     "adjacency.strength" -> copy(adjacency = value)
     "grain.strength" -> copy(grain = value)
+    "reticulation.amount" -> copy(extra = extra.withExtra("reticulation.amount", value, 0.0f))
+    "reticulation.cell_um" -> copy(extra = extra.withExtra("reticulation.cell_um", value, 120.0f))
+    "uneven_dev.mottle" -> copy(extra = extra.withExtra("uneven_dev.mottle", value, 0.0f))
+    "uneven_dev.surge" -> copy(extra = extra.withExtra("uneven_dev.surge", value, 0.0f))
+    "uneven_dev.scale_mm" -> copy(extra = extra.withExtra("uneven_dev.scale_mm", value, 4.0f))
     "highlights.amount" -> copy(highlights = value)
     "split_tone.shadow_hue" -> copy(splitShadowHue = value)
     "split_tone.shadow" -> copy(splitShadow = value)
@@ -430,6 +678,11 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "split_tone.high" -> copy(splitHigh = value)
     "split_tone.balance" -> copy(splitBalance = value)
     "matte.amount" -> copy(matte = value)
+    "lith.amount" -> copy(extra = extra.withExtra("lith.amount", value, 0.0f))
+    "lith.contrast" -> copy(extra = extra.withExtra("lith.contrast", value, 1.0f))
+    "lith.warmth" -> copy(extra = extra.withExtra("lith.warmth", value, 0.7f))
+    "autochrome.amount" -> copy(extra = extra.withExtra("autochrome.amount", value, 0.0f))
+    "autochrome.grain_um" -> copy(extra = extra.withExtra("autochrome.grain_um", value, 12.0f))
     "aging.fade" -> copy(fade = value)
     "aging.fade_light" -> copy(fadeLight = value)
     "aging.yellowing" -> copy(yellowing = value)
@@ -438,5 +691,18 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "dust.amount" -> copy(dust = value)
     "dust.size_um" -> copy(dustUm = value)
     "dust.scratches" -> copy(scratches = value)
+    "newton.amount" -> copy(extra = extra.withExtra("newton.amount", value, 0.0f))
+    "newton.count" -> copy(extra = extra.withExtra("newton.count", value, 2.0f))
+    "newton.size_mm" -> copy(extra = extra.withExtra("newton.size_mm", value, 6.0f))
+    "newton.seed" -> copy(extra = extra.withExtra("newton.seed", value, 0.0f))
+    "instant_chem.amount" -> copy(extra = extra.withExtra("instant_chem.amount", value, 0.0f))
+    "instant_chem.cast" -> copy(extra = extra.withExtra("instant_chem.cast", value, 0.0f))
     else -> this
 }
+
+/**
+ * extra with [value] for [qualified]; a value equal to the default (bit-identical) drops out so that equal
+ * settings stay equal (FilmSettings() == unpacking FilmSettings().toEngineArray()).
+ */
+private fun Map<String, Float>.withExtra(qualified: String, value: Float, default: Float): Map<String, Float> =
+    if (value.toBits() == default.toBits()) this - qualified else this + (qualified to value)

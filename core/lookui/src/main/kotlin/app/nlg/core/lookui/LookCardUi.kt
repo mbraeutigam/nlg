@@ -46,6 +46,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import app.nlg.core.engine.with
+import app.nlg.core.engine.get
+import app.nlg.core.presets.gen.ModuleCatalog
+import app.nlg.core.lookui.gen.ModuleStrings
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -245,6 +251,12 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
                     CharacterTile(c, c == now, Modifier.weight(1f)) { onCharacter(c) }
                 }
             }
+        }
+
+        // --- Special effects: optical and process modules, each switched on by a checkbox ---
+        if (SpecialEffects.ALL.isNotEmpty()) Section(stringResource(R.string.look_section_special), "special",
+            { drawSparkIcon(it) }, changed = SpecialEffects.changed(s, d)) {
+            for (e in SpecialEffects.ALL) SpecialEffectRow(e, s, onSettings)
         }
 
         if (onPro != null) {
@@ -794,3 +806,34 @@ private fun DrawScope.drawSparkIcon(color: Color) {
     star(s * 0.42f, s * 0.55f, s * 0.32f)
     star(s * 0.8f, s * 0.2f, s * 0.14f)
 }
+
+/**
+ * Row of a special effect: checkbox with the module title, below it (only when on) the strength of the effect. Test tags
+ * `special_<id>` (checkbox) and `special_<id>_amount` (slider).
+ */
+@Composable
+private fun SpecialEffectRow(e: SpecialEffect, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit) {
+    val title = ModuleStrings.title(e.id)?.let { stringResource(it) } ?: e.id
+    val on = e.isOn(s)
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(NlgShapes.M)
+        .toggleable(value = on, role = Role.Checkbox) { onSettings(e.set(s, it)) }.testTag("special_${e.id}"),
+        verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked = on, onCheckedChange = null)
+        Spacer(Modifier.width(8.dp))
+        Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+    }
+    if (on) {
+        val info = ModuleCatalog.param(e.main)
+        val range = info?.range?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
+        val label = ModuleStrings.label(e.main)?.let { stringResource(it) } ?: e.main
+        var value by androidx.compose.runtime.remember(e.id) { androidx.compose.runtime.mutableFloatStateOf(s[e.main] ?: 0f) }
+        androidx.compose.runtime.LaunchedEffect(s[e.main]) { value = s[e.main] ?: 0f }
+        Box(Modifier.padding(start = 40.dp)) {
+            ValueSlider(label, value, e.on.getValue(e.main), range, "%.2f", onValue = { value = it },
+                onDone = { onSettings(s.with(e.main, value)) },
+                onReset = { onSettings(s.with(e.main, e.on.getValue(e.main))) },
+                modifier = Modifier.testTag("special_${e.id}_amount"))
+        }
+    }
+}
+

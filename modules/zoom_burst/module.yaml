@@ -1,0 +1,44 @@
+# Zoom burst: the focal length changes during the exposure, the magnification falls linearly with time, so the image is
+# the mean of the scene scaled around a center (radial streaks).
+id: zoom_burst
+version: 1
+stage: scene
+ui: standard
+title: {de: Zoomeffekt, en: Zoom burst}
+hooks:
+  scene.light: 30
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 0.5]
+    level: basic
+    label: {de: Stärke, en: Amount}
+    help: {de: "Änderung des Abbildungsmaßstabs während der Belichtung (0 = aus, 0,5 = halbe Größe am Ende).", en: "Change of the magnification during the exposure (0 = off, 0.5 = half size at the end)."}
+  center_x:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: expert
+    label: {de: Mitte waagrecht, en: Center horizontal}
+    help: {de: "Mitte des Zooms im Bildausschnitt (0 = links, 1 = rechts).", en: "Center of the zoom in the frame (0 = left, 1 = right)."}
+  center_y:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: expert
+    label: {de: Mitte senkrecht, en: Center vertical}
+    help: {de: "Mitte des Zooms im Bildausschnitt (0 = oben, 1 = unten).", en: "Center of the zoom in the frame (0 = top, 1 = bottom)."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: zoom_burst
+      settings: {zoom_burst.amount: 0.15, zoom_burst.center_x: 0.4, zoom_burst.center_y: 0.6}
+      frame: {frame_w: 0.8, frame_h: 1.0}

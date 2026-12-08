@@ -1,0 +1,49 @@
+# Lens ghosts: every pair of reflecting lens surfaces images the scene a second time, mirrored about the optical axis with
+# its own magnification, defocused and tinted by the residual reflection of the anti-reflection coating. The ghost light
+# is linear in the scene light, so only very bright light shows ghosts.
+id: lens_ghosts
+version: 1
+stage: scene
+ui: standard
+title: {de: Blendenflecke, en: Lens ghosts}
+hooks:
+  scene.light: 300
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Faktor auf die Reflexion der Linsenflächen (0 = aus). Nur sehr helles Licht erzeugt sichtbare Flecke.", en: "Factor on the reflection of the lens surfaces (0 = off). Only very bright light makes visible ghosts."}
+  coating:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Vergütung, en: Coating}
+    help: {de: "0 moderne Vergütung: schwache grüne und violette Flecke; 1 unvergütetes Glas: stärkere, neutrale Flecke.", en: "0 modern coating: weak green and magenta ghosts; 1 uncoated glass: stronger, neutral ghosts."}
+  blur:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: expert
+    label: {de: Unschärfe, en: Blur}
+    help: {de: "Defokus der Flecke; 1 = Radius bis 3 % der langen Bildseite.", en: "Defocus of the ghosts; 1 = radius up to 3 % of the long image side."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 6
+parity:
+  cases:
+    # lamp 8 × 8 px (Y 3000): ghosts of uncoated glass, mirrored about the image center
+    - name: lens_ghosts
+      settings: {lens_ghosts.amount: 1.0, lens_ghosts.coating: 1.0, lens_ghosts.blur: 0.3}
+      input: lamp
+    - name: lens_ghosts_coated
+      settings: {lens_ghosts.amount: 1.0, lens_ghosts.coating: 0.0, lens_ghosts.blur: 0.0}
+      input: lamp

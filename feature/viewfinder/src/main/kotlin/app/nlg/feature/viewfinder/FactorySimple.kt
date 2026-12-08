@@ -21,6 +21,7 @@ import app.nlg.core.design.outputLabel
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.settings.UiMode
+import app.nlg.core.lookui.SpecialEffects
 import app.nlg.core.lookui.Character
 import app.nlg.core.lookui.LookCard
 import app.nlg.core.lookui.LookSteps
@@ -100,7 +101,8 @@ internal fun withCardValues(s: Viewfinder.FilmSettings, card: Viewfinder.FilmSet
         splitHigh = card.splitHigh, splitHighHue = card.splitHighHue, splitBalance = card.splitBalance,
         grain = card.grain, halation = card.halation, bloom = card.bloom, bloomTint = card.bloomTint,
         bloomTintHue = card.bloomTintHue, bloomNeutral = card.bloomNeutral, vignetteEv = card.vignetteEv,
-        adjacency = card.adjacency, matte = card.matte), d, kind, Warmth.of(card, d, kind))
+        adjacency = card.adjacency, matte = card.matte).let { SpecialEffects.copyFrom(it, card) }, d, kind,
+        Warmth.of(card, d, kind))
 
 /** [s] moved from film [from] onto film [to]: every value keeps its offset from the film. */
 internal fun carried(s: Viewfinder.FilmSettings, from: Viewfinder.FilmSettings, to: Viewfinder.FilmSettings): Viewfinder.FilmSettings {
@@ -114,12 +116,14 @@ internal fun carried(s: Viewfinder.FilmSettings, from: Viewfinder.FilmSettings, 
 
 /**
  * Values after a dice of the card: card values at random on the film [d], character matte from [ch]; strength and
- * everything else from [old] (values on the film [from]).
+ * everything else from [old] (values on the film [from]), the special effects included.
  */
 internal fun diceCardValues(old: Viewfinder.FilmSettings, from: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings,
                             kind: OutputKind, ch: Character, rnd: Random): Viewfinder.FilmSettings =
-    withCardValues(carried(old, from, d).copy(strength = old.strength),
-        LookSteps.random(d, d, kind, rnd).copy(matte = ch.matte), d, kind)
+    carried(old, from, d).copy(strength = old.strength).let { base ->
+        // the dice leaves the special effects as they are
+        withCardValues(base, SpecialEffects.copyFrom(LookSteps.random(d, d, kind, rnd).copy(matte = ch.matte), base), d, kind)
+    }
 
 /** Label of a Pro value for the sheet "Pro-Werte aktiv" (Pro values active), e.g. "Ausgabe: Baryt warm" (output: warm baryta). */
 @Composable

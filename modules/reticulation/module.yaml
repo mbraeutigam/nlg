@@ -1,0 +1,38 @@
+# Reticulation: a temperature shock between the baths makes the swollen gelatin wrinkle. A coarse crinkle network appears
+# over the normal grain; the silver crowds into the ridges of the network, so the cell borders carry extra density.
+# Deterministic cellular pattern (integer hash), parity exact.
+id: reticulation
+version: 1
+stage: negative
+ui: standard
+title: {de: Runzelkorn, en: Reticulation}
+hooks:
+  negative.density: 400
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Zusätzliche Dichte auf den Runzeln, im Verhältnis zur Dichte (0 = aus).", en: "Extra density on the wrinkles, relative to the density (0 = off)."}
+  cell_um:
+    kind: number
+    art: live
+    default: 120.0
+    range: [30, 400]
+    unit: µm
+    level: basic
+    label: {de: Zellgröße, en: Cell size}
+    help: {de: "Mittlere Größe der Runzelzellen in µm auf dem Film.", en: "Mean size of the wrinkle cells in µm on the film."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    # large cells so that the network covers several pixels on the color chart (79 µm per pixel)
+    - name: reticulation
+      settings: {reticulation.amount: 1.0, reticulation.cell_um: 400.0}

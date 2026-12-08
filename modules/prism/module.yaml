@@ -1,0 +1,61 @@
+# Prism filter in front of the lens: a glass facet deflects part of the light, so a displaced copy of the scene lies over
+# part of the frame. The glass disperses: blue is deflected more than red, the copy gets rainbow edges.
+id: prism
+version: 1
+stage: scene
+ui: standard
+title: {de: Prismenfilter, en: Prism filter}
+hooks:
+  scene.light: 40
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des abgelenkten Lichts in der Facette (0 = aus).", en: "Share of the deflected light in the facet (0 = off)."}
+  offset:
+    kind: number
+    art: live
+    default: 0.08
+    range: [0, 0.3]
+    level: basic
+    label: {de: Versatz, en: Offset}
+    help: {de: "Ablenkung als Anteil der langen Bildseite.", en: "Deflection as a fraction of the long image side."}
+  angle:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 360]
+    unit: °
+    level: basic
+    label: {de: Richtung, en: Direction}
+    help: {de: "Richtung der Ablenkung in Grad (0 = nach rechts, 90 = nach unten).", en: "Direction of the deflection in degrees (0 = right, 90 = down)."}
+  coverage:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: expert
+    label: {de: Facette, en: Facet}
+    help: {de: "Anteil des Bildes hinter der Facette, von der Kante in Ablenkrichtung.", en: "Share of the frame behind the facet, from the edge in the direction of deflection."}
+  dispersion:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: expert
+    label: {de: Regenbogen, en: Rainbow}
+    help: {de: "Farbzerlegung des Glases: Blau wird bis zu 25 % stärker abgelenkt als Grün, Rot schwächer.", en: "Dispersion of the glass: blue is deflected up to 25 % more than green, red less."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: prism
+      settings: {prism.amount: 0.8, prism.offset: 0.06, prism.angle: 30.0, prism.coverage: 0.6, prism.dispersion: 0.8}
+      frame: {frame_w: 0.8, frame_h: 1.0}

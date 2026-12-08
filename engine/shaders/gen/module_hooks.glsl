@@ -11,6 +11,96 @@ vec3 scene_optics_scene_source(vec2 p, vec2 px) {
     return texelFetch(scene_optics_light, ivec2(px), 0).rgb / f.mod_scene_optics[0].y;
 }
 
+// Source: modules/haze/stage.glsl
+// Atmospheric haze (Koschmieder): L = L0 · T + A · (1 − T), T = exp(−β_c · d) per channel of linear sRGB. Distance d from
+// a flat ground below the horizon line y_h (uv of the image crop, 0 top … 1 bottom): d = (1 − y_h) / (y − y_h), 1 at the
+// bottom edge, growing towards the horizon, at most HAZE_D_MAX; the sky above the horizon is at HAZE_D_MAX.
+// β_c = density · (550 / λ_c)^k with λ = (610, 550, 465) nm (Rayleigh-like). Airlight A: slightly blue white.
+// mod_haze[0] = (on, y_h, crop frame_h, 0), mod_haze[1] = (A in linear sRGB, 0), mod_haze[2] = (β_r, β_g, β_b, 0)
+const float HAZE_D_MAX = 40.0;
+
+vec3 haze_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    float y = (p.y - 0.5) / f.mod_haze[0].z + 0.5;
+    float yh = f.mod_haze[0].y;
+    float d = y > yh ? min(max(1.0 - yh, 1e-3) / (y - yh), HAZE_D_MAX) : HAZE_D_MAX;
+    vec3 t = exp(-f.mod_haze[2].xyz * d);
+    vec3 rgb = XYZ_TO_SRGB_L * xyz;
+    return SRGB_TO_XYZ_L * (rgb * t + f.mod_haze[1].xyz * (1.0 - t));
+}
+
+// Source: modules/motion_blur/stage.glsl
+// Motion blur: the image moves uniformly by s(t) = (t − 0.5) · path during the exposure, t ∈ [0, 1], so the light at p is
+// the mean of the scene at p − s(t) (box blur along the path, centered on p). Rear flash: a sharp share at the end of the
+// path, at p − s(1). Earlier changes of the light are kept with the difference to scene_xyz(p).
+// Photo 16 taps, viewfinder 8 taps (motion_blur_scene_light_viewfinder).
+// mod_motion_blur[0] = (on, flash, 0, 0), mod_motion_blur[1] = (path x, y as a fraction of the long side, 0, 0)
+vec3 motion_blur_mean(vec2 p, int n) {
+    vec2 path = f.mod_motion_blur[1].xy / lens_aspect();
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < n; ++i) sum += scene_xyz(p - ((float(i) + 0.5) / float(n) - 0.5) * path);
+    float fl = f.mod_motion_blur[0].y;
+    return (1.0 - fl) * sum / float(n) + fl * scene_xyz(p - 0.5 * path);
+}
+
+vec3 motion_blur_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + motion_blur_mean(p, 16) - scene_xyz(p);
+}
+
+vec3 motion_blur_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + motion_blur_mean(p, 8) - scene_xyz(p);
+}
+
+// Source: modules/zoom_burst/stage.glsl
+// Zoom burst: the magnification falls linearly during the exposure, m(t) = 1 − k · t, t ∈ [0, 1], so the light at p is
+// the mean of the scene at c + (p − c) · m(t) around the center c (uv of the scene image). Earlier changes of the light
+// are kept with the difference to scene_xyz(p). Photo 16 taps, viewfinder 8 taps (zoom_burst_scene_light_viewfinder).
+// mod_zoom_burst[0] = (on, k, c in uv of the scene image)
+vec3 zoom_burst_mean(vec2 p, int n) {
+    vec2 c = f.mod_zoom_burst[0].zw;
+    float k = f.mod_zoom_burst[0].y;
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < n; ++i) sum += scene_xyz(c + (p - c) * (1.0 - k * (float(i) + 0.5) / float(n)));
+    return sum / float(n);
+}
+
+vec3 zoom_burst_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + zoom_burst_mean(p, 16) - scene_xyz(p);
+}
+
+vec3 zoom_burst_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + zoom_burst_mean(p, 8) - scene_xyz(p);
+}
+
+// Source: modules/prism/stage.glsl
+// Prism filter: a facet in front of the lens deflects part of the light by the angle δ = (n(λ) − 1) · α. The displaced copy
+// of the scene lies over the part of the frame behind the facet; the direct image there keeps half its light. Five
+// wavelength samples from violet to red, blue deflected more (Cauchy dispersion n = A + B/λ², linearized): offset_i =
+// offset · (1 − 0.25 · dispersion · t_i), t from −1 (violet) to +1 (red). PRISM_W maps the samples to linear sRGB, each
+// channel sums to 1 (white stays white). Facet: soft edge across the image crop in the direction of deflection.
+// mod_prism[0] = (on, amount, edge e = 1 − 2 · coverage, dispersion)
+// mod_prism[1] = (offset · cos, offset · sin as a fraction of the long side, crop frame_w, frame_h)
+const float PRISM_T[5] = float[5](-1.0, -0.5, 0.0, 0.5, 1.0);
+const vec3 PRISM_W[5] = vec3[5](vec3(0.10, 0.00, 0.55), vec3(0.00, 0.30, 0.35), vec3(0.05, 0.40, 0.10),
+                                vec3(0.35, 0.30, 0.00), vec3(0.50, 0.00, 0.00));
+
+vec3 prism_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    vec2 asp = lens_aspect();
+    vec2 shift = f.mod_prism[1].xy;
+    float off = length(shift);
+    vec2 dir = off > 0.0 ? shift / off : vec2(1.0, 0.0);
+    vec2 d = (p - 0.5) * asp;
+    float half_ext = 0.5 * (abs(dir.x) * asp.x * f.mod_prism[1].z + abs(dir.y) * asp.y * f.mod_prism[1].w);
+    float s = dot(d, dir) / max(half_ext, 1e-4);
+    float m = f.mod_prism[0].y * smoothstep(f.mod_prism[0].z - 0.1, f.mod_prism[0].z + 0.1, s);
+    vec3 ghost = vec3(0.0);
+    for (int i = 0; i < 5; ++i) {
+        vec2 sh = shift * (1.0 - 0.25 * f.mod_prism[0].w * PRISM_T[i]);
+        ghost += PRISM_W[i] * (XYZ_TO_SRGB_L * scene_xyz(p - sh / asp));
+    }
+    vec3 rgb = XYZ_TO_SRGB_L * xyz;
+    return SRGB_TO_XYZ_L * (rgb * (1.0 - 0.5 * m) + 0.5 * m * ghost);
+}
+
 // Source: modules/misregister/stage.glsl
 // Misregistration (docs/33 F2): red and blue shifted against green. In linear sRGB red (or blue) gets the difference
 // between the scene at the shifted position and the scene at the image point; this preserves the light before it (light
@@ -52,6 +142,84 @@ vec3 fringe_scene_light(vec3 xyz, vec2 p, vec2 px) {
     if (f.mod_fringe[1].x < 0.5) w *= 1.0 - smoothstep(th, 2.0 * th, yc);
     rgb *= mix(vec3(1.0), f.mod_fringe[2].rgb, clamp(w * f.mod_fringe[0].y, 0.0, 1.0));
     return SRGB_TO_XYZ_L * rgb;
+}
+
+// Source: modules/lens_ghosts/stage.glsl
+// Lens ghosts: each pair of reflecting surfaces images the scene a second time, mirrored about the optical axis (image
+// center) with its own magnification m_k: ghost_k(p) = tint_k · scene(c + (p − c) / m_k), blurred by a small disk
+// (defocus). Fixed magnifications, no light-source detection: the ghost light is linear in the scene light.
+// Disk taps on a golden-angle spiral, rotated and shifted per pixel by an R2 dither (integer hash of px): the few taps
+// fill the disk on average instead of drawing a ring of copies. Taps outside the scene image add nothing.
+// mod_lens_ghosts[0] = (on, 0, 0, 0)
+// mod_lens_ghosts[1 + k] = (tint of ghost k in linear sRGB incl. amount, disk radius as a fraction of the long side), k = 0 … 4
+const float LENS_GHOSTS_M[5] = float[5](-0.6, -1.3, 0.4, -0.25, 1.7);
+
+float lens_ghosts_dither(vec2 px) {
+    uvec2 ip = uvec2(px);
+    return float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u) * (1.0 / 16777216.0);
+}
+
+vec3 lens_ghosts_sum(vec2 p, vec2 px, int n) {
+    vec2 asp = lens_aspect();
+    float j = lens_ghosts_dither(px);
+    vec3 ghost = vec3(0.0);
+    for (int k = 0; k < 5; ++k) {
+        vec4 g = f.mod_lens_ghosts[1 + k];
+        vec3 acc = vec3(0.0);
+        for (int i = 0; i < n; ++i) {
+            float r = g.w * sqrt((float(i) + j) / float(n));
+            float a = 2.3999632 * float(i) + 6.2831853 * j + 1.3 * float(k);
+            vec2 s = 0.5 + (p + r * vec2(cos(a), sin(a)) / asp - 0.5) / LENS_GHOSTS_M[k];
+            float inside = step(0.0, s.x) * step(s.x, 1.0) * step(0.0, s.y) * step(s.y, 1.0);
+            acc += inside * scene_xyz(s);
+        }
+        ghost += g.rgb * (XYZ_TO_SRGB_L * acc) / float(n);
+    }
+    return SRGB_TO_XYZ_L * ghost;
+}
+
+vec3 lens_ghosts_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + lens_ghosts_sum(p, px, 8);
+}
+
+// Viewfinder: 3 instead of 8 taps per ghost
+vec3 lens_ghosts_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + lens_ghosts_sum(p, px, 3);
+}
+
+// Source: modules/anamorphic/stage.glsl
+// Anamorphic streak: the cylindrical elements spread the light along x with the kernel exp(−|dx| / L) / 2L, truncated at
+// 4 L, dx and L as fractions of the image width. Sparse taps at equal-probability positions of the kernel (spacing grows
+// with the distance), each with weight 1 / n, so the weights sum to the integral of the kernel. The taps are shifted per
+// pixel by an R2 dither (integer hash of px): a small source gives a continuous line on average instead of n copies.
+// Linear in the scene light, no light-source detection.
+// mod_anamorphic[0] = (on, L, 0, 0), mod_anamorphic[1] = (tint in linear sRGB · share of the light, 0)
+float anamorphic_dither(vec2 px) {
+    uvec2 ip = uvec2(px);
+    return float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u) * (1.0 / 16777216.0);
+}
+
+vec3 anamorphic_streak(vec2 p, vec2 px, int n) {
+    float len = f.mod_anamorphic[0].y;
+    float j = anamorphic_dither(px);
+    int h = n / 2;
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < h; ++i) {
+        // quantiles of the truncated exponential: 1 − exp(−4) = 0.98168436
+        float xr = -len * log(1.0 - 0.98168436 * (float(i) + j) / float(h));
+        float xl = -len * log(1.0 - 0.98168436 * (float(i) + fract(j + 0.5)) / float(h));
+        acc += scene_xyz(p + vec2(xr, 0.0)) + scene_xyz(p - vec2(xl, 0.0));
+    }
+    return SRGB_TO_XYZ_L * (f.mod_anamorphic[1].rgb * (XYZ_TO_SRGB_L * acc) / float(2 * h));
+}
+
+vec3 anamorphic_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + anamorphic_streak(p, px, 24);
+}
+
+// Viewfinder: 12 instead of 24 taps
+vec3 anamorphic_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + anamorphic_streak(p, px, 12);
 }
 
 // Source: modules/lateral_ca/stage.glsl
@@ -196,6 +364,48 @@ vec3 vignette_exposure_light(vec3 xyz, vec2 p, vec2 px) {
     vec2 d = (p - 0.5) * asp;
     vec2 c = 0.5 * asp * f.mod_vignette[1].xy;
     return xyz * exp2(-f.mod_vignette[0].y * pow(clamp(dot(d, d) / dot(c, c), 0.0, 1.5), f.mod_vignette[0].z));
+}
+
+// Source: modules/collodion/stage.glsl
+// Wet-plate collodion: sensitivity S = dot(w, rgb) on linear sRGB, w = mix(blue only, blue + green, ortho), each w sums
+// to 1 (neutral gray stays). Output: neutral light (D65 white, Y = S), mixed with amount. Plate edge: light factor from
+// COLLODION_EDGE_MIN at the border of the image crop to 1 at the width W = 0.06 · edge · (1 + 0.6 · n) (long side = 1),
+// n = sum of three fixed sines (wavy, deterministic). Weights are analytic, not measured.
+// mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, 0, 0)
+const vec3 COLLODION_W_BLUE = vec3(0.00, 0.12, 0.88);
+const vec3 COLLODION_W_ORTHO = vec3(0.02, 0.48, 0.50);
+const vec3 COLLODION_WHITE = vec3(0.9505, 1.0, 1.089);  // SRGB_TO_XYZ_L * (1, 1, 1)
+const float COLLODION_EDGE_MIN = 0.1;
+
+vec3 collodion_exposure_light(vec3 xyz, vec2 p, vec2 px) {
+    vec3 w = mix(COLLODION_W_BLUE, COLLODION_W_ORTHO, f.mod_collodion[0].z);
+    float s = max(dot(w, XYZ_TO_SRGB_L * xyz), 0.0);
+    vec3 v = mix(xyz, s * COLLODION_WHITE, f.mod_collodion[0].y);
+    if (f.mod_collodion[0].w > 0.0) {
+        vec2 asp = lens_aspect();
+        vec2 d = (p - 0.5) * asp;
+        vec2 c = 0.5 * asp * f.mod_collodion[1].xy;
+        float dist = min(c.x - abs(d.x), c.y - abs(d.y));
+        float n = 0.45 * sin(29.0 * d.x + 1.7) + 0.35 * sin(47.0 * d.y + 0.4) + 0.2 * sin(83.0 * (d.x - d.y) + 2.9);
+        float wdt = 0.06 * f.mod_collodion[0].w * (1.0 + 0.6 * n);
+        v *= mix(COLLODION_EDGE_MIN, 1.0, smoothstep(0.0, wdt, dist));
+    }
+    return v;
+}
+
+// Source: modules/infrared/stage.glsl
+// Color infrared film: estimated near infrared nir = dot(INFRARED_BASE, rgb) + foliage · INFRARED_FOLIAGE_GAIN ·
+// max(0, g − max(r, b)) on linear sRGB (rgb ≥ 0). The base follows red more than blue (many materials reflect infrared
+// like red); the second term adds the strong infrared of green foliage. Weights sum to 1: neutral gray stays gray.
+// False color: (nir, r, g) as linear sRGB, mixed with amount. An estimate, not a measurement.
+// mod_infrared[0] = (on, amount, foliage, 0)
+const vec3 INFRARED_BASE = vec3(0.6, 0.3, 0.1);
+const float INFRARED_FOLIAGE_GAIN = 4.0;
+
+vec3 infrared_exposure_light(vec3 xyz, vec2 p, vec2 px) {
+    vec3 rgb = max(XYZ_TO_SRGB_L * xyz, 0.0);
+    float nir = dot(INFRARED_BASE, rgb) + f.mod_infrared[0].z * INFRARED_FOLIAGE_GAIN * max(rgb.g - max(rgb.r, rgb.b), 0.0);
+    return mix(xyz, SRGB_TO_XYZ_L * vec3(nir, rgb.r, rgb.g), f.mod_infrared[0].y);
 }
 
 // Source: modules/graduated/stage.glsl
@@ -495,6 +705,124 @@ vec3 grain_negative_density(vec3 dens, vec3 log_h, vec2 px) {
     return dens;
 }
 
+// Source: modules/reticulation/stage.glsl
+// Reticulation: the wrinkled gelatin forms a cellular network; the silver crowds into the ridges between the cells.
+// Cellular pattern (one random point per cell, F1/F2 = distances to the nearest and second nearest point) on the film in
+// µm (px · µm per pixel). Border distance e = (F2 − F1) / 2; line of half width 0.06 · cell, at least 0.7 px against
+// aliasing (then weaker, the same mean density). Two networks: cell size and 0.43 · cell size at half weight.
+// Density factor 1 + 0.5 · amount · b per layer: the extra density follows the local density.
+// Randomness: integer hash (lowbias32), the same in the lab. Source of the hash: lowbias32 by Chris Wellons,
+// hash-prospector (https://github.com/skeeto/hash-prospector), Unlicense.
+// mod_reticulation[0] = (on, amount, cell size (µm), 0)
+const float RETICULATION_GAIN = 0.5;
+const float RETICULATION_LINE = 0.06;  // half width of the line as a fraction of the cell
+
+uint reticulation_hash(uint x) {
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+// Random number in (0, 1) per cell c and stream s
+float reticulation_rand(ivec2 c, uint s) {
+    uint h = reticulation_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ reticulation_hash(s));
+    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
+}
+
+// Network of one cell size: line weight 0 … 1 at the location um (µm)
+float reticulation_net(vec2 um, float cell, uint s) {
+    vec2 q = um / cell;
+    ivec2 ci = ivec2(floor(q));
+    float f1 = 1e9, f2 = 1e9;
+    for (int j = -1; j <= 1; ++j)
+        for (int i = -1; i <= 1; ++i) {
+            ivec2 c = ci + ivec2(i, j);
+            vec2 pt = vec2(c) + vec2(reticulation_rand(c, s), reticulation_rand(c, s + 1u));
+            float d = length(q - pt);
+            if (d < f1) {
+                f2 = f1;
+                f1 = d;
+            } else if (d < f2) {
+                f2 = d;
+            }
+        }
+    float e = 0.5 * (f2 - f1) * cell;
+    float w0 = RETICULATION_LINE * cell, w = max(w0, 0.7 * f.geo.z);
+    return w0 / w * (1.0 - smoothstep(0.0, w, e));
+}
+
+vec3 reticulation_negative_density(vec3 dens, vec3 log_h, vec2 px) {
+    vec2 um = px * f.geo.z;
+    float cell = f.mod_reticulation[0].z;
+    float b = reticulation_net(um, cell, 1u) + 0.5 * reticulation_net(um, 0.43 * cell, 3u);
+    return dens * (1.0 + RETICULATION_GAIN * f.mod_reticulation[0].y * b);
+}
+
+// Source: modules/uneven_dev/stage.glsl
+// Uneven development: factor k on the density per layer (more or less development acts on the developed density).
+// Position on the film: q = (px − output size / 2) · µm per pixel, in µm from the frame center. The frame is the centered
+// crop (frame_w, frame_h) of the output image; the viewfinder shows the camera image rotated (portrait surface), then the
+// crop fractions swap axes (orientation of the scene texture differs from that of the output).
+// Mottle: value noise on a grid of the mottle size plus an octave at 1/2.3 of it, turned by 37° (half weight),
+// k += 0.15 · mottle · (2n − 1).
+// Surge marks: from both long edges of the frame, k += 0.25 · surge · exp(−e / L) with e = distance from the edge (µm);
+// tongues opposite the perforations (pitch 4.75 mm): L = 600 + 1400 · c² µm, c = ½ + ½ · cos(2π · s / 4750 µm), s along
+// the edge. Randomness: integer hash (lowbias32, Chris Wellons, hash-prospector, Unlicense), the same in the lab.
+// mod_uneven_dev[0] = (on, mottle, surge, mottle size (µm)), [1] = (frame_w, frame_h, 0, 0)
+const float UNEVEN_DEV_MOTTLE = 0.15;
+const float UNEVEN_DEV_SURGE = 0.25;
+const float UNEVEN_DEV_PITCH = 4750.0;  // perforation pitch of 135 film (µm)
+
+uint uneven_dev_hash(uint x) {
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+float uneven_dev_rand(ivec2 c, uint s) {
+    uint h = uneven_dev_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ uneven_dev_hash(s));
+    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
+}
+
+// Value noise 0 … 1 with smooth interpolation between the grid points
+float uneven_dev_noise(vec2 q, uint s) {
+    vec2 fl = floor(q);
+    ivec2 i = ivec2(fl);
+    vec2 t = q - fl;
+    t = t * t * (3.0 - 2.0 * t);
+    float a = uneven_dev_rand(i, s), b = uneven_dev_rand(i + ivec2(1, 0), s);
+    float c = uneven_dev_rand(i + ivec2(0, 1), s), d = uneven_dev_rand(i + ivec2(1, 1), s);
+    return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
+}
+
+vec3 uneven_dev_negative_density(vec3 dens, vec3 log_h, vec2 px) {
+    vec2 fr = f.mod_uneven_dev[1].xy;
+    vec2 ts = lens_aspect();
+    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
+    vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;  // half extents of the frame (µm)
+    float k = 1.0;
+    if (f.mod_uneven_dev[0].y > 0.0) {
+        vec2 m = q / f.mod_uneven_dev[0].w;
+        vec2 m2 = 2.3 * vec2(0.8 * m.x - 0.6 * m.y, 0.6 * m.x + 0.8 * m.y);  // turned by 37° against the grid
+        float n = (uneven_dev_noise(m, 5u) + 0.5 * uneven_dev_noise(m2, 7u)) / 1.5;
+        k += UNEVEN_DEV_MOTTLE * f.mod_uneven_dev[0].y * (2.0 * n - 1.0);
+    }
+    if (f.mod_uneven_dev[0].z > 0.0) {
+        bool wide = hf.x >= hf.y;
+        float e = max(wide ? hf.y - abs(q.y) : hf.x - abs(q.x), 0.0);
+        float c = 0.5 + 0.5 * cos(6.2831853 * (wide ? q.x : q.y) / UNEVEN_DEV_PITCH);
+        k += UNEVEN_DEV_SURGE * f.mod_uneven_dev[0].z * exp(-e / (600.0 + 1400.0 * c * c));
+    }
+    return dens * k;
+}
+
 // Source: modules/dodge/stage.glsl
 // Dodge and burn (docs/13 §6.2): texture dodge_ev at ¼ resolution (baked from the table print_ev) in EV,
 // added to the start value. px = pixel center in the whole output image.
@@ -565,6 +893,92 @@ vec3 matte_print_color(vec3 c, vec2 px) {
     return f.mod_matte[0].y + (1.0 - f.mod_matte[0].y) * c;
 }
 
+// Source: modules/lith/stage.glsl
+// Lith print: Y = luminance of the output (linear sRGB), density D = −log10(Y). Infectious development:
+// D' = g · D + k · max(D, 0)² with g = 1 − 0.25 · contrast (soft highlights) and k = 0.6 · contrast (dense shadows).
+// Monochrome output 10^−D', tinted from LITH_PEACH (highlights) to LITH_SHADOW (brownish black) over D', mixed with
+// warmth; both tints have luminance ≈ 1. Result mixed with amount.
+// mod_lith[0] = (on, amount, contrast, warmth)
+const vec3 LITH_PEACH = vec3(1.18, 0.95, 0.84);
+const vec3 LITH_SHADOW = vec3(1.10, 0.98, 0.90);
+
+vec3 lith_print_color(vec3 c, vec2 px) {
+    float y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    float d = -log2(y) * 0.30102999566;
+    float g = 1.0 - 0.25 * f.mod_lith[0].z;
+    float k = 0.6 * f.mod_lith[0].z;
+    float dp = max(d, 0.0);
+    float d2 = g * d + k * dp * dp;
+    float h = 1.0 - smoothstep(0.2, 1.6, d2);
+    vec3 tint = mix(vec3(1.0), mix(LITH_SHADOW, LITH_PEACH, h), f.mod_lith[0].w);
+    return mix(c, exp2(-d2 * 3.32192809489) * tint, f.mod_lith[0].y);
+}
+
+// Source: modules/autochrome/stage.glsl
+// Autochrome plate: random mosaic of dyed starch grains (orange-red, green, blue-violet) in front of a panchromatic
+// reversal emulsion. Behind grain k the plate transmits F_k · t_k, t_k = dot(F_k, c) / dot(F_k, 1). Mosaic: jittered
+// grid of cells grain_um in µm on the film (px · f.geo.z), nearest grain center among 3 × 3 neighbors, filter k and
+// jitter from an integer hash (exact in GLSL and lab). Gaps (d2 − d1 small) are carbon black; AUTOCHROME_CARBON = 1 / mean
+// coverage. AUTOCHROME_WHITE per channel keeps the mosaic average of white white. Grains below ~2 output pixels blend to
+// the average Σ F_k F_kᵀ c / (3 · dot(F_k, 1)) (no aliasing); the viewfinder uses only the average.
+// mod_autochrome[0] = (on, amount, grain_um, 0)
+const vec3 AUTOCHROME_F[3] = vec3[3](vec3(0.85, 0.35, 0.10), vec3(0.25, 0.75, 0.25), vec3(0.30, 0.20, 0.85));
+const vec3 AUTOCHROME_WHITE = vec3(3.0 / 1.40, 3.0 / 1.30, 3.0 / 1.20);  // 1 / mean of the filters
+const float AUTOCHROME_CARBON = 1.24;
+
+uint autochrome_hash(ivec2 c, uint s) {  // finalizer of MurmurHash3 (public domain)
+    uint h = uint(c.x) * 0x9E3779B1u + uint(c.y) * 0x85EBCA77u + s * 0xC2B2AE3Du;
+    h ^= h >> 16u;
+    h *= 0x85EBCA6Bu;
+    h ^= h >> 13u;
+    h *= 0xC2B2AE35u;
+    h ^= h >> 16u;
+    return h;
+}
+
+float autochrome_unit(uint h) { return float(h >> 8u) * (1.0 / 16777216.0); }
+
+vec3 autochrome_average(vec3 c) {
+    vec3 s = vec3(0.0);
+    for (int k = 0; k < 3; ++k) s += AUTOCHROME_F[k] * (dot(AUTOCHROME_F[k], c) / dot(AUTOCHROME_F[k], vec3(1.0)));
+    return AUTOCHROME_WHITE * s / 3.0;
+}
+
+vec3 autochrome_print_color(vec3 c, vec2 px) {
+    float cell = f.mod_autochrome[0].z;
+    vec3 ac = autochrome_average(c);
+    float b = smoothstep(1.5, 3.0, cell / f.geo.z);
+    if (b > 0.0) {
+        vec2 q = px * f.geo.z / cell;
+        ivec2 ci = ivec2(floor(q));
+        float d1 = 1e9, d2 = 1e9;
+        int k1 = 0;
+        for (int j = -1; j <= 1; ++j)
+            for (int i = -1; i <= 1; ++i) {
+                ivec2 cc = ci + ivec2(i, j);
+                vec2 pos = vec2(cc) + vec2(autochrome_unit(autochrome_hash(cc, 1u)), autochrome_unit(autochrome_hash(cc, 2u)));
+                float d = length(q - pos);
+                int k = int(autochrome_hash(cc, 3u) % 3u);
+                if (d < d1) {
+                    d2 = d1;
+                    d1 = d;
+                    k1 = k;
+                } else if (d < d2) {
+                    d2 = d;
+                }
+            }
+        vec3 F = AUTOCHROME_F[k1];
+        float cov = smoothstep(0.04, 0.12, d2 - d1);
+        vec3 grain = AUTOCHROME_CARBON * cov * AUTOCHROME_WHITE * F * (dot(F, c) / dot(F, vec3(1.0)));
+        ac = mix(ac, grain, b);
+    }
+    return mix(c, ac, f.mod_autochrome[0].y);
+}
+
+vec3 autochrome_print_color_viewfinder(vec3 c, vec2 px) {
+    return mix(c, autochrome_average(c), f.mod_autochrome[0].y);
+}
+
 // Source: modules/aging/stage.glsl
 // Fading and yellowing (wave N2, docs/33) on the finished output (linear).
 // Fading: less density per dye, at most 60 % (without any dye dark gray would turn into a pure color).
@@ -624,6 +1038,77 @@ vec3 dust_aging_color(vec3 c, vec2 px) {
     return mix(c, f.mod_dust[1].x > 0.5 ? vec3(0.95) : vec3(0.02), clamp(m, 0.0, 1.0));
 }
 
+// Source: modules/newton/stage.glsl
+// Newton's rings: air gap t(r) = r² / (2R) between the curved film and the flat glass around a contact point. Thin air
+// film in transmission: factor 1 + V · cos(4π t / λ) per channel (λ = 610, 550, 465 nm). The visibility V fades with the
+// ring order m = 2t / 550 nm (coherence, exp(−m / 6)) and toward the edge of the patch (from half its radius).
+// R follows from the patch radius r_p: 12 rings at 550 nm up to r_p (in pack_newton).
+// Position on the film: q in µm from the frame center (crop frame_w, frame_h, centered; swapped in the rotated viewfinder).
+// mod_newton[0] = (on, V, count, 0), [1] = (frame_w, frame_h, 0, 0),
+// [2 … 5] per patch: (x, y as a fraction of the half frame, radius r_p (µm), 1 / (2R) (1/µm))
+const vec3 NEWTON_LAMBDA = vec3(0.610, 0.550, 0.465);  // µm
+const float NEWTON_COHERENCE = 6.0;                    // ring order at which V falls to 1/e
+
+vec3 newton_aging_color(vec3 c, vec2 px) {
+    vec2 fr = f.mod_newton[1].xy;
+    vec2 ts = lens_aspect();
+    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
+    vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;
+    int n = int(f.mod_newton[0].z + 0.5);
+    vec3 g = vec3(1.0);
+    for (int i = 0; i < 4; ++i) {
+        if (i >= n) break;
+        vec4 pt = f.mod_newton[2 + i];
+        float r = length(q - pt.xy * hf);
+        if (r >= pt.z) continue;
+        float t = r * r * pt.w;
+        float v = f.mod_newton[0].y * exp(-2.0 * t / (0.550 * NEWTON_COHERENCE)) *
+                  (1.0 - smoothstep(0.5 * pt.z, pt.z, r));
+        g *= 1.0 + v * cos(12.5663706 * t / NEWTON_LAMBDA);
+    }
+    return c * g;
+}
+
+// Source: modules/instant_chem/stage.glsl
+// Instant film chemistry. The rollers spread the reagent along the long axis of the frame from the pod at the end with
+// the larger coordinate (right or bottom). s = spread distance 0 (pod) … 1 (far edge), a = −1 … 1 across.
+// (a) Reagent front: 1 − amount · (0.05 + 0.15 · a⁴) + 0.04 · amount · n(a, s), n a fixed sum of sines (blotchy edge);
+//     beyond it the image stays undeveloped: mix to light blank (0.80, 0.80, 0.76) with weight 0.9 · smoothstep(±0.03).
+// (b) Roller marks: factor 1 + 0.04 · amount · bands(s), three sines across the spread direction.
+// (c) Cast: gain per channel exp(cast · (−0.12, 0.02, 0.05)), normalized to luminance 1 (pack_instant_chem).
+// Frame: crop frame_w, frame_h centered in the output image (swapped in the rotated viewfinder), q in µm.
+// mod_instant_chem[0] = (on, amount, 0, 0), [1] = (gain r, g, b, 0), [2] = (frame_w, frame_h, 0, 0)
+const vec3 INSTANT_CHEM_BLANK = vec3(0.80, 0.80, 0.76);
+
+// Fixed sum of sines over (a, s), amplitudes sum to 1
+float instant_chem_wave(vec2 x) {
+    return 0.35 * sin(dot(x, vec2(6.0, 3.4)) + 0.4) + 0.25 * sin(dot(x, vec2(-10.6, 8.2)) + 2.2) +
+           0.20 * sin(dot(x, vec2(17.8, -4.6)) + 4.1) + 0.12 * sin(dot(x, vec2(-27.4, -18.2)) + 1.3) +
+           0.08 * sin(dot(x, vec2(42.6, 13.4)) + 5.6);
+}
+
+vec3 instant_chem_aging_color(vec3 c, vec2 px) {
+    vec3 o = c * f.mod_instant_chem[1].xyz;
+    float amt = f.mod_instant_chem[0].y;
+    if (amt > 0.0) {
+        vec2 fr = f.mod_instant_chem[2].xy;
+        vec2 ts = lens_aspect();
+        if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+        vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
+        vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;
+        bool wide = hf.x >= hf.y;
+        float a = wide ? q.y / hf.y : q.x / hf.x;
+        float s = 0.5 * (1.0 - (wide ? q.x / hf.x : q.y / hf.y));
+        float bands = 0.6 * sin(45.9 * s + 0.4) + 0.3 * sin(112.5 * s + 2.1) + 0.1 * sin(257.6 * s + 4.0);
+        o *= 1.0 + 0.04 * amt * bands;
+        float a2 = a * a;
+        float front = 1.0 - amt * (0.05 + 0.15 * a2 * a2) + 0.04 * amt * instant_chem_wave(vec2(a, s));
+        o = mix(o, INSTANT_CHEM_BLANK, 0.9 * smoothstep(front - 0.03, front + 0.03, s));
+    }
+    return o;
+}
+
 // Hook scene.source (source): at most one module replaces scene_xyz(p); switched off: scene_xyz(p)
 vec3 hook_scene_source(vec2 p, vec2 px) {
     if (f.mod_scene_optics[0].x > 0.5) return scene_optics_scene_source(p, px);
@@ -632,8 +1117,14 @@ vec3 hook_scene_source(vec2 p, vec2 px) {
 
 // Hook scene.light: modules in the order of order; a switched-off module is skipped
 vec3 hook_scene_light(vec3 v, vec2 p, vec2 px) {
+    if (f.mod_haze[0].x > 0.5) v = haze_scene_light(v, p, px);
+    if (f.mod_motion_blur[0].x > 0.5) v = NLG_VIEWFINDER ? motion_blur_scene_light_viewfinder(v, p, px) : motion_blur_scene_light(v, p, px);
+    if (f.mod_zoom_burst[0].x > 0.5) v = NLG_VIEWFINDER ? zoom_burst_scene_light_viewfinder(v, p, px) : zoom_burst_scene_light(v, p, px);
+    if (f.mod_prism[0].x > 0.5) v = prism_scene_light(v, p, px);
     if (f.mod_misregister[0].x > 0.5) v = misregister_scene_light(v, p, px);
     if (f.mod_fringe[0].x > 0.5) v = fringe_scene_light(v, p, px);
+    if (f.mod_lens_ghosts[0].x > 0.5) v = NLG_VIEWFINDER ? lens_ghosts_scene_light_viewfinder(v, p, px) : lens_ghosts_scene_light(v, p, px);
+    if (f.mod_anamorphic[0].x > 0.5) v = NLG_VIEWFINDER ? anamorphic_scene_light_viewfinder(v, p, px) : anamorphic_scene_light(v, p, px);
     return v;
 }
 
@@ -646,6 +1137,8 @@ LensLight hook_scene_layers(LensLight v, vec2 p, vec2 px, int layers) {
 // Hook exposure.light: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_light(vec3 v, vec2 p, vec2 px) {
     if (f.mod_vignette[0].x > 0.5) v = vignette_exposure_light(v, p, px);
+    if (f.mod_collodion[0].x > 0.5) v = collodion_exposure_light(v, p, px);
+    if (f.mod_infrared[0].x > 0.5) v = infrared_exposure_light(v, p, px);
     return v;
 }
 
@@ -679,6 +1172,8 @@ vec3 hook_negative_density(vec3 v, vec3 log_h, vec2 px) {
     if (f.mod_crossover[0].x > 0.5) v = crossover_negative_density(v, log_h, px);
     if (f.mod_adjacency[0].x > 0.5) v = adjacency_negative_density(v, log_h, px);
     if (f.mod_grain[0].x > 0.5) v = grain_negative_density(v, log_h, px);
+    if (f.mod_reticulation[0].x > 0.5) v = reticulation_negative_density(v, log_h, px);
+    if (f.mod_uneven_dev[0].x > 0.5) v = uneven_dev_negative_density(v, log_h, px);
     return v;
 }
 
@@ -699,6 +1194,8 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (f.mod_highlights[0].x > 0.5) v = highlights_print_color(v, px);
     if (f.mod_split_tone[0].x > 0.5) v = split_tone_print_color(v, px);
     if (f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
+    if (f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
+    if (f.mod_autochrome[0].x > 0.5) v = NLG_VIEWFINDER ? autochrome_print_color_viewfinder(v, px) : autochrome_print_color(v, px);
     return v;
 }
 
@@ -707,6 +1204,8 @@ vec3 hook_aging_color(vec3 v, vec2 px) {
     if (f.mod_aging[0].x > 0.5) v = aging_aging_color(v, px);
     if (f.mod_paper_texture[0].x > 0.5) v = paper_texture_aging_color(v, px);
     if (f.mod_dust[0].x > 0.5) v = dust_aging_color(v, px);
+    if (f.mod_newton[0].x > 0.5) v = newton_aging_color(v, px);
+    if (f.mod_instant_chem[0].x > 0.5) v = instant_chem_aging_color(v, px);
     return v;
 }
 

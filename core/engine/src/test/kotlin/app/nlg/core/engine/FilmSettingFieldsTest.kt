@@ -89,7 +89,7 @@ class FilmSettingFieldsTest {
             it.startsWith("core.") || it in setOf("grain.strength", "halation.strength", "adjacency.strength")
         })
         assertEquals("scene_optics.bloom", RecipeSettings.MODULE_NAMES.first())
-        assertEquals("dust.scratches", RecipeSettings.MODULE_NAMES.last())
+        assertEquals(FilmSettingFields.QUALIFIED.last(), RecipeSettings.MODULE_NAMES.last())  // the last module control of the table
         assertEquals(RecipeSettings.MODULE_NAMES + "zukunft.regler", RecipeSettings.modules(s).keys.toList())
         val base = FilmSettings(ev = 0.7f)
         val mixed = RecipeSettings.withModules(base, RecipeSettings.modules(s))

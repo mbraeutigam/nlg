@@ -1,0 +1,53 @@
+# Newton's rings: where the film touches the glass of a scanner, an enlarger or a slide mount, the thin air gap between
+# the curved film and the flat glass makes colored interference rings. Contact patches from a fixed integer LCG in
+# pack_newton (same in the lab), parity exact.
+id: newton
+version: 1
+stage: aging
+ui: standard
+title: {de: Newtonringe, en: Newton's rings}
+hooks:
+  aging.color: 400
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Sichtbarkeit der Ringe am Berührpunkt (0 = aus).", en: "Visibility of the rings at the contact point (0 = off)."}
+  count:
+    kind: number
+    art: live
+    default: 2.0
+    range: [1, 4]
+    level: basic
+    label: {de: Anzahl, en: Count}
+    help: {de: "Zahl der Stellen, an denen der Film das Glas berührt.", en: "Number of places where the film touches the glass."}
+  size_mm:
+    kind: number
+    art: live
+    default: 6.0
+    range: [1, 20]
+    unit: mm
+    level: basic
+    label: {de: Größe, en: Size}
+    help: {de: "Radius einer Ringgruppe in mm auf dem Film.", en: "Radius of one ring patch in mm on the film."}
+  seed:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 99]
+    level: expert
+    label: {de: Lage, en: Placement}
+    help: {de: "Nummer der zufälligen Anordnung der Berührstellen.", en: "Number of the random placement of the contact patches."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 6
+parity:
+  cases:
+    - name: newton
+      settings: {newton.amount: 0.8, newton.count: 3.0, newton.size_mm: 8.0, newton.seed: 7.0}

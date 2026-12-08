@@ -1,0 +1,54 @@
+# Atmospheric haze (aerial perspective): the light of distant objects is attenuated and replaced by airlight
+# (Koschmieder). Without a depth map the distance follows from a flat ground below a horizon line; the sky is farthest.
+# Short wavelengths scatter more (Rayleigh-like exponent), so the haze turns blue with distance.
+id: haze
+version: 1
+stage: scene
+ui: standard
+title: {de: Dunst, en: Haze}
+hooks:
+  scene.light: 10
+params:
+  density:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 0.5]
+    level: basic
+    label: {de: Dichte, en: Density}
+    help: {de: "Extinktion je Entfernungseinheit; die Bildunterkante liegt bei 1, der Himmel bei 40 (0 = aus).", en: "Extinction per unit of distance; the bottom edge of the frame is at 1, the sky at 40 (0 = off)."}
+  horizon:
+    kind: number
+    art: live
+    default: 0.45
+    range: [0, 1]
+    level: basic
+    label: {de: Horizont, en: Horizon}
+    help: {de: "Höhe des Horizonts im Bildausschnitt (0 = oben, 1 = unten); darüber liegt der Himmel.", en: "Height of the horizon in the frame (0 = top, 1 = bottom); the sky lies above it."}
+  blue:
+    kind: number
+    art: live
+    default: 1.5
+    range: [0, 4]
+    level: expert
+    label: {de: Blaustich, en: Blue cast}
+    help: {de: "Exponent k der Streuung ∝ λ^−k: 0 grauer Nebel, 4 reine Rayleigh-Streuung.", en: "Exponent k of the scattering ∝ λ^−k: 0 grey fog, 4 pure Rayleigh scattering."}
+  airlight:
+    kind: number
+    art: live
+    default: 2.0
+    range: [-3, 5]
+    unit: EV
+    level: expert
+    label: {de: Helligkeit des Dunstes, en: Haze brightness}
+    help: {de: "Helligkeit des Streulichts in EV über Mittelgrau der Szene.", en: "Brightness of the airlight in EV above middle grey of the scene."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: haze
+      settings: {haze.density: 0.08, haze.horizon: 0.4, haze.blue: 2.5, haze.airlight: 1.5}
+      frame: {frame_w: 1.0, frame_h: 0.8}

@@ -1,0 +1,44 @@
+# Lith print: dilute hydroquinone developer with little sulfite develops infectiously. Shadows become dense and hard,
+# highlights stay soft, low in contrast and warm (fine colloidal silver: peach/salmon). Monochrome output from the
+# density of the output luminance, tinted from warm highlights to brownish black shadows.
+id: lith
+version: 1
+stage: print
+ui: standard
+title: {de: Lith-Abzug, en: Lith print}
+hooks:
+  print.color: 400
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Lith-Abzugs (0 = aus, 1 = voller Lith-Abzug).", en: "Share of the lith print (0 = off, 1 = full lith print)."}
+  contrast:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 2]
+    level: basic
+    label: {de: Infektiöse Entwicklung, en: Infectious development}
+    help: {de: "Härte der Schatten und Weichheit der Lichter (0 = Tonwerte unverändert).", en: "Hardness of the shadows and softness of the highlights (0 = tones unchanged)."}
+  warmth:
+    kind: number
+    art: live
+    default: 0.7
+    range: [0, 1]
+    level: basic
+    label: {de: Wärme, en: Warmth}
+    help: {de: "Lachsfarbener Ton der Lichter und brauner Ton der Schatten (0 = neutral).", en: "Salmon tone of the highlights and brown tone of the shadows (0 = neutral)."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: lith
+      settings: {lith.amount: 1.0, lith.contrast: 1.5, lith.warmth: 1.0}

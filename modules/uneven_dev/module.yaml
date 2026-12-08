@@ -1,0 +1,46 @@
+# Uneven development: mottle (low-frequency density blotches from too little agitation) and surge marks (extra density
+# along the two long film edges, where the developer surges through the perforations). Deterministic (integer hash and
+# smooth functions), parity exact.
+id: uneven_dev
+version: 1
+stage: negative
+ui: standard
+title: {de: Ungleich entwickelt, en: Uneven development}
+hooks:
+  negative.density: 500
+params:
+  mottle:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Wolken, en: Mottle}
+    help: {de: "Fleckige Dichteschwankungen bei zu wenig Bewegung im Entwickler (0 = aus).", en: "Blotchy density variations from too little agitation in the developer (0 = off)."}
+  surge:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Perforationsfahnen, en: Surge marks}
+    help: {de: "Mehr Dichte entlang der langen Filmkanten, wo der Entwickler durch die Perforation strömt (0 = aus).", en: "Extra density along the long film edges, where the developer surges through the perforations (0 = off)."}
+  scale_mm:
+    kind: number
+    art: live
+    default: 4.0
+    range: [0.5, 20]
+    unit: mm
+    level: expert
+    label: {de: Fleckengröße, en: Mottle size}
+    help: {de: "Größe der Wolken in mm auf dem Film.", en: "Size of the blotches in mm on the film."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: uneven_dev
+      settings: {uneven_dev.mottle: 1.0, uneven_dev.surge: 1.0, uneven_dev.scale_mm: 3.0}
+      frame: {frame_w: 1.0, frame_h: 0.9}

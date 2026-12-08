@@ -1,0 +1,63 @@
+// Autochrome plate: random mosaic of dyed starch grains (orange-red, green, blue-violet) in front of a panchromatic
+// reversal emulsion. Behind grain k the plate transmits F_k · t_k, t_k = dot(F_k, c) / dot(F_k, 1). Mosaic: jittered
+// grid of cells grain_um in µm on the film (px · f.geo.z), nearest grain center among 3 × 3 neighbors, filter k and
+// jitter from an integer hash (exact in GLSL and lab). Gaps (d2 − d1 small) are carbon black; AUTOCHROME_CARBON = 1 / mean
+// coverage. AUTOCHROME_WHITE per channel keeps the mosaic average of white white. Grains below ~2 output pixels blend to
+// the average Σ F_k F_kᵀ c / (3 · dot(F_k, 1)) (no aliasing); the viewfinder uses only the average.
+// mod_autochrome[0] = (on, amount, grain_um, 0)
+const vec3 AUTOCHROME_F[3] = vec3[3](vec3(0.85, 0.35, 0.10), vec3(0.25, 0.75, 0.25), vec3(0.30, 0.20, 0.85));
+const vec3 AUTOCHROME_WHITE = vec3(3.0 / 1.40, 3.0 / 1.30, 3.0 / 1.20);  // 1 / mean of the filters
+const float AUTOCHROME_CARBON = 1.24;
+
+uint autochrome_hash(ivec2 c, uint s) {  // finalizer of MurmurHash3 (public domain)
+    uint h = uint(c.x) * 0x9E3779B1u + uint(c.y) * 0x85EBCA77u + s * 0xC2B2AE3Du;
+    h ^= h >> 16u;
+    h *= 0x85EBCA6Bu;
+    h ^= h >> 13u;
+    h *= 0xC2B2AE35u;
+    h ^= h >> 16u;
+    return h;
+}
+
+float autochrome_unit(uint h) { return float(h >> 8u) * (1.0 / 16777216.0); }
+
+vec3 autochrome_average(vec3 c) {
+    vec3 s = vec3(0.0);
+    for (int k = 0; k < 3; ++k) s += AUTOCHROME_F[k] * (dot(AUTOCHROME_F[k], c) / dot(AUTOCHROME_F[k], vec3(1.0)));
+    return AUTOCHROME_WHITE * s / 3.0;
+}
+
+vec3 autochrome_print_color(vec3 c, vec2 px) {
+    float cell = f.mod_autochrome[0].z;
+    vec3 ac = autochrome_average(c);
+    float b = smoothstep(1.5, 3.0, cell / f.geo.z);
+    if (b > 0.0) {
+        vec2 q = px * f.geo.z / cell;
+        ivec2 ci = ivec2(floor(q));
+        float d1 = 1e9, d2 = 1e9;
+        int k1 = 0;
+        for (int j = -1; j <= 1; ++j)
+            for (int i = -1; i <= 1; ++i) {
+                ivec2 cc = ci + ivec2(i, j);
+                vec2 pos = vec2(cc) + vec2(autochrome_unit(autochrome_hash(cc, 1u)), autochrome_unit(autochrome_hash(cc, 2u)));
+                float d = length(q - pos);
+                int k = int(autochrome_hash(cc, 3u) % 3u);
+                if (d < d1) {
+                    d2 = d1;
+                    d1 = d;
+                    k1 = k;
+                } else if (d < d2) {
+                    d2 = d;
+                }
+            }
+        vec3 F = AUTOCHROME_F[k1];
+        float cov = smoothstep(0.04, 0.12, d2 - d1);
+        vec3 grain = AUTOCHROME_CARBON * cov * AUTOCHROME_WHITE * F * (dot(F, c) / dot(F, vec3(1.0)));
+        ac = mix(ac, grain, b);
+    }
+    return mix(c, ac, f.mod_autochrome[0].y);
+}
+
+vec3 autochrome_print_color_viewfinder(vec3 c, vec2 px) {
+    return mix(c, autochrome_average(c), f.mod_autochrome[0].y);
+}

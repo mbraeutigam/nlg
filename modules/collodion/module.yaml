@@ -1,0 +1,45 @@
+# Wet-plate collodion (tintype, ambrotype): silver iodide/bromide in collodion is sensitive only to UV and blue, almost
+# blind to green and red. The light becomes neutral light of the blue-weighted luminance, so the film renders it
+# monochrome. The hand-poured plate is thinner at its border: an irregular dark edge along the image crop.
+id: collodion
+version: 1
+stage: exposure
+ui: standard
+title: {de: Kollodium, en: Wet plate}
+hooks:
+  exposure.light: 200
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Kollodium-Empfindlichkeit (0 = aus, 1 = nur Blau belichtet).", en: "Share of the collodion sensitivity (0 = off, 1 = only blue exposes)."}
+  ortho:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Orthochromatisch, en: Orthochromatic}
+    help: {de: "0 = Kollodium (nur Blau), 1 = orthochromatisch (Blau und Grün, rotblind).", en: "0 = collodion (blue only), 1 = orthochromatic (blue and green, blind to red)."}
+  edge:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Plattenrand, en: Plate edge}
+    help: {de: "Unregelmäßiger dunkler Rand der gegossenen Platte (0 = kein Rand); wirkt nur bei Stärke > 0.", en: "Irregular dark border of the poured plate (0 = no border); acts only with strength > 0."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: collodion
+      settings: {collodion.amount: 1.0, collodion.ortho: 0.3, collodion.edge: 1.0}
+      frame: {frame_w: 0.8, frame_h: 1.0}

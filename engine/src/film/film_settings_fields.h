@@ -42,6 +42,21 @@
     X("bloomTint", "scene_optics.bloom_tint", bloom_tint, bloom_tint, 0.0f, false)                                   \
     X("bloomTintHue", "scene_optics.bloom_tint_hue", bloom_tint_hue, bloom_tint_hue, 30.0f, false)                   \
     X("bloomNeutral", "scene_optics.bloom_neutral", bloom_neutral, bloom_neutral, 0.0f, false)                       \
+    X("haze.density", "haze.density", haze_density, haze_density, 0.0f, false)                                       \
+    X("haze.horizon", "haze.horizon", haze_horizon, haze_horizon, 0.45f, false)                                      \
+    X("haze.blue", "haze.blue", haze_blue, haze_blue, 1.5f, false)                                                   \
+    X("haze.airlight", "haze.airlight", haze_airlight, haze_airlight, 2.0f, false)                                   \
+    X("motion_blur.length", "motion_blur.length", motion_blur_length, motion_blur_length, 0.0f, false)               \
+    X("motion_blur.angle", "motion_blur.angle", motion_blur_angle, motion_blur_angle, 0.0f, false)                   \
+    X("motion_blur.flash", "motion_blur.flash", motion_blur_flash, motion_blur_flash, 0.0f, false)                   \
+    X("zoom_burst.amount", "zoom_burst.amount", zoom_burst_amount, zoom_burst_amount, 0.0f, false)                   \
+    X("zoom_burst.center_x", "zoom_burst.center_x", zoom_burst_center_x, zoom_burst_center_x, 0.5f, false)           \
+    X("zoom_burst.center_y", "zoom_burst.center_y", zoom_burst_center_y, zoom_burst_center_y, 0.5f, false)           \
+    X("prism.amount", "prism.amount", prism_amount, prism_amount, 0.0f, false)                                       \
+    X("prism.offset", "prism.offset", prism_offset, prism_offset, 0.08f, false)                                      \
+    X("prism.angle", "prism.angle", prism_angle, prism_angle, 0.0f, false)                                           \
+    X("prism.coverage", "prism.coverage", prism_coverage, prism_coverage, 0.5f, false)                               \
+    X("prism.dispersion", "prism.dispersion", prism_dispersion, prism_dispersion, 0.5f, false)                       \
     X("misregRxUm", "misregister.r_x_um", misreg_r_x_um, misreg_r_x_um, 0.0f, false)                                 \
     X("misregRyUm", "misregister.r_y_um", misreg_r_y_um, misreg_r_y_um, 0.0f, false)                                 \
     X("misregBxUm", "misregister.b_x_um", misreg_b_x_um, misreg_b_x_um, 0.0f, false)                                 \
@@ -51,6 +66,13 @@
     X("fringeThresholdEv", "fringe.threshold_ev", fringe_threshold_ev, fringe_threshold_ev, 2.5f, false)             \
     X("fringeMode", "fringe.mode", fringe_mode, fringe_mode, 0.0f, false)                                            \
     X("fringeHue", "fringe.hue", fringe_hue, fringe_hue, 285.0f, false)                                              \
+    X("lens_ghosts.amount", "lens_ghosts.amount", lens_ghosts_amount, lens_ghosts_amount, 0.0f, false)               \
+    X("lens_ghosts.coating", "lens_ghosts.coating", lens_ghosts_coating, lens_ghosts_coating, 0.0f, false)           \
+    X("lens_ghosts.blur", "lens_ghosts.blur", lens_ghosts_blur, lens_ghosts_blur, 0.5f, false)                       \
+    X("anamorphic.amount", "anamorphic.amount", anamorphic_amount, anamorphic_amount, 0.0f, false)                   \
+    X("anamorphic.length", "anamorphic.length", anamorphic_length, anamorphic_length, 0.4f, false)                   \
+    X("anamorphic.hue", "anamorphic.hue", anamorphic_hue, anamorphic_hue, 220.0f, false)                             \
+    X("anamorphic.saturation", "anamorphic.saturation", anamorphic_saturation, anamorphic_saturation, 0.8f, false)   \
     X("lateralCa", "lateral_ca.strength", lateral_ca, lateral_ca, 0.0f, false)                                       \
     X("lateralCaCenter", "lateral_ca.center", lateral_ca_center, lateral_ca_center, 0.0f, false)                     \
     X("lateralCaColorInner", "lateral_ca.color_inner", lateral_ca_color_inner, lateral_ca_color_inner, 0.75f, false) \
@@ -59,6 +81,11 @@
     X("lateralCaProfile", "lateral_ca.profile", lateral_ca_profile, lateral_ca_profile, 1.0f, false)                 \
     X("vignetteEv", "vignette.ev", vignette_ev, vignette_ev, 0.0f, false)                                            \
     X("vignetteShape", "vignette.shape", vignette_shape, vignette_shape, 0.5f, false)                                \
+    X("collodion.amount", "collodion.amount", collodion_amount, collodion_amount, 0.0f, false)                       \
+    X("collodion.ortho", "collodion.ortho", collodion_ortho, collodion_ortho, 0.0f, false)                           \
+    X("collodion.edge", "collodion.edge", collodion_edge, collodion_edge, 0.5f, false)                               \
+    X("infrared.amount", "infrared.amount", infrared_amount, infrared_amount, 0.0f, false)                           \
+    X("infrared.foliage", "infrared.foliage", infrared_foliage, infrared_foliage, 1.0f, false)                       \
     X("halation", "halation.strength", halation, halation, 1.0f, false)                                              \
     X("crossShadowHue", "crossover.shadow_hue", cross_shadow_hue, cross_shadow_hue, 120.0f, false)                   \
     X("crossShadow", "crossover.shadow", cross_shadow, cross_shadow, 0.0f, false)                                    \
@@ -66,6 +93,11 @@
     X("crossHigh", "crossover.high", cross_high, cross_high, 0.0f, false)                                            \
     X("adjacency", "adjacency.strength", adjacency, adjacency, 1.0f, false)                                          \
     X("grain", "grain.strength", grain, grain, 1.0f, false)                                                          \
+    X("reticulation.amount", "reticulation.amount", reticulation_amount, reticulation_amount, 0.0f, false)           \
+    X("reticulation.cell_um", "reticulation.cell_um", reticulation_cell_um, reticulation_cell_um, 120.0f, false)     \
+    X("uneven_dev.mottle", "uneven_dev.mottle", uneven_dev_mottle, uneven_dev_mottle, 0.0f, false)                   \
+    X("uneven_dev.surge", "uneven_dev.surge", uneven_dev_surge, uneven_dev_surge, 0.0f, false)                       \
+    X("uneven_dev.scale_mm", "uneven_dev.scale_mm", uneven_dev_scale_mm, uneven_dev_scale_mm, 4.0f, false)           \
     X("highlights", "highlights.amount", highlights, highlights, 0.0f, false)                                        \
     X("splitShadowHue", "split_tone.shadow_hue", split_shadow_hue, split_shadow_hue, 220.0f, false)                  \
     X("splitShadow", "split_tone.shadow", split_shadow, split_shadow, 0.0f, false)                                   \
@@ -73,6 +105,11 @@
     X("splitHigh", "split_tone.high", split_high, split_high, 0.0f, false)                                           \
     X("splitBalance", "split_tone.balance", split_balance, split_balance, 0.0f, false)                               \
     X("matte", "matte.amount", matte, matte, 0.0f, false)                                                            \
+    X("lith.amount", "lith.amount", lith_amount, lith_amount, 0.0f, false)                                           \
+    X("lith.contrast", "lith.contrast", lith_contrast, lith_contrast, 1.0f, false)                                   \
+    X("lith.warmth", "lith.warmth", lith_warmth, lith_warmth, 0.7f, false)                                           \
+    X("autochrome.amount", "autochrome.amount", autochrome_amount, autochrome_amount, 0.0f, false)                   \
+    X("autochrome.grain_um", "autochrome.grain_um", autochrome_grain_um, autochrome_grain_um, 12.0f, false)          \
     X("fade", "aging.fade", fade, fade, 0.0f, false)                                                                 \
     X("fadeLight", "aging.fade_light", fade_light, fade_light, 0.0f, false)                                          \
     X("yellowing", "aging.yellowing", yellowing, yellowing, 0.0f, false)                                             \
@@ -80,7 +117,13 @@
     X("textureUm", "paper_texture.size_um", texture_um, texture_um, 80.0f, false)                                    \
     X("dust", "dust.amount", dust, dust, 0.0f, false)                                                                \
     X("dustUm", "dust.size_um", dust_um, dust_um, 40.0f, false)                                                      \
-    X("scratches", "dust.scratches", scratches, scratches, 0.0f, false)
+    X("scratches", "dust.scratches", scratches, scratches, 0.0f, false)                                              \
+    X("newton.amount", "newton.amount", newton_amount, newton_amount, 0.0f, false)                                   \
+    X("newton.count", "newton.count", newton_count, newton_count, 2.0f, false)                                       \
+    X("newton.size_mm", "newton.size_mm", newton_size_mm, newton_size_mm, 6.0f, false)                               \
+    X("newton.seed", "newton.seed", newton_seed, newton_seed, 0.0f, false)                                           \
+    X("instant_chem.amount", "instant_chem.amount", instant_chem_amount, instant_chem_amount, 0.0f, false)           \
+    X("instant_chem.cast", "instant_chem.cast", instant_chem_cast, instant_chem_cast, 0.0f, false)
 
 namespace nlg::core {
 

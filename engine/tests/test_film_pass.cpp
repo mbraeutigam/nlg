@@ -1024,7 +1024,9 @@ TEST(viewfinder_settings_follow_module_yaml) {
 // first all its controls from standard_live_params stand at the far end at the same time; the image differs from the image with the
 // default values (mean deviation linear > 1e-4). Then every control acts on its own: its change from the
 // default to the far end changes the image, either with the other controls of the module at the default or at the far
-// end. This way a control that acts only together with another one (hue only at strength > 0) does not fail. Without
+// end. If both show nothing, all controls stand halfway to the far end and this one a quarter of the way: this covers
+// periodic controls (angle 360 = 0) and controls whose effect the far end of another one hides. This way a control
+// that acts only together with another one (hue only at strength > 0) does not fail. Without
 // standard modules the list is empty and the test passes.
 TEST(film_standard_modules_change_image) {
     using namespace nlg::preview;
@@ -1037,16 +1039,18 @@ TEST(film_standard_modules_change_image) {
     CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
     {
         const int w = 192, h = 128;
-        // Gradient with bright patch: edges and highlights for effects that act only there
+        // Gradient with bright patch and a green patch: edges, highlights and color for effects that act only there
         std::vector<float> input(size_t(w) * h * 3);
         for (int y = 0; y < h; ++y)
             for (int x = 0; x < w; ++x) {
                 const bool spot = x > w / 2 && x < w / 2 + 24 && y > h / 3 && y < h / 3 + 24;
+                // green patch (linear sRGB 0.05, 0.3, 0.05 in XYZ): for controls that act only on a color (infrared foliage)
+                const bool green = x > w / 8 && x < w / 8 + 24 && y > 2 * h / 3 && y < 2 * h / 3 + 24;
                 const float Y = spot ? 4.0f : 0.02f + 0.5f * float(x) / float(w);
                 float* px = &input[(size_t(y) * w + x) * 3];
-                px[0] = Y * 0.9505f;
-                px[1] = Y;
-                px[2] = Y * 1.089f;
+                px[0] = green ? 0.1369f : Y * 0.9505f;
+                px[1] = green ? 0.2288f : Y;
+                px[2] = green ? 0.0843f : Y * 1.089f;
             }
         PreviewTables tables;
         CHECK_MSG(load_from_directory(std::string(kRoot) + kSets[0], tables, err), err);
@@ -1098,7 +1102,23 @@ TEST(film_standard_modules_change_image) {
                 const double d_with = mean_diff(all_out, render(others));
                 std::printf("    %s = %g: alone %.2e, with the others at the far end %.2e\n", p.name, double(far(p)),
                             d_alone, d_with);
-                CHECK_MSG(d_alone > 1e-4 || d_with > 1e-4, std::string(p.name) + ": no effect");
+                double d_mid = 0.0;
+                if (d_alone <= 1e-4 && d_with <= 1e-4) {
+                    // Periodic controls (angle, hue: the far end 360 equals the default 0) and controls that act
+                    // only when others are between their ends: all controls halfway to the far end, this one a
+                    // quarter of the way against its default
+                    auto toward = [&](const StandardLiveParam& q, float t) { return q.def + t * (far(q) - q.def); };
+                    FilmSettings mid = base;
+                    for (int j : idx) CHECK_MSG(set_module_param(mid, params[j].name, toward(params[j], 0.5f)),
+                                                params[j].name);
+                    FilmSettings mid_def = mid;
+                    CHECK_MSG(set_module_param(mid, p.name, toward(p, 0.25f)), p.name);
+                    CHECK_MSG(set_module_param(mid_def, p.name, p.def), p.name);
+                    d_mid = mean_diff(render(mid), render(mid_def));
+                    std::printf("    %s = %g with the others halfway: %.2e\n", p.name, double(toward(p, 0.25f)),
+                                d_mid);
+                }
+                CHECK_MSG(d_alone > 1e-4 || d_with > 1e-4 || d_mid > 1e-4, std::string(p.name) + ": no effect");
             }
         }
     }

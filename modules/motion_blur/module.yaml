@@ -1,0 +1,44 @@
+# Camera shake or panning blur: the image moves uniformly along a straight line during the exposure, so the scene is
+# averaged along that path (box blur). Optional second-curtain flash: a sharp image at the end of the path.
+id: motion_blur
+version: 1
+stage: scene
+ui: standard
+title: {de: Verwackeln, en: Motion blur}
+hooks:
+  scene.light: 20
+params:
+  length:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 0.1]
+    level: basic
+    label: {de: Weg, en: Length}
+    help: {de: "Länge der Bewegung während der Belichtung als Anteil der langen Bildseite (0 = aus).", en: "Length of the motion during the exposure as a fraction of the long image side (0 = off)."}
+  angle:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 360]
+    unit: °
+    level: basic
+    label: {de: Richtung, en: Direction}
+    help: {de: "Richtung der Bewegung des Bildes in Grad (0 = nach rechts, 90 = nach unten).", en: "Direction of the motion of the image in degrees (0 = right, 90 = down)."}
+  flash:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: expert
+    label: {de: Blitz am Ende, en: Rear flash}
+    help: {de: "Anteil eines scharfen Bildes am Ende des Weges (Blitz auf den zweiten Verschlussvorhang).", en: "Share of a sharp image at the end of the path (flash on the second shutter curtain)."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: motion_blur
+      settings: {motion_blur.length: 0.04, motion_blur.angle: 20.0, motion_blur.flash: 0.3}

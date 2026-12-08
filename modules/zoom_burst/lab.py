@@ -1,0 +1,29 @@
+"""Lab reference of the zoom burst (hook scene.light), same computation as modules/zoom_burst/stage.glsl and
+pack_zoom_burst (modules/zoom_burst/engine.cpp)."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from nlglab.scene_sample import scene_at
+
+__all__ = ["scene_light"]
+
+
+def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
+    """xyz (h, w, 3) light after the lens; ctx: p (h, w, 2) position in uv. u: amount (k, 0 … 0.5, 0 = off), center_x,
+    center_y (uv of the image crop), frame_w, frame_h, scene (unshifted scene for sampling), viewfinder (8 instead of
+    16 taps)."""
+    k = float(np.clip(u["amount"], 0.0, 0.5))
+    if not k > 0.0:  # off: like mod_zoom_burst[0].x = 0
+        return xyz
+    frame = np.array([np.clip(u.get("frame_w", 1.0), 1e-3, 1.0), np.clip(u.get("frame_h", 1.0), 1e-3, 1.0)])
+    c = 0.5 + (np.array([np.clip(u["center_x"], 0.0, 1.0), np.clip(u["center_y"], 0.0, 1.0)]) - 0.5) * frame
+    n = 8 if u.get("viewfinder", False) else 16
+    p = np.asarray(ctx["p"], np.float64)
+    scene = u["scene"]
+    total = np.zeros(p.shape[:-1] + (3,))
+    for i in range(n):
+        total += scene_at(scene, c + (p - c) * (1.0 - k * (i + 0.5) / n))
+    out = np.asarray(xyz, np.float64) + total / n - scene_at(scene, p)
+    return out.astype(np.result_type(xyz, np.float32), copy=False)

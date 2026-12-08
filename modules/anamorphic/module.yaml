@@ -1,0 +1,54 @@
+# Anamorphic streak: the cylindrical elements of an anamorphic lens spread very bright light into a long thin horizontal
+# line. The streak light is linear in the scene light (kernel exp(−|dx| / L) along x), so only very bright light shows it.
+id: anamorphic
+version: 1
+stage: scene
+ui: standard
+title: {de: Anamorph-Streifen, en: Anamorphic streak}
+hooks:
+  scene.light: 400
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Lichts im Streifen, 1 = 1 % (0 = aus). Nur sehr helles Licht zeigt einen Streifen.", en: "Share of the light in the streak, 1 = 1 % (0 = off). Only very bright light shows a streak."}
+  length:
+    kind: number
+    art: live
+    default: 0.4
+    range: [0.05, 1]
+    level: basic
+    label: {de: Länge, en: Length}
+    help: {de: "Abfalllänge des Streifens als Anteil der Bildbreite.", en: "Decay length of the streak as a fraction of the image width."}
+  hue:
+    kind: number
+    art: live
+    default: 220.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton, en: Hue}
+    help: {de: "Farbe des Streifens als Farbton in Grad (220 Blau).", en: "Colour of the streak as hue in degrees (220 blue)."}
+  saturation:
+    kind: number
+    art: live
+    default: 0.8
+    range: [0, 1]
+    level: expert
+    label: {de: Sättigung, en: Saturation}
+    help: {de: "0 = weißer Streifen, 1 = volle Farbe.", en: "0 = white streak, 1 = full colour."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    # lamp 8 × 8 px (Y 3000): blue horizontal streak through the lamp
+    - name: anamorphic
+      settings: {anamorphic.amount: 1.0, anamorphic.length: 0.3}
+      input: lamp
