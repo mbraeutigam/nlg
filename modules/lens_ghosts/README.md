@@ -41,4 +41,7 @@ way.
 M. B. Hullin, E. Eisemann, H.-P. Seidel, S. Lee: "Physically-Based Real-Time Lens Flare Rendering", ACM SIGGRAPH 2011
 (ghosts as images of the scene via two reflections; method only, the module does not trace rays). E. Hecht, *Optics*
 (5th ed., 2017): Fresnel reflection, reflectance of a single thin film. Method implemented independently, no code or text taken over.
+The shader uses an R2 low-discrepancy dither (M. Roberts, "The Unreasonable Effectiveness of Quasirandom Sequences",
+2018) and disk taps on a golden-angle spiral (H. Vogel, "A better way to construct the sunflower head", Mathematical
+Biosciences, 1979), both as general numerical methods, implemented independently.
 The code of the module is the project's own code and is under the repository's license.

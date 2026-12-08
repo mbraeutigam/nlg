@@ -92,22 +92,22 @@ All 14 modules are own implementations based on general expertise. Method implem
 | `motion_blur` | Exposure as the time integral of the image irradiance during uniform motion (box kernel), general optics and photography textbook knowledge. |
 | `zoom_burst` | Exposure as the time integral while the image scale changes (geometric optics), textbook knowledge. |
 | `prism` | Thin prism (deviation δ = (n − 1)·α); A. L. Cauchy, dispersion formula (1836); textbook knowledge. |
-| `lens_ghosts` | M. B. Hullin, E. Eisemann, H.-P. Seidel, S. Lee, "Physically-Based Real-Time Lens Flare Rendering", ACM SIGGRAPH 2011 (method only, the module does not trace rays); E. Hecht, *Optics* (5th ed., 2017): Fresnel reflection, reflectance of a single thin film. |
+| `lens_ghosts` | M. B. Hullin, E. Eisemann, H.-P. Seidel, S. Lee, "Physically-Based Real-Time Lens Flare Rendering", ACM SIGGRAPH 2011 (method only, the module does not trace rays); E. Hecht, *Optics* (5th ed., 2017): Fresnel reflection, reflectance of a single thin film; R2 dither (M. Roberts, 2018) and golden-angle spiral for disk taps (H. Vogel, 1979) as general numerical methods. |
 | `anamorphic` | Own implementation; background: Hullin et al. 2011 (method only); E. Hecht, *Optics* (5th ed., 2017); sampling by quantiles of the exponential distribution and the R2 sequence (M. Roberts, 2018) as general numerical methods. |
 | `collodion` | Collodion process of F. Scott Archer (1851), blue sensitivity of silver halides, orthochromatic sensitization by dyes after H. W. Vogel (1873); general history and chemistry of photography. The sensitivity weights are an analytic approximation. |
 | `infrared` | General description of color infrared film and its false-color mapping (Kodak Aerochrome / Ektachrome Infrared), high near-infrared reflectance of green vegetation (red edge). The infrared estimate is an own heuristic. No manufacturer data. |
 | `lith` | Infectious development of hydroquinone developers and the warm color of fine silver, general photographic literature (e.g. C. E. K. Mees and T. H. James, *The Theory of the Photographic Process*). Density curve and tints are an own analytic model. |
-| `autochrome` | Autochrome process of Auguste and Louis Lumière (patent 1903, long expired; product 1907). The filter colors are an own analytic approximation. Hash finalizer after MurmurHash3 by Austin Appleby (public domain). |
-| `reticulation` | General darkroom practice literature (e.g. Ansel Adams, *The Negative*, 1981); cellular pattern as textbook procedural texturing (S. Worley, 1996). Integer hash lowbias32 by Chris Wellons (hash-prospector, Unlicense). |
-| `uneven_dev` | General darkroom practice literature (e.g. Ansel Adams, *The Negative*, 1981, on agitation); value noise as textbook procedural texturing. Integer hash lowbias32 (Unlicense). |
-| `newton` | Interference in thin films (I. Newton, *Opticks*, 1704), textbook optics of the air wedge and Newton's rings. The LCG constants are the common textbook values of a 32-bit linear congruential generator. |
+| `autochrome` | Autochrome process of Auguste and Louis Lumière (patent 1903, long expired; product 1907). The filter colors are an own analytic approximation. Hash finalizer after MurmurHash3 by Austin Appleby (public domain). Cell hash multipliers are the xxHash primes PRIME32_1 to PRIME32_3 (Yann Collet, BSD-2-Clause), constants only. |
+| `reticulation` | General darkroom practice literature (e.g. Ansel Adams, *The Negative*, 1981); cellular pattern as textbook procedural texturing (S. Worley, 1996). Integer hash lowbias32 by Chris Wellons (hash-prospector, Unlicense). Cell primes 73856093 and 19349663 from the spatial hash of M. Teschner et al. (VMV 2003). |
+| `uneven_dev` | General darkroom practice literature (e.g. Ansel Adams, *The Negative*, 1981, on agitation); value noise as textbook procedural texturing. Integer hash lowbias32 (Unlicense). Cell primes 73856093 and 19349663 from the spatial hash of M. Teschner et al. (VMV 2003). |
+| `newton` | Interference in thin films (I. Newton, *Opticks*, 1704), textbook optics of the air wedge and Newton's rings. The LCG constants 1664525 and 1013904223 are from W. H. Press et al., *Numerical Recipes* (attributed to Knuth and H. W. Lewis), numbers only. |
 | `instant_chem` | Instant photography after E. H. Land (1947) and general knowledge of how instant prints develop and fail. The shapes and numbers are simple own approximations. |
 
 **Integer hashes:**
 
-- `autochrome`: finalizer of MurmurHash3 (Austin Appleby, public domain), evaluated in uint32 in shader and lab.
-- `reticulation` and `uneven_dev`: lowbias32 (Chris Wellons, hash-prospector, Unlicense), as already used by `modules/grain`. Same bits in shader and lab.
-- `newton` uses a fixed integer LCG (st · 1664525 + 1013904223 mod 2³²), `collodion` and `instant_chem` use only sums of sines with fixed phases.
+- `autochrome`: finalizer of MurmurHash3 (Austin Appleby, public domain), evaluated in uint32 in shader and lab. The inputs are first mixed with the xxHash primes PRIME32_1 to PRIME32_3 (0x9E3779B1, 0x85EBCA77, 0xC2B2AE3D; Yann Collet, BSD-2-Clause), constants only, no code.
+- `reticulation` and `uneven_dev`: lowbias32 (Chris Wellons, hash-prospector, Unlicense), the same hash as in `modules/grain` (grain uses other cell multipliers). The cell coordinates are combined with the primes 73856093 and 19349663 from the spatial hash of M. Teschner et al., "Optimized Spatial Hashing for Collision Detection of Deformable Objects" (VMV 2003), numbers only. Same bits in shader and lab.
+- `newton` uses a fixed integer LCG (st · 1664525 + 1013904223 mod 2³²; constants from W. H. Press et al., *Numerical Recipes*, attributed there to Knuth and H. W. Lewis, numbers only), `collodion` and `instant_chem` use only sums of sines with fixed phases.
 
 **Patents (`lens_ghosts`, docs/39 §4):**
 

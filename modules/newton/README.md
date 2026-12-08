@@ -30,5 +30,6 @@ order 400, on the output.
 
 Interference in thin films (I. Newton, Opticks, 1704; textbook optics of the air wedge and of Newton's rings), in the
 public domain. Own implementation based on general expertise. Method implemented independently, no code or text taken
-over. The LCG constants are the common textbook values of a 32-bit linear congruential generator. The code of the module
+over. The multiplier 1664525 and the increment 1013904223 are the 32-bit LCG constants given in W. H. Press et al.,
+"Numerical Recipes" (attributed there to Knuth and H. W. Lewis); only the two numbers are used. The code of the module
 is the project's own code and is under the repository's license.

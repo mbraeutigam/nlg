@@ -26,5 +26,6 @@ network appears over the normal grain; the silver crowds into the ridges, so the
 Reticulation as described in general darkroom practice literature (e.g. Ansel Adams, The Negative, 1981). The cellular
 pattern (distances to the nearest random points) is textbook procedural texturing (S. Worley, 1996). Own implementation
 based on general expertise. Method implemented independently, no code or text taken over. The integer hash is lowbias32
-by Chris Wellons (hash-prospector, https://github.com/skeeto/hash-prospector, Unlicense), as in modules/grain. The code
+by Chris Wellons (hash-prospector, https://github.com/skeeto/hash-prospector, Unlicense), the same hash as in modules/grain. The cell coordinates are combined with the primes 73856093 and 19349663 from the spatial hash of M. Teschner et al.,
+"Optimized Spatial Hashing for Collision Detection of Deformable Objects" (VMV 2003); only the numbers are used. The code
 of the module is the project's own code and is under the repository's license.

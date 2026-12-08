@@ -31,6 +31,8 @@ Broad, overlapping filters give the soft pastel colors. Hook `print.color`, orde
 
 Autochrome process of Auguste and Louis Lumière (patent 1903, long expired; product 1907): additive color screen of
 dyed starch grains on a panchromatic reversal emulsion, general history of photography. The filter colors are an own
-analytic approximation, no measured data. Hash finalizer after MurmurHash3 by Austin Appleby (public domain). Own
+analytic approximation, no measured data. Hash finalizer after MurmurHash3 by Austin Appleby (public domain). The cell hash first mixes the inputs with the
+multipliers 0x9E3779B1, 0x85EBCA77 and 0xC2B2AE3D, the 32-bit primes PRIME32_1 to PRIME32_3 of xxHash (Yann Collet,
+BSD-2-Clause); only the constants are used, no code. Own
 implementation based on general expertise. Method implemented independently, no code or text taken over. The code of
 the module is the project's own code and is under the repository's license.
