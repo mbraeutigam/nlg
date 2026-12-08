@@ -112,9 +112,10 @@ All 14 modules are own implementations based on general expertise. Method implem
 **Patents (`lens_ghosts`, docs/39 §4):**
 
 - The Hullin family (US 2014/0210844, EP 2702565, WO 2012/146303) is abandoned or withdrawn. No protection exists.
-- Two US patents are active: US 10,074,195 B2 (Sungkyunkwan University: linear paraxial approximation via matrices, sprites, blending of prerecorded ghost patterns) and US 10,713,836 B2 (Microsoft: ray tracing builds a PSF lookup table that later acts on new images). docs/39 §4.3 says not to rebuild these combinations.
+- Two US patents are relevant: US 10,074,195 B2 (Sungkyunkwan University: linear paraxial approximation via matrices, sprites, blending of prerecorded ghost patterns) and US 10,713,836 B2 (Microsoft: ray tracing builds a PSF lookup table that later acts on new images). docs/39 §4.3 says not to rebuild these combinations.
 - `lens_ghosts` works on the image only: mirrored, scaled and blurred copies of the scene with fixed magnifications and analytic tints. It does not combine paraxial ray-transfer matrices with sprite placement and blending of prerecorded ghost patterns, and it does not trace rays to build a PSF lookup table. This must stay that way (README of the module).
-- docs/39 §4.3 item 3 (read the claims of the two patents yourself) remains valid for any later extension of the module. The entry in "Über NLG" claims nothing about patents.
+- Claim check of 8.12.2026: the independent claims of both patents were read in their wording (status on Google Patents that day: US 10,074,195 "Expired - Fee Related", US 10,713,836 active). US 10,074,195 needs a look-up table of non-linear ghost patterns pre-generated over the incident angle (claims 1, 18) or from simulation and camera capture (claim 11). US 10,713,836 needs a PSF, ray tracing of a raster image and a look-up table of pixel contributions. `lens_ghosts` and `anamorphic` have none of these features, and no other new module has a PSF, ray tracing or such a table. Proximity: low. Details and the rule for later changes (no angle-dependent ghost tables, no camera-captured flare patterns, no PSF look-up table, no light source detection, US 8,824,821) are in docs/39 §4.4. This is our own assessment, not legal advice.
+- Any later extension of the two modules needs a new check of the claims. The entry in "Über NLG" claims nothing about patents.
 
 ## 5. Known limits
 

@@ -74,8 +74,21 @@ Not found: patents on *Polynomial Optics* (Hullin, Hanika, Heidrich 2012), on it
 
 1. Implement K7 after the Hullin method. No known obstacle from the Hullin family.
 2. **Do not** rebuild the combination of paraxial matrices, sprite placement and blending of prerecorded nonlinear patterns (circumvention).
-3. Before starting K7: read the claims of US 10,074,195 and US 10,713,836 yourself and assess the proximity to the planned implementation yourself.
+3. Before starting K7: read the claims of US 10,074,195 and US 10,713,836 yourself and assess the proximity to the planned implementation yourself. **Done on 8.12.2026, see §4.4.**
 4. Claim nothing about patents in the entry in "Über NLG".
+
+### 4.4 Claim check of 8.12.2026
+
+The independent claims of both patents were read in their wording on Google Patents on 8.12.2026 (US 10,074,195 B2: claims 1, 11, 18; US 10,713,836 B2: claims 1, 9, 17). This is a technical comparison with the modules `lens_ghosts` and `anamorphic` (docs/47), not legal advice. It is our own assessment.
+
+| Patent | Proximity | Reasoning |
+|---|---|---|
+| US 10,074,195 (Sungkyunkwan; on 8.12.2026 Google Patents shows the status "Expired - Fee Related", anticipated expiration was 18.6.2034; the tables above still give the earlier state "active") | low | Claims 1 and 18 need a non-linear ghost pattern that is generated in advance over the incident angle of the ray (ghost detected from the reflections of a lens system), stored in a look-up table and combined with a linear pattern. Claim 18 adds a second pattern from camera pictures or video. Claim 11 needs a look-up table with a pattern from simulation and a pattern from camera capture. `lens_ghosts` has none of these: no look-up table, no pattern over the incident angle, no ghost detection from a lens system, no camera-captured patterns. It uses five fixed magnifications on the scene image. The tint comes from the thin-film reflectance at normal incidence. |
+| US 10,713,836 (Microsoft, status active, expiry approx. 25.6.2038) | low (none) | Every independent claim needs a PSF of the lenses, ray tracing of a raster image (claim 17: of a pinhole image made from it) and a look-up table of the contributions of input pixels to output pixels, applied to later images. None of the new modules (`lens_ghosts`, `anamorphic`, `haze`, `motion_blur`, `zoom_burst`, `prism` and the others) has a PSF, ray tracing or such a table. |
+
+`anamorphic` is a horizontal exponential kernel sampled at quantile positions. It has no look-up table, no ray tracing, no PSF and no light source detection.
+
+Rule for later changes: `lens_ghosts` and `anamorphic` get no pre-computed angle-dependent ghost patterns in a table, no camera-captured flare patterns, no PSF ray tracing into a look-up table and no detection of light sources (US 8,824,821). Any such extension needs a new check of the claims.
 
 ## 5. Grain model
 
@@ -191,7 +204,7 @@ The second round (§12) has partly superseded this table. Decisive is the column
 |---|---|---|
 | P1 | Read and assess claims: US 8,885,953 (grain). After the switch (P4) with cell grain no longer relevant (§5.2). Own assessment. | small |
 | P2 | Read and assess claims: US 9,609,235 (raw → spectrum → film). Claim read, core feature "comparison with reversal film capture" does not apply (§6.2). Own assessment. | small |
-| P3 | Read and assess claims: US 10,074,195 and US 10,713,836 (flares, PSF table) before K7/K6 | small |
+| P3 | Read and assess claims: US 10,074,195 and US 10,713,836 (flares, PSF table) before K7/K6. **Independent claims read on 8.12.2026 for `lens_ghosts` and `anamorphic`, proximity low (§4.4). Done for these modules; a new check is needed before any extension.** | small |
 | P4 | Switch the grain path to cell grain so that there is no background image. **Implemented on 9.11.2026**, untested on the device (§5.3, docs/11 §3.1) | medium |
 | P5 | Plan K6 with gather instead of splatting | small |
 | P6 | Add Espacenet, DEPATISnet, CPC search. Check families in EP/JP/CN/KR per finding. **Done 9.11.2026 (with limits: Espacenet/DEPATISnet not retrievable)**, result in §11. Rest in P12. | medium |
