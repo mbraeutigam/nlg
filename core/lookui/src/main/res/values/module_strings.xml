@@ -89,15 +89,6 @@
     <string name="module_autochrome_amount_help">Share of the Autochrome plate (0 = off).</string>
     <string name="module_autochrome_grain_um_label">Grain size</string>
     <string name="module_autochrome_grain_um_help">Size of the starch grains on the film in µm (real plates 10–15 µm; larger = clumps of grains of one color).</string>
-    <string name="module_newton_title">Newton\'s rings</string>
-    <string name="module_newton_amount_label">Strength</string>
-    <string name="module_newton_amount_help">Visibility of the rings at the contact point (0 = off).</string>
-    <string name="module_newton_count_label">Count</string>
-    <string name="module_newton_count_help">Number of places where the film touches the glass.</string>
-    <string name="module_newton_size_mm_label">Size</string>
-    <string name="module_newton_size_mm_help">Radius of one ring patch in mm on the film.</string>
-    <string name="module_newton_seed_label">Placement</string>
-    <string name="module_newton_seed_help">Number of the random placement of the contact patches.</string>
     <string name="module_instant_chem_title">Instant film chemistry</string>
     <string name="module_instant_chem_amount_label">Strength</string>
     <string name="module_instant_chem_amount_help">Undeveloped patches at the far edge and roller marks (0 = off).</string>

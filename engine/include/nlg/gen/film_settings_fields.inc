@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 100
+#define NLG_FILM_SETTING_COUNT 96
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -94,9 +94,5 @@ float texture_um;  // paper_texture.size_um: Strukturgröße
 float dust;  // dust.amount: Staub
 float dust_um;  // dust.size_um: Staubgröße
 float scratches;  // dust.scratches: Kratzer
-float newton_amount;  // newton.amount: Stärke
-float newton_count;  // newton.count: Anzahl
-float newton_size_mm;  // newton.size_mm: Größe
-float newton_seed;  // newton.seed: Lage
 float instant_chem_amount;  // instant_chem.amount: Stärke
 float instant_chem_cast;  // instant_chem.cast: Farbstich

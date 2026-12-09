@@ -45,8 +45,7 @@ struct alignas(16) ModuleUbo {
     float aging[2][4];  // modules/aging, from vec4 168
     float paper_texture[1][4];  // modules/paper_texture, from vec4 170
     float dust[2][4];  // modules/dust, from vec4 171
-    float newton[6][4];  // modules/newton, from vec4 173
-    float instant_chem[3][4];  // modules/instant_chem, from vec4 179
+    float instant_chem[3][4];  // modules/instant_chem, from vec4 173
 };
 
 // Module textures: index in module_texture_table() and ModuleFrame::textures
@@ -70,8 +69,8 @@ inline constexpr uint32_t kFilmTextureCount = 19;  // 10 + 9
 inline constexpr uint32_t kModuleTextureSlots[] = {6, 7, 11, 12, 13, 14, 15, 16, 17};
 inline constexpr int kModuleTextureSlotCount = 9;
 
-inline constexpr int kModuleUboVec4 = 182;
-static_assert(sizeof(ModuleUbo) == 16 * 182, "ModuleUbo does not match the modules");
+inline constexpr int kModuleUboVec4 = 176;
+static_assert(sizeof(ModuleUbo) == 16 * 176, "ModuleUbo does not match the modules");
 static_assert(offsetof(ModuleUbo, scene_optics) == 16 * 0, "Offset of scene_optics is wrong");
 static_assert(offsetof(ModuleUbo, haze) == 16 * 1, "Offset of haze is wrong");
 static_assert(offsetof(ModuleUbo, motion_blur) == 16 * 5, "Offset of motion_blur is wrong");
@@ -105,7 +104,6 @@ static_assert(offsetof(ModuleUbo, autochrome) == 16 * 167, "Offset of autochrome
 static_assert(offsetof(ModuleUbo, aging) == 16 * 168, "Offset of aging is wrong");
 static_assert(offsetof(ModuleUbo, paper_texture) == 16 * 170, "Offset of paper_texture is wrong");
 static_assert(offsetof(ModuleUbo, dust) == 16 * 171, "Offset of dust is wrong");
-static_assert(offsetof(ModuleUbo, newton) == 16 * 173, "Offset of newton is wrong");
-static_assert(offsetof(ModuleUbo, instant_chem) == 16 * 179, "Offset of instant_chem is wrong");
+static_assert(offsetof(ModuleUbo, instant_chem) == 16 * 173, "Offset of instant_chem is wrong");
 
 }  // namespace nlg::preview

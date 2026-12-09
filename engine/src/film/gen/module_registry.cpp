@@ -43,7 +43,6 @@ void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dust(const FilmSettings&, const ModuleFrame&, float (*)[4]);
-void pack_newton(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_instant_chem(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 
 namespace {
@@ -84,8 +83,7 @@ constexpr ModuleInfo kModules[] = {
     {"aging", 168, 2, &pack_aging, false, nullptr},
     {"paper_texture", 170, 1, &pack_paper_texture, false, nullptr},
     {"dust", 171, 2, &pack_dust, false, nullptr},
-    {"newton", 173, 6, &pack_newton, false, nullptr},
-    {"instant_chem", 179, 3, &pack_instant_chem, false, nullptr},
+    {"instant_chem", 173, 3, &pack_instant_chem, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -133,7 +131,6 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_aging(s, frame, u.aging);
     pack_paper_texture(s, frame, u.paper_texture);
     pack_dust(s, frame, u.dust);
-    pack_newton(s, frame, u.newton);
     pack_instant_chem(s, frame, u.instant_chem);
 }
 
@@ -809,22 +806,6 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.scratches = v;
         return true;
     }
-    if (name == "newton.amount") {
-        s.newton_amount = v;
-        return true;
-    }
-    if (name == "newton.count") {
-        s.newton_count = v;
-        return true;
-    }
-    if (name == "newton.size_mm") {
-        s.newton_size_mm = v;
-        return true;
-    }
-    if (name == "newton.seed") {
-        s.newton_seed = v;
-        return true;
-    }
     if (name == "instant_chem.amount") {
         s.instant_chem_amount = v;
         return true;
@@ -926,10 +907,6 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"lith.warmth", 0.0f, 1.0f, 0.7f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
-    {"newton.amount", 0.0f, 1.0f, 0.0f},
-    {"newton.count", 1.0f, 4.0f, 2.0f},
-    {"newton.size_mm", 1.0f, 20.0f, 6.0f},
-    {"newton.seed", 0.0f, 99.0f, 0.0f},
     {"instant_chem.amount", 0.0f, 1.0f, 0.0f},
     {"instant_chem.cast", -1.0f, 1.0f, 0.0f},
 };

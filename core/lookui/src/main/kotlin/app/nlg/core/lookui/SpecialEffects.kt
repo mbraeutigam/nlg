@@ -39,7 +39,6 @@ object SpecialEffects {
         SpecialEffect("lith", mapOf("lith.amount" to 1f)),
         SpecialEffect("reticulation", mapOf("reticulation.amount" to 0.5f)),
         SpecialEffect("uneven_dev", mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f)),
-        SpecialEffect("newton", mapOf("newton.amount" to 0.5f)),
         SpecialEffect("instant_chem", mapOf("instant_chem.amount" to 0.5f)),
     ).filter { e -> ModuleCatalog.MODULES.any { it.id == e.id } }
 

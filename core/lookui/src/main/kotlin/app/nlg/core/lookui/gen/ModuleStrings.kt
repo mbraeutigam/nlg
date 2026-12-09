@@ -22,7 +22,6 @@ object ModuleStrings {
         "uneven_dev" to R.string.module_uneven_dev_title,
         "lith" to R.string.module_lith_title,
         "autochrome" to R.string.module_autochrome_title,
-        "newton" to R.string.module_newton_title,
         "instant_chem" to R.string.module_instant_chem_title,
     )
     private val labels: Map<String, Int> = mapOf(
@@ -64,10 +63,6 @@ object ModuleStrings {
         "lith.warmth" to R.string.module_lith_warmth_label,
         "autochrome.amount" to R.string.module_autochrome_amount_label,
         "autochrome.grain_um" to R.string.module_autochrome_grain_um_label,
-        "newton.amount" to R.string.module_newton_amount_label,
-        "newton.count" to R.string.module_newton_count_label,
-        "newton.size_mm" to R.string.module_newton_size_mm_label,
-        "newton.seed" to R.string.module_newton_seed_label,
         "instant_chem.amount" to R.string.module_instant_chem_amount_label,
         "instant_chem.cast" to R.string.module_instant_chem_cast_label,
     )
@@ -110,10 +105,6 @@ object ModuleStrings {
         "lith.warmth" to R.string.module_lith_warmth_help,
         "autochrome.amount" to R.string.module_autochrome_amount_help,
         "autochrome.grain_um" to R.string.module_autochrome_grain_um_help,
-        "newton.amount" to R.string.module_newton_amount_help,
-        "newton.count" to R.string.module_newton_count_help,
-        "newton.size_mm" to R.string.module_newton_size_mm_help,
-        "newton.seed" to R.string.module_newton_seed_help,
         "instant_chem.amount" to R.string.module_instant_chem_amount_help,
         "instant_chem.cast" to R.string.module_instant_chem_cast_help,
     )

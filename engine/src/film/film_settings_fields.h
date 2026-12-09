@@ -119,10 +119,6 @@
     X("dust", "dust.amount", dust, dust, 0.0f, false)                                                                \
     X("dustUm", "dust.size_um", dust_um, dust_um, 40.0f, false)                                                      \
     X("scratches", "dust.scratches", scratches, scratches, 0.0f, false)                                              \
-    X("newton.amount", "newton.amount", newton_amount, newton_amount, 0.0f, false)                                   \
-    X("newton.count", "newton.count", newton_count, newton_count, 2.0f, false)                                       \
-    X("newton.size_mm", "newton.size_mm", newton_size_mm, newton_size_mm, 6.0f, false)                               \
-    X("newton.seed", "newton.seed", newton_seed, newton_seed, 0.0f, false)                                           \
     X("instant_chem.amount", "instant_chem.amount", instant_chem_amount, instant_chem_amount, 0.0f, false)           \
     X("instant_chem.cast", "instant_chem.cast", instant_chem_cast, instant_chem_cast, 0.0f, false)
 

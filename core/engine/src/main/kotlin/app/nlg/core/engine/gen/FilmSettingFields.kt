@@ -4,7 +4,7 @@ package app.nlg.core.engine
 /** Controls of the film preview in engine order (field table film_settings_fields.h). */
 object FilmSettingFields {
     /** Number of values in the engine array. */
-    const val COUNT: Int = 100
+    const val COUNT: Int = 96
 
     /**
      * Name per value as in [Viewfinder.FilmSettings], lists per element with index ("filtrationCc[0]"); controls
@@ -105,10 +105,6 @@ object FilmSettingFields {
         "dust",
         "dustUm",
         "scratches",
-        "newton.amount",
-        "newton.count",
-        "newton.size_mm",
-        "newton.seed",
         "instant_chem.amount",
         "instant_chem.cast",
     )
@@ -209,10 +205,6 @@ object FilmSettingFields {
         "dust.amount",
         "dust.size_um",
         "dust.scratches",
-        "newton.amount",
-        "newton.count",
-        "newton.size_mm",
-        "newton.seed",
         "instant_chem.amount",
         "instant_chem.cast",
     )
@@ -313,10 +305,6 @@ object FilmSettingFields {
         0.0f, // dust
         40.0f, // dustUm
         0.0f, // scratches
-        0.0f, // newton.amount
-        2.0f, // newton.count
-        6.0f, // newton.size_mm
-        0.0f, // newton.seed
         0.0f, // instant_chem.amount
         0.0f, // instant_chem.cast
     )
@@ -431,10 +419,6 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     dust,
     dustUm,
     scratches,
-    extra["newton.amount"] ?: 0.0f,
-    extra["newton.count"] ?: 2.0f,
-    extra["newton.size_mm"] ?: 6.0f,
-    extra["newton.seed"] ?: 0.0f,
     extra["instant_chem.amount"] ?: 0.0f,
     extra["instant_chem.cast"] ?: 0.0f,
 )
@@ -493,7 +477,7 @@ internal fun unpackFields(v: FloatArray): Viewfinder.FilmSettings = Viewfinder.F
     dust = v[91],
     dustUm = v[92],
     scratches = v[93],
-    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("motion_blur.parallax", v[24], 0.0f).withExtra("zoom_burst.amount", v[25], 0.0f).withExtra("zoom_burst.center_x", v[26], 0.5f).withExtra("zoom_burst.center_y", v[27], 0.5f).withExtra("prism.amount", v[28], 0.0f).withExtra("prism.offset", v[29], 0.08f).withExtra("prism.angle", v[30], 0.0f).withExtra("prism.coverage", v[31], 0.5f).withExtra("prism.dispersion", v[32], 0.5f).withExtra("lens_ghosts.amount", v[42], 0.0f).withExtra("lens_ghosts.coating", v[43], 0.0f).withExtra("lens_ghosts.blur", v[44], 0.5f).withExtra("anamorphic.amount", v[45], 0.0f).withExtra("anamorphic.length", v[46], 0.4f).withExtra("anamorphic.hue", v[47], 220.0f).withExtra("anamorphic.saturation", v[48], 0.8f).withExtra("collodion.amount", v[57], 0.0f).withExtra("collodion.ortho", v[58], 0.0f).withExtra("collodion.edge", v[59], 0.5f).withExtra("infrared.amount", v[60], 0.0f).withExtra("infrared.foliage", v[61], 1.0f).withExtra("reticulation.amount", v[69], 0.0f).withExtra("reticulation.cell_um", v[70], 120.0f).withExtra("uneven_dev.mottle", v[71], 0.0f).withExtra("uneven_dev.surge", v[72], 0.0f).withExtra("uneven_dev.scale_mm", v[73], 4.0f).withExtra("lith.amount", v[81], 0.0f).withExtra("lith.contrast", v[82], 1.0f).withExtra("lith.warmth", v[83], 0.7f).withExtra("autochrome.amount", v[84], 0.0f).withExtra("autochrome.grain_um", v[85], 12.0f).withExtra("newton.amount", v[94], 0.0f).withExtra("newton.count", v[95], 2.0f).withExtra("newton.size_mm", v[96], 6.0f).withExtra("newton.seed", v[97], 0.0f).withExtra("instant_chem.amount", v[98], 0.0f).withExtra("instant_chem.cast", v[99], 0.0f),
+    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("motion_blur.parallax", v[24], 0.0f).withExtra("zoom_burst.amount", v[25], 0.0f).withExtra("zoom_burst.center_x", v[26], 0.5f).withExtra("zoom_burst.center_y", v[27], 0.5f).withExtra("prism.amount", v[28], 0.0f).withExtra("prism.offset", v[29], 0.08f).withExtra("prism.angle", v[30], 0.0f).withExtra("prism.coverage", v[31], 0.5f).withExtra("prism.dispersion", v[32], 0.5f).withExtra("lens_ghosts.amount", v[42], 0.0f).withExtra("lens_ghosts.coating", v[43], 0.0f).withExtra("lens_ghosts.blur", v[44], 0.5f).withExtra("anamorphic.amount", v[45], 0.0f).withExtra("anamorphic.length", v[46], 0.4f).withExtra("anamorphic.hue", v[47], 220.0f).withExtra("anamorphic.saturation", v[48], 0.8f).withExtra("collodion.amount", v[57], 0.0f).withExtra("collodion.ortho", v[58], 0.0f).withExtra("collodion.edge", v[59], 0.5f).withExtra("infrared.amount", v[60], 0.0f).withExtra("infrared.foliage", v[61], 1.0f).withExtra("reticulation.amount", v[69], 0.0f).withExtra("reticulation.cell_um", v[70], 120.0f).withExtra("uneven_dev.mottle", v[71], 0.0f).withExtra("uneven_dev.surge", v[72], 0.0f).withExtra("uneven_dev.scale_mm", v[73], 4.0f).withExtra("lith.amount", v[81], 0.0f).withExtra("lith.contrast", v[82], 1.0f).withExtra("lith.warmth", v[83], 0.7f).withExtra("autochrome.amount", v[84], 0.0f).withExtra("autochrome.grain_um", v[85], 12.0f).withExtra("instant_chem.amount", v[94], 0.0f).withExtra("instant_chem.cast", v[95], 0.0f),
 )
 
 /** Value of the control with the qualified name <module>.<control>, null for an unknown name. */
@@ -592,10 +576,6 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "dust.amount" -> dust
     "dust.size_um" -> dustUm
     "dust.scratches" -> scratches
-    "newton.amount" -> extra["newton.amount"] ?: 0.0f
-    "newton.count" -> extra["newton.count"] ?: 2.0f
-    "newton.size_mm" -> extra["newton.size_mm"] ?: 6.0f
-    "newton.seed" -> extra["newton.seed"] ?: 0.0f
     "instant_chem.amount" -> extra["instant_chem.amount"] ?: 0.0f
     "instant_chem.cast" -> extra["instant_chem.cast"] ?: 0.0f
     else -> null
@@ -697,10 +677,6 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "dust.amount" -> copy(dust = value)
     "dust.size_um" -> copy(dustUm = value)
     "dust.scratches" -> copy(scratches = value)
-    "newton.amount" -> copy(extra = extra.withExtra("newton.amount", value, 0.0f))
-    "newton.count" -> copy(extra = extra.withExtra("newton.count", value, 2.0f))
-    "newton.size_mm" -> copy(extra = extra.withExtra("newton.size_mm", value, 6.0f))
-    "newton.seed" -> copy(extra = extra.withExtra("newton.seed", value, 0.0f))
     "instant_chem.amount" -> copy(extra = extra.withExtra("instant_chem.amount", value, 0.0f))
     "instant_chem.cast" -> copy(extra = extra.withExtra("instant_chem.cast", value, 0.0f))
     else -> this

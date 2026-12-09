@@ -56,7 +56,7 @@ Slots as in docs/13: SOURCE → OPTICS (`scene.linear`) → SPECTRAL → EXPOSUR
 
 | No. | Block | Plugin | What happens | Parameters |
 |---|---|---|---|---|
-| L1 | **Newton rings** | `newton-rings` | Interference between film and glass in the scanner or slide mount gives colored rings in patches. | Number of patches, size, strength |
+| L1 | **Newton rings** | `newton-rings` | Interference between film and glass in the scanner or slide mount gives colored rings in patches. | Number of patches, size, strength. Built as module `newton` (docs/47) and removed again on 9.12.2026 (look not liked). |
 | L2 | **Scanner character** | `scanner` | Slight blur, highlight blooming at density edges (flare in the scanner), fine streaks (CCD banding) and noise in the shadows of the negative. | Type (flatbed, film scanner, minilab), strength |
 | L3 | **Paper texture** | `paper-texture` | Surface of the print (pearl, semi-matte, baryta) as relief in reflected light. | Paper type, strength, light direction |
 | L4 | **Yellowing and silver mirroring** | `print-age` | Old prints: paper white becomes yellow, in the depths a metallic silver sheen, especially at the edge. | Years, strength |

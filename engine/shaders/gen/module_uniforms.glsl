@@ -34,5 +34,4 @@
     vec4 mod_aging[2];  // modules/aging, from vec4 168
     vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 170
     vec4 mod_dust[2];  // modules/dust, from vec4 171
-    vec4 mod_newton[6];  // modules/newton, from vec4 173
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 179
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 173

@@ -89,15 +89,6 @@
     <string name="module_autochrome_amount_help">Anteil der Autochrom-Platte (0 = aus).</string>
     <string name="module_autochrome_grain_um_label">Korngröße</string>
     <string name="module_autochrome_grain_um_help">Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner).</string>
-    <string name="module_newton_title">Newtonringe</string>
-    <string name="module_newton_amount_label">Stärke</string>
-    <string name="module_newton_amount_help">Sichtbarkeit der Ringe am Berührpunkt (0 = aus).</string>
-    <string name="module_newton_count_label">Anzahl</string>
-    <string name="module_newton_count_help">Zahl der Stellen, an denen der Film das Glas berührt.</string>
-    <string name="module_newton_size_mm_label">Größe</string>
-    <string name="module_newton_size_mm_help">Radius einer Ringgruppe in mm auf dem Film.</string>
-    <string name="module_newton_seed_label">Lage</string>
-    <string name="module_newton_seed_help">Nummer der zufälligen Anordnung der Berührstellen.</string>
     <string name="module_instant_chem_title">Sofortbild-Chemie</string>
     <string name="module_instant_chem_amount_label">Stärke</string>
     <string name="module_instant_chem_amount_help">Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).</string>
