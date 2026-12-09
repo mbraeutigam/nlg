@@ -1174,10 +1174,12 @@ PACKAGE = "nlg_modules"
 # (like f.expo.y); frame: frame number of the renderer (like s.frame); dens_src: density after negative.develop (h, w, 3), only
 # during negative.density (intermediate value of the core like chain_negative_develop in adjacency_src.frag of the engine);
 # develop: core function develop(log_h) -> density (h, w, 3), gradation D with push and contrast (for the second negative
-# of the sandwich, call site negative.second).
+# of the sandwich, call site negative.second); orientation: EXIF code of the photo (the film pass runs on the unrotated
+# image; like the input haze.orientation in the engine); scene_white: XYZ of the scene light with Y = 1 (like
+# PreviewTables::scene_white_xyz, D65 for tables from a folder).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
-              "develop")
+              "develop", "orientation", "scene_white")
 
 
 def _load(mod_id: str) -> ModuleType:

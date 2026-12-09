@@ -44,7 +44,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 | Module | Further controls |
 |---|---|
-| `haze` | `horizon` (0.45), `blue` (exponent k, 1.5, range 0 … 4), `airlight` (EV over middle grey, 2, range −3 … 5) |
+| `haze` | `horizon` (0.45), `blue` (exponent k, 1.5, range 0 … 4), `airlight` (EV over middle grey, 1.5, range −3 … 5) |
 | `motion_blur` | `angle` (0°, 0 = right, 90 = down), `flash` (share of the sharp rear flash image) |
 | `zoom_burst` | `center_x`, `center_y` (0.5) |
 | `prism` | `offset` (0.08 of the long side), `angle`, `coverage` (0.5), `dispersion` (0.5) |
@@ -63,7 +63,7 @@ Notes on single modules:
 
 - **Order in the chain.** The three `scene.light` effects `haze` (10), `motion_blur` (20) and `zoom_burst` (30) run before the lens effects `prism` (40), `lens_ghosts` (300) and `anamorphic` (400). `motion_blur` and `zoom_burst` keep the changes of earlier modules unblurred: out = xyz + (result − scene_xyz(p)). The blur therefore acts on the unchanged scene.
 - **`haze`** is part of the scene: it must not change with the film or the exposure correction, so it uses a fixed middle grey of 0.18 and not the read name `exposure.reference`.
-- **`lens_ghosts`** and **`anamorphic`** are linear in the scene light. There is no threshold and no light source detection, so only very bright light (lamps, sun) shows ghosts or a streak.
+- **`lens_ghosts`** and **`anamorphic`** are linear in the scene light. A ghost of bare glass carries 5 % of the light, a coated ghost about 0.01 … 0.4 %, and the streak takes 0.08 · amount of the light (amount 1 = 8 %). This is stronger than a real lens so that ghosts of lamps stay visible. There is no threshold and no light source detection, so only very bright light (lamps, sun) shows ghosts or a streak.
 - **`collodion`** and **`infrared`** work on the light before the exposure. Both keep neutral gray unchanged (the weights sum to 1).
 - **`autochrome`** and **`lith`** work on the output (linear sRGB) at `print.color`.
 - **`reticulation`** and **`uneven_dev`** act on the developed density per layer (`negative.density`), after the grain.
@@ -88,7 +88,7 @@ All 14 modules are own implementations based on general expertise. Method implem
 
 | Module | Named source in the README |
 |---|---|
-| `haze` | H. Koschmieder, "Theorie der horizontalen Sichtweite" (1924); Lord Rayleigh (J. W. Strutt, 1871), scattering by small particles; public-domain textbook knowledge. The ground plane distance model and the airlight color are own simple assumptions. |
+| `haze` | H. Koschmieder, "Theorie der horizontalen Sichtweite" (1924); Lord Rayleigh (J. W. Strutt, 1871), scattering by small particles; public-domain textbook knowledge. The soft band shape (SOFT, UP_FALLOFF) and the ground plane distance model are own simple assumptions; the airlight takes the color of the scene light. |
 | `motion_blur` | Exposure as the time integral of the image irradiance during uniform motion (box kernel), general optics and photography textbook knowledge. |
 | `zoom_burst` | Exposure as the time integral while the image scale changes (geometric optics), textbook knowledge. |
 | `prism` | Thin prism (deviation δ = (n − 1)·α); A. L. Cauchy, dispersion formula (1836); textbook knowledge. |
@@ -119,9 +119,9 @@ All 14 modules are own implementations based on general expertise. Method implem
 
 ## 5. Known limits
 
-- **`haze`:** The film shader has no depth map. The distance follows from a flat ground below a horizon line (d = (1 − y_h)/(y − y_h), clamped at 40, sky = 40). Scenes that are not a landscape with a horizon get a wrong distance. Airlight color and brightness are fixed simple assumptions, not measured.
+- **`haze`:** The film shader has no depth map. The distance follows from a flat ground below a horizon line in a soft band: d = (1 − y_h)/sqrt((a · (y − y_h))² + s²) with s = 0.1 (half width of the band) and a = 1 below the horizon and 0.5 above it; the numerator is at least 0.05. d is about 1 at the bottom edge, largest ((1 − y_h)/0.1) at the horizon and smaller again towards the top. There is no hard edge at the horizon and no clamp. y is the height in the upright crop: the film pass runs on the unrotated sensor image, so the module has the input `orientation` (EXIF code 1, 3, 6, 8, default 1, other values act as 1). Scenes that are not a landscape with a horizon get a wrong distance. The airlight has the color of the scene light (white of the pack illuminant for photos, D65 in the viewfinder and for tables loaded from a folder) and the luminance 0.18 · 2^airlight; its brightness is a simple assumption, not measured. The blue of distant haze comes only from the wavelength dependent extinction.
 - **`motion_blur`, `zoom_burst`:** 16 taps in the photo, 8 in the viewfinder. At long paths in large photos (and far from the zoom center) the taps are several pixels apart, which can show steps in fine bright details. The rear flash is placed half the path ahead in the direction of motion.
-- **Direction-dependent effects in the viewfinder:** The viewfinder shows the camera image rotated on a portrait surface. For `uneven_dev`, `newton` and `instant_chem` the crop fractions swap axes when the orientation of the scene texture (`lens_aspect()`) differs from that of the output; the long edges and the pod side follow from the half extents of the frame. Direction controls (`motion_blur.angle`, `prism.angle`, `anamorphic` streak along the x axis of the scene image) refer to the scene image, so check their direction in the viewfinder against the photo.
+- **Direction-dependent effects in the viewfinder:** The viewfinder shows the camera image rotated on a portrait surface. For `uneven_dev`, `newton` and `instant_chem` the crop fractions swap axes when the orientation of the scene texture (`lens_aspect()`) differs from that of the output; the long edges and the pod side follow from the half extents of the frame. Direction controls (`motion_blur.angle`, `prism.angle`, `anamorphic` streak along the x axis of the scene image) refer to the scene image, so check their direction in the viewfinder against the photo. `haze` follows the hold of the phone: the viewfinder sets its input `orientation` from `DeviceOrientation.exif`, the development from the EXIF orientation of the scene, so "up" is the same as in the photo. Lens effects such as the `anamorphic` streak stay tied to the sensor, which is physically correct.
 - **`prism`:** The dispersion is linearized over five wavelengths mapped to linear sRGB with fixed weights.
 - **`lens_ghosts`, `anamorphic`:** Sparse taps (8 per ghost, 3 in the viewfinder; 24 and 12 for the streak) are shifted per pixel by an R2 dither. Small light sources can look noisy because the few taps fill the disk or the line only on average. There is no threshold and no light source detection: a uniform bright field gets a weak veil (sum of the ghosts or of the streak). The tints use three wavelengths (610, 545, 465 nm) for the three channels, not measured spectra. No oval bokeh in the streak (the lens catalog has an oval lens).
 - **`collodion`:** The sensitivity weights are an analytic choice, not measured spectral curves. The plate edge acts only with `amount > 0`.
@@ -136,13 +136,13 @@ All 14 modules are own implementations based on general expertise. Method implem
 
 ## 6. Tests
 
-- **Lab tests** (`modules/<id>/test_<id>.py`, 62 tests in total). Every module has `test_off_is_identity`. Further tests:
-  - `haze` (5): Koschmieder haze grows toward the horizon, transmission of the scene light, distance turns blue, airlight brightness in EV.
+- **Lab tests** (`modules/<id>/test_<id>.py`, 63 tests in total). Every module has `test_off_is_identity`. Further tests:
+  - `haze` (6): haze band densest at the horizon without an edge, transmission of the scene light, distance turns blue, airlight brightness in EV and color of the scene light, up direction follows the EXIF orientation.
   - `motion_blur` (5): point becomes a line along the motion, vertical motion and viewfinder, rear flash leaves a sharp image at the end of the path, keeps earlier changes.
   - `zoom_burst` (4): radial streak away from the center, center in the image crop and viewfinder, keeps earlier changes.
   - `prism` (3): copy appears behind the facet with rainbow, white stays white.
-  - `lens_ghosts` (5): ghosts lie mirrored about the center, ghost light is linear in the scene light, coating tints and weakens the ghosts, uniform field gets the sum of the ghosts.
-  - `anamorphic` (5): streak is a horizontal blue line, longer streak reaches further, uniform field gains the share of the light, streak light is linear in the scene light.
+  - `lens_ghosts` (5): ghosts lie mirrored about the center, ghost light is linear in the scene light, coating tints and weakens the ghosts, uniform field gets the sum of the ghosts. A ghost of bare glass carries 5 % of the light, a coated ghost about 0.01 … 0.4 %.
+  - `anamorphic` (5): streak is a horizontal blue line, longer streak reaches further, uniform field gains the share of the light (0.08 · amount), streak light is linear in the scene light.
   - `collodion` (4): red dark and blue bright with neutral output, ortho sees green, plate edge dark and wavy.
   - `infrared` (3): false color mapping, foliage control acts only on green.
   - `lith` (3): hard shadows and soft highlights, warm highlights and neutral shadows.
@@ -152,7 +152,7 @@ All 14 modules are own implementations based on general expertise. Method implem
   - `newton` (4): patches from the LCG, rings around the contact point, rings appear in the image without shifting the mean.
   - `instant_chem` (5): cast cool and warm keeps the luminance, far edge and corners stay undeveloped, roller marks are bands across the spread, portrait frame spreads from the bottom.
 - **Parity cases** (engine ↔ lab, in the `parity:` entry of each `module.yaml`, all `compare: exact`, generated into `PARITY_CASES` by the generator, docs/46 §4):
-  - `haze`, `motion_blur`, `zoom_burst`, `prism`, `collodion`, `uneven_dev`, `instant_chem` with a crop (`frame_w`, `frame_h`).
+  - `haze` (and `haze_portrait`: `orientation` 6, `frame_w` 0.9), `motion_blur`, `zoom_burst`, `prism`, `collodion`, `uneven_dev`, `instant_chem` with a crop (`frame_w`, `frame_h`).
   - `lens_ghosts` (uncoated, blurred), `lens_ghosts_coated` (coated, sharp) and `anamorphic` with the input `lamp` (8 × 8 px, Y 3000).
   - `infrared`, `lith`, `reticulation` (cell 400 µm), `autochrome` (grain 300 µm) and `newton` (3 patches, seed 7) on the color chart. The chart has about 79 µm per pixel, so `autochrome` needs 300 µm grains and `reticulation` 400 µm cells to compare the full pattern.
 - **Look card:** `SpecialEffectsTest` (`core/lookui`, JVM unit test):

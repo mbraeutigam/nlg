@@ -47,7 +47,7 @@ def test_ghosts_lie_mirrored_about_the_center():
         g = 0.5 + m * (src - 0.5)  # ghost k: c + m (s − c)
         x, y = int(g[0] * W), int(g[1] * H)
         add = (out[y, x] - scene[y, x]) @ lab.XYZ_TO_SRGB.T
-        # 1 % of the lamp per ghost with bare glass (ghosts 3 and 4 are smaller than one pixel of the lamp: at least part)
+        # 5 % of the lamp per ghost with bare glass (ghosts 3 and 4 are smaller than one pixel of the lamp: at least part)
         assert add.max() > 0.3 * tint[k].max() * 1000.0, (k, add)
     # far from every ghost only the weak veil of the dark background is added (as without the lamp)
     dark = np.full_like(scene, DARK)
@@ -70,8 +70,8 @@ def test_ghost_light_is_linear_in_the_scene_light():
 def test_coating_tints_and_weakens_the_ghosts():
     lab = reg.LAB["lens_ghosts"]
     coated, bare = lab.tints(1.0, 0.0), lab.tints(1.0, 1.0)
-    # bare glass: 1 % of the light per ghost, neutral
-    np.testing.assert_allclose(bare, 0.01, rtol=1e-6)
+    # bare glass: 5 % of the light per ghost, neutral
+    np.testing.assert_allclose(bare, 0.05, rtol=1e-6)
     # modern coating: far weaker (at most a tenth) and tinted
     assert coated.max() < 0.1 * bare.min()
     g0, g1 = coated[0], coated[1]

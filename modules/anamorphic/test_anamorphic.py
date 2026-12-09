@@ -46,8 +46,8 @@ def test_streak_is_a_horizontal_blue_line():
     # left and right of the lamp the row gets light (mean over 20 px, the taps are dithered per pixel)
     for x0 in (W // 2 - 40, W // 2 + 20):
         assert row[x0 : x0 + 20, 1].mean() > 0.05
-    # above and below the lamp nothing but the streak of the dark background
-    assert np.abs(add[5]).max() < 1e-3
+    # above and below the lamp nothing but the streak of the dark background (DARK · 0.08 · tint)
+    assert np.abs(add[5]).max() < 0.08 * DARK * 3.0
     # blue (hue 220)
     assert row[:, 2].sum() > 2.0 * row[:, 0].sum()
 
@@ -63,13 +63,13 @@ def test_longer_streak_reaches_further():
 
 
 def test_uniform_field_gains_the_share_of_the_light():
-    # the weights sum to the integral of the kernel: a uniform field gains exactly 0.01 · amount · tint
+    # the weights sum to the integral of the kernel: a uniform field gains exactly 0.08 · amount · tint
     lab = reg.LAB["anamorphic"]
     p, px = _grid()
     scene = np.broadcast_to(np.ones(3) @ lab.SRGB_TO_XYZ.T, (H, W, 3)).astype(np.float32).copy()
     out = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.5, saturation=0.0))
     add = (out - scene) @ lab.XYZ_TO_SRGB.T
-    np.testing.assert_allclose(add, 0.005, rtol=1e-3)
+    np.testing.assert_allclose(add, 0.04, rtol=1e-3)
 
 
 def test_streak_light_is_linear_in_the_scene_light():

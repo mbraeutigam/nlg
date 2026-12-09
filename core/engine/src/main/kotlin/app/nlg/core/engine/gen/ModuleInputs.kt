@@ -3,6 +3,10 @@ package app.nlg.core.engine
 
 /** Named inputs of the modules (module.yaml inputs): module ID, name and number of values per input. */
 object ModuleInputs {
+    const val HAZE: String = "haze"
+    const val HAZE_ORIENTATION: String = "orientation"
+    const val HAZE_ORIENTATION_SIZE: Int = 1
+
     const val MULTI_EXPOSURE: String = "multi_exposure"
     const val MULTI_EXPOSURE_EV_LAST: String = "ev_last"
     const val MULTI_EXPOSURE_EV_LAST_SIZE: Int = 1

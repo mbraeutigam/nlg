@@ -421,7 +421,7 @@ PARITY_COMPARE = ("exact", "stats")
 PARITY_STATS = ("factor", "coverage", "noise")
 PARITY_STATS_KEYS = ("stat", "base", "tolerance", "ac_tolerance")
 # Frame data that check_parity reads from parity.json (part of preview.LAB_FRAME_INPUTS)
-PARITY_FRAME_KEYS = ("frame_w", "frame_h")
+PARITY_FRAME_KEYS = ("frame_w", "frame_h", "orientation")  # orientation: every module input of that name
 # Output kinds (values of preview.OUTPUT_KINDS), for when.output_kind
 OUTPUT_KIND_NAMES = ("scan", "projection", "print", "paper", "neutral")
 _PARITY_CASE_NAME = re.compile(r"[a-z][a-z0-9_.]*")

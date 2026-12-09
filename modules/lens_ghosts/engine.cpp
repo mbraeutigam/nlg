@@ -2,7 +2,7 @@
 // [0] = (on = amount > 0, 0, 0, 0);
 // [1 + k] = (tint of ghost k in linear sRGB incl. amount, disk radius as a fraction of the long side), k = 0 … 4.
 // Tint = R_a(λ) · R_b(λ) of the two reflecting surfaces: quarter-wave MgF2 layer (n 1.38) on glass (n 1.7) with its own
-// design wavelength, mixed towards bare glass by `coating`; scaled so that a ghost of bare glass has 1 % of the light.
+// design wavelength, mixed towards bare glass by `coating`; scaled so that a ghost of bare glass has 5 % of the light.
 #include <algorithm>
 #include <cmath>
 
@@ -38,7 +38,7 @@ void pack_lens_ghosts(const FilmSettings& s, const ModuleFrame&, float (*v)[4]) 
     const float coating = std::clamp(s.lens_ghosts_coating, kMin_lens_ghosts_coating, kMax_lens_ghosts_coating);
     const float blur = std::clamp(s.lens_ghosts_blur, kMin_lens_ghosts_blur, kMax_lens_ghosts_blur);
     const float rb = (kLensGhostsN2 - 1.0f) * (kLensGhostsN2 - 1.0f) / ((kLensGhostsN2 + 1.0f) * (kLensGhostsN2 + 1.0f));
-    const float gain = amount * 0.01f / (rb * rb);
+    const float gain = amount * 0.05f / (rb * rb);
     v[0][0] = 1.0f;
     for (int k = 0; k < 5; ++k) {
         for (int c = 0; c < 3; ++c)

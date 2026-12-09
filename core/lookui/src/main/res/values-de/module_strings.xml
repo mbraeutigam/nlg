@@ -3,13 +3,13 @@
 <resources>
     <string name="module_haze_title">Dunst</string>
     <string name="module_haze_density_label">Dichte</string>
-    <string name="module_haze_density_help">Extinktion je Entfernungseinheit; die Bildunterkante liegt bei 1, der Himmel bei 40 (0 = aus).</string>
+    <string name="module_haze_density_help">Extinktion je Entfernungseinheit; die Bildunterkante liegt bei 1, der Horizont am weitesten entfernt (0 = aus).</string>
     <string name="module_haze_horizon_label">Horizont</string>
-    <string name="module_haze_horizon_help">Höhe des Horizonts im Bildausschnitt (0 = oben, 1 = unten); darüber liegt der Himmel.</string>
+    <string name="module_haze_horizon_help">Höhe des Horizonts im aufrechten Bildausschnitt (0 = oben, 1 = unten); dort ist der Dunst am dichtesten.</string>
     <string name="module_haze_blue_label">Blaustich</string>
     <string name="module_haze_blue_help">Exponent k der Streuung ∝ λ^−k: 0 grauer Nebel, 4 reine Rayleigh-Streuung.</string>
     <string name="module_haze_airlight_label">Helligkeit des Dunstes</string>
-    <string name="module_haze_airlight_help">Helligkeit des Streulichts in EV über Mittelgrau der Szene.</string>
+    <string name="module_haze_airlight_help">Helligkeit des Streulichts in EV über Mittelgrau der Szene; seine Farbe ist die des Szenenlichts.</string>
     <string name="module_motion_blur_title">Verwackeln</string>
     <string name="module_motion_blur_length_label">Weg</string>
     <string name="module_motion_blur_length_help">Länge der Bewegung während der Belichtung als Anteil der langen Bildseite (0 = aus).</string>
@@ -44,7 +44,7 @@
     <string name="module_lens_ghosts_blur_help" formatted="false">Defokus der Flecke; 1 = Radius bis 3 % der langen Bildseite.</string>
     <string name="module_anamorphic_title">Anamorph-Streifen</string>
     <string name="module_anamorphic_amount_label">Stärke</string>
-    <string name="module_anamorphic_amount_help" formatted="false">Anteil des Lichts im Streifen, 1 = 1 % (0 = aus). Nur sehr helles Licht zeigt einen Streifen.</string>
+    <string name="module_anamorphic_amount_help" formatted="false">Anteil des Lichts im Streifen, 1 = 8 % (0 = aus). Nur sehr helles Licht zeigt einen Streifen.</string>
     <string name="module_anamorphic_length_label">Länge</string>
     <string name="module_anamorphic_length_help">Abfalllänge des Streifens als Anteil der Bildbreite.</string>
     <string name="module_anamorphic_hue_label">Farbton</string>

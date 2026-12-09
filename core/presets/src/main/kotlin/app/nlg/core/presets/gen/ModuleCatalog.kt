@@ -199,7 +199,7 @@ object ModuleCatalog {
             default = 1.5, range = 0.0..4.0, unit = null, expert = true,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("haze.airlight", "haze", ParamArt.LIVE, ParamKind.NUMBER,
-            default = 2.0, range = -3.0..5.0, unit = "EV", expert = true,
+            default = 1.5, range = -3.0..5.0, unit = "EV", expert = true,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("motion_blur.length", "motion_blur", ParamArt.LIVE, ParamKind.NUMBER,
             default = 0.0, range = 0.0..0.1, unit = null, expert = false,

@@ -267,11 +267,22 @@ static void check_parity(const std::string& dir_name) {
                 if (key.find('.') != std::string::npos)
                     CHECK_MSG(nlg::preview::set_module_param(s, key, static_cast<float>(v.num())), key);
             }
-            // Frame entries (e.g. image region in the case vignette); without them the value from pass.defaults() stays
+            // Frame entries (e.g. image region in the case vignette); without them the value from pass.defaults() stays.
+            // orientation (EXIF code of the photo) goes to every module input of that name (haze.orientation); the
+            // pass serves all cases, so each case starts at 1 (upright).
+            int inputs_count = 0;
+            const nlg::preview::ModuleInputInfo* inputs = nlg::preview::module_input_table(&inputs_count);
+            auto set_orientation = [&](float o) {
+                for (int i = 0; i < inputs_count; ++i)
+                    if (std::string(inputs[i].name) == "orientation")
+                        CHECK(pass.set_module_inputs(inputs[i].module_id, "orientation", &o, 1));
+            };
+            set_orientation(1.0f);
             if (const auto* fr = c.find("frame")) {
                 for (const auto& [key, v] : fr->object) {
                     if (key == "frame_w") s.frame_w = static_cast<float>(v.num());
                     else if (key == "frame_h") s.frame_h = static_cast<float>(v.num());
+                    else if (key == "orientation") set_orientation(static_cast<float>(v.num()));
                     else CHECK_MSG(false, name + ": unknown key in frame: " + key);
                 }
             }
@@ -1183,9 +1194,12 @@ TEST(film_module_inputs_defaults_after_create) {
             for (int i = 0; i < 2; ++i) CHECK(in[kInput_multi_exposure_image_px + i] == 0.0f);
             for (int i = kInput_multi_exposure_image_px + 2; i < kModuleInputCount; ++i) CHECK(in[i] == 0.0f);
             for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(kModule_adjacency).v[i] == 0.0f);
+            // haze: EXIF orientation 1 (upright) until the development or the viewfinder sets it
+            CHECK(pass.module_inputs(kModule_haze).v[kInput_haze_orientation] == 1.0f);
             for (int m = 0; m < kModuleCount; ++m) {
                 if (m == kModule_multi_exposure) continue;
-                for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(m).v[i] == 0.0f);
+                for (int i = 0; i < kModuleInputCount; ++i)
+                    if (!(m == kModule_haze && i == kInput_haze_orientation)) CHECK(pass.module_inputs(m).v[i] == 0.0f);
             }
         };
         CHECK_MSG(pass.create(tables, err), err);

@@ -12,17 +12,23 @@ vec3 scene_optics_scene_source(vec2 p, vec2 px) {
 }
 
 // Source: modules/haze/stage.glsl
-// Atmospheric haze (Koschmieder): L = L0 · T + A · (1 − T), T = exp(−β_c · d) per channel of linear sRGB. Distance d from
-// a flat ground below the horizon line y_h (uv of the image crop, 0 top … 1 bottom): d = (1 − y_h) / (y − y_h), 1 at the
-// bottom edge, growing towards the horizon, at most HAZE_D_MAX; the sky above the horizon is at HAZE_D_MAX.
-// β_c = density · (550 / λ_c)^k with λ = (610, 550, 465) nm (Rayleigh-like). Airlight A: slightly blue white.
-// mod_haze[0] = (on, y_h, crop frame_h, 0), mod_haze[1] = (A in linear sRGB, 0), mod_haze[2] = (β_r, β_g, β_b, 0)
-const float HAZE_D_MAX = 40.0;
+// Atmospheric haze (Koschmieder): L = L0 · T + A · (1 − T), T = exp(−β_c · d) per channel of linear sRGB. Height y in the
+// upright image crop (0 top … 1 bottom) from the position p in the film-pass image: y = cx · p.x + cy · p.y + c (the
+// film pass runs on the unrotated image, pack_haze sets the axis from the EXIF orientation and the crop). Distance from
+// a flat ground below the horizon y_h with a soft band at the horizon: d = (1 − y_h) / sqrt((a · (y − y_h))² + s²),
+// a = 1 below, HAZE_UP above the horizon, s = HAZE_SOFT; 1 at the bottom edge, largest at the horizon, smaller again
+// towards the top. β_c = density · (550 / λ_c)^k with λ = (610, 550, 465) nm. Airlight A: white of the scene light.
+// mod_haze[0] = (on, y_h, 0, 0), mod_haze[1] = (A in linear sRGB, 0), mod_haze[2] = (β_r, β_g, β_b, 0),
+// mod_haze[3] = (cx, cy, c, 0)
+const float HAZE_SOFT = 0.1;
+const float HAZE_UP = 0.5;
 
 vec3 haze_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    float y = (p.y - 0.5) / f.mod_haze[0].z + 0.5;
+    vec3 ax = f.mod_haze[3].xyz;
+    float y = ax.x * p.x + ax.y * p.y + ax.z;
     float yh = f.mod_haze[0].y;
-    float d = y > yh ? min(max(1.0 - yh, 1e-3) / (y - yh), HAZE_D_MAX) : HAZE_D_MAX;
+    float dy = (y > yh ? 1.0 : HAZE_UP) * (y - yh);
+    float d = max(1.0 - yh, 0.05) / sqrt(dy * dy + HAZE_SOFT * HAZE_SOFT);
     vec3 t = exp(-f.mod_haze[2].xyz * d);
     vec3 rgb = XYZ_TO_SRGB_L * xyz;
     return SRGB_TO_XYZ_L * (rgb * t + f.mod_haze[1].xyz * (1.0 - t));

@@ -17,6 +17,7 @@ import app.nlg.core.camera.CameraProbe
 import app.nlg.core.camera.Tier
 import app.nlg.core.camera.TierClassifier
 import app.nlg.core.camera.ViewfinderCamera
+import app.nlg.core.engine.ModuleInputs
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
@@ -832,8 +833,22 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
     private val orientationListener = object : android.view.OrientationEventListener(context) {
         override fun onOrientationChanged(degrees: Int) {
             if (degrees == ORIENTATION_UNKNOWN) return  // lying flat: keep the last hold
-            deviceOrientation = DeviceOrientation.snap(degrees, deviceOrientation)
+            val snapped = DeviceOrientation.snap(degrees, deviceOrientation)
+            if (snapped == deviceOrientation) return
+            deviceOrientation = snapped
+            pushHazeOrientation()
         }
+    }
+
+    /**
+     * The haze needs the up direction of the photo: the film pass runs on the camera image in sensor orientation, so
+     * it gets the EXIF orientation the photo would have with the current hold (as in [Capture]).
+     */
+    private fun pushHazeOrientation() {
+        val info = cameraInfo ?: return
+        val exif = DeviceOrientation.exif(info, deviceOrientation).toFloat()
+        runCatching { viewfinder.setModuleInputs(ModuleInputs.HAZE, ModuleInputs.HAZE_ORIENTATION, floatArrayOf(exif)) }
+            .onFailure { Log.w(TAG, "haze orientation: ${it.message}") }
     }
 
     private fun startRegulation() {
@@ -882,6 +897,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         // The app is fixed in portrait: device rotation 0
         val mapping = SensorMapping.of(info)
         viewfinder.setOrientation(mapping.rotation, mirror = mapping.mirror)
+        pushHazeOrientation()
         lateinit var cam: ViewfinderCamera
         var seenDropped = -1L
         var seenRequests = -1L

@@ -1,6 +1,6 @@
 // Uniforms of the anamorphic streak (modules/anamorphic/stage.glsl):
 // [0] = (on = amount > 0, decay length L as a fraction of the image width, 0, 0);
-// [1] = (tint in linear sRGB with brightness 1, times the share of the light 0.01 · amount, 0).
+// [1] = (tint in linear sRGB with brightness 1, times the share of the light 0.08 · amount, 0).
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,7 +21,7 @@ void pack_anamorphic(const FilmSettings& s, const ModuleFrame&, float (*v)[4]) {
     const float y = std::max(0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2], 1e-3f);
     v[0][0] = 1.0f;
     v[0][1] = std::clamp(s.anamorphic_length, kMin_anamorphic_length, kMax_anamorphic_length);
-    for (int i = 0; i < 3; ++i) v[1][i] = 0.01f * amount * (1.0f + sat * (c[i] / y - 1.0f));
+    for (int i = 0; i < 3; ++i) v[1][i] = 0.08f * amount * (1.0f + sat * (c[i] / y - 1.0f));
 }
 
 }  // namespace nlg::preview

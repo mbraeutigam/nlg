@@ -3,13 +3,13 @@
 <resources>
     <string name="module_haze_title">Haze</string>
     <string name="module_haze_density_label">Density</string>
-    <string name="module_haze_density_help">Extinction per unit of distance; the bottom edge of the frame is at 1, the sky at 40 (0 = off).</string>
+    <string name="module_haze_density_help">Extinction per unit of distance; the bottom edge of the frame is at 1, the horizon is farthest (0 = off).</string>
     <string name="module_haze_horizon_label">Horizon</string>
-    <string name="module_haze_horizon_help">Height of the horizon in the frame (0 = top, 1 = bottom); the sky lies above it.</string>
+    <string name="module_haze_horizon_help">Height of the horizon in the upright frame (0 = top, 1 = bottom); the haze is densest there.</string>
     <string name="module_haze_blue_label">Blue cast</string>
     <string name="module_haze_blue_help">Exponent k of the scattering ∝ λ^−k: 0 grey fog, 4 pure Rayleigh scattering.</string>
     <string name="module_haze_airlight_label">Haze brightness</string>
-    <string name="module_haze_airlight_help">Brightness of the airlight in EV above middle grey of the scene.</string>
+    <string name="module_haze_airlight_help">Brightness of the airlight in EV above middle grey of the scene; its color is that of the scene light.</string>
     <string name="module_motion_blur_title">Motion blur</string>
     <string name="module_motion_blur_length_label">Length</string>
     <string name="module_motion_blur_length_help">Length of the motion during the exposure as a fraction of the long image side (0 = off).</string>
@@ -44,7 +44,7 @@
     <string name="module_lens_ghosts_blur_help" formatted="false">Defocus of the ghosts; 1 = radius up to 3 % of the long image side.</string>
     <string name="module_anamorphic_title">Anamorphic streak</string>
     <string name="module_anamorphic_amount_label">Strength</string>
-    <string name="module_anamorphic_amount_help" formatted="false">Share of the light in the streak, 1 = 1 % (0 = off). Only very bright light shows a streak.</string>
+    <string name="module_anamorphic_amount_help" formatted="false">Share of the light in the streak, 1 = 8 % (0 = off). Only very bright light shows a streak.</string>
     <string name="module_anamorphic_length_label">Length</string>
     <string name="module_anamorphic_length_help">Decay length of the streak as a fraction of the image width.</string>
     <string name="module_anamorphic_hue_label">Hue</string>

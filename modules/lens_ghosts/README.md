@@ -15,7 +15,8 @@ after the lens.
   (n 1.38) on glass (n 1.7) with its own design wavelength; its reflectance at normal incidence follows from the
   thin-film formula. Equal design wavelengths give magenta ghosts, far apart ones green ghosts. `coating` mixes each
   surface towards bare glass (Fresnel, ((n − 1)/(n + 1))² ≈ 6.7 %). The values are scaled so that a ghost of bare glass
-  carries 1 % of the light; a coated ghost carries 0.002 … 0.08 % of it. Three wavelengths (610, 545, 465 nm) stand for
+  carries 5 % of the light; a coated ghost carries 0.01 … 0.4 % of it (stronger than a real lens, so that the
+  ghosts of lamps stay visible on film). Three wavelengths (610, 545, 465 nm) stand for
   the red, green and blue channel (simple analytic choice, no measured spectra).
 - The ghost light is linear in the scene light. Only very bright light (lamps, sun) gives visible ghosts; there is no
   threshold and no detection of light sources. A uniform bright field gets a weak veil (sum of the ghosts).

@@ -237,7 +237,7 @@ object FilmSettingFields {
         0.0f, // haze.density
         0.45f, // haze.horizon
         1.5f, // haze.blue
-        2.0f, // haze.airlight
+        1.5f, // haze.airlight
         0.0f, // motion_blur.length
         0.0f, // motion_blur.angle
         0.0f, // motion_blur.flash
@@ -354,7 +354,7 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     extra["haze.density"] ?: 0.0f,
     extra["haze.horizon"] ?: 0.45f,
     extra["haze.blue"] ?: 1.5f,
-    extra["haze.airlight"] ?: 2.0f,
+    extra["haze.airlight"] ?: 1.5f,
     extra["motion_blur.length"] ?: 0.0f,
     extra["motion_blur.angle"] ?: 0.0f,
     extra["motion_blur.flash"] ?: 0.0f,
@@ -489,7 +489,7 @@ internal fun unpackFields(v: FloatArray): Viewfinder.FilmSettings = Viewfinder.F
     dust = v[90],
     dustUm = v[91],
     scratches = v[92],
-    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 2.0f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("zoom_burst.amount", v[24], 0.0f).withExtra("zoom_burst.center_x", v[25], 0.5f).withExtra("zoom_burst.center_y", v[26], 0.5f).withExtra("prism.amount", v[27], 0.0f).withExtra("prism.offset", v[28], 0.08f).withExtra("prism.angle", v[29], 0.0f).withExtra("prism.coverage", v[30], 0.5f).withExtra("prism.dispersion", v[31], 0.5f).withExtra("lens_ghosts.amount", v[41], 0.0f).withExtra("lens_ghosts.coating", v[42], 0.0f).withExtra("lens_ghosts.blur", v[43], 0.5f).withExtra("anamorphic.amount", v[44], 0.0f).withExtra("anamorphic.length", v[45], 0.4f).withExtra("anamorphic.hue", v[46], 220.0f).withExtra("anamorphic.saturation", v[47], 0.8f).withExtra("collodion.amount", v[56], 0.0f).withExtra("collodion.ortho", v[57], 0.0f).withExtra("collodion.edge", v[58], 0.5f).withExtra("infrared.amount", v[59], 0.0f).withExtra("infrared.foliage", v[60], 1.0f).withExtra("reticulation.amount", v[68], 0.0f).withExtra("reticulation.cell_um", v[69], 120.0f).withExtra("uneven_dev.mottle", v[70], 0.0f).withExtra("uneven_dev.surge", v[71], 0.0f).withExtra("uneven_dev.scale_mm", v[72], 4.0f).withExtra("lith.amount", v[80], 0.0f).withExtra("lith.contrast", v[81], 1.0f).withExtra("lith.warmth", v[82], 0.7f).withExtra("autochrome.amount", v[83], 0.0f).withExtra("autochrome.grain_um", v[84], 12.0f).withExtra("newton.amount", v[93], 0.0f).withExtra("newton.count", v[94], 2.0f).withExtra("newton.size_mm", v[95], 6.0f).withExtra("newton.seed", v[96], 0.0f).withExtra("instant_chem.amount", v[97], 0.0f).withExtra("instant_chem.cast", v[98], 0.0f),
+    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("zoom_burst.amount", v[24], 0.0f).withExtra("zoom_burst.center_x", v[25], 0.5f).withExtra("zoom_burst.center_y", v[26], 0.5f).withExtra("prism.amount", v[27], 0.0f).withExtra("prism.offset", v[28], 0.08f).withExtra("prism.angle", v[29], 0.0f).withExtra("prism.coverage", v[30], 0.5f).withExtra("prism.dispersion", v[31], 0.5f).withExtra("lens_ghosts.amount", v[41], 0.0f).withExtra("lens_ghosts.coating", v[42], 0.0f).withExtra("lens_ghosts.blur", v[43], 0.5f).withExtra("anamorphic.amount", v[44], 0.0f).withExtra("anamorphic.length", v[45], 0.4f).withExtra("anamorphic.hue", v[46], 220.0f).withExtra("anamorphic.saturation", v[47], 0.8f).withExtra("collodion.amount", v[56], 0.0f).withExtra("collodion.ortho", v[57], 0.0f).withExtra("collodion.edge", v[58], 0.5f).withExtra("infrared.amount", v[59], 0.0f).withExtra("infrared.foliage", v[60], 1.0f).withExtra("reticulation.amount", v[68], 0.0f).withExtra("reticulation.cell_um", v[69], 120.0f).withExtra("uneven_dev.mottle", v[70], 0.0f).withExtra("uneven_dev.surge", v[71], 0.0f).withExtra("uneven_dev.scale_mm", v[72], 4.0f).withExtra("lith.amount", v[80], 0.0f).withExtra("lith.contrast", v[81], 1.0f).withExtra("lith.warmth", v[82], 0.7f).withExtra("autochrome.amount", v[83], 0.0f).withExtra("autochrome.grain_um", v[84], 12.0f).withExtra("newton.amount", v[93], 0.0f).withExtra("newton.count", v[94], 2.0f).withExtra("newton.size_mm", v[95], 6.0f).withExtra("newton.seed", v[96], 0.0f).withExtra("instant_chem.amount", v[97], 0.0f).withExtra("instant_chem.cast", v[98], 0.0f),
 )
 
 /** Value of the control with the qualified name <module>.<control>, null for an unknown name. */
@@ -514,7 +514,7 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "haze.density" -> extra["haze.density"] ?: 0.0f
     "haze.horizon" -> extra["haze.horizon"] ?: 0.45f
     "haze.blue" -> extra["haze.blue"] ?: 1.5f
-    "haze.airlight" -> extra["haze.airlight"] ?: 2.0f
+    "haze.airlight" -> extra["haze.airlight"] ?: 1.5f
     "motion_blur.length" -> extra["motion_blur.length"] ?: 0.0f
     "motion_blur.angle" -> extra["motion_blur.angle"] ?: 0.0f
     "motion_blur.flash" -> extra["motion_blur.flash"] ?: 0.0f
@@ -618,7 +618,7 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "haze.density" -> copy(extra = extra.withExtra("haze.density", value, 0.0f))
     "haze.horizon" -> copy(extra = extra.withExtra("haze.horizon", value, 0.45f))
     "haze.blue" -> copy(extra = extra.withExtra("haze.blue", value, 1.5f))
-    "haze.airlight" -> copy(extra = extra.withExtra("haze.airlight", value, 2.0f))
+    "haze.airlight" -> copy(extra = extra.withExtra("haze.airlight", value, 1.5f))
     "motion_blur.length" -> copy(extra = extra.withExtra("motion_blur.length", value, 0.0f))
     "motion_blur.angle" -> copy(extra = extra.withExtra("motion_blur.angle", value, 0.0f))
     "motion_blur.flash" -> copy(extra = extra.withExtra("motion_blur.flash", value, 0.0f))

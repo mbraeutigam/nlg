@@ -22,10 +22,10 @@ def _hue_rgb(deg: float) -> np.ndarray:
 
 
 def tint(amount: float, hue: float, saturation: float) -> np.ndarray:
-    """Tint (3,) in linear sRGB with brightness 1, times the share of the light 0.01 · amount, like pack_anamorphic."""
+    """Tint (3,) in linear sRGB with brightness 1, times the share of the light 0.08 · amount, like pack_anamorphic."""
     c = _hue_rgb(hue)
     y = max(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 1e-3)
-    return 0.01 * amount * (1.0 + saturation * (c / y - 1.0))
+    return 0.08 * amount * (1.0 + saturation * (c / y - 1.0))
 
 
 def dither(px: np.ndarray) -> np.ndarray:

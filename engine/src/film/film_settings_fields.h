@@ -45,7 +45,7 @@
     X("haze.density", "haze.density", haze_density, haze_density, 0.0f, false)                                       \
     X("haze.horizon", "haze.horizon", haze_horizon, haze_horizon, 0.45f, false)                                      \
     X("haze.blue", "haze.blue", haze_blue, haze_blue, 1.5f, false)                                                   \
-    X("haze.airlight", "haze.airlight", haze_airlight, haze_airlight, 2.0f, false)                                   \
+    X("haze.airlight", "haze.airlight", haze_airlight, haze_airlight, 1.5f, false)                                   \
     X("motion_blur.length", "motion_blur.length", motion_blur_length, motion_blur_length, 0.0f, false)               \
     X("motion_blur.angle", "motion_blur.angle", motion_blur_angle, motion_blur_angle, 0.0f, false)                   \
     X("motion_blur.flash", "motion_blur.flash", motion_blur_flash, motion_blur_flash, 0.0f, false)                   \

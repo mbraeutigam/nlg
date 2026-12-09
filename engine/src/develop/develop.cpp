@@ -66,6 +66,13 @@ void learn_stripes(const preview::OffscreenRenderer& r, int width) {
 }  // namespace
 namespace {
 
+// Up direction of the photo for the haze: the film pass runs on the scene in sensor orientation, the photo is turned
+// upright only at the output (EXIF orientation of the scene)
+void set_scene_orientation(preview::FilmPass& pass, int orientation) {
+    const float o = float(orientation);
+    pass.set_module_inputs("haze", "orientation", &o, 1);
+}
+
 double ms_since(std::chrono::steady_clock::time_point t0) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
@@ -168,6 +175,7 @@ bool DarkroomSession::set_module_inputs(const char* module, const char* input, c
 
 void DarkroomSession::apply_inputs() {
     inputs_.apply(*pass_);
+    set_scene_orientation(*pass_, scene_.orientation);
     // Position of the earlier exposure in the preview image (docs/26 §6): reference is its size (before the crop)
     const float size[2] = {float(scene_.width), float(scene_.height)};
     pass_->set_module_inputs("multi_exposure", "image_px", size, 2);
@@ -331,6 +339,7 @@ bool DarkroomSession::render_detail_into(const preview::FilmSettings* settings, 
     if (!detail_renderer_) {
         auto pass = std::make_unique<preview::FilmPass>(dev_.ctx());
         if (!pass->create(tables_, error)) return false;
+        set_scene_orientation(*pass, scene_.orientation);
         detail_pass_ = std::move(pass);
         detail_renderer_ = std::make_unique<preview::OffscreenRenderer>(dev_.ctx(), *detail_pass_);
         detail_renderer_->set_region(detail_rw_, detail_rh_);
@@ -421,6 +430,7 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
     vk::take_job_stats();  // diagnostics (docs/38 §13): count only the jobs of the film part
     preview::FilmPass pass(ctx());
     if (!pass.create(tables, error)) return false;
+    set_scene_orientation(pass, scene.orientation);
     // Weighting (docs/26) as inputs of multi_exposure; NaN (not in the adjustment JSON) = evEach of the block
     const float ev_last = float(req.bake.multi_ev_last), ev_others = float(req.bake.multi_ev_others);
     pass.set_module_inputs("multi_exposure", "ev_last", &ev_last, 1);

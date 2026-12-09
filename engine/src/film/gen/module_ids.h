@@ -376,6 +376,8 @@ inline constexpr int kBakedSize_veil = 0;
 
 // Inputs of the modules (module.yaml inputs): start index in ModuleInputs::v and size in floats;
 // defaults and names in module_input_table() (gen/module_registry.cpp)
+inline constexpr int kInput_haze_orientation = 0;
+inline constexpr int kInputSize_haze_orientation = 1;
 inline constexpr int kInput_multi_exposure_count = 0;
 inline constexpr int kInputSize_multi_exposure_count = 1;
 inline constexpr int kInput_multi_exposure_ev_last = 1;

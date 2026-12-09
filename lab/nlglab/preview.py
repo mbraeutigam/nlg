@@ -56,7 +56,8 @@ OUTPUT_KINDS = {("scan",): "scan", ("projection",): "projection", ("print", "pro
 RECIP_LOG_E = (-7.0, 5.0)  # range of the reciprocity table, log10 lx
 # Frame entries of the lab that are not controls (PreviewRenderer.uniforms(**frame)): exposure time, paper times and
 # EV offset of the print, source of the prepasses, viewfinder instead of photo, image crop
-LAB_FRAME_INPUTS = ("frame_w", "frame_h", "shutter_s", "paper_times", "print_ev_offset", "prepass_source", "viewfinder")
+LAB_FRAME_INPUTS = ("frame_w", "frame_h", "shutter_s", "paper_times", "print_ev_offset", "prepass_source", "viewfinder",
+                    "orientation", "scene_white")
 # Controls of the core without lab computation: only the neutral value (tolerance) is allowed, otherwise ValueError (R58).
 # core.shadows is computed only by the engine (film_pass.cpp)
 LAB_UNSUPPORTED = {"core.shadows": (0.0, 0.0)}
@@ -525,10 +526,14 @@ class PreviewRenderer:
         u.update(gen_modules.DEFAULTS)
         # Frame entries: exposure time, paper times and offset of the print, prepasses of the modules (halation …) from
         # frame N ("current") or N−1 ("previous", viewfinder approximation), viewfinder: viewfinder instead of photo (like
-        # ModuleFrame::camera_input), image crop (share of width, height; like ModuleFrame)
+        # ModuleFrame::camera_input), image crop (share of width, height; like ModuleFrame), orientation (EXIF code of the
+        # photo; the film pass runs on the unrotated image, like the input haze.orientation in the engine), scene_white
+        # (XYZ of the scene light, Y = 1; the engine takes it from the pack, PreviewTables::scene_white_xyz, D65 for tables
+        # from a folder)
         u.update({"frame_w": 1.0, "frame_h": 1.0, "shutter_s": m.get("reciprocity", {}).get("exposureTimeS", 1 / 125),
                   "paper_times": out.get("times", [0.5, 0.5]), "print_ev_offset": 0.0, "prepass_source": "current",
-                  "viewfinder": False})
+                  "viewfinder": False, "orientation": 1,
+                  "scene_white": (0.95047, 1.0, 1.08883)})
         u.update({k: v for k, v in settings.items() if v is not None})
         u.update({k: v for k, v in frame.items() if v is not None})
         for k, (neutral, tol) in LAB_UNSUPPORTED.items():

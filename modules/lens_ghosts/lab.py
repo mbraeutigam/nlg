@@ -27,9 +27,9 @@ def _surface_r(lam, lam0, coating):
 
 
 def tints(amount: float, coating: float) -> np.ndarray:
-    """Tint of each ghost (5, 3) in linear sRGB incl. amount: R_a · R_b, bare glass = 1 % of the light."""
+    """Tint of each ghost (5, 3) in linear sRGB incl. amount: R_a · R_b, bare glass = 5 % of the light."""
     rb = ((N2 - 1.0) / (N2 + 1.0)) ** 2
-    gain = amount * 0.01 / (rb * rb)
+    gain = amount * 0.05 / (rb * rb)
     return np.array([gain * _surface_r(LAMBDA_UM, a, coating) * _surface_r(LAMBDA_UM, b, coating) for a, b, _ in GHOST])
 
 

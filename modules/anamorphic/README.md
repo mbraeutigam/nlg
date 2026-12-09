@@ -4,7 +4,7 @@ The cylindrical elements of an anamorphic lens spread very bright light into a l
 Hook `scene.light`, order 400, on the light after the lens.
 
 - Kernel along x (the x axis of the scene image): exp(−|dx| / L) / 2L, truncated at 4 L, dx and L as fractions of the
-  image width. The streak is `0.01 · amount` of the light, so its weights sum to the integral of the kernel times that
+  image width. The streak is `0.08 · amount` of the light, so its weights sum to the integral of the kernel times that
   share.
 - Sparse taps: 24 in the photo, 12 in the viewfinder (`viewfinder: approx`), half to each side, at equal-probability
   positions of the kernel (quantiles of the exponential distribution), so the spacing grows with the distance and every
@@ -16,7 +16,7 @@ Hook `scene.light`, order 400, on the light after the lens.
 
 | Control | Default | Meaning |
 |---|---|---|
-| `anamorphic.amount` | 0 | Share of the light in the streak, 1 = 1 % (0 = off) |
+| `anamorphic.amount` | 0 | Share of the light in the streak, 1 = 8 % (0 = off) |
 | `anamorphic.length` | 0.4 | Decay length L as a fraction of the image width (0.05 … 1) |
 | `anamorphic.hue` | 220° | Hue of the streak |
 | `anamorphic.saturation` | 0.8 | 0 white … 1 full colour |
