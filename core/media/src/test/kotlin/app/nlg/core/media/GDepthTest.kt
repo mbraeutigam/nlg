@@ -114,6 +114,28 @@ class GDepthTest {
     }
 
     @Test
+    fun depthTakesTheAspectRatioOfThePhoto() {
+        // SOF0 of a 3000 × 2000 photo, square map of 100 × 100 like the depth model gives
+        val sof = byteArrayOf(0xFF.toByte(), 0xC0.toByte(), 0, 11, 8, (2000 shr 8).toByte(), (2000 and 0xFF).toByte(),
+            (3000 shr 8).toByte(), (3000 and 0xFF).toByte(), 1, 1, 0x11, 0)
+        val photo = Xmp.insertIntoJpeg(byteArrayOf(0xFF.toByte(), 0xD8.toByte()) + exif + sof + scan,
+            Xmp.app1(recipe, Xmp.Names(), "kurz"))
+        val square = DepthMap(100, 100, FloatArray(100 * 100) { i -> 1f - (i % 100) / 99f })
+        val (_, ext) = extended(GDepth.embed(photo, square))
+        val data = Regex("GDepth:Data=\"([^\"]+)\"").find(String(ext, Charsets.UTF_8))!!.groupValues[1]
+        val img = ImageIO.read(ByteArrayInputStream(Base64.getDecoder().decode(data)))
+        assertEquals(100, img.width)
+        assertEquals(66, img.height)
+        assertEquals(0, img.raster.getSample(0, 30, 0))  // the ramp stays: near on the left, far on the right
+        assertEquals(65_535, img.raster.getSample(99, 30, 0))
+        // portrait photo: long side vertical
+        val tall = GDepth.toAspect(square, 2000, 3000)
+        assertEquals(66, tall.width)
+        assertEquals(100, tall.height)
+        assertTrue(GDepth.toAspect(square, 500, 500) === square)
+    }
+
+    @Test
     fun jpegWithoutXmpGetsAMinimalPacket() {
         val plain = byteArrayOf(0xFF.toByte(), 0xD8.toByte()) + exif + scan
         val main = mainPacket(GDepth.embed(plain, map))

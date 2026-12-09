@@ -17,7 +17,9 @@ import kotlin.math.roundToInt
  *
  * Values: the map is relative inverse depth r (1 = near, 0 = far), upright and cropped like the developed image. With
  * Format = RangeInverse the inverse depth is linear in the stored value d_n (0 = Near, 1 = Far), so d_n = 1 − r. Near
- * 1 and Far 100 are only a scale: the depth is relative, not in meters.
+ * 1 and Far 100 are only a scale: the depth is relative, not in meters. The depth model stretches the image to its
+ * square input, so the stored map covers the whole photo; before embedding it is resampled to the aspect ratio of the
+ * JPEG (long side as before), because readers may expect the depth image in the shape of the photo.
  */
 object GDepth {
     const val NS = "http://ns.google.com/photos/1.0/depthmap/"
@@ -35,9 +37,9 @@ object GDepth {
      */
     fun embed(jpeg: ByteArray, map: DepthMap): ByteArray {
         require(jpeg.size > 4 && jpeg[0] == 0xFF.toByte() && jpeg[1] == 0xD8.toByte()) { "no JPEG" }
-        val ext = extendedPacket(map)
-        val guid = md5Hex(ext)
         val segments = segments(jpeg)
+        val ext = extendedPacket(segments.firstNotNullOfOrNull { it.frameSize(jpeg) }?.let { (w, h) -> toAspect(map, w, h) } ?: map)
+        val guid = md5Hex(ext)
         val main = segments.firstOrNull { it.isXmp(jpeg) }
         val packet = main?.let { String(jpeg, it.start + 4 + Xmp.HEADER.length + 1, it.length - 2 - Xmp.HEADER.length - 1, Charsets.UTF_8) }
         val newPacket = withFields(packet ?: MINIMAL, guid)
@@ -67,6 +69,36 @@ object GDepth {
         if (!written) writeOurs()
         out.write(jpeg, pos, jpeg.size - pos)
         return out.toByteArray()
+    }
+
+    /**
+     * [map] resampled to the aspect ratio of an image of [w] × [h] pixels, with its long side as the longer of the two
+     * sides of [map]; bilinear over texel centers, the map stretched over the whole image as before. Returns [map] if
+     * the size already fits.
+     */
+    internal fun toAspect(map: DepthMap, w: Int, h: Int): DepthMap {
+        val long = maxOf(map.width, map.height)
+        val tw = if (w >= h) long else maxOf(1, (long.toLong() * w / h).toInt())
+        val th = if (w >= h) maxOf(1, (long.toLong() * h / w).toInt()) else long
+        if (tw == map.width && th == map.height) return map
+        val out = FloatArray(tw * th)
+        for (y in 0 until th) {
+            val fy = ((y + 0.5f) * map.height / th - 0.5f).coerceIn(0f, (map.height - 1).toFloat())
+            val y0 = fy.toInt()
+            val y1 = minOf(y0 + 1, map.height - 1)
+            val ay = fy - y0
+            for (x in 0 until tw) {
+                val fx = ((x + 0.5f) * map.width / tw - 0.5f).coerceIn(0f, (map.width - 1).toFloat())
+                val x0 = fx.toInt()
+                val x1 = minOf(x0 + 1, map.width - 1)
+                val ax = fx - x0
+                val v = map.values
+                val top = v[y0 * map.width + x0] * (1 - ax) + v[y0 * map.width + x1] * ax
+                val bottom = v[y1 * map.width + x0] * (1 - ax) + v[y1 * map.width + x1] * ax
+                out[y * tw + x] = top * (1 - ay) + bottom * ay
+            }
+        }
+        return DepthMap(tw, th, out, map.kind)
     }
 
     /** Stored value d_n per pixel as 16 bit: 0 = near (r = 1), 65,535 = far (r = 0). */
@@ -168,6 +200,13 @@ object GDepth {
         fun isXmp(jpeg: ByteArray) = startsWith(jpeg, Xmp.HEADER)
         fun isExtendedXmp(jpeg: ByteArray) = startsWith(jpeg, EXT_HEADER)
         fun isExif(jpeg: ByteArray) = marker == 0xE1 && length >= 6 && String(jpeg, start + 4, 4, Charsets.US_ASCII) == "Exif"
+        /** Width and height from a start-of-frame segment (SOF0 … SOF15 without DHT, JPG and DAC), else null. */
+        fun frameSize(jpeg: ByteArray): Pair<Int, Int>? {
+            if (marker !in 0xC0..0xCF || marker == 0xC4 || marker == 0xC8 || marker == 0xCC || length < 7) return null
+            val h = ((jpeg[start + 5].toInt() and 0xFF) shl 8) or (jpeg[start + 6].toInt() and 0xFF)
+            val w = ((jpeg[start + 7].toInt() and 0xFF) shl 8) or (jpeg[start + 8].toInt() and 0xFF)
+            return if (w > 0 && h > 0) w to h else null
+        }
     }
 
     private fun segments(jpeg: ByteArray): List<Segment> = buildList {
