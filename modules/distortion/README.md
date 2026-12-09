@@ -20,7 +20,8 @@ blurs nothing.
     half diagonal, so m = 1 + k · e². The corners then sample slightly inside the scene.
   - The image crop (`frame_w`, `frame_h`) lies inside the scene image, so it stays filled as well. The distortion
     belongs to the lens, so its center is the center of the scene image and its unit the scene half diagonal.
-- Earlier changes of the light: out = xyz + scene_xyz(q) − scene_xyz(p), like the other modules in `scene.light`.
+- Earlier changes of the light: kept with `keep_light(xyz, scene_xyz(q), scene_xyz(p))` (difference, never below the ratio
+  form; `film_common.glsl`), like the other modules in `scene.light`.
   This is the only choice the hook allows: a hook can sample only the unchanged scene, not the light after earlier
   modules. For a pure remap it is exact as long as the earlier change Δ = xyz − scene_xyz(p) is smooth (haze, the
   overall level, soft glows): Δ(p) ≈ Δ(q). For sharp earlier changes (motion blur, prism image, light sources and

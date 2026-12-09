@@ -104,15 +104,15 @@ vec3 lateral_ca_layer_viewfinder(vec2 p, vec2 v, int l, vec3 s0) {
     return a;
 }
 
-// Each layer exposes its own image; applied as the difference to the undisplaced scene onto the light after the lens
-// (L.xyz): with light sources its softness stays (and with it the relief next to light sources, reads: scene.light).
+// Each layer exposes its own image; applied with keep_light (difference to the undisplaced scene, never below the ratio form;
+// film_common.glsl) onto the light after the lens (L.xyz): with light sources its softness stays (reads: scene.light).
 // layers: compute this many layers (photo); the others keep L.xyz.
 LensLight lateral_ca_scene_layers(LensLight L, vec2 p, vec2 px, int layers) {
     vec2 v = lateral_ca_shift(p);
     L.ca_w = lateral_ca_weight(v);
     if (L.ca_w > 0.0) {
         vec3 s0 = scene_xyz(p);
-        for (int l = 0; l < layers; ++l) L.layer[l] = L.xyz + L.ca_w * (lateral_ca_layer(p, v, l, s0) - s0);
+        for (int l = 0; l < layers; ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer(p, v, l, s0) - s0), s0);
     }
     return L;
 }
@@ -123,7 +123,7 @@ LensLight lateral_ca_scene_layers_viewfinder(LensLight L, vec2 p, vec2 px, int l
     L.ca_w = lateral_ca_weight(v);
     if (L.ca_w > 0.0) {
         vec3 s0 = scene_xyz(p);
-        for (int l = 0; l < 3; ++l) L.layer[l] = L.xyz + L.ca_w * (lateral_ca_layer_viewfinder(p, v, l, s0) - s0);
+        for (int l = 0; l < 3; ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer_viewfinder(p, v, l, s0) - s0), s0);
     }
     return L;
 }

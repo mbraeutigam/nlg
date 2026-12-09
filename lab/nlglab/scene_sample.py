@@ -24,6 +24,17 @@ def scene_at(scene: np.ndarray, p: np.ndarray) -> np.ndarray:
     return out
 
 
+def keep_light(xyz: np.ndarray, g: np.ndarray, s: np.ndarray) -> np.ndarray:
+    """Light after a module that moves the scene, like keep_light in film_common.glsl: xyz + g − s (earlier changes of
+    the light kept as the difference), per component not below g · clamp(xyz / s, 0, 1), so never negative next to
+    bright lamps whose earlier light is softer than the scene (bloom). g = moved scene, s = scene at the image point;
+    components with s < 1e-12 keep the difference."""
+    xyz, g, s = (np.asarray(a, np.float64) for a in (xyz, g, s))
+    d = xyz + g - s
+    lo = g * np.clip(xyz / np.maximum(s, 1e-12), 0.0, 1.0)
+    return np.where(s >= 1e-12, np.maximum(d, lo), d)
+
+
 def aspect(u: dict) -> np.ndarray:
     """uv → equal-length axes, like lens_aspect() in the shader (size of the scene image from u: width, height)."""
     w, h = float(u["width"]), float(u["height"])

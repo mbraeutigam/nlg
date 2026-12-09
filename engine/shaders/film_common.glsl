@@ -117,6 +117,18 @@ vec3 scene_xyz(vec2 p) {
 // no depth map. Modules that read it name scene.depth in reads and depth_when in their module.yaml.
 float scene_depth(vec2 p) { return textureLod(depth_map, p, 0.0).r; }
 
+// Light after a module that moves the scene (zoom, blur, distortion, coma, misregistration, lateral CA): g = moved scene,
+// s = scene at the image point, xyz = light before the module. Earlier changes of the light are kept as the difference
+// xyz + g − s. That difference can go below zero where the earlier light is softer than the scene (bloom next to a
+// bright lamp): a black line at the edge. Lower limit per component: g · clamp(xyz / s, 0, 1), the earlier change as a
+// ratio, never negative. Same value as the difference where the earlier change brightens (xyz ≥ s); components with
+// s < 1e-12 (black or negative, e.g. linear sRGB of saturated colors) keep the difference.
+vec3 keep_light(vec3 xyz, vec3 g, vec3 s) {
+    vec3 d = xyz + g - s;
+    vec3 lo = g * clamp(xyz / max(s, vec3(1e-12)), 0.0, 1.0);
+    return mix(d, max(d, lo), step(vec3(1e-12), s));
+}
+
 // Small texture (¼ resolution) stretched onto the output image like ndimage.zoom(order=1) in the lab: corners on corners.
 // px = pixel center in the output image.
 vec2 quarter_coord(vec2 px, vec2 small) {

@@ -24,7 +24,7 @@ one-sided softness towards the edge. It does not detect light sources and has no
   hashes of the pixel position (bit-identical in the lab and on the GPU), so a bright point gives a continuous comet on
   average instead of n copies; the remaining dither shows as a fine noise in long tails. 32 taps in the photo, 12 in
   the viewfinder (`viewfinder: approx`, `coma_scene_light_viewfinder`).
-- Earlier changes of the light (haze, motion blur, ghosts) are kept: out = xyz + (result − scene_xyz(p)); the coma acts
+- Earlier changes of the light (haze, motion blur, ghosts) are kept with `keep_light` (difference, never below the ratio form; `film_common.glsl`); the coma acts
   on the unchanged scene and the light sources of `scene_optics` are not spread by it.
 
 | Control | Default | Meaning |

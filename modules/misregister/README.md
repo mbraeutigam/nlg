@@ -5,7 +5,8 @@ does not lay the partial images exactly on top of each other. Hook `scene.light`
 lens (after the light sources, before the lateral chromatic aberration).
 
 In linear sRGB the red channel gets the difference between the scene at the shifted position and the scene at the image
-point, the blue channel likewise; green stays. The light before it (light sources) is thereby preserved:
+point, the blue channel likewise; green stays. The light before it (light sources) is thereby preserved, with `keep_light`
+(never below the ratio form; `film_common.glsl`) per channel instead of the plain sum:
 
     rgb.r += (scene(p − offset_red / asp)).r − (scene(p)).r
 

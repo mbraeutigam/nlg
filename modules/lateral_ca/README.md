@@ -16,10 +16,10 @@ samples it with up to 48 samples at most 1 px apart, each at the centroid of its
 is much brighter or darker than the image point. Below 0.25 px total offset the image point is computed as without,
 from 0.5 px fully, in between smoothly (`L.ca_w`).
 
-The result lies on the light after the lens as the difference to the unshifted scene:
-`L.layer[l] = L.xyz + L.ca_w · (layer image − scene)`. This way the softness of light sources is preserved. The module
+The result lies on the light after the lens with `keep_light` (difference to the unshifted scene, never below the ratio form; `film_common.glsl`):
+`L.layer[l] = keep_light(L.xyz, scene + L.ca_w · (layer image − scene), scene)`. This way the softness of light sources is preserved. The module
 is deliberately coupled to the light after the light sources: `reads: [scene.xyz, scene.light]` (`scene.light` is the
-read name for `L.xyz`; without it the generator aborts). The relief next to light sources stems from this coupling.
+read name for `L.xyz`; without it the generator aborts).
 The defect remains until the technical fix; the module changes nothing about it.
 
 | Control | Default | Meaning | formerly |

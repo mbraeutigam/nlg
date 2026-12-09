@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from nlglab import scene_depth
-from nlglab.scene_sample import aspect, scene_at
+from nlglab.scene_sample import aspect, keep_light, scene_at
 
 __all__ = ["scene_light"]
 
@@ -45,5 +45,5 @@ def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     total = np.zeros(p.shape[:-1] + (3,))
     for i in range(n):
         total += scene_at(scene, c + (p - c) * (1.0 - kp * (i + 0.5) / n))
-    out = np.asarray(xyz, np.float64) + total / n - scene_at(scene, p)
+    out = keep_light(xyz, total / n, scene_at(scene, p))
     return out.astype(np.result_type(xyz, np.float32), copy=False)

@@ -7,7 +7,7 @@ streak towards or away from the zoom center. Hook `scene.light`, order 30, on th
   of the scene at c + (p − c) · m(t) around the center c. A scene point at distance r from c draws a streak from r to
   r / (1 − k) outwards; the center stays sharp.
 - Center (`center_x`, `center_y`) in uv of the image crop, converted to uv of the scene image with the crop.
-- Earlier changes of the light (haze, light sources, motion blur) are kept: out = xyz + (result − scene_xyz(p)). The
+- Earlier changes of the light (haze, light sources, motion blur) are kept with `keep_light` (difference, never below the ratio form; `film_common.glsl`). The
   zoom acts on the unchanged scene; the changes of earlier modules are not streaked.
 - Dolly: a camera that moves forward during the exposure (instead of zooming) changes the scale of a point in
   proportion to its inverse depth. With a depth map (`scene_depth(p)` ≥ 0, 1 = near) k at p is k · mix(1, z, dolly):

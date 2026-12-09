@@ -49,6 +49,8 @@ The fixed chain of the film preview has six stages (`STAGES` in `lab/nlglab/modu
 | `print.color` | chain | `vec3 <id>_print_color(vec3 c, vec2 px)` | `film_out`: output (linear) |
 | `aging.color` | chain | `vec3 <id>_aging_color(vec3 c, vec2 px)` | `chain_film`: after `film_out` (fading, paper, dust) |
 
+**Rule for `scene.light` and `scene.layers` modules that move the scene** (zoom, blur, remap, shift): keep the earlier light with `keep_light(xyz, g, s)` from `film_common.glsl` (lab: `nlglab.scene_sample.keep_light`), with `g` = moved scene and `s` = scene at the image point, never with `xyz + g − s`. The plain difference goes below zero next to a bright lamp whose earlier light is softer (bloom of `scene_optics`, light already smeared by `zoom_burst`) and is clipped to black: a dark or coloured hairline outline around the lamp. `keep_light` gives the same value where the earlier change brightens and never falls below `g · clamp(xyz / s, 0, 1)` (test `lab/tests/test_keep_light.py`).
+
 Assignment of the hooks (unchanged since Plan 2b). The `order` is in parentheses after the module. Source: `modules/*/module.yaml`:
 
 | Hook | Modules |

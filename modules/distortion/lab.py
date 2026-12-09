@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from nlglab.scene_sample import aspect, scene_at
+from nlglab.scene_sample import aspect, keep_light, scene_at
 
 __all__ = ["scene_light", "fill_scale", "source_position"]
 
@@ -43,5 +43,5 @@ def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     asp = aspect(u)
     p = np.asarray(ctx["p"], np.float64)
     scene = u["scene"]
-    out = np.asarray(xyz, np.float64) + scene_at(scene, source_position(p, k, asp)) - scene_at(scene, p)
+    out = keep_light(xyz, scene_at(scene, source_position(p, k, asp)), scene_at(scene, p))
     return out.astype(np.result_type(xyz, np.float32), copy=False)

@@ -1,6 +1,6 @@
 // Zoom burst: the magnification falls linearly during the exposure, m(t) = 1 − k · t, t ∈ [0, 1], so the light at p is
 // the mean of the scene at c + (p − c) · m(t) around the center c (uv of the scene image). Earlier changes of the light
-// are kept with the difference to scene_xyz(p).
+// are kept with keep_light (difference, never below the ratio form; film_common.glsl).
 // Dolly (camera moved forward): the scale change of a point is proportional to its inverse depth, so with a depth map
 // (scene_depth ≥ 0, 1 = near) k at p is k · mix(1, z, dolly); without one it stays uniform (gather with the k of the
 // pixel itself, like motion_blur.parallax).
@@ -28,9 +28,9 @@ vec3 zoom_burst_mean(vec2 p, int n) {
 }
 
 vec3 zoom_burst_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + zoom_burst_mean(p, 16) - scene_xyz(p);
+    return keep_light(xyz, zoom_burst_mean(p, 16), scene_xyz(p));
 }
 
 vec3 zoom_burst_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + zoom_burst_mean(p, 8) - scene_xyz(p);
+    return keep_light(xyz, zoom_burst_mean(p, 8), scene_xyz(p));
 }

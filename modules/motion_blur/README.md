@@ -8,7 +8,7 @@ adds a sharp image at the end of the path. Hook `scene.light`, order 20, on the 
   The light at p is the mean of the scene at p − s(t); the blur is centered on the image point.
 - Rear flash: (1 − flash) · mean + flash · scene at p − s(1). The sharp image lies half the path ahead in the direction
   of motion.
-- Earlier changes of the light (haze, light sources) are kept: out = xyz + (result − scene_xyz(p)). The blur therefore
+- Earlier changes of the light (haze, light sources) are kept with `keep_light` (difference, never below the ratio form; `film_common.glsl`). The blur therefore
   acts on the unchanged scene; the changes of earlier modules are not blurred.
 - Parallax: a camera that moves sideways (photo from a car or train) shifts a point in proportion to its inverse depth.
   With a depth map (`scene_depth(p)` ≥ 0, 1 = near) the path at p is path · mix(1, z, parallax): near objects move by

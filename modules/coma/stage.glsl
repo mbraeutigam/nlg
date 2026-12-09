@@ -8,8 +8,8 @@
 // weights do not depend on d, so the sum is divided by the sum of the weights of the pixel: a uniform field and the
 // center stay exact, a point keeps its light up to O(k²). Linear in the scene light, no light-source detection.
 // Taps: s stratified, (i + j₁) / n, φ = 2π · fract(i · 0.618034 + j₂), j₁, j₂ per pixel from integer R2 hashes of px.
-// Photo 32 taps, viewfinder 12 (coma_scene_light_viewfinder). Earlier changes of the light are kept with the
-// difference to scene_xyz(p).
+// Photo 32 taps, viewfinder 12 (coma_scene_light_viewfinder). Earlier changes of the light are kept with
+// keep_light (difference, never below the ratio form; film_common.glsl).
 // mod_coma[0] = (on, k, 0, 0)
 vec2 coma_dither(vec2 px) {
     uvec2 ip = uvec2(px);
@@ -38,9 +38,9 @@ vec3 coma_spread(vec2 p, vec2 px, int n) {
 }
 
 vec3 coma_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + coma_spread(p, px, 32) - scene_xyz(p);
+    return keep_light(xyz, coma_spread(p, px, 32), scene_xyz(p));
 }
 
 vec3 coma_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + coma_spread(p, px, 12) - scene_xyz(p);
+    return keep_light(xyz, coma_spread(p, px, 12), scene_xyz(p));
 }

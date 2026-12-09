@@ -55,7 +55,7 @@ Further controls (all with German and English labels in the `module.yaml`):
   - `ground_fog`: flat ground below the horizon (distance from a soft band at the horizon, no edge), backdrop above it.
   - `zoom_burst`: the streaks stay uniform (same as without `dolly`).
 - **Orientation:** like `haze`, `ground_fog` has the input `orientation` (EXIF code of the photo). The film pass runs on the unrotated sensor image, so the module needs it to find "up". The app sets it in the development (`set_scene_orientation` in `engine/src/develop/develop.cpp`) and in the viewfinder (`ViewfinderController.pushHazeOrientation`, from `DeviceOrientation.exif`). Both now set it for `haze` and `ground_fog`.
-- **`motion_blur` and `zoom_burst` rule:** the changes of earlier modules are kept, out = xyz + (result − scene_xyz(p)).
+- **`motion_blur` and `zoom_burst` rule:** the changes of earlier modules are kept with `keep_light(xyz, result, scene_xyz(p))` (difference, never below the ratio form).
 
 ## 3. Look card integration
 
@@ -136,6 +136,10 @@ All modules are own implementations based on general expertise. Method implement
 - **`cyanotype`:** no paper or brush texture, no bleeding of the blue. Curve and colors are an own model.
 - **`scanner`:** **softness is left out.** A uniform softness would need the neighbouring pixels, which the output hook does not see. No edge blur, no highlight blooming. The module treats the output as transmittance and puts the noise into the dark parts for every output kind (a real scanner shows it in the dense parts of the film, which are the highlights of a negative).
 - **`projector`:** **keystone is left out.** It is a geometric warp that needs the scene at other positions (hook `scene.light`) and would undo earlier `scene.light` modules. The output hook cannot move pixels. The stray-light veil of docs/33 L6 is not part of this version.
+
+### Fix 9.12.2026: black edges next to lamps
+
+Modules that move the scene kept earlier light as `xyz + g − s` (g = moved scene, s = scene at the image point). Next to a bright lamp whose earlier light is softer than the scene (bloom from `scene_optics`, or light smeared by `zoom_burst` before `lateral_ca`) this went below zero and was clipped to black: a black or coloured hairline outline around lamps. The same mechanism caused the "relief" at edges next to lamps (reported 29.11.2026). The helper `keep_light(xyz, g, s)` (`film_common.glsl`, `nlglab.scene_sample`) returns the difference but never less than `g · clamp(xyz / s, 0, 1)` per component. It is used by `zoom_burst`, `motion_blur`, `distortion`, `coma`, `misregister` (red and blue only) and `lateral_ca` (layers). The test `lab/tests/test_keep_light.py` fails on the old code.
 
 ## 8. Tests
 

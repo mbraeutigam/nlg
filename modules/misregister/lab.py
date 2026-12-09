@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB, aspect, scene_at
+from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB, aspect, keep_light, scene_at
 
 __all__ = ["scene_light", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
 
@@ -23,6 +23,9 @@ def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     scene = u["scene"]
     rgb = np.asarray(xyz, np.float64) @ XYZ_TO_SRGB.T
     c0 = scene_at(scene, p) @ XYZ_TO_SRGB.T
-    rgb[..., 0] += (scene_at(scene, p - mis[0:2] / asp) @ XYZ_TO_SRGB.T)[..., 0] - c0[..., 0]
-    rgb[..., 2] += (scene_at(scene, p - mis[2:4] / asp) @ XYZ_TO_SRGB.T)[..., 2] - c0[..., 2]
+    g = c0.copy()
+    g[..., 0] = (scene_at(scene, p - mis[0:2] / asp) @ XYZ_TO_SRGB.T)[..., 0]
+    g[..., 2] = (scene_at(scene, p - mis[2:4] / asp) @ XYZ_TO_SRGB.T)[..., 2]
+    k = keep_light(rgb, g, c0)
+    rgb[..., 0], rgb[..., 2] = k[..., 0], k[..., 2]  # green stays as it is
     return (rgb @ SRGB_TO_XYZ.T).astype(np.result_type(xyz, np.float32), copy=False)

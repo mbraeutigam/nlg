@@ -74,7 +74,8 @@ vec3 ground_fog_scene_light(vec3 xyz, vec2 p, vec2 px) {
 // Source: modules/motion_blur/stage.glsl
 // Motion blur: the image moves uniformly by s(t) = (t − 0.5) · path during the exposure, t ∈ [0, 1], so the light at p is
 // the mean of the scene at p − s(t) (box blur along the path, centered on p). Rear flash: a sharp share at the end of the
-// path, at p − s(1). Earlier changes of the light are kept with the difference to scene_xyz(p).
+// path, at p − s(1). Earlier changes of the light are kept with keep_light
+// (difference, never below the ratio form; film_common.glsl).
 // Parallax (camera moved sideways): the shift of a point is proportional to its inverse depth, so with a depth map
 // (scene_depth ≥ 0, 1 = near) the path at p is path · mix(1, z, parallax); without one it stays uniform (gather with the
 // path of the pixel itself, like a post-process blur from a velocity buffer).
@@ -91,17 +92,17 @@ vec3 motion_blur_mean(vec2 p, int n) {
 }
 
 vec3 motion_blur_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + motion_blur_mean(p, 16) - scene_xyz(p);
+    return keep_light(xyz, motion_blur_mean(p, 16), scene_xyz(p));
 }
 
 vec3 motion_blur_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + motion_blur_mean(p, 8) - scene_xyz(p);
+    return keep_light(xyz, motion_blur_mean(p, 8), scene_xyz(p));
 }
 
 // Source: modules/zoom_burst/stage.glsl
 // Zoom burst: the magnification falls linearly during the exposure, m(t) = 1 − k · t, t ∈ [0, 1], so the light at p is
 // the mean of the scene at c + (p − c) · m(t) around the center c (uv of the scene image). Earlier changes of the light
-// are kept with the difference to scene_xyz(p).
+// are kept with keep_light (difference, never below the ratio form; film_common.glsl).
 // Dolly (camera moved forward): the scale change of a point is proportional to its inverse depth, so with a depth map
 // (scene_depth ≥ 0, 1 = near) k at p is k · mix(1, z, dolly); without one it stays uniform (gather with the k of the
 // pixel itself, like motion_blur.parallax).
@@ -129,11 +130,11 @@ vec3 zoom_burst_mean(vec2 p, int n) {
 }
 
 vec3 zoom_burst_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + zoom_burst_mean(p, 16) - scene_xyz(p);
+    return keep_light(xyz, zoom_burst_mean(p, 16), scene_xyz(p));
 }
 
 vec3 zoom_burst_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + zoom_burst_mean(p, 8) - scene_xyz(p);
+    return keep_light(xyz, zoom_burst_mean(p, 8), scene_xyz(p));
 }
 
 // Source: modules/prism/stage.glsl
@@ -169,15 +170,18 @@ vec3 prism_scene_light(vec3 xyz, vec2 p, vec2 px) {
 // Source: modules/misregister/stage.glsl
 // Misregistration (docs/33 F2): red and blue shifted against green. In linear sRGB red (or blue) gets the difference
 // between the scene at the shifted position and the scene at the image point; this preserves the light before it (light
-// sources). Offset as a fraction of the long side, geometry from the position in the scene image (uv, center 0.5): the
+// sources) with keep_light (never below the ratio form; film_common.glsl). Offset as a fraction of the long side, geometry from the position in the scene image (uv, center 0.5): the
 // same in the viewfinder (rotated) and in the photo.
 // mod_misregister[0] = (on, 0, 0, 0), mod_misregister[1] = (red x, y, blue x, y) as a fraction of the long side
 vec3 misregister_scene_light(vec3 xyz, vec2 p, vec2 px) {
     vec2 asp = lens_aspect();
     vec3 rgb = XYZ_TO_SRGB_L * xyz;
     vec3 c0 = XYZ_TO_SRGB_L * scene_xyz(p);
-    rgb.r += (XYZ_TO_SRGB_L * scene_xyz(p - f.mod_misregister[1].xy / asp)).r - c0.r;
-    rgb.b += (XYZ_TO_SRGB_L * scene_xyz(p - f.mod_misregister[1].zw / asp)).b - c0.b;
+    vec3 g = c0;
+    g.r = (XYZ_TO_SRGB_L * scene_xyz(p - f.mod_misregister[1].xy / asp)).r;
+    g.b = (XYZ_TO_SRGB_L * scene_xyz(p - f.mod_misregister[1].zw / asp)).b;
+    vec3 k = keep_light(rgb, g, c0);
+    rgb.rb = k.rb;  // green stays as it is
     return SRGB_TO_XYZ_L * rgb;
 }
 
@@ -263,8 +267,8 @@ vec3 lens_ghosts_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
 // weights do not depend on d, so the sum is divided by the sum of the weights of the pixel: a uniform field and the
 // center stay exact, a point keeps its light up to O(k²). Linear in the scene light, no light-source detection.
 // Taps: s stratified, (i + j₁) / n, φ = 2π · fract(i · 0.618034 + j₂), j₁, j₂ per pixel from integer R2 hashes of px.
-// Photo 32 taps, viewfinder 12 (coma_scene_light_viewfinder). Earlier changes of the light are kept with the
-// difference to scene_xyz(p).
+// Photo 32 taps, viewfinder 12 (coma_scene_light_viewfinder). Earlier changes of the light are kept with
+// keep_light (difference, never below the ratio form; film_common.glsl).
 // mod_coma[0] = (on, k, 0, 0)
 vec2 coma_dither(vec2 px) {
     uvec2 ip = uvec2(px);
@@ -293,11 +297,11 @@ vec3 coma_spread(vec2 p, vec2 px, int n) {
 }
 
 vec3 coma_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + coma_spread(p, px, 32) - scene_xyz(p);
+    return keep_light(xyz, coma_spread(p, px, 32), scene_xyz(p));
 }
 
 vec3 coma_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
-    return xyz + coma_spread(p, px, 12) - scene_xyz(p);
+    return keep_light(xyz, coma_spread(p, px, 12), scene_xyz(p));
 }
 
 // Source: modules/anamorphic/stage.glsl
@@ -342,8 +346,8 @@ vec3 anamorphic_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
 // u + k (mρ)² u³ = 1 (4 Newton steps from u = 1 − k (mρ)², residual < 1e-9 for |k| ≤ 0.25).
 // Fill scale m (the frame stays filled, no sample outside the scene): barrel m = 1 + k, the output corner samples the
 // scene corner; pincushion m = 1 + k · e², e = short half side / half diagonal (the middle of the long edges is the
-// tightest place there). Purely geometric, no blur. Earlier changes of the light are kept with the difference to
-// scene_xyz(p) at their place (README: right for smooth changes, misplaced for sharp ones).
+// tightest place there). Purely geometric, no blur. Earlier changes of the light are kept with keep_light (difference, never below the
+// ratio form; film_common.glsl) at their place (README: right for smooth changes, misplaced for sharp ones).
 // mod_distortion[0] = (on, k, 0, 0)
 vec3 distortion_scene_light(vec3 xyz, vec2 p, vec2 px) {
     vec2 asp = lens_aspect();
@@ -354,7 +358,7 @@ vec3 distortion_scene_light(vec3 xyz, vec2 p, vec2 px) {
     float c = k * t * t;
     float u = 1.0 - c;
     for (int i = 0; i < 4; ++i) u -= (u + c * u * u * u - 1.0) / (1.0 + 3.0 * c * u * u);
-    return xyz + scene_xyz(0.5 + (p - 0.5) * (m * u)) - scene_xyz(p);
+    return keep_light(xyz, scene_xyz(0.5 + (p - 0.5) * (m * u)), scene_xyz(p));
 }
 
 // Source: modules/lateral_ca/stage.glsl
@@ -464,15 +468,15 @@ vec3 lateral_ca_layer_viewfinder(vec2 p, vec2 v, int l, vec3 s0) {
     return a;
 }
 
-// Each layer exposes its own image; applied as the difference to the undisplaced scene onto the light after the lens
-// (L.xyz): with light sources its softness stays (and with it the relief next to light sources, reads: scene.light).
+// Each layer exposes its own image; applied with keep_light (difference to the undisplaced scene, never below the ratio form;
+// film_common.glsl) onto the light after the lens (L.xyz): with light sources its softness stays (reads: scene.light).
 // layers: compute this many layers (photo); the others keep L.xyz.
 LensLight lateral_ca_scene_layers(LensLight L, vec2 p, vec2 px, int layers) {
     vec2 v = lateral_ca_shift(p);
     L.ca_w = lateral_ca_weight(v);
     if (L.ca_w > 0.0) {
         vec3 s0 = scene_xyz(p);
-        for (int l = 0; l < layers; ++l) L.layer[l] = L.xyz + L.ca_w * (lateral_ca_layer(p, v, l, s0) - s0);
+        for (int l = 0; l < layers; ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer(p, v, l, s0) - s0), s0);
     }
     return L;
 }
@@ -483,7 +487,7 @@ LensLight lateral_ca_scene_layers_viewfinder(LensLight L, vec2 p, vec2 px, int l
     L.ca_w = lateral_ca_weight(v);
     if (L.ca_w > 0.0) {
         vec3 s0 = scene_xyz(p);
-        for (int l = 0; l < 3; ++l) L.layer[l] = L.xyz + L.ca_w * (lateral_ca_layer_viewfinder(p, v, l, s0) - s0);
+        for (int l = 0; l < 3; ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer_viewfinder(p, v, l, s0) - s0), s0);
     }
     return L;
 }

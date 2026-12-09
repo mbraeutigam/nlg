@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from nlglab.scene_sample import keep_light
+
 from . import ca
 
 __all__ = ["scene_layers"]
@@ -37,4 +39,4 @@ def scene_layers(L: dict, ctx: dict, u: dict) -> dict:
     profile = float(np.clip(u["profile"], 0.0, 1.0))
     layers = ca.layer_scenes(scene, weights, strength, kind, center, profile)
     xyz = L["xyz"]
-    return {"xyz": xyz, "ca_w": 1.0, "layer": [xyz + (lay - scene) for lay in layers]}
+    return {"xyz": xyz, "ca_w": 1.0, "layer": [keep_light(xyz, lay, scene) for lay in layers]}
