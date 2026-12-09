@@ -43,6 +43,13 @@ Module `core/media`:
   - Header: "NLGD", version u16, width u16, height u16, kind u8 = 1.
   - Then float16, little endian, 1 = near, 0 = far.
 - **Depth for the modules:** The depth map also serves the modules of the film shader that read `scene.depth` (first user: `haze`, docs/46 §5.3). The app estimates the depth only when needed: for the bokeh or while such a module is on (`ModuleDepth.needed(recipe.settings)`), in `DevelopService` and in `Leftovers.open`. In the viewfinder, `ViewfinderDepth` runs the estimation loop in the same cases. Development and darkroom pass the path of the `.depth` file as `"depth"` in the adjust JSON; a missing map only logs a warning. Depth estimation exists only in the debug build, so in the release build the modules run without depth.
+- **Depth in the JPEG:** debug build only (`EngineFeatures.BOKEH`) and JPEG output only (not JPEG XL or WebP). Whenever a `.depth` sidecar exists for the capture, the JPEG gets the map as GDepth XMP (`GDepth.kt`, used in `DevelopService`: `withDepth`, `finish`). After a later estimate without a new development ("Tiefe speichern" setting, darkroom button "Tiefe berechnen") `embedDepthInPublished` rewrites the published JPEG in place, under the development lock.
+  - Format: GDepth (Google depth map metadata, 2014, spec under CC BY 4.0). The main XMP packet (the `nlg:` packet) gets `xmlns:GDepth`, `GDepth:Format="RangeInverse"`, `GDepth:Near="1"`, `GDepth:Far="100"`, `GDepth:Mime="image/png"` and `xmpNote:HasExtendedXMP=<GUID>`.
+  - The depth is a 16-bit greyscale PNG (own encoder, Deflate). It is base64 in `GDepth:Data` in an extended XMP packet (XMP spec part 3, APP1 `http://ns.adobe.com/xmp/extension/`, chunks of at most 65,400 bytes, GUID = MD5 of the extended packet, uppercase hex).
+  - Values: stored d_n = 1 − r (r = relative inverse depth, 1 = near). With `RangeInverse` the inverse depth is linear in d_n. Near and Far are only a scale: the depth is relative, not in meters. The map is upright and cropped like the developed image. Size: about 200 to 400 KB.
+  - Deliberately not written: Dynamic Depth (patent US 11,949,848 B2, until 2040) and the original image `GImage:Data` (US 12,052,409 B2 claims a file with original, depth map and effect image), see docs/39.
+  - Readers: ExifTool and Depthy (MIT). Google Photos is not verified.
+  - Test: `GDepthTest`.
 - **`DevelopService`:** computes the depth in the background after developing, once per capture, from the developed image (at most 1024 px). When the user deletes a photo (`PhotoStore.delete`), the app deletes the file.
 
 Settings:

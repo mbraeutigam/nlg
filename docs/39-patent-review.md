@@ -1245,3 +1245,14 @@ We built in variant A. We did not build in B and C. The controls `bloomTint` (st
 ### 21.7 Limits
 
 Only web search and individual Google Patents pages. We did not query Espacenet, DEPATISnet and registers. Still open: read the claim of US 12,086,957 and the status of EP 4036842 yourself (P23). A negative search does not prove freedom to operate.
+
+## 22. Depth Map in the JPEG (GDepth, 9.12.2026)
+
+The debug build writes the depth map into the JPEG as GDepth XMP (docs/37, `core/media/GDepth.kt`). GDepth is the Google depth map metadata of 2014 (spec under CC BY 4.0). This is our own technical assessment, not legal advice. We did not read the claims in the wording.
+
+| Patent | Why the design avoids it |
+|---|---|
+| US 11,949,848 B2 (Dynamic Depth, active until 2040) | We do not write the Dynamic Depth format. We write only the older GDepth fields (`Format`, `Near`, `Far`, `Mime`, `Data`). |
+| US 12,052,409 B2 | It claims a file with the original image, a depth map and an effect image. We do not write the original image (`GImage:Data`). The JPEG is the developed image with a depth map only. |
+
+Rule: no Dynamic Depth, no original image in the file. Any such extension needs a new check of the claims.

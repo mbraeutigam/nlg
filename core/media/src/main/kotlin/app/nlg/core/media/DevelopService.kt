@@ -91,7 +91,7 @@ class DevelopService private constructor(context: Context) {
                 val (result, bytes) = if (st.fileFormat == FileFormat.WEBP) {
                     withDev { it.developEncoded(req) }.let { it.result to webp(it.result, it.encoded, file, xmp) }
                 } else {
-                    withDev { it.develop(req) }.let { it to finish(it, st, file, xmp) }
+                    withDev { it.develop(req) }.let { it to finish(it, st, file, xmp, dng) }
                 }
                 // Pending until the recipe holds the URI: a process death in between leaves no orphaned visible image
                 val published = store.publishPending(dng.nameWithoutExtension, st.fileFormat.extension, st.fileFormat.mime) {
@@ -171,8 +171,10 @@ class DevelopService private constructor(context: Context) {
                         now.copy(developed = now.developed + (DEPTH_FAILED to true))
                     }
                 }
-                // Only with the depth map do bokeh and modules take effect: develop once more (replaces the first JPEG)
+                // Only with the depth map do bokeh and modules take effect: develop once more (replaces the first JPEG);
+                // otherwise the depth only goes into the JPEG that is already there
                 if (ok && bokeh) runCatching { develop(dng) }.onFailure { Log.w(TAG, "Bokeh for ${dng.name}", it) }
+                else if (ok) embedDepthInPublished(dng)
             } finally {
                 _depthInWork.update { it - 1 }
             }
@@ -217,6 +219,33 @@ class DevelopService private constructor(context: Context) {
         if (hasDepth(dng)) return@withContext true
         if (store.readRecipe(dng)?.developed?.get("jpeg") !is String) return@withContext false
         runCatching { estimateDepth(dng) }.onFailure { Log.w(TAG, "Depth for ${dng.name}", it) }.getOrDefault(false)
+            .also { if (it) embedDepthInPublished(dng) }
+    }
+
+    /**
+     * JPEG [jpeg] with the depth map of [dng] as GDepth XMP (docs/37), if one is stored; only where the engine estimates
+     * depth (debug build). A failure leaves the JPEG without depth.
+     */
+    private fun withDepth(jpeg: ByteArray, dng: File): ByteArray {
+        if (!app.nlg.core.engine.EngineFeatures.BOKEH) return jpeg
+        val map = DepthMap.fileFor(dng).takeIf { it.isFile }?.let(DepthMap::read) ?: return jpeg
+        return runCatching { GDepth.embed(jpeg, map) }.onFailure { Log.w(TAG, "GDepth for ${dng.name}", it) }.getOrDefault(jpeg)
+    }
+
+    /**
+     * Puts the depth map into the published JPEG of [dng] when the depth was estimated after developing (setting
+     * "Tiefe speichern", darkroom button). Under the development lock, so no development replaces the file meanwhile.
+     */
+    private suspend fun embedDepthInPublished(dng: File) = lock.withLock {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val uri = (store.readRecipe(dng)?.developed?.get("jpeg") as? String)?.let(Uri::parse) ?: return@runCatching
+                if (resolver.getType(uri) != "image/jpeg") return@runCatching
+                val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching
+                val out = withDepth(bytes, dng)
+                if (out !== bytes) resolver.openOutputStream(uri, "wt")?.use { it.write(out) }
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; Log.w(TAG, "GDepth for ${dng.name}", it) }
+        }
     }
 
     /**
@@ -345,10 +374,10 @@ class DevelopService private constructor(context: Context) {
     }
 
     /** Encoded file with EXIF and XMP in the format of the settings (09 §3.1). */
-    private fun finish(result: Developer.Result, st: AppSettings, file: Developer.Output, xmp: ByteArray): ByteArray {
+    private fun finish(result: Developer.Result, st: AppSettings, file: Developer.Output, xmp: ByteArray, dng: File): ByteArray {
         val encoded = result.encoded ?: throw IllegalStateException("develop: no file")
         return when (st.fileFormat) {
-            FileFormat.JPEG -> Xmp.insertIntoJpeg(encoded, xmp)
+            FileFormat.JPEG -> withDepth(Xmp.insertIntoJpeg(encoded, xmp), dng)
             FileFormat.JXL -> ImageContainers.jxl(encoded, file.exif, xmp)
             FileFormat.WEBP -> webp(result, java.nio.ByteBuffer.wrap(encoded), file, xmp)
         }

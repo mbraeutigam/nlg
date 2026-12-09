@@ -148,6 +148,7 @@ Every JPEG carries the look used (`core/media/Xmp.kt`):
 - **Privacy:** The embedded recipe contains neither location nor storage locations on the device. Only the GPS block of EXIF carries the location, and "Standort beim Teilen entfernen" removes that block (§3.5).
 - **Limit:** If the packet does not fit into a JPEG segment (64 KB), only the recipe is missing. The individual values remain.
 - **Without look data:** The TIFF export does not carry them.
+- **Depth map (debug build only):** if a depth sidecar exists for the capture, the JPEG (not JPEG XL or WebP) also carries the depth map as GDepth XMP (`core/media/GDepth.kt`): fields in the main packet, the 16-bit PNG in extended XMP segments. A later depth estimate rewrites the published JPEG. The release build never writes it. Details: docs/37, patents: docs/39.
 - **Tests:** `XmpTest` (short version, fields, recipe without location, insertion into the JPEG) and `CaptureEndToEndTest` (EXIF description and XMP in the real photo).
 
 ## 4. C. Camera View
