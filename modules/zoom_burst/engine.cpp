@@ -1,6 +1,6 @@
 // Uniforms of the zoom burst (modules/zoom_burst/stage.glsl):
 // [0] = (on = amount > 0, k = amount, center in uv of the scene image from the center in the image crop);
-// [1] = (dolly 0 … 1, 0, 0, 0).
+// [1] = (dolly 0 … 1, protect 0 … 0.9 (0 = off), half extent of the image crop in uv of the scene image).
 #include <algorithm>
 
 #include "film/film_pass.h"
@@ -20,6 +20,9 @@ void pack_zoom_burst(const FilmSettings& s, const ModuleFrame& frame, float (*v)
     v[0][2] = 0.5f + (cx - 0.5f) * std::clamp(frame.frame_w, 1e-3f, 1.0f);
     v[0][3] = 0.5f + (cy - 0.5f) * std::clamp(frame.frame_h, 1e-3f, 1.0f);
     v[1][0] = std::clamp(s.zoom_burst_dolly, kMin_zoom_burst_dolly, kMax_zoom_burst_dolly);
+    v[1][1] = std::clamp(s.zoom_burst_protect, kMin_zoom_burst_protect, kMax_zoom_burst_protect);
+    v[1][2] = 0.5f * std::clamp(frame.frame_w, 1e-3f, 1.0f);
+    v[1][3] = 0.5f * std::clamp(frame.frame_h, 1e-3f, 1.0f);
 }
 
 }  // namespace nlg::preview

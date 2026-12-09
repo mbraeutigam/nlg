@@ -12,7 +12,7 @@ State of 9.12.2026.
 
 ## 1. Result in brief
 
-- 8 new effect modules in `modules/<id>/`: `ground_fog`, `distortion`, `coma`, `solarization`, `cyanotype`, `scanner`, `projector`, plus the new control `dolly` in the existing module `zoom_burst`.
+- 8 new effect modules in `modules/<id>/`: `ground_fog`, `distortion`, `coma`, `solarization`, `cyanotype`, `scanner`, `projector`, plus the new controls `dolly` and `protect` (added 9.12.2026) in the existing module `zoom_burst`.
 - Same structure as in docs/47: `module.yaml`, `README.md`, `lab.py`, `engine.cpp`, `stage.glsl`, `test_<id>.py`. All controls default to "off", so a film looks as before until an effect is switched on.
 - All modules have exact parity cases (`compare: exact`).
 - The look card now has 20 checkboxes (§3). `newton` was removed earlier on 9.12.2026 (docs/47).
@@ -28,7 +28,7 @@ Columns as in docs/47 §2. **Checkbox** is the value that `SpecialEffects.ALL` s
 | Module id | German label | Hook / order | What it simulates | Checkbox value | Viewfinder | Parity |
 |---|---|---|---|---|---|---|
 | `ground_fog` | Bodennebel | `scene.light` 12 | Fog lying low over the ground: white, densest at the ground, thin above. Distant ground fades into a bright band, objects fade at their bottom. | `ground_fog.density` 0.6 | same | exact |
-| `zoom_burst` (new control `dolly`) | Zoomeffekt | `scene.light` 30 | Unchanged module (docs/47). `dolly` makes it a camera moving forward: near objects streak more than far ones. | `zoom_burst.amount` 0.15 (`dolly` is not set by the card) | approx | exact |
+| `zoom_burst` (new controls `dolly`, `protect`) | Zoomeffekt | `scene.light` 30 | Unchanged module (docs/47). `dolly` makes it a camera moving forward: near objects streak more than far ones. `protect` keeps the center free of streaks. | `zoom_burst.amount` 0.15 (`dolly` and `protect` are not set by the card) | approx | exact |
 | `coma` | Koma | `scene.light` 350 | Seidel coma: light points towards the edge become comets with a tail pointing outwards. | `coma.amount` 0.5 | approx (12 taps instead of 32) | exact |
 | `distortion` | Verzeichnung | `scene.light` 450 | Radial lens distortion: barrel (negative) or pincushion (positive). Geometric remap, no blur. | `distortion.amount` −0.3 (barrel) | same | exact |
 | `solarization` | Solarisation | `exposure.logh` 200 | True solarization: above a turnover exposure the density of the film falls again. | `solarization.amount` 1 | same | exact |
@@ -41,7 +41,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 | Module | Further controls |
 |---|---|
 | `ground_fog` | `thickness` (0.5, range 0.1 … 3, scale height in units of the camera height), `horizon` (0.45, 0 = top, 1 = bottom of the upright frame), `brightness` (2 EV over middle grey, range −3 … 5, expert); input `orientation` (EXIF code 1, 3, 6, 8, default 1) |
-| `zoom_burst` | `dolly` (0, range 0 … 1: 0 = zoom, 1 = far objects keep their scale; reads `scene.depth`, `depth_when: dolly`); `center_x`, `center_y` as before |
+| `zoom_burst` | `dolly` (0, range 0 … 1: 0 = zoom, 1 = far objects keep their scale; reads `scene.depth`, `depth_when: dolly`); `protect` (0, range 0 … 0.9, level basic, added 9.12.2026: 0 = off; label „Mitte schützen“ / Protect center); `center_x`, `center_y` as before |
 | `coma` | `length` (0.03, range 0.01 … 0.06, comet length in the corner at amount 1 in half diagonals, expert) |
 | `distortion` | none (`amount` −1 … 1) |
 | `solarization` | `threshold` (turnover, 4 EV over middle grey of the film, range 1 … 10) |
@@ -83,7 +83,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 20. `projector`
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
-- **Not in the card:** `zoom_burst.dolly` (reachable in Pro), and all other controls in §2.1. They keep their values.
+- **Not in the card:** `zoom_burst.dolly` and `zoom_burst.protect` (reachable in Pro), and all other controls in §2.1. They keep their values.
 - Dice, factory and the marker "geändert" work as in docs/47 §3.
 
 ## 4. Viewfinder behavior
@@ -96,6 +96,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 ## 5. Models in brief
 
 - **`ground_fog`:** exponential height fog, extinction ρ(h) = β · exp(−h / H), H = thickness · camera height. Transmission T = exp(−τ), L = L0 · T + A · (1 − T) (Koschmieder). τ comes from a closed form along the view ray. The fog is white (droplets are large against the wavelength), unlike the blue `haze`. The ground at the bottom edge is at distance 1. Order 12, after `haze` (10).
+- **`zoom_burst` protect (9.12.2026):** the strength share is p = smoothstep(protect, 1, r). r is the distance from the zoom center over the distance from the center to the farthest corner of the image crop (axes of equal length). So the share is 0 % up to r = protect, then rises smoothly to 100 % at the farthest corner. A larger setting moves the start of the ramp outwards. The gather scales k by p.
 - **`zoom_burst` dolly:** the scale change of a point is proportional to its inverse depth. k at p is k · mix(1, z, dolly). The gather uses the k of the pixel itself, like `motion_blur.parallax`.
 - **`coma`:** Seidel third order. A point at distance d from the center becomes a 60° comet of length 3k|d| with the tail outwards. The module is a linear point spread function on all of the scene light: no light source detection, no threshold. The comet is shifted so that its centroid stays at the image point. Scatter is computed as a gather with a Jacobian weight, light is conserved. 32 taps (12 in the viewfinder), per-pixel R2 hash dither.
 - **`distortion`:** Brown–Conrady with one coefficient, r_d = r · (1 + k · r²), k = 0.25 · amount. The shader inverts the cubic with four Newton steps. A fill scale keeps the frame filled: barrel m = 1 + k, pincushion m = 1 + k · e² (e = short half side / half diagonal).
@@ -140,13 +141,13 @@ All modules are own implementations based on general expertise. Method implement
 
 - **Lab tests** (`modules/<id>/test_<id>.py`). Every module has `test_off_is_identity`. Further tests:
   - `ground_fog`: closed form against the numerical integral, white layer with a soft top, steeper falloff than the haze above the horizon, thickness, objects fade at their bottom, depth map of the flat ground equals the fallback, orientation, airlight color.
-  - `zoom_burst`: new `test_dolly_streaks_near_objects_more_than_far_ones` and `test_dolly_without_depth_map_is_uniform`.
+  - `zoom_burst`: new `test_dolly_streaks_near_objects_more_than_far_ones` and `test_dolly_without_depth_map_is_uniform`; `protect` (9.12.2026): `test_protect_keeps_the_center_and_fades_to_the_corner` and `test_protect_weight_moves_the_start_of_the_ramp`.
   - `coma`: point in the center stays round, radial tail at four positions, comet grows with the distance, light conserved (points and uniform field), linear in the light, viewfinder with the same shape, earlier changes kept.
   - `distortion`: inverse solves the model, line through the center stays straight, line near the edge bends outwards or inwards with the sign, no sample outside the frame for several aspect ratios, barrel magnifies the center and keeps the corner, earlier changes kept, no blur.
   - `solarization`, `cyanotype`, `scanner`, `projector`: see the test files.
 - **Parity cases** (engine ↔ lab, in the `parity:` entry of each `module.yaml`, all `compare: exact`):
   - `ground_fog` (frame 1.0 × 0.8), `ground_fog_portrait` (`orientation` 6, frame 0.9 × 1.0), `ground_fog_depth` (frame `depth` 0.9).
-  - `zoom_burst_dolly` (amount 0.15, center 0.4 / 0.6, dolly 1.0, `depth` 0.9) next to the old `zoom_burst`.
+  - `zoom_burst_dolly` (amount 0.15, center 0.4 / 0.6, dolly 1.0, `depth` 0.9) next to the old `zoom_burst`; `zoom_burst_protect` (9.12.2026: amount 0.2, center 0.4 / 0.6, protect 0.3, frame 0.8 × 1.0).
   - `coma` (color chart, amount 1, length 0.06) and `coma_bright` (input `bright`).
   - `distortion_barrel` (−0.8) and `distortion_pincushion` (0.8).
   - `solarization` (input `bright`, threshold 4) and `solarization_lamp` (input `lamp`, amount 0.8, threshold 6).

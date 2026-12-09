@@ -58,6 +58,7 @@
     X("zoom_burst.center_x", "zoom_burst.center_x", zoom_burst_center_x, zoom_burst_center_x, 0.5f, false)             \
     X("zoom_burst.center_y", "zoom_burst.center_y", zoom_burst_center_y, zoom_burst_center_y, 0.5f, false)             \
     X("zoom_burst.dolly", "zoom_burst.dolly", zoom_burst_dolly, zoom_burst_dolly, 0.0f, false)                         \
+    X("zoom_burst.protect", "zoom_burst.protect", zoom_burst_protect, zoom_burst_protect, 0.0f, false)                 \
     X("prism.amount", "prism.amount", prism_amount, prism_amount, 0.0f, false)                                         \
     X("prism.offset", "prism.offset", prism_offset, prism_offset, 0.08f, false)                                        \
     X("prism.angle", "prism.angle", prism_angle, prism_angle, 0.0f, false)                                             \

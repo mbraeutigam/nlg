@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 115
+#define NLG_FILM_SETTING_COUNT 116
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -33,6 +33,7 @@ float zoom_burst_amount;  // zoom_burst.amount: Stärke
 float zoom_burst_center_x;  // zoom_burst.center_x: Mitte waagrecht
 float zoom_burst_center_y;  // zoom_burst.center_y: Mitte senkrecht
 float zoom_burst_dolly;  // zoom_burst.dolly: Kamerafahrt
+float zoom_burst_protect;  // zoom_burst.protect: Mitte schützen
 float prism_amount;  // prism.amount: Stärke
 float prism_offset;  // prism.offset: Versatz
 float prism_angle;  // prism.angle: Richtung

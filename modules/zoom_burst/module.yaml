@@ -1,7 +1,8 @@
 # Zoom burst: the focal length changes during the exposure, the magnification falls linearly with time, so the image is
 # the mean of the scene scaled around a center (radial streaks). Dolly: the camera moves forward instead of zooming, so the
 # scale change of a point is proportional to its inverse depth; with a depth map of the scene (reads scene.depth) near
-# objects streak more than far ones.
+# objects streak more than far ones. Protect center: the strength fades in from 0 % at a set distance from the zoom center
+# to 100 % at the farthest corner of the frame.
 id: zoom_burst
 version: 1
 stage: scene
@@ -42,6 +43,14 @@ params:
     level: basic
     label: {de: Kamerafahrt, en: Dolly}
     help: {de: "Kamera fährt nach vorn statt zu zoomen: Nahes zieht um die volle Stärke, Fernes kaum. Braucht die Tiefenkarte; ohne sie zieht alles gleich (0 = Zoom).", en: "Camera moves forward instead of zooming: near objects streak by the full amount, far ones hardly. Needs the depth map; without it everything streaks the same (0 = zoom)."}
+  protect:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 0.9]
+    level: basic
+    label: {de: Mitte schützen, en: Protect center}
+    help: {de: "Mitte bleibt scharf: bis zu diesem Abstand von der Zoommitte (Anteil des Abstands zur entferntesten Bildecke) wirkt der Effekt nicht, danach steigt er weich bis 100 % an der Ecke (0 = aus).", en: "Keeps the center sharp: up to this distance from the zoom center (fraction of the distance to the farthest frame corner) the effect does not act, beyond it rises smoothly to 100 % at the corner (0 = off)."}
 viewfinder: approx
 textures: []
 reads: [scene.xyz, scene.depth]
@@ -56,3 +65,6 @@ parity:
     - name: zoom_burst_dolly
       settings: {zoom_burst.amount: 0.15, zoom_burst.center_x: 0.4, zoom_burst.center_y: 0.6, zoom_burst.dolly: 1.0}
       frame: {depth: 0.9}
+    - name: zoom_burst_protect
+      settings: {zoom_burst.amount: 0.2, zoom_burst.center_x: 0.4, zoom_burst.center_y: 0.6, zoom_burst.protect: 0.3}
+      frame: {frame_w: 0.8, frame_h: 1.0}

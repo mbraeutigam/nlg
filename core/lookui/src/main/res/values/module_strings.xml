@@ -37,6 +37,8 @@
     <string name="module_zoom_burst_center_y_help">Center of the zoom in the frame (0 = top, 1 = bottom).</string>
     <string name="module_zoom_burst_dolly_label">Dolly</string>
     <string name="module_zoom_burst_dolly_help">Camera moves forward instead of zooming: near objects streak by the full amount, far ones hardly. Needs the depth map; without it everything streaks the same (0 = zoom).</string>
+    <string name="module_zoom_burst_protect_label">Protect center</string>
+    <string name="module_zoom_burst_protect_help" formatted="false">Keeps the center sharp: up to this distance from the zoom center (fraction of the distance to the farthest frame corner) the effect does not act, beyond it rises smoothly to 100 % at the corner (0 = off).</string>
     <string name="module_prism_title">Prism filter</string>
     <string name="module_prism_amount_label">Strength</string>
     <string name="module_prism_amount_help">Share of the deflected light in the facet (0 = off).</string>

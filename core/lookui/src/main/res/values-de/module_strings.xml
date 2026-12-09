@@ -37,6 +37,8 @@
     <string name="module_zoom_burst_center_y_help">Mitte des Zooms im Bildausschnitt (0 = oben, 1 = unten).</string>
     <string name="module_zoom_burst_dolly_label">Kamerafahrt</string>
     <string name="module_zoom_burst_dolly_help">Kamera fährt nach vorn statt zu zoomen: Nahes zieht um die volle Stärke, Fernes kaum. Braucht die Tiefenkarte; ohne sie zieht alles gleich (0 = Zoom).</string>
+    <string name="module_zoom_burst_protect_label">Mitte schützen</string>
+    <string name="module_zoom_burst_protect_help" formatted="false">Mitte bleibt scharf: bis zu diesem Abstand von der Zoommitte (Anteil des Abstands zur entferntesten Bildecke) wirkt der Effekt nicht, danach steigt er weich bis 100 % an der Ecke (0 = aus).</string>
     <string name="module_prism_title">Prismenfilter</string>
     <string name="module_prism_amount_label">Stärke</string>
     <string name="module_prism_amount_help">Anteil des abgelenkten Lichts in der Facette (0 = aus).</string>

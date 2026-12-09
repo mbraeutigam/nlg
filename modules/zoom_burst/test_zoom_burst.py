@@ -109,3 +109,34 @@ def test_dolly_without_depth_map_is_uniform():
         out = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.4, dolly=1.0, viewfinder=vf))
         plain = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.4, viewfinder=vf))
         np.testing.assert_array_equal(out, plain)
+
+
+def test_protect_keeps_the_center_and_fades_to_the_corner():
+    lab = reg.LAB["zoom_burst"]
+    p, px = _grid()
+    # points on the ray right of the center: 10 px (r ≈ 0.09, inside the protected zone) and 35 px (r ≈ 0.31)
+    scene = _points((110, 50), (135, 50))
+    off = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.3))[..., 1]
+    on = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.3, protect=0.2))[..., 1]
+    # inside the zone no streak: the 10 px point stays as it is
+    np.testing.assert_allclose(on[50, 105:125], scene[50, 105:125, 1], atol=1e-4)
+    assert off[50, 112:115].max() > 1.0
+    # beyond the zone the streak grows with r: without protection 35 / 0.7 → up to x ≈ 150, with it much shorter
+    lit_off = np.nonzero(off[50, 137:] > 1e-3)[0].max() + 137
+    lit_on = np.nonzero(on[50, 137:] > 1e-3)[0]
+    assert lit_off >= 148 and (lit_on.size == 0 or lit_on.max() + 137 < 142)
+
+
+def test_protect_weight_moves_the_start_of_the_ramp():
+    w = reg.LAB["zoom_burst"].protect_weight
+    c, frame, a = np.array([0.5, 0.5]), np.array([1.0, 1.0]), np.array([1.0, 1.0])
+    r = np.linspace(0.0, 1.0, 101)
+    p = c + np.stack([r * 0.5, r * 0.5], axis=-1)  # along the diagonal: r = 1 at the corner
+    np.testing.assert_allclose(w(p, c, frame, 0.0, a), 1.0)  # off
+    for pr in (0.2, 0.6):
+        out = w(p, c, frame, pr, a)
+        assert np.all(out[r <= pr] == 0.0)  # 0 % up to the set distance
+        np.testing.assert_allclose(out[-1], 1.0)  # 100 % at the corner
+        assert np.all(np.diff(out) >= 0.0)
+    # a larger setting starts the ramp later
+    assert w(p, c, frame, 0.6, a)[70] < w(p, c, frame, 0.2, a)[70]

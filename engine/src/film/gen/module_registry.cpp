@@ -586,6 +586,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.zoom_burst_dolly = v;
         return true;
     }
+    if (name == "zoom_burst.protect") {
+        s.zoom_burst_protect = v;
+        return true;
+    }
     if (name == "prism.amount") {
         s.prism_amount = v;
         return true;
@@ -985,6 +989,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"zoom_burst.center_x", 0.0f, 1.0f, 0.5f},
     {"zoom_burst.center_y", 0.0f, 1.0f, 0.5f},
     {"zoom_burst.dolly", 0.0f, 1.0f, 0.0f},
+    {"zoom_burst.protect", 0.0f, 0.9f, 0.0f},
     {"prism.amount", 0.0f, 1.0f, 0.0f},
     {"prism.offset", 0.0f, 0.3f, 0.08f},
     {"prism.angle", 0.0f, 360.0f, 0.0f},

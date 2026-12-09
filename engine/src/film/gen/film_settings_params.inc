@@ -30,6 +30,7 @@ float zoom_burst_amount = 0.0f;  // zoom_burst.amount: Stärke
 float zoom_burst_center_x = 0.5f;  // zoom_burst.center_x: Mitte waagrecht
 float zoom_burst_center_y = 0.5f;  // zoom_burst.center_y: Mitte senkrecht
 float zoom_burst_dolly = 0.0f;  // zoom_burst.dolly: Kamerafahrt
+float zoom_burst_protect = 0.0f;  // zoom_burst.protect: Mitte schützen
 float prism_amount = 0.0f;  // prism.amount: Stärke
 float prism_offset = 0.08f;  // prism.offset: Versatz
 float prism_angle = 0.0f;  // prism.angle: Richtung
