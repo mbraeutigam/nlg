@@ -1,0 +1,46 @@
+# Slide projection: the finished image as a slide on a screen, re-photographed. Hotspot of the condenser illumination
+# (cos⁴-like falloff from the center), residual warm cast of the tungsten lamp (Planck 3200 K, incomplete adaptation)
+# and the fine texture of the screen. Last in the hook aging.color: the slide with its dust is projected.
+# Deterministic (integer hash and smooth functions), parity exact.
+id: projector
+version: 1
+stage: aging
+ui: standard
+title: {de: Diaprojektion, en: Slide projection}
+hooks:
+  aging.color: 680
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Dia auf der Leinwand: helle Mitte, warmes Lampenlicht, feine Leinwandstruktur (0 = aus).", en: "Slide on the screen: bright center, warm lamp light, fine screen texture (0 = off)."}
+  hotspot:
+    kind: number
+    art: live
+    default: 0.4
+    range: [0, 1]
+    level: basic
+    label: {de: Helle Mitte, en: Hotspot}
+    help: {de: "Abfall der Lampenausleuchtung zum Rand; bei 1 erhalten die Ecken ein Viertel der Mitte.", en: "Falloff of the lamp illumination toward the edges; at 1 the corners get a quarter of the center."}
+  warmth:
+    kind: number
+    art: live
+    default: 0.25
+    range: [0, 1]
+    level: basic
+    label: {de: Lampenfarbe, en: Lamp warmth}
+    help: {de: "Anteil der Farbe der Halogenlampe (3200 K), den das Auge nicht ausgleicht; 1 = Kamera auf Tageslicht.", en: "Share of the tungsten lamp color (3200 K) that the eye does not adapt away; 1 = camera set to daylight."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: projector
+      settings: {projector.amount: 1.0, projector.hotspot: 0.6, projector.warmth: 0.5}
+      frame: {frame_w: 0.9, frame_h: 1.0}

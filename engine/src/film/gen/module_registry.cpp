@@ -12,13 +12,16 @@ namespace nlg::preview {
 // Pack functions of the modules (modules/<id>/engine.cpp)
 void pack_scene_optics(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_haze(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_ground_fog(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_motion_blur(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_zoom_burst(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_prism(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_misregister(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_fringe(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lens_ghosts(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_coma(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_anamorphic(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_distortion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lateral_ca(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_vignette(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_collodion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -27,6 +30,7 @@ void pack_graduated(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_multi_exposure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_light_leak(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halation(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_solarization(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_sabattier_film(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_crossover(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_adjacency(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -39,11 +43,14 @@ void pack_highlights(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_split_tone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_matte(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lith(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dust(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_instant_chem(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_scanner(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_projector(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 
 namespace {
 
@@ -52,38 +59,45 @@ namespace {
 constexpr ModuleInfo kModules[] = {
     {"scene_optics", 0, 1, &pack_scene_optics, false, nullptr},
     {"haze", 1, 4, &pack_haze, false, nullptr},
-    {"motion_blur", 5, 2, &pack_motion_blur, false, nullptr},
-    {"zoom_burst", 7, 1, &pack_zoom_burst, false, nullptr},
-    {"prism", 8, 2, &pack_prism, false, nullptr},
-    {"misregister", 10, 2, &pack_misregister, false, nullptr},
-    {"fringe", 12, 3, &pack_fringe, false, nullptr},
-    {"lens_ghosts", 15, 6, &pack_lens_ghosts, false, nullptr},
-    {"anamorphic", 21, 2, &pack_anamorphic, false, nullptr},
-    {"lateral_ca", 23, 102, &pack_lateral_ca, false, nullptr},
-    {"vignette", 125, 2, &pack_vignette, false, nullptr},
-    {"collodion", 127, 2, &pack_collodion, false, nullptr},
-    {"infrared", 129, 1, &pack_infrared, false, nullptr},
-    {"graduated", 130, 2, &pack_graduated, true, "graduated"},
-    {"multi_exposure", 132, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"light_leak", 136, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 137, 3, &pack_halation, false, "halation"},
-    {"sabattier_film", 140, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 143, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 145, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 146, 8, &pack_grain, false, "grain"},
-    {"reticulation", 154, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 155, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 157, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 158, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 161, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 162, 3, &pack_split_tone, false, nullptr},
-    {"matte", 165, 1, &pack_matte, false, nullptr},
-    {"lith", 166, 1, &pack_lith, false, nullptr},
-    {"autochrome", 167, 1, &pack_autochrome, false, nullptr},
-    {"aging", 168, 2, &pack_aging, false, nullptr},
-    {"paper_texture", 170, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 171, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 173, 3, &pack_instant_chem, false, nullptr},
+    {"ground_fog", 5, 3, &pack_ground_fog, false, nullptr},
+    {"motion_blur", 8, 2, &pack_motion_blur, false, nullptr},
+    {"zoom_burst", 10, 2, &pack_zoom_burst, false, nullptr},
+    {"prism", 12, 2, &pack_prism, false, nullptr},
+    {"misregister", 14, 2, &pack_misregister, false, nullptr},
+    {"fringe", 16, 3, &pack_fringe, false, nullptr},
+    {"lens_ghosts", 19, 6, &pack_lens_ghosts, false, nullptr},
+    {"coma", 25, 1, &pack_coma, false, nullptr},
+    {"anamorphic", 26, 2, &pack_anamorphic, false, nullptr},
+    {"distortion", 28, 1, &pack_distortion, false, nullptr},
+    {"lateral_ca", 29, 102, &pack_lateral_ca, false, nullptr},
+    {"vignette", 131, 2, &pack_vignette, false, nullptr},
+    {"collodion", 133, 2, &pack_collodion, false, nullptr},
+    {"infrared", 135, 1, &pack_infrared, false, nullptr},
+    {"graduated", 136, 2, &pack_graduated, true, "graduated"},
+    {"multi_exposure", 138, 4, &pack_multi_exposure, true, "multi-exposure"},
+    {"light_leak", 142, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 143, 3, &pack_halation, false, "halation"},
+    {"solarization", 146, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 147, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 150, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 152, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 153, 8, &pack_grain, false, "grain"},
+    {"reticulation", 161, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 162, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 164, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 165, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 168, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 169, 3, &pack_split_tone, false, nullptr},
+    {"matte", 172, 1, &pack_matte, false, nullptr},
+    {"lith", 173, 1, &pack_lith, false, nullptr},
+    {"cyanotype", 174, 3, &pack_cyanotype, false, nullptr},
+    {"autochrome", 177, 1, &pack_autochrome, false, nullptr},
+    {"aging", 178, 2, &pack_aging, false, nullptr},
+    {"paper_texture", 180, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 181, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 183, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 186, 2, &pack_scanner, false, nullptr},
+    {"projector", 188, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -100,13 +114,16 @@ const ModuleInfo* module_table(int* count) {
 void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u) {
     pack_scene_optics(s, frame, u.scene_optics);
     pack_haze(s, frame, u.haze);
+    pack_ground_fog(s, frame, u.ground_fog);
     pack_motion_blur(s, frame, u.motion_blur);
     pack_zoom_burst(s, frame, u.zoom_burst);
     pack_prism(s, frame, u.prism);
     pack_misregister(s, frame, u.misregister);
     pack_fringe(s, frame, u.fringe);
     pack_lens_ghosts(s, frame, u.lens_ghosts);
+    pack_coma(s, frame, u.coma);
     pack_anamorphic(s, frame, u.anamorphic);
+    pack_distortion(s, frame, u.distortion);
     pack_lateral_ca(s, frame, u.lateral_ca);
     pack_vignette(s, frame, u.vignette);
     pack_collodion(s, frame, u.collodion);
@@ -115,6 +132,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_multi_exposure(s, frame, u.multi_exposure);
     pack_light_leak(s, frame, u.light_leak);
     pack_halation(s, frame, u.halation);
+    pack_solarization(s, frame, u.solarization);
     pack_sabattier_film(s, frame, u.sabattier_film);
     pack_crossover(s, frame, u.crossover);
     pack_adjacency(s, frame, u.adjacency);
@@ -127,11 +145,14 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_split_tone(s, frame, u.split_tone);
     pack_matte(s, frame, u.matte);
     pack_lith(s, frame, u.lith);
+    pack_cyanotype(s, frame, u.cyanotype);
     pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
     pack_paper_texture(s, frame, u.paper_texture);
     pack_dust(s, frame, u.dust);
     pack_instant_chem(s, frame, u.instant_chem);
+    pack_scanner(s, frame, u.scanner);
+    pack_projector(s, frame, u.projector);
 }
 
 // Bake functions of baked module textures (modules/<id>/engine.cpp)
@@ -307,6 +328,7 @@ namespace {
 constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
 
 constexpr float kInputDefault_haze_orientation[] = {1.0f};
+constexpr float kInputDefault_ground_fog_orientation[] = {1.0f};
 constexpr float kInputDefault_multi_exposure_count[] = {0.0f};
 constexpr float kInputDefault_multi_exposure_ev_last[] = {kNaN};
 constexpr float kInputDefault_multi_exposure_ev_others[] = {kNaN};
@@ -319,6 +341,8 @@ constexpr float kInputDefault_adjacency_amount[] = {0.0f, 0.0f, 0.0f};
 constexpr ModuleInputInfo kInputs[] = {
     {kModule_haze, "haze", "orientation", kInput_haze_orientation,
      kInputSize_haze_orientation, kInputDefault_haze_orientation, false},
+    {kModule_ground_fog, "ground_fog", "orientation", kInput_ground_fog_orientation,
+     kInputSize_ground_fog_orientation, kInputDefault_ground_fog_orientation, false},
     {kModule_multi_exposure, "multi_exposure", "count", kInput_multi_exposure_count,
      kInputSize_multi_exposure_count, kInputDefault_multi_exposure_count, true},
     {kModule_multi_exposure, "multi_exposure", "ev_last", kInput_multi_exposure_ev_last,
@@ -514,6 +538,22 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.haze_airlight = v;
         return true;
     }
+    if (name == "ground_fog.density") {
+        s.ground_fog_density = v;
+        return true;
+    }
+    if (name == "ground_fog.thickness") {
+        s.ground_fog_thickness = v;
+        return true;
+    }
+    if (name == "ground_fog.horizon") {
+        s.ground_fog_horizon = v;
+        return true;
+    }
+    if (name == "ground_fog.brightness") {
+        s.ground_fog_brightness = v;
+        return true;
+    }
     if (name == "motion_blur.length") {
         s.motion_blur_length = v;
         return true;
@@ -540,6 +580,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "zoom_burst.center_y") {
         s.zoom_burst_center_y = v;
+        return true;
+    }
+    if (name == "zoom_burst.dolly") {
+        s.zoom_burst_dolly = v;
         return true;
     }
     if (name == "prism.amount") {
@@ -610,6 +654,14 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.lens_ghosts_blur = v;
         return true;
     }
+    if (name == "coma.amount") {
+        s.coma_amount = v;
+        return true;
+    }
+    if (name == "coma.length") {
+        s.coma_length = v;
+        return true;
+    }
     if (name == "anamorphic.amount") {
         s.anamorphic_amount = v;
         return true;
@@ -624,6 +676,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "anamorphic.saturation") {
         s.anamorphic_saturation = v;
+        return true;
+    }
+    if (name == "distortion.amount") {
+        s.distortion_amount = v;
         return true;
     }
     if (name == "lateral_ca.strength") {
@@ -680,6 +736,14 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "halation.strength") {
         s.halation = v;
+        return true;
+    }
+    if (name == "solarization.amount") {
+        s.solarization_amount = v;
+        return true;
+    }
+    if (name == "solarization.threshold") {
+        s.solarization_threshold = v;
         return true;
     }
     if (name == "crossover.shadow_hue") {
@@ -766,6 +830,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.lith_warmth = v;
         return true;
     }
+    if (name == "cyanotype.amount") {
+        s.cyanotype_amount = v;
+        return true;
+    }
+    if (name == "cyanotype.contrast") {
+        s.cyanotype_contrast = v;
+        return true;
+    }
+    if (name == "cyanotype.tea") {
+        s.cyanotype_tea = v;
+        return true;
+    }
     if (name == "autochrome.amount") {
         s.autochrome_amount = v;
         return true;
@@ -812,6 +888,30 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "instant_chem.cast") {
         s.instant_chem_cast = v;
+        return true;
+    }
+    if (name == "scanner.amount") {
+        s.scanner_amount = v;
+        return true;
+    }
+    if (name == "scanner.streaks") {
+        s.scanner_streaks = v;
+        return true;
+    }
+    if (name == "scanner.shadow_noise") {
+        s.scanner_shadow_noise = v;
+        return true;
+    }
+    if (name == "projector.amount") {
+        s.projector_amount = v;
+        return true;
+    }
+    if (name == "projector.hotspot") {
+        s.projector_hotspot = v;
+        return true;
+    }
+    if (name == "projector.warmth") {
+        s.projector_warmth = v;
         return true;
     }
     if (name == "core.ev") {
@@ -873,6 +973,10 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"haze.horizon", 0.0f, 1.0f, 0.45f},
     {"haze.blue", 0.0f, 4.0f, 1.5f},
     {"haze.airlight", -3.0f, 5.0f, 1.5f},
+    {"ground_fog.density", 0.0f, 1.0f, 0.0f},
+    {"ground_fog.thickness", 0.1f, 3.0f, 0.5f},
+    {"ground_fog.horizon", 0.0f, 1.0f, 0.45f},
+    {"ground_fog.brightness", -3.0f, 5.0f, 2.0f},
     {"motion_blur.length", 0.0f, 0.1f, 0.0f},
     {"motion_blur.angle", 0.0f, 360.0f, 0.0f},
     {"motion_blur.flash", 0.0f, 1.0f, 0.0f},
@@ -880,6 +984,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"zoom_burst.amount", 0.0f, 0.5f, 0.0f},
     {"zoom_burst.center_x", 0.0f, 1.0f, 0.5f},
     {"zoom_burst.center_y", 0.0f, 1.0f, 0.5f},
+    {"zoom_burst.dolly", 0.0f, 1.0f, 0.0f},
     {"prism.amount", 0.0f, 1.0f, 0.0f},
     {"prism.offset", 0.0f, 0.3f, 0.08f},
     {"prism.angle", 0.0f, 360.0f, 0.0f},
@@ -888,15 +993,20 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"lens_ghosts.amount", 0.0f, 1.0f, 0.0f},
     {"lens_ghosts.coating", 0.0f, 1.0f, 0.0f},
     {"lens_ghosts.blur", 0.0f, 1.0f, 0.5f},
+    {"coma.amount", 0.0f, 1.0f, 0.0f},
+    {"coma.length", 0.01f, 0.06f, 0.03f},
     {"anamorphic.amount", 0.0f, 1.0f, 0.0f},
     {"anamorphic.length", 0.05f, 1.0f, 0.4f},
     {"anamorphic.hue", 0.0f, 360.0f, 220.0f},
     {"anamorphic.saturation", 0.0f, 1.0f, 0.8f},
+    {"distortion.amount", -1.0f, 1.0f, 0.0f},
     {"collodion.amount", 0.0f, 1.0f, 0.0f},
     {"collodion.ortho", 0.0f, 1.0f, 0.0f},
     {"collodion.edge", 0.0f, 1.0f, 0.5f},
     {"infrared.amount", 0.0f, 1.0f, 0.0f},
     {"infrared.foliage", 0.0f, 2.0f, 1.0f},
+    {"solarization.amount", 0.0f, 1.0f, 0.0f},
+    {"solarization.threshold", 1.0f, 10.0f, 4.0f},
     {"reticulation.amount", 0.0f, 1.0f, 0.0f},
     {"reticulation.cell_um", 30.0f, 400.0f, 120.0f},
     {"uneven_dev.mottle", 0.0f, 1.0f, 0.0f},
@@ -905,10 +1015,19 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"lith.amount", 0.0f, 1.0f, 0.0f},
     {"lith.contrast", 0.0f, 2.0f, 1.0f},
     {"lith.warmth", 0.0f, 1.0f, 0.7f},
+    {"cyanotype.amount", 0.0f, 1.0f, 0.0f},
+    {"cyanotype.contrast", 0.5f, 2.0f, 1.0f},
+    {"cyanotype.tea", 0.0f, 1.0f, 0.0f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
     {"instant_chem.amount", 0.0f, 1.0f, 0.0f},
     {"instant_chem.cast", -1.0f, 1.0f, 0.0f},
+    {"scanner.amount", 0.0f, 1.0f, 0.0f},
+    {"scanner.streaks", 0.0f, 1.0f, 0.5f},
+    {"scanner.shadow_noise", 0.0f, 1.0f, 0.5f},
+    {"projector.amount", 0.0f, 1.0f, 0.0f},
+    {"projector.hotspot", 0.0f, 1.0f, 0.4f},
+    {"projector.warmth", 0.0f, 1.0f, 0.25f},
 };
 
 }  // namespace

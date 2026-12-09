@@ -7,6 +7,10 @@ object ModuleInputs {
     const val HAZE_ORIENTATION: String = "orientation"
     const val HAZE_ORIENTATION_SIZE: Int = 1
 
+    const val GROUND_FOG: String = "ground_fog"
+    const val GROUND_FOG_ORIENTATION: String = "orientation"
+    const val GROUND_FOG_ORIENTATION_SIZE: Int = 1
+
     const val MULTI_EXPOSURE: String = "multi_exposure"
     const val MULTI_EXPOSURE_EV_LAST: String = "ev_last"
     const val MULTI_EXPOSURE_EV_LAST_SIZE: Int = 1

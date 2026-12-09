@@ -73,3 +73,39 @@ def test_keeps_earlier_changes():
     out = lab.scene_light(xyz, {"p": p, "px": px}, _u(scene, amount=0.3))
     ref = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.3))
     np.testing.assert_allclose(out, ref + 0.5, atol=1e-4)
+
+
+def _left_far_right_near():
+    depth = np.zeros((H, W), np.float32)
+    depth[:, W // 2:] = 1.0  # right half near (z = 1), left half far (z = 0)
+    return depth
+
+
+def test_dolly_streaks_near_objects_more_than_far_ones():
+    lab = reg.LAB["zoom_burst"]
+    p, px = _grid()
+    scene = _points((60, 50), (140, 50))  # both 40 px from the center, far on the left, near on the right
+    u = _u(scene, amount=0.5, dolly=1.0, depth=_left_far_right_near())
+    row = lab.scene_light(scene, {"p": p, "px": px}, u)[50, :, 1]
+    near = np.count_nonzero(row[102:] > 1e-3)
+    far = np.count_nonzero(row[:99] > 1e-3)
+    assert near >= 35  # full streak from 40 to 80 px
+    assert far <= 2  # dolly 1: far objects (z = 0) keep their scale, the point stays sharp
+    np.testing.assert_allclose(row[60], 100.0, rtol=1e-6)
+    # half dolly: the far streak gets (1 − dolly) = half the scale change, shorter than the near one
+    half = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.5, dolly=0.5, depth=_left_far_right_near()))
+    far_half = np.count_nonzero(half[50, :99, 1] > 1e-3)
+    assert 8 <= far_half < near
+    # without dolly the depth map changes nothing: both streaks are equally long
+    same = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.5, depth=_left_far_right_near()))[50, :, 1]
+    assert abs(np.count_nonzero(same[102:] > 1e-3) - np.count_nonzero(same[:99] > 1e-3)) <= 1
+
+
+def test_dolly_without_depth_map_is_uniform():
+    lab = reg.LAB["zoom_burst"]
+    p, px = _grid()
+    scene = _points((60, 50), (140, 50))
+    for vf in (False, True):
+        out = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.4, dolly=1.0, viewfinder=vf))
+        plain = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.4, viewfinder=vf))
+        np.testing.assert_array_equal(out, plain)

@@ -1256,3 +1256,20 @@ The debug build writes the depth map into the JPEG as GDepth XMP (docs/37, `core
 | US 12,052,409 B2 | It claims a file with the original image, a depth map and an effect image. We do not write the original image (`GImage:Data`). The JPEG is the developed image with a depth map only. |
 
 Rule: no Dynamic Depth, no original image in the file. Any such extension needs a new check of the claims.
+
+## 23. Coma (9.12.2026)
+
+The module `coma` (docs/48) applies a radially oriented, comet-shaped point spread function that grows with the distance from the image center, to all of the scene light of a single image. It has no light source detection and no threshold. Own search on 9.12.2026 (web search in standard and extended mode, Google Patents pages read for the hits; queries are listed in `modules/coma/README.md`). This is our own assessment of the publicly visible documents, not legal advice. We did not read all claims in the wording.
+
+| Patent | Why it does not apply |
+|---|---|
+| US 6,900,841 B1 (Olympus, filed 2000) | Closest teaching: blur with selectable aberrations, coma as a confusion circle offset with the distance from the center, on an image with distance information. Expired (anticipated expiration 3 Jan 2020). Free to use. |
+| US 10,255,664 B2 (Sony, active until about 2035) | Reproduces lens aberrations in a light-collection process on a multi-viewpoint image with PSF data per viewpoint and depth. The module uses a single image, no viewpoints, no PSF data, no depth. |
+| US 12,039,631 B2 (Sony, active until about 2041) | An aberration table of converging ray vectors applied to a multi-view image with depth. The module has no multi-view input and no ray-vector table. |
+| US 9,299,132, US 9,576,220, US 9,466,096 | Estimation and removal of spatially varying blur, not its synthesis. |
+| Correction in the camera (US 8,451,339 family), lens designs and attachments (US 10,401,634, US 11,237,400, US 4,908,639), lithography simulation (US 5,798,838, US 8,027,813), flare rendering (EP 2702565), depth-driven portrait defocus (US 10,664,953, US 12,412,315) | Different subject: correction, hardware, flare, defocus from a depth map. |
+| US 8,824,821 (light source detection) | Not touched. The module detects nothing. |
+
+Result: no active patent was found whose claims cover this effect. The module follows the textbook Seidel coma (L. Seidel 1856, Born and Wolf).
+
+Rule: no viewpoints or multi-view input, no aberration or ray-vector tables, no PSF look-up table from ray tracing, no light source detection. Any such extension needs a new check of the claims.

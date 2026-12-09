@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 96
+#define NLG_FILM_SETTING_COUNT 115
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -21,6 +21,10 @@ float haze_density;  // haze.density: Dichte
 float haze_horizon;  // haze.horizon: Horizont
 float haze_blue;  // haze.blue: Blaustich
 float haze_airlight;  // haze.airlight: Helligkeit des Dunstes
+float ground_fog_density;  // ground_fog.density: Dichte
+float ground_fog_thickness;  // ground_fog.thickness: Dicke der Schicht
+float ground_fog_horizon;  // ground_fog.horizon: Horizont
+float ground_fog_brightness;  // ground_fog.brightness: Helligkeit des Nebels
 float motion_blur_length;  // motion_blur.length: Weg
 float motion_blur_angle;  // motion_blur.angle: Richtung
 float motion_blur_flash;  // motion_blur.flash: Blitz am Ende
@@ -28,6 +32,7 @@ float motion_blur_parallax;  // motion_blur.parallax: Parallaxe
 float zoom_burst_amount;  // zoom_burst.amount: Stärke
 float zoom_burst_center_x;  // zoom_burst.center_x: Mitte waagrecht
 float zoom_burst_center_y;  // zoom_burst.center_y: Mitte senkrecht
+float zoom_burst_dolly;  // zoom_burst.dolly: Kamerafahrt
 float prism_amount;  // prism.amount: Stärke
 float prism_offset;  // prism.offset: Versatz
 float prism_angle;  // prism.angle: Richtung
@@ -45,10 +50,13 @@ float fringe_hue;  // fringe.hue: Farbton des Saums
 float lens_ghosts_amount;  // lens_ghosts.amount: Stärke
 float lens_ghosts_coating;  // lens_ghosts.coating: Vergütung
 float lens_ghosts_blur;  // lens_ghosts.blur: Unschärfe
+float coma_amount;  // coma.amount: Koma
+float coma_length;  // coma.length: Schweiflänge
 float anamorphic_amount;  // anamorphic.amount: Stärke
 float anamorphic_length;  // anamorphic.length: Länge
 float anamorphic_hue;  // anamorphic.hue: Farbton
 float anamorphic_saturation;  // anamorphic.saturation: Sättigung
+float distortion_amount;  // distortion.amount: Verzeichnung
 float lateral_ca;  // lateral_ca.strength: Querfarbfehler
 float lateral_ca_center;  // lateral_ca.center: Dezentriertes Glied
 float lateral_ca_color_inner;  // lateral_ca.color_inner: Farbstärke innen (ohne Wirkung)
@@ -63,6 +71,8 @@ float collodion_edge;  // collodion.edge: Plattenrand
 float infrared_amount;  // infrared.amount: Stärke
 float infrared_foliage;  // infrared.foliage: Laub
 float halation;  // halation.strength: Halation
+float solarization_amount;  // solarization.amount: Stärke
+float solarization_threshold;  // solarization.threshold: Umkehrpunkt
 float cross_shadow_hue;  // crossover.shadow_hue: Farbton Schatten
 float cross_shadow;  // crossover.shadow: Farbkippung Schatten
 float cross_high_hue;  // crossover.high_hue: Farbton Lichter
@@ -84,6 +94,9 @@ float matte;  // matte.amount: Matt
 float lith_amount;  // lith.amount: Stärke
 float lith_contrast;  // lith.contrast: Infektiöse Entwicklung
 float lith_warmth;  // lith.warmth: Wärme
+float cyanotype_amount;  // cyanotype.amount: Stärke
+float cyanotype_contrast;  // cyanotype.contrast: Kontrast
+float cyanotype_tea;  // cyanotype.tea: Teetönung
 float autochrome_amount;  // autochrome.amount: Stärke
 float autochrome_grain_um;  // autochrome.grain_um: Korngröße
 float fade;  // aging.fade: Ausbleichen
@@ -96,3 +109,9 @@ float dust_um;  // dust.size_um: Staubgröße
 float scratches;  // dust.scratches: Kratzer
 float instant_chem_amount;  // instant_chem.amount: Stärke
 float instant_chem_cast;  // instant_chem.cast: Farbstich
+float scanner_amount;  // scanner.amount: Stärke
+float scanner_streaks;  // scanner.streaks: Streifen
+float scanner_shadow_noise;  // scanner.shadow_noise: Schattenrauschen
+float projector_amount;  // projector.amount: Stärke
+float projector_hotspot;  // projector.hotspot: Helle Mitte
+float projector_warmth;  // projector.warmth: Lampenfarbe

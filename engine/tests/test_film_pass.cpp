@@ -1154,8 +1154,13 @@ TEST(film_standard_modules_change_image) {
                 }
             }
         }
-        for (const auto& [mod, idx] : modules)
-            CHECK_MSG(std::find(module_acts.begin(), module_acts.end(), mod) != module_acts.end(), mod + ": no effect");
+        // A module acts if all its controls at the far end change the image, or one of its controls does: the far end
+        // of one control can hide the effect (solarization.threshold 10 EV lies above the brightest patch)
+        for (const auto& [mod, idx] : modules) {
+            const bool any = std::any_of(idx.begin(), idx.end(), [&](int i) { return bool(acts[size_t(i)]); });
+            CHECK_MSG(any || std::find(module_acts.begin(), module_acts.end(), mod) != module_acts.end(),
+                      mod + ": no effect");
+        }
         for (int i = 0; i < count; ++i) CHECK_MSG(acts[size_t(i)], std::string(params[i].name) + ": no effect");
     }
     nlg::vk::destroy_context(ctx);
@@ -1219,12 +1224,15 @@ TEST(film_module_inputs_defaults_after_create) {
             for (int i = 0; i < 2; ++i) CHECK(in[kInput_multi_exposure_image_px + i] == 0.0f);
             for (int i = kInput_multi_exposure_image_px + 2; i < kModuleInputCount; ++i) CHECK(in[i] == 0.0f);
             for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(kModule_adjacency).v[i] == 0.0f);
-            // haze: EXIF orientation 1 (upright) until the development or the viewfinder sets it
+            // haze, ground_fog: EXIF orientation 1 (upright) until the development or the viewfinder sets it
             CHECK(pass.module_inputs(kModule_haze).v[kInput_haze_orientation] == 1.0f);
+            CHECK(pass.module_inputs(kModule_ground_fog).v[kInput_ground_fog_orientation] == 1.0f);
             for (int m = 0; m < kModuleCount; ++m) {
                 if (m == kModule_multi_exposure) continue;
                 for (int i = 0; i < kModuleInputCount; ++i)
-                    if (!(m == kModule_haze && i == kInput_haze_orientation)) CHECK(pass.module_inputs(m).v[i] == 0.0f);
+                    if (!(m == kModule_haze && i == kInput_haze_orientation) &&
+                        !(m == kModule_ground_fog && i == kInput_ground_fog_orientation))
+                        CHECK(pass.module_inputs(m).v[i] == 0.0f);
             }
         };
         CHECK_MSG(pass.create(tables, err), err);

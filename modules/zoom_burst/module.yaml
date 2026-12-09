@@ -1,5 +1,7 @@
 # Zoom burst: the focal length changes during the exposure, the magnification falls linearly with time, so the image is
-# the mean of the scene scaled around a center (radial streaks).
+# the mean of the scene scaled around a center (radial streaks). Dolly: the camera moves forward instead of zooming, so the
+# scale change of a point is proportional to its inverse depth; with a depth map of the scene (reads scene.depth) near
+# objects streak more than far ones.
 id: zoom_burst
 version: 1
 stage: scene
@@ -32,13 +34,25 @@ params:
     level: expert
     label: {de: Mitte senkrecht, en: Center vertical}
     help: {de: "Mitte des Zooms im Bildausschnitt (0 = oben, 1 = unten).", en: "Center of the zoom in the frame (0 = top, 1 = bottom)."}
+  dolly:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Kamerafahrt, en: Dolly}
+    help: {de: "Kamera fährt nach vorn statt zu zoomen: Nahes zieht um die volle Stärke, Fernes kaum. Braucht die Tiefenkarte; ohne sie zieht alles gleich (0 = Zoom).", en: "Camera moves forward instead of zooming: near objects streak by the full amount, far ones hardly. Needs the depth map; without it everything streaks the same (0 = zoom)."}
 viewfinder: approx
 textures: []
-reads: [scene.xyz]
+reads: [scene.xyz, scene.depth]
+depth_when: dolly  # the app estimates the depth while the dolly is on
 selectable: false
-uniforms: 1
+uniforms: 2
 parity:
   cases:
     - name: zoom_burst
       settings: {zoom_burst.amount: 0.15, zoom_burst.center_x: 0.4, zoom_burst.center_y: 0.6}
       frame: {frame_w: 0.8, frame_h: 1.0}
+    - name: zoom_burst_dolly
+      settings: {zoom_burst.amount: 0.15, zoom_burst.center_x: 0.4, zoom_burst.center_y: 0.6, zoom_burst.dolly: 1.0}
+      frame: {depth: 0.9}

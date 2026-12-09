@@ -35,9 +35,9 @@ Slots as in docs/13: SOURCE → OPTICS (`scene.linear`) → SPECTRAL → EXPOSUR
 | O2 | **Longitudinal chromatic aberration, purple fringing** (axial chromatic aberration) | `axial-ca` | Short wavelengths focus in front of the sensor. At hard edges to very bright areas (backlight, branches against the sky) a violet fringe lies on the dark side. A green fringe lies behind the plane of focus. | Width (µm on the film), color of the fringe (violet … blue), highlight threshold, green share |
 | O3 | **Intentional fringing** (color fringe as a style) | Variant of O2 (`axial-ca`, `stylized`) | Like O2, but at all high-contrast edges and with selectable color (e.g. cyan/orange). Deliberately exaggerated, as with old enlarger lenses or simple plastic lenses. | Edge threshold, width, color inside/outside, direction (radial or gradient) |
 | O4 | **Vignetting** | `vignette` | Natural edge falloff following cos⁴ and mechanical shading by the lens barrel (hard edge at open aperture). The sensor vignette is corrected by the GainMap today. This is the intended look. | Strength (EV at the edge), shape (cos⁴, mechanical), softness, aspect ratio |
-| O5 | **Distortion** | `distortion` | Barrel or pincushion per Brown-Conrady, k1 and k2. Fisheye as the extreme. | k1, k2, automatic crop |
+| O5 | **Distortion** | `distortion` | Barrel or pincushion per Brown-Conrady, k1 and k2. Fisheye as the extreme. | k1, k2, automatic crop Built as module `distortion` (docs/48, 9.12.2026): one coefficient (k1 only, no k2), the frame stays filled automatically; no fisheye. |
 | O6 | **Edge blur** | `field-blur` | The edge is blurred. Typical for old and cheap lenses. | Strength at the edge (µm blur circle), start (radius), radial or tangential |
-| O8 | **Coma** on highlights | `coma` | Point lights at the edge become comets pointing outward. Like aperture stars only on light sources (highlight mask). | Length, strength, color (coupled with O1) |
+| O8 | **Coma** on highlights | `coma` | Point lights at the edge become comets pointing outward. Like aperture stars only on light sources (highlight mask). | Length, strength, color (coupled with O1) Built as module `coma` (docs/48, 9.12.2026): a linear point spread function on all light, no highlight mask and no color coupling; patent check in docs/39 §23. |
 
 ### 2.2 Film and development
 
@@ -47,7 +47,7 @@ Slots as in docs/13: SOURCE → OPTICS (`scene.linear`) → SPECTRAL → EXPOSUR
 | F2 | **Misregistration of the color layers** | `misregister` | The three images lie slightly shifted against each other. This comes from Technicolor printing, three-color printing and scanner registration errors. Gives red, green and blue double edges. | Offset per layer in µm (x, y), rotation |
 | F3 | **Reticulation** | `reticulation` | A temperature shock during development makes the gelatin wrinkle, a coarse, net-like grain arises over the normal grain. | Cell size, strength, sharpness |
 | F4 | **Uneven development** | `uneven-dev` | Bromide streaks (dark streaks in the running direction from dense areas), clouds (blotchy density) and edge density at the perforation (surge). | Type, strength, direction |
-| F5 | **True solarization** | `solarisation` | Extreme overexposure reverses the density (reversal in the shoulder region of the curve), not Sabattier. Folded into the D curve. | Start in EV above white, strength |
+| F5 | **True solarization** | `solarisation` | Extreme overexposure reverses the density (reversal in the shoulder region of the curve), not Sabattier. Folded into the D curve. | Start in EV above white, strength Built as module `solarization` (docs/48, 9.12.2026). |
 | F6 | **Faded colors** (dye fading) | `dye-fade` | Old prints and slides lose the dyes unevenly: Cyan holds, magenta and yellow fade. This gives the typical red or magenta cast of old photos. Unlike `aging` it acts after development on B or the print. | Years, storage (dark, light), per dye |
 | F7 | **Dust, scratches, hairs** (already planned) | `dust` | Particles on film or glass: bright on the positive, dark with dust on the negative, scratches lengthwise. | Amount, size, negative or positive |
 | F8 | **Edge lettering** (already planned) | `edge-print` | Edge writing exposed into the image (see docs/31). | – |
@@ -57,11 +57,11 @@ Slots as in docs/13: SOURCE → OPTICS (`scene.linear`) → SPECTRAL → EXPOSUR
 | No. | Block | Plugin | What happens | Parameters |
 |---|---|---|---|---|
 | L1 | **Newton rings** | `newton-rings` | Interference between film and glass in the scanner or slide mount gives colored rings in patches. | Number of patches, size, strength. Built as module `newton` (docs/47) and removed again on 9.12.2026 (look not liked). |
-| L2 | **Scanner character** | `scanner` | Slight blur, highlight blooming at density edges (flare in the scanner), fine streaks (CCD banding) and noise in the shadows of the negative. | Type (flatbed, film scanner, minilab), strength |
+| L2 | **Scanner character** | `scanner` | Slight blur, highlight blooming at density edges (flare in the scanner), fine streaks (CCD banding) and noise in the shadows of the negative. | Type (flatbed, film scanner, minilab), strength Built as module `scanner` (docs/48, 9.12.2026): streaks and shadow noise only; softness and highlight blooming left out (the output hook does not see neighbouring pixels). |
 | L3 | **Paper texture** | `paper-texture` | Surface of the print (pearl, semi-matte, baryta) as relief in reflected light. | Paper type, strength, light direction |
 | L4 | **Yellowing and silver mirroring** | `print-age` | Old prints: paper white becomes yellow, in the depths a metallic silver sheen, especially at the edge. | Years, strength |
 | L5 | **Instant film chemistry** | `instant-chem` | Unevenly distributed paste: streaks and blotches from the edge, chemical borders, color cast on the fresh image. Fits the instant photo borders (docs/31). | Type, strength |
-| L6 | **Projection** | `projector` | Slide on the screen: vignette of the lamp, structure of the screen, slight stray light veil. Supplements the existing output "Projektion" (projection). | Screen, strength |
+| L6 | **Projection** | `projector` | Slide on the screen: vignette of the lamp, structure of the screen, slight stray light veil. Supplements the existing output "Projektion" (projection). | Screen, strength Built as module `projector` (docs/48, 9.12.2026): hotspot, lamp color and screen texture; keystone and the stray-light veil are left out. |
 
 ### 2.4 Capture
 

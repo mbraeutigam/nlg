@@ -1,0 +1,46 @@
+# Cyanotype (iron blueprint): the print is Prussian blue where it was exposed and paper white elsewhere. Monochrome
+# output from the luminance of the output: soft contact-print curve with a shoulder (limited Dmax), color from paper
+# white to Prussian blue by density (Beer-Lambert per channel). Optional tea toning: purple-brown image, cream paper.
+id: cyanotype
+version: 1
+stage: print
+ui: standard
+title: {de: Cyanotypie, en: Cyanotype}
+hooks:
+  print.color: 450
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Cyanotypie (0 = aus, 1 = voller Blaudruck).", en: "Share of the cyanotype (0 = off, 1 = full blueprint)."}
+  contrast:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.5, 2]
+    level: basic
+    label: {de: Kontrast, en: Contrast}
+    help: {de: "Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und früher tiefes Blau.", en: "Slope of the print curve: higher gives denser midtones and deep blue sooner."}
+  tea:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Teetönung, en: Tea toning}
+    help: {de: "Tönung mit Gerbsäure: Blau wird violettbraun, das Papier cremefarben (0 = reines Blau).", en: "Tannin toning: blue turns purple-brown, the paper cream (0 = pure blue)."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: cyanotype
+      settings: {cyanotype.amount: 1.0, cyanotype.contrast: 1.0}
+    - name: cyanotype_tea
+      settings: {cyanotype.amount: 0.8, cyanotype.contrast: 1.5, cyanotype.tea: 0.6}

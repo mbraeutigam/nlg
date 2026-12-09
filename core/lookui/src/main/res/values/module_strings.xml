@@ -10,6 +10,15 @@
     <string name="module_haze_blue_help">Exponent k of the scattering ∝ λ^−k: 0 grey fog, 4 pure Rayleigh scattering.</string>
     <string name="module_haze_airlight_label">Haze brightness</string>
     <string name="module_haze_airlight_help">Brightness of the airlight in EV above middle grey of the scene; its color is that of the scene light.</string>
+    <string name="module_ground_fog_title">Ground fog</string>
+    <string name="module_ground_fog_density_label">Density</string>
+    <string name="module_ground_fog_density_help">Extinction at the ground per unit of distance; the nearest object (without a depth map the bottom edge of the frame) is at 1 (0 = off).</string>
+    <string name="module_ground_fog_thickness_label">Layer thickness</string>
+    <string name="module_ground_fog_thickness_help">Scale height of the fog in units of the camera height: the density falls to 1/e per scale height. Below 1 the fog lies below the camera, above 1 the camera stands in the fog.</string>
+    <string name="module_ground_fog_horizon_label">Horizon</string>
+    <string name="module_ground_fog_horizon_help">Height of the horizon in the upright frame (0 = top, 1 = bottom); below it lies the ground, where the fog is densest. Applies also with a depth map.</string>
+    <string name="module_ground_fog_brightness_label">Fog brightness</string>
+    <string name="module_ground_fog_brightness_help">Brightness of the scattered light in EV above middle grey of the scene; its color is that of the scene light (white fog).</string>
     <string name="module_motion_blur_title">Motion blur</string>
     <string name="module_motion_blur_length_label">Length</string>
     <string name="module_motion_blur_length_help">Length of the motion during the exposure as a fraction of the long image side (0 = off).</string>
@@ -26,6 +35,8 @@
     <string name="module_zoom_burst_center_x_help">Center of the zoom in the frame (0 = left, 1 = right).</string>
     <string name="module_zoom_burst_center_y_label">Center vertical</string>
     <string name="module_zoom_burst_center_y_help">Center of the zoom in the frame (0 = top, 1 = bottom).</string>
+    <string name="module_zoom_burst_dolly_label">Dolly</string>
+    <string name="module_zoom_burst_dolly_help">Camera moves forward instead of zooming: near objects streak by the full amount, far ones hardly. Needs the depth map; without it everything streaks the same (0 = zoom).</string>
     <string name="module_prism_title">Prism filter</string>
     <string name="module_prism_amount_label">Strength</string>
     <string name="module_prism_amount_help">Share of the deflected light in the facet (0 = off).</string>
@@ -44,6 +55,11 @@
     <string name="module_lens_ghosts_coating_help">0 modern coating: weak green and magenta ghosts; 1 uncoated glass: stronger, neutral ghosts.</string>
     <string name="module_lens_ghosts_blur_label">Blur</string>
     <string name="module_lens_ghosts_blur_help" formatted="false">Defocus of the ghosts; 1 = radius up to 3 % of the long image side.</string>
+    <string name="module_coma_title">Coma</string>
+    <string name="module_coma_amount_label">Coma</string>
+    <string name="module_coma_amount_help">Strength of the coma: points of light towards the edge become comets with a tail pointing outwards, in the centre they stay round (0 = off).</string>
+    <string name="module_coma_length_label">Tail length</string>
+    <string name="module_coma_length_help">Length of the comet in the image corner at full strength, as a fraction of the half image diagonal.</string>
     <string name="module_anamorphic_title">Anamorphic streak</string>
     <string name="module_anamorphic_amount_label">Strength</string>
     <string name="module_anamorphic_amount_help" formatted="false">Share of the light in the streak, 1 = 8 % (0 = off). Only very bright light shows a streak.</string>
@@ -53,6 +69,9 @@
     <string name="module_anamorphic_hue_help">Colour of the streak as hue in degrees (220 blue).</string>
     <string name="module_anamorphic_saturation_label">Saturation</string>
     <string name="module_anamorphic_saturation_help">0 = white streak, 1 = full colour.</string>
+    <string name="module_distortion_title">Distortion</string>
+    <string name="module_distortion_amount_label">Distortion</string>
+    <string name="module_distortion_amount_help">Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame.</string>
     <string name="module_collodion_title">Wet plate</string>
     <string name="module_collodion_amount_label">Strength</string>
     <string name="module_collodion_amount_help">Share of the collodion sensitivity (0 = off, 1 = only blue exposes).</string>
@@ -65,6 +84,11 @@
     <string name="module_infrared_amount_help">Share of the false colors (0 = off, 1 = full infrared film).</string>
     <string name="module_infrared_foliage_label">Foliage</string>
     <string name="module_infrared_foliage_help">Estimated infrared of green foliage: higher = foliage redder.</string>
+    <string name="module_solarization_title">Solarization</string>
+    <string name="module_solarization_amount_label">Strength</string>
+    <string name="module_solarization_amount_help">Reversal of the density above the turnover (0 = off, 0.5 = plateau, 1 = full reversal).</string>
+    <string name="module_solarization_threshold_label">Turnover</string>
+    <string name="module_solarization_threshold_help">Exposure above which the density falls again, in stops over the film\'s middle grey (exposure correction shifts the scene against it).</string>
     <string name="module_reticulation_title">Reticulation</string>
     <string name="module_reticulation_amount_label">Strength</string>
     <string name="module_reticulation_amount_help">Extra density on the wrinkles, relative to the density (0 = off).</string>
@@ -84,6 +108,13 @@
     <string name="module_lith_contrast_help">Hardness of the shadows and softness of the highlights (0 = tones unchanged).</string>
     <string name="module_lith_warmth_label">Warmth</string>
     <string name="module_lith_warmth_help">Salmon tone of the highlights and brown tone of the shadows (0 = neutral).</string>
+    <string name="module_cyanotype_title">Cyanotype</string>
+    <string name="module_cyanotype_amount_label">Strength</string>
+    <string name="module_cyanotype_amount_help">Share of the cyanotype (0 = off, 1 = full blueprint).</string>
+    <string name="module_cyanotype_contrast_label">Contrast</string>
+    <string name="module_cyanotype_contrast_help">Slope of the print curve: higher gives denser midtones and deep blue sooner.</string>
+    <string name="module_cyanotype_tea_label">Tea toning</string>
+    <string name="module_cyanotype_tea_help">Tannin toning: blue turns purple-brown, the paper cream (0 = pure blue).</string>
     <string name="module_autochrome_title">Autochrome</string>
     <string name="module_autochrome_amount_label">Strength</string>
     <string name="module_autochrome_amount_help">Share of the Autochrome plate (0 = off).</string>
@@ -94,4 +125,18 @@
     <string name="module_instant_chem_amount_help">Undeveloped patches at the far edge and roller marks (0 = off).</string>
     <string name="module_instant_chem_cast_label">Color cast</string>
     <string name="module_instant_chem_cast_help">Cast of fresh instant prints: −1 warm, +1 cool (cyan-green), 0 = none.</string>
+    <string name="module_scanner_title">Film scanner</string>
+    <string name="module_scanner_amount_label">Strength</string>
+    <string name="module_scanner_amount_help">Character of a film scanner: streaks along the scan direction and noise in dark areas (0 = off).</string>
+    <string name="module_scanner_streaks_label">Streaks</string>
+    <string name="module_scanner_streaks_help">Fine lines along the long side of the frame from unequal cells of the sensor line.</string>
+    <string name="module_scanner_shadow_noise_label">Shadow noise</string>
+    <string name="module_scanner_shadow_noise_help">Sensor noise, visible in dense, dark parts of the image.</string>
+    <string name="module_projector_title">Slide projection</string>
+    <string name="module_projector_amount_label">Strength</string>
+    <string name="module_projector_amount_help">Slide on the screen: bright center, warm lamp light, fine screen texture (0 = off).</string>
+    <string name="module_projector_hotspot_label">Hotspot</string>
+    <string name="module_projector_hotspot_help">Falloff of the lamp illumination toward the edges; at 1 the corners get a quarter of the center.</string>
+    <string name="module_projector_warmth_label">Lamp warmth</string>
+    <string name="module_projector_warmth_help">Share of the tungsten lamp color (3200 K) that the eye does not adapt away; 1 = camera set to daylight.</string>
 </resources>

@@ -70,7 +70,7 @@ namespace {
 // upright only at the output (EXIF orientation of the scene)
 void set_scene_orientation(preview::FilmPass& pass, int orientation) {
     const float o = float(orientation);
-    pass.set_module_inputs("haze", "orientation", &o, 1);
+    for (const char* id : {"haze", "ground_fog"}) pass.set_module_inputs(id, "orientation", &o, 1);
 }
 
 // Depth map of the scene for the film pass (modules with reads: [scene.depth]): the map lies upright over the output

@@ -38,6 +38,39 @@ vec3 haze_scene_light(vec3 xyz, vec2 p, vec2 px) {
     return SRGB_TO_XYZ_L * (rgb * t + f.mod_haze[1].xyz * (1.0 - t));
 }
 
+// Source: modules/ground_fog/stage.glsl
+// Ground fog: exponential height fog ρ(h) = β · exp(−h / H) over a flat ground, transmission T = exp(−τ)
+// (Koschmieder), L = L0 · T + A · (1 − T), the same T for all channels (white fog). Height y in the upright image crop
+// (0 top … 1 bottom) from the position p in the film-pass image: y = cx · p.x + cy · p.y + c (pack_ground_fog sets the
+// axis from the EXIF orientation and the crop, like haze). Camera height h_c = max(1 − y_h, 0.05): the ground at the
+// bottom edge is at distance 1. The view ray rises with the slope a = y_h − y: h(s) = h_c + a · s, so
+// τ = β · d · exp(−h_c / H) · (1 − e^−x) / x, x = a · d / H, H = thickness · h_c (for small x the series
+// 1 − x / 2 + x² / 6).
+// Distance d: with a depth map (scene_depth ≥ 0, 1 = near) 1 / max(z, GROUND_FOG_DEPTH_MIN); without one the flat
+// ground h_c / sqrt(dy² + s²), dy = max(y − y_h, 0), s = GROUND_FOG_SOFT (above the horizon a backdrop at the horizon
+// distance). A ray below the horizon ends on the ground at the latest: d ≤ h_c / −a.
+// mod_ground_fog[0] = (on, y_h, β, thickness), mod_ground_fog[1] = (A in XYZ, h_c), mod_ground_fog[2] = (cx, cy, c, 0)
+const float GROUND_FOG_SOFT = 0.1;
+const float GROUND_FOG_DEPTH_MIN = 0.1;
+const float GROUND_FOG_SMALL_X = 1e-3;
+
+vec3 ground_fog_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    vec3 ax = f.mod_ground_fog[2].xyz;
+    float y = ax.x * p.x + ax.y * p.y + ax.z;
+    float yh = f.mod_ground_fog[0].y;
+    float thickness = f.mod_ground_fog[0].w;
+    float hc = f.mod_ground_fog[1].w;
+    float dy = max(y - yh, 0.0);
+    float z = scene_depth(p);
+    float d = z >= 0.0 ? 1.0 / max(z, GROUND_FOG_DEPTH_MIN) : hc / sqrt(dy * dy + GROUND_FOG_SOFT * GROUND_FOG_SOFT);
+    float a = yh - y;
+    if (a < 0.0) d = min(d, hc / -a);
+    float x = a * d / (thickness * hc);
+    float mean = abs(x) < GROUND_FOG_SMALL_X ? 1.0 - x / 2.0 + x * x / 6.0 : (1.0 - exp(-x)) / x;
+    float t = exp(-f.mod_ground_fog[0].z * d * exp(-1.0 / thickness) * mean);
+    return xyz * t + f.mod_ground_fog[1].xyz * (1.0 - t);
+}
+
 // Source: modules/motion_blur/stage.glsl
 // Motion blur: the image moves uniformly by s(t) = (t − 0.5) · path during the exposure, t ∈ [0, 1], so the light at p is
 // the mean of the scene at p − s(t) (box blur along the path, centered on p). Rear flash: a sharp share at the end of the
@@ -68,11 +101,17 @@ vec3 motion_blur_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
 // Source: modules/zoom_burst/stage.glsl
 // Zoom burst: the magnification falls linearly during the exposure, m(t) = 1 − k · t, t ∈ [0, 1], so the light at p is
 // the mean of the scene at c + (p − c) · m(t) around the center c (uv of the scene image). Earlier changes of the light
-// are kept with the difference to scene_xyz(p). Photo 16 taps, viewfinder 8 taps (zoom_burst_scene_light_viewfinder).
-// mod_zoom_burst[0] = (on, k, c in uv of the scene image)
+// are kept with the difference to scene_xyz(p).
+// Dolly (camera moved forward): the scale change of a point is proportional to its inverse depth, so with a depth map
+// (scene_depth ≥ 0, 1 = near) k at p is k · mix(1, z, dolly); without one it stays uniform (gather with the k of the
+// pixel itself, like motion_blur.parallax).
+// Photo 16 taps, viewfinder 8 taps (zoom_burst_scene_light_viewfinder).
+// mod_zoom_burst[0] = (on, k, c in uv of the scene image), mod_zoom_burst[1] = (dolly, 0, 0, 0)
 vec3 zoom_burst_mean(vec2 p, int n) {
     vec2 c = f.mod_zoom_burst[0].zw;
     float k = f.mod_zoom_burst[0].y;
+    float z = scene_depth(p);
+    if (z >= 0.0) k *= mix(1.0, clamp(z, 0.0, 1.0), f.mod_zoom_burst[1].x);
     vec3 sum = vec3(0.0);
     for (int i = 0; i < n; ++i) sum += scene_xyz(c + (p - c) * (1.0 - k * (float(i) + 0.5) / float(n)));
     return sum / float(n);
@@ -202,6 +241,54 @@ vec3 lens_ghosts_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
     return xyz + lens_ghosts_sum(p, px, 3);
 }
 
+// Source: modules/coma/stage.glsl
+// Coma (Seidel, third order): the ray through the pupil point (ρ, θ) of an image point at d (equal-length axes from the
+// image center) lands at k · ρ² · ((2 + cos 2θ) · d + sin 2θ · J d), J = rotation by 90°, k = (comet length in the corner
+// in half diagonals) / 3: circles of radius kρ²|d| whose centers move outwards by 2kρ²|d|, a comet of length 3k|d| that
+// points away from the center. With s = ρ² (uniform over the pupil area) and φ = 2θ, the reference point is shifted to
+// the centroid of the comet (offset − k d), so tap i maps d → A d, A = α I + β J, α = 1 + k (s (2 + cos φ) − 1),
+// β = k s sin φ. The map is linear, so the scatter of the light is computed exactly as a gather: the light at d comes
+// from A⁻¹ d = (α d − β J d) / (α² + β²) with the weight 1 / (α² + β²) (Jacobian); light is conserved per tap. The
+// weights do not depend on d, so the sum is divided by the sum of the weights of the pixel: a uniform field and the
+// center stay exact, a point keeps its light up to O(k²). Linear in the scene light, no light-source detection.
+// Taps: s stratified, (i + j₁) / n, φ = 2π · fract(i · 0.618034 + j₂), j₁, j₂ per pixel from integer R2 hashes of px.
+// Photo 32 taps, viewfinder 12 (coma_scene_light_viewfinder). Earlier changes of the light are kept with the
+// difference to scene_xyz(p).
+// mod_coma[0] = (on, k, 0, 0)
+vec2 coma_dither(vec2 px) {
+    uvec2 ip = uvec2(px);
+    return vec2(float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u),
+                float((ip.x * 2447445413u + ip.y * 3242174889u) >> 8u)) * (1.0 / 16777216.0);
+}
+
+vec3 coma_spread(vec2 p, vec2 px, int n) {
+    vec2 asp = lens_aspect();
+    vec2 d = (p - 0.5) * asp;
+    vec2 jd = vec2(-d.y, d.x);
+    float k = f.mod_coma[0].y;
+    vec2 j = coma_dither(px);
+    vec3 acc = vec3(0.0);
+    float sw = 0.0;
+    for (int i = 0; i < n; ++i) {
+        float s = (float(i) + j.x) / float(n);
+        float phi = 6.2831853 * fract(float(i) * 0.618034 + j.y);
+        float a = 1.0 + k * (s * (2.0 + cos(phi)) - 1.0);
+        float b = k * s * sin(phi);
+        float w = 1.0 / (a * a + b * b);
+        acc += w * scene_xyz(0.5 + w * (a * d - b * jd) / asp);
+        sw += w;
+    }
+    return acc / sw;
+}
+
+vec3 coma_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + coma_spread(p, px, 32) - scene_xyz(p);
+}
+
+vec3 coma_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    return xyz + coma_spread(p, px, 12) - scene_xyz(p);
+}
+
 // Source: modules/anamorphic/stage.glsl
 // Anamorphic streak: the cylindrical elements spread the light along x with the kernel exp(−|dx| / L) / 2L, truncated at
 // 4 L, dx and L as fractions of the image width. Sparse taps at equal-probability positions of the kernel (spacing grows
@@ -235,6 +322,28 @@ vec3 anamorphic_scene_light(vec3 xyz, vec2 p, vec2 px) {
 // Viewfinder: 12 instead of 24 taps
 vec3 anamorphic_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
     return xyz + anamorphic_streak(p, px, 12);
+}
+
+// Source: modules/distortion/stage.glsl
+// Radial distortion (Brown–Conrady, one coefficient): a scene point at the radius r (half diagonal of the scene image =
+// 1, equal-length axes) is imaged at r_d = r · (1 + k · r²); k < 0 barrel, k > 0 pincushion. The output point at the
+// radius ρ lies at r_d = m · ρ in the distorted image, so the scene is sampled at the inverse r = u · m · ρ, with u from
+// u + k (mρ)² u³ = 1 (4 Newton steps from u = 1 − k (mρ)², residual < 1e-9 for |k| ≤ 0.25).
+// Fill scale m (the frame stays filled, no sample outside the scene): barrel m = 1 + k, the output corner samples the
+// scene corner; pincushion m = 1 + k · e², e = short half side / half diagonal (the middle of the long edges is the
+// tightest place there). Purely geometric, no blur. Earlier changes of the light are kept with the difference to
+// scene_xyz(p) at their place (README: right for smooth changes, misplaced for sharp ones).
+// mod_distortion[0] = (on, k, 0, 0)
+vec3 distortion_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    vec2 asp = lens_aspect();
+    float k = f.mod_distortion[0].y;
+    float e = min(asp.x, asp.y);
+    float m = k < 0.0 ? 1.0 + k : 1.0 + k * e * e / dot(asp, asp);
+    float t = m * length((p - 0.5) * asp) / length(0.5 * asp);
+    float c = k * t * t;
+    float u = 1.0 - c;
+    for (int i = 0; i < 4; ++i) u -= (u + c * u * u * u - 1.0) / (1.0 + 3.0 * c * u * u);
+    return xyz + scene_xyz(0.5 + (p - 0.5) * (m * u)) - scene_xyz(p);
 }
 
 // Source: modules/lateral_ca/stage.glsl
@@ -489,6 +598,21 @@ vec3 light_leak_exposure_sum(vec3 log_h, vec2 px) {
 vec3 halation_exposure_logh(vec3 log_h, vec2 px) {
     float hv = textureLod(halation_halo, px / f.mod_halation[0].z / f.mod_halation[2].xy, 0.0).r;
     return log(max(pow(vec3(10.0), log_h) + f.mod_halation[0].y * f.mod_halation[1].xyz * hv, 1e-12)) / LN10;
+}
+
+// Source: modules/solarization/stage.glsl
+// True solarization: above the turnover t the effective log exposure falls again (H&D curve beyond its maximum).
+// Per layer d = log_h − t, t = log10(0.18 · h_white) + threshold · log10 2 (film middle grey at EV 0, from pack).
+// Smooth fold sp(d) = 0 (d ≤ −w), (d + w)² / (4w) (|d| < w), d (d ≥ w), w = one stop; log_h' = log_h − 2 · amount · sp.
+// amount 1: mirror t − d above t + w; 0.5: plateau; below t − w unchanged.
+// mod_solarization[0] = (on, amount, t, 0)
+const float SOLARIZATION_W = 0.30103;  // half width of the turnover: one stop in log10 H
+
+vec3 solarization_exposure_logh(vec3 log_h, vec2 px) {
+    vec3 d = log_h - f.mod_solarization[0].z;
+    vec3 q = clamp(d + SOLARIZATION_W, 0.0, 2.0 * SOLARIZATION_W);
+    vec3 sp = mix(q * q / (4.0 * SOLARIZATION_W), d, greaterThanEqual(d, vec3(SOLARIZATION_W)));
+    return log_h - 2.0 * f.mod_solarization[0].y * sp;
 }
 
 // Source: modules/sabattier_film/stage.glsl
@@ -929,6 +1053,19 @@ vec3 lith_print_color(vec3 c, vec2 px) {
     return mix(c, exp2(-d2 * 3.32192809489) * tint, f.mod_lith[0].y);
 }
 
+// Source: modules/cyanotype/stage.glsl
+// Cyanotype: Y = luminance of the output (linear sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print
+// curve with shoulder: s = 1 − exp(−k · x), k = contrast / 1.4 (s = fraction of the Prussian blue at Dmax). Color by
+// Beer-Lambert per channel: paper · (blue / paper)^s. Result mixed with amount.
+// mod_cyanotype[0] = (on, amount, k, 0), [1] = (paper r, g, b, 0), [2] = (log2(blue / paper) r, g, b, 0)
+vec3 cyanotype_print_color(vec3 c, vec2 px) {
+    float y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    float x = max(-log2(y) * 0.30102999566, 0.0);
+    float s = 1.0 - exp(-f.mod_cyanotype[0].z * x);
+    vec3 cy = f.mod_cyanotype[1].xyz * exp2(s * f.mod_cyanotype[2].xyz);
+    return mix(c, cy, f.mod_cyanotype[0].y);
+}
+
 // Source: modules/autochrome/stage.glsl
 // Autochrome plate: random mosaic of dyed starch grains (orange-red, green, blue-violet) in front of a panchromatic
 // reversal emulsion. Behind grain k the plate transmits F_k · t_k, t_k = dot(F_k, c) / dot(F_k, 1). Mosaic: jittered
@@ -1092,6 +1229,136 @@ vec3 instant_chem_aging_color(vec3 c, vec2 px) {
     return o;
 }
 
+// Source: modules/scanner/stage.glsl
+// Film scanner (line CCD) on the output (linear sRGB). The sensor line lies across the long side of the frame, the
+// film moves along it: the scan direction is the long side. The scanner samples at the output resolution.
+// (a) Streaks: gain 1 + A · (½ · (2 r(i) − 1) + ½ · (2 n(a) − 1)), constant along the scan direction. r(i) = random
+//     number of sensor cell i (pixel index across the scan direction), n = 1D value noise on a grid of 300 µm across
+//     (bands of neighbouring cells). A = 0.04 · streaks · amount.
+// (b) Read noise: constant σ_T = s in transmittance (linear), as a log-normal factor so that the output stays positive:
+//     o · exp(σ z − σ²/2) per channel with σ = s / max(o, s), z standard normal (Box–Muller), mean of the factor 1.
+//     s = 0.005 · shadow_noise · amount. Relative to the signal the noise grows where the image is dark (dense film).
+// Frame: crop frame_w, frame_h centered in the output image (swapped in the rotated viewfinder); the long side follows
+// from the half extents of the frame. Randomness: integer hash (lowbias32, Chris Wellons, hash-prospector, Unlicense),
+// fixed streams, the same in the lab.
+// mod_scanner[0] = (on, A, s, 0), [1] = (frame_w, frame_h, 0, 0)
+const float SCANNER_BAND_UM = 300.0;
+
+uint scanner_hash(uint x) {
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+float scanner_unit(uint h) {
+    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
+}
+
+// Random number of the cell i of the sensor line (stream s)
+float scanner_rand(int i, uint s) {
+    return scanner_unit(scanner_hash((uint(i) * 73856093u) ^ scanner_hash(s)));
+}
+
+// 1D value noise 0 … 1 with smooth interpolation between the grid points
+float scanner_noise(float a, uint s) {
+    float fl = floor(a);
+    int i = int(fl);
+    float t = a - fl;
+    t = t * t * (3.0 - 2.0 * t);
+    return mix(scanner_rand(i, s), scanner_rand(i + 1, s), t);
+}
+
+float scanner_next(inout uint st) {
+    st = scanner_hash(st + 0x9e3779b9u);
+    return scanner_unit(st);
+}
+
+vec3 scanner_aging_color(vec3 c, vec2 px) {
+    vec2 fr = f.mod_scanner[1].xy;
+    vec2 ts = lens_aspect();
+    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 hf = f.geo.xy * fr;  // frame extents (px)
+    bool wide = hf.x >= hf.y;
+    vec3 o = c;
+    float amp = f.mod_scanner[0].y;
+    if (amp > 0.0) {
+        float across = wide ? px.y : px.x;
+        float a = (across - 0.5 * (wide ? f.geo.y : f.geo.x)) * f.geo.z / SCANNER_BAND_UM;
+        float cell = 2.0 * scanner_rand(int(floor(across)), 11u) - 1.0;
+        float band = 2.0 * scanner_noise(a, 13u) - 1.0;
+        o *= 1.0 + amp * (0.5 * cell + 0.5 * band);
+    }
+    float s = f.mod_scanner[0].z;
+    if (s > 0.0) {
+        ivec2 ip = ivec2(floor(px));
+        uint st = scanner_hash((uint(ip.x) * 73856093u) ^ (uint(ip.y) * 19349663u) ^ scanner_hash(17u));
+        float u1 = scanner_next(st), u2 = scanner_next(st), u3 = scanner_next(st), u4 = scanner_next(st);
+        float r1 = sqrt(-2.0 * log(u1)), r2 = sqrt(-2.0 * log(u3));
+        vec3 z = vec3(r1 * cos(6.2831853 * u2), r1 * sin(6.2831853 * u2), r2 * cos(6.2831853 * u4));
+        vec3 sig = s / max(o, vec3(s));
+        o *= exp(sig * z - 0.5 * sig * sig);
+    }
+    return o;
+}
+
+// Source: modules/projector/stage.glsl
+// Slide projection: factor on the output (linear sRGB, white D65).
+// (a) Hotspot: k = 1 / (1 + h · ρ²)², ρ = distance from the frame center relative to the frame corner, h = hotspot ·
+//     amount (cos⁴ law with tan²θ = h · ρ²; the corner gets 1/(1 + h)²).
+// (b) Lamp: gain per channel exp(amount · warmth · ln g₃₂₀₀), g₃₂₀₀ = white of a Planck radiator at 3200 K relative to
+//     D65 in linear sRGB, normalized to luminance 1 (pack_projector).
+// (c) Screen: value noise on a grid of 20 µm on the film plus an octave at 1/2.3 of it, turned by 37° (half weight),
+//     k · (1 + 0.06 · amount · att · (2n − 1)); att = min(1, 20 µm / µm per pixel) (average over a larger pixel).
+// Frame: crop frame_w, frame_h centered in the output image (swapped in the rotated viewfinder), q in µm.
+// Randomness: integer hash (lowbias32, Chris Wellons, hash-prospector, Unlicense), the same in the lab.
+// mod_projector[0] = (on, amount, h, 0), [1] = (gain r, g, b, 0), [2] = (frame_w, frame_h, 0, 0)
+const float PROJECTOR_SCREEN_UM = 20.0;
+const float PROJECTOR_TEXTURE = 0.06;
+
+uint projector_hash(uint x) {
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+float projector_rand(ivec2 c, uint s) {
+    uint h = projector_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ projector_hash(s));
+    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
+}
+
+// Value noise 0 … 1 with smooth interpolation between the grid points
+float projector_noise(vec2 q, uint s) {
+    vec2 fl = floor(q);
+    ivec2 i = ivec2(fl);
+    vec2 t = q - fl;
+    t = t * t * (3.0 - 2.0 * t);
+    float a = projector_rand(i, s), b = projector_rand(i + ivec2(1, 0), s);
+    float c = projector_rand(i + ivec2(0, 1), s), d = projector_rand(i + ivec2(1, 1), s);
+    return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
+}
+
+vec3 projector_aging_color(vec3 c, vec2 px) {
+    vec2 fr = f.mod_projector[2].xy;
+    vec2 ts = lens_aspect();
+    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
+    vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;  // half extents of the frame (µm)
+    float e = 1.0 + f.mod_projector[0].z * dot(q, q) / dot(hf, hf);
+    float k = 1.0 / (e * e);
+    vec2 m = q / PROJECTOR_SCREEN_UM;
+    vec2 m2 = 2.3 * vec2(0.8 * m.x - 0.6 * m.y, 0.6 * m.x + 0.8 * m.y);  // turned by 37° against the grid
+    float n = (projector_noise(m, 3u) + 0.5 * projector_noise(m2, 4u)) / 1.5;
+    float att = min(1.0, PROJECTOR_SCREEN_UM / max(f.geo.z, 1e-3));
+    k *= 1.0 + PROJECTOR_TEXTURE * f.mod_projector[0].y * att * (2.0 * n - 1.0);
+    return c * f.mod_projector[1].xyz * k;
+}
+
 // Hook scene.source (source): at most one module replaces scene_xyz(p); switched off: scene_xyz(p)
 vec3 hook_scene_source(vec2 p, vec2 px) {
     if (f.mod_scene_optics[0].x > 0.5) return scene_optics_scene_source(p, px);
@@ -1101,13 +1368,16 @@ vec3 hook_scene_source(vec2 p, vec2 px) {
 // Hook scene.light: modules in the order of order; a switched-off module is skipped
 vec3 hook_scene_light(vec3 v, vec2 p, vec2 px) {
     if (f.mod_haze[0].x > 0.5) v = haze_scene_light(v, p, px);
+    if (f.mod_ground_fog[0].x > 0.5) v = ground_fog_scene_light(v, p, px);
     if (f.mod_motion_blur[0].x > 0.5) v = NLG_VIEWFINDER ? motion_blur_scene_light_viewfinder(v, p, px) : motion_blur_scene_light(v, p, px);
     if (f.mod_zoom_burst[0].x > 0.5) v = NLG_VIEWFINDER ? zoom_burst_scene_light_viewfinder(v, p, px) : zoom_burst_scene_light(v, p, px);
     if (f.mod_prism[0].x > 0.5) v = prism_scene_light(v, p, px);
     if (f.mod_misregister[0].x > 0.5) v = misregister_scene_light(v, p, px);
     if (f.mod_fringe[0].x > 0.5) v = fringe_scene_light(v, p, px);
     if (f.mod_lens_ghosts[0].x > 0.5) v = NLG_VIEWFINDER ? lens_ghosts_scene_light_viewfinder(v, p, px) : lens_ghosts_scene_light(v, p, px);
+    if (f.mod_coma[0].x > 0.5) v = NLG_VIEWFINDER ? coma_scene_light_viewfinder(v, p, px) : coma_scene_light(v, p, px);
     if (f.mod_anamorphic[0].x > 0.5) v = NLG_VIEWFINDER ? anamorphic_scene_light_viewfinder(v, p, px) : anamorphic_scene_light(v, p, px);
+    if (f.mod_distortion[0].x > 0.5) v = distortion_scene_light(v, p, px);
     return v;
 }
 
@@ -1141,6 +1411,7 @@ vec3 hook_exposure_sum(vec3 v, vec2 px) {
 // Hook exposure.logh: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_logh(vec3 v, vec2 px) {
     if (f.mod_halation[0].x > 0.5) v = halation_exposure_logh(v, px);
+    if (f.mod_solarization[0].x > 0.5) v = solarization_exposure_logh(v, px);
     return v;
 }
 
@@ -1178,6 +1449,7 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (f.mod_split_tone[0].x > 0.5) v = split_tone_print_color(v, px);
     if (f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
     if (f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
+    if (f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);
     if (f.mod_autochrome[0].x > 0.5) v = NLG_VIEWFINDER ? autochrome_print_color_viewfinder(v, px) : autochrome_print_color(v, px);
     return v;
 }
@@ -1188,6 +1460,8 @@ vec3 hook_aging_color(vec3 v, vec2 px) {
     if (f.mod_paper_texture[0].x > 0.5) v = paper_texture_aging_color(v, px);
     if (f.mod_dust[0].x > 0.5) v = dust_aging_color(v, px);
     if (f.mod_instant_chem[0].x > 0.5) v = instant_chem_aging_color(v, px);
+    if (f.mod_scanner[0].x > 0.5) v = scanner_aging_color(v, px);
+    if (f.mod_projector[0].x > 0.5) v = projector_aging_color(v, px);
     return v;
 }
 

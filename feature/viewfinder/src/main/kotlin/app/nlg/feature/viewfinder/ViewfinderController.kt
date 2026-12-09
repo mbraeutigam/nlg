@@ -861,7 +861,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
     }
 
     /**
-     * The haze needs the up direction of the photo: the film pass runs on the camera image in sensor orientation, so
+     * Haze and ground fog need the up direction of the photo: the film pass runs on the camera image in sensor orientation, so
      * it gets the EXIF orientation the photo would have with the current hold (as in [Capture]).
      */
     private fun pushHazeOrientation() {
@@ -869,6 +869,9 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         val exif = DeviceOrientation.exif(info, deviceOrientation).toFloat()
         runCatching { viewfinder.setModuleInputs(ModuleInputs.HAZE, ModuleInputs.HAZE_ORIENTATION, floatArrayOf(exif)) }
             .onFailure { Log.w(TAG, "haze orientation: ${it.message}") }
+        runCatching {
+            viewfinder.setModuleInputs(ModuleInputs.GROUND_FOG, ModuleInputs.GROUND_FOG_ORIENTATION, floatArrayOf(exif))
+        }.onFailure { Log.w(TAG, "ground fog orientation: ${it.message}") }
     }
 
     private fun startRegulation() {

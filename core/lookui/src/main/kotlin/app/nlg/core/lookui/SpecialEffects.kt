@@ -28,18 +28,25 @@ object SpecialEffects {
     /** Order of the rows: lens and filters, then capture, process, darkroom and lab. */
     val ALL: List<SpecialEffect> = listOf(
         SpecialEffect("haze", mapOf("haze.density" to 0.1f)),
+        SpecialEffect("ground_fog", mapOf("ground_fog.density" to 0.6f)),
         SpecialEffect("prism", mapOf("prism.amount" to 0.7f)),
         SpecialEffect("lens_ghosts", mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f)),
         SpecialEffect("anamorphic", mapOf("anamorphic.amount" to 0.5f)),
+        SpecialEffect("distortion", mapOf("distortion.amount" to -0.3f)),
+        SpecialEffect("coma", mapOf("coma.amount" to 0.5f)),
         SpecialEffect("motion_blur", mapOf("motion_blur.length" to 0.02f)),
         SpecialEffect("zoom_burst", mapOf("zoom_burst.amount" to 0.15f)),
         SpecialEffect("collodion", mapOf("collodion.amount" to 1f)),
         SpecialEffect("infrared", mapOf("infrared.amount" to 1f)),
+        SpecialEffect("solarization", mapOf("solarization.amount" to 1f)),
         SpecialEffect("autochrome", mapOf("autochrome.amount" to 1f)),
         SpecialEffect("lith", mapOf("lith.amount" to 1f)),
+        SpecialEffect("cyanotype", mapOf("cyanotype.amount" to 1f)),
         SpecialEffect("reticulation", mapOf("reticulation.amount" to 0.5f)),
         SpecialEffect("uneven_dev", mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f)),
         SpecialEffect("instant_chem", mapOf("instant_chem.amount" to 0.5f)),
+        SpecialEffect("scanner", mapOf("scanner.amount" to 1f)),
+        SpecialEffect("projector", mapOf("projector.amount" to 1f)),
     ).filter { e -> ModuleCatalog.MODULES.any { it.id == e.id } }
 
     /** All controls of the special effects (the look card owns them like its other values). */

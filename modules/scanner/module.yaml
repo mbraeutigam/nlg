@@ -1,0 +1,46 @@
+# Film scanner (line CCD): faint streaks along the scan direction (fixed pattern of the sensor line, constant along the
+# long side of the frame) and read noise that shows in the dense, dark parts of the image. Runs in the hook aging.color
+# after dust and the instant film chemistry, before the slide projection (modules/projector).
+# Deterministic (integer hash, no time dependence), parity exact.
+id: scanner
+version: 1
+stage: aging
+ui: standard
+title: {de: Scanner, en: Film scanner}
+hooks:
+  aging.color: 620
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Charakter eines Filmscanners: Streifen in Scanrichtung und Rauschen in dunklen Stellen (0 = aus).", en: "Character of a film scanner: streaks along the scan direction and noise in dark areas (0 = off)."}
+  streaks:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Streifen, en: Streaks}
+    help: {de: "Feine Linien entlang der langen Bildseite von ungleichen Zellen der Sensorzeile.", en: "Fine lines along the long side of the frame from unequal cells of the sensor line."}
+  shadow_noise:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Schattenrauschen, en: Shadow noise}
+    help: {de: "Rauschen des Sensors, sichtbar in dichten, dunklen Bildteilen.", en: "Sensor noise, visible in dense, dark parts of the image."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: scanner
+      settings: {scanner.amount: 1.0, scanner.streaks: 1.0, scanner.shadow_noise: 1.0}
+      frame: {frame_w: 1.0, frame_h: 0.9}

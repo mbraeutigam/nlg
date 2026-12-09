@@ -22,7 +22,8 @@ class SpecialEffectsTest {
             assertFalse(e.id, e.isOn(film))
             for ((k, v) in e.on) {
                 val r = ModuleCatalog.param(k)!!.range!!
-                assertTrue("${e.id}: $k = $v in $r", v > 0f && v.toDouble() in r)
+                // not 0 (that is off); negative for two-sided controls such as distortion.amount (barrel)
+                assertTrue("${e.id}: $k = $v in $r", v != 0f && v.toDouble() in r)
             }
         }
     }

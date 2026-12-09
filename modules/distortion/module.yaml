@@ -1,0 +1,29 @@
+# Radial distortion of the lens (Brown–Conrady, one coefficient): an image point at radius r is imaged at
+# r · (1 + k · r²). Purely geometric remap of the scene, no blur. The image is scaled so that the frame stays filled.
+id: distortion
+version: 1
+stage: scene
+ui: standard
+title: {de: Verzeichnung, en: Distortion}
+hooks:
+  scene.light: 450
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-1, 1]
+    level: basic
+    label: {de: Verzeichnung, en: Distortion}
+    help: {de: "Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt.", en: "Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: distortion_barrel
+      settings: {distortion.amount: -0.8}
+    - name: distortion_pincushion
+      settings: {distortion.amount: 0.8}

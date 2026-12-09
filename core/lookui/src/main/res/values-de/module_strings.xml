@@ -10,6 +10,15 @@
     <string name="module_haze_blue_help">Exponent k der Streuung ∝ λ^−k: 0 grauer Nebel, 4 reine Rayleigh-Streuung.</string>
     <string name="module_haze_airlight_label">Helligkeit des Dunstes</string>
     <string name="module_haze_airlight_help">Helligkeit des Streulichts in EV über Mittelgrau der Szene; seine Farbe ist die des Szenenlichts.</string>
+    <string name="module_ground_fog_title">Bodennebel</string>
+    <string name="module_ground_fog_density_label">Dichte</string>
+    <string name="module_ground_fog_density_help">Extinktion am Boden je Entfernungseinheit; das nächste Objekt (ohne Tiefenkarte die Bildunterkante) liegt bei 1 (0 = aus).</string>
+    <string name="module_ground_fog_thickness_label">Dicke der Schicht</string>
+    <string name="module_ground_fog_thickness_help">Skalenhöhe des Nebels in Einheiten der Kamerahöhe: die Dichte fällt je Skalenhöhe auf 1/e. Unter 1 liegt der Nebel unter der Kamera, darüber steht sie mitten im Nebel.</string>
+    <string name="module_ground_fog_horizon_label">Horizont</string>
+    <string name="module_ground_fog_horizon_help">Höhe des Horizonts im aufrechten Bildausschnitt (0 = oben, 1 = unten); darunter liegt der Boden, dort ist der Nebel am dichtesten. Gilt auch mit Tiefenkarte.</string>
+    <string name="module_ground_fog_brightness_label">Helligkeit des Nebels</string>
+    <string name="module_ground_fog_brightness_help">Helligkeit des Streulichts in EV über Mittelgrau der Szene; seine Farbe ist die des Szenenlichts (weißer Nebel).</string>
     <string name="module_motion_blur_title">Verwackeln</string>
     <string name="module_motion_blur_length_label">Weg</string>
     <string name="module_motion_blur_length_help">Länge der Bewegung während der Belichtung als Anteil der langen Bildseite (0 = aus).</string>
@@ -26,6 +35,8 @@
     <string name="module_zoom_burst_center_x_help">Mitte des Zooms im Bildausschnitt (0 = links, 1 = rechts).</string>
     <string name="module_zoom_burst_center_y_label">Mitte senkrecht</string>
     <string name="module_zoom_burst_center_y_help">Mitte des Zooms im Bildausschnitt (0 = oben, 1 = unten).</string>
+    <string name="module_zoom_burst_dolly_label">Kamerafahrt</string>
+    <string name="module_zoom_burst_dolly_help">Kamera fährt nach vorn statt zu zoomen: Nahes zieht um die volle Stärke, Fernes kaum. Braucht die Tiefenkarte; ohne sie zieht alles gleich (0 = Zoom).</string>
     <string name="module_prism_title">Prismenfilter</string>
     <string name="module_prism_amount_label">Stärke</string>
     <string name="module_prism_amount_help">Anteil des abgelenkten Lichts in der Facette (0 = aus).</string>
@@ -44,6 +55,11 @@
     <string name="module_lens_ghosts_coating_help">0 moderne Vergütung: schwache grüne und violette Flecke; 1 unvergütetes Glas: stärkere, neutrale Flecke.</string>
     <string name="module_lens_ghosts_blur_label">Unschärfe</string>
     <string name="module_lens_ghosts_blur_help" formatted="false">Defokus der Flecke; 1 = Radius bis 3 % der langen Bildseite.</string>
+    <string name="module_coma_title">Koma</string>
+    <string name="module_coma_amount_label">Koma</string>
+    <string name="module_coma_amount_help">Stärke der Koma: Lichtpunkte zum Rand hin werden zu Kometen mit einem Schweif nach außen, in der Bildmitte bleiben sie rund (0 = aus).</string>
+    <string name="module_coma_length_label">Schweiflänge</string>
+    <string name="module_coma_length_help">Länge des Kometen in der Bildecke bei voller Stärke, als Anteil der halben Bilddiagonale.</string>
     <string name="module_anamorphic_title">Anamorph-Streifen</string>
     <string name="module_anamorphic_amount_label">Stärke</string>
     <string name="module_anamorphic_amount_help" formatted="false">Anteil des Lichts im Streifen, 1 = 8 % (0 = aus). Nur sehr helles Licht zeigt einen Streifen.</string>
@@ -53,6 +69,9 @@
     <string name="module_anamorphic_hue_help">Farbe des Streifens als Farbton in Grad (220 Blau).</string>
     <string name="module_anamorphic_saturation_label">Sättigung</string>
     <string name="module_anamorphic_saturation_help">0 = weißer Streifen, 1 = volle Farbe.</string>
+    <string name="module_distortion_title">Verzeichnung</string>
+    <string name="module_distortion_amount_label">Verzeichnung</string>
+    <string name="module_distortion_amount_help">Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt.</string>
     <string name="module_collodion_title">Kollodium</string>
     <string name="module_collodion_amount_label">Stärke</string>
     <string name="module_collodion_amount_help">Anteil der Kollodium-Empfindlichkeit (0 = aus, 1 = nur Blau belichtet).</string>
@@ -65,6 +84,11 @@
     <string name="module_infrared_amount_help">Anteil der Falschfarben (0 = aus, 1 = voller Infrarotfilm).</string>
     <string name="module_infrared_foliage_label">Laub</string>
     <string name="module_infrared_foliage_help">Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot.</string>
+    <string name="module_solarization_title">Solarisation</string>
+    <string name="module_solarization_amount_label">Stärke</string>
+    <string name="module_solarization_amount_help">Umkehr der Dichte oberhalb des Umkehrpunkts (0 = aus, 0,5 = Plateau, 1 = volle Umkehr).</string>
+    <string name="module_solarization_threshold_label">Umkehrpunkt</string>
+    <string name="module_solarization_threshold_help">Belichtung, ab der die Dichte wieder fällt, in Blenden über Mittelgrau des Films (Belichtungskorrektur verschiebt die Szene dagegen).</string>
     <string name="module_reticulation_title">Runzelkorn</string>
     <string name="module_reticulation_amount_label">Stärke</string>
     <string name="module_reticulation_amount_help">Zusätzliche Dichte auf den Runzeln, im Verhältnis zur Dichte (0 = aus).</string>
@@ -84,6 +108,13 @@
     <string name="module_lith_contrast_help">Härte der Schatten und Weichheit der Lichter (0 = Tonwerte unverändert).</string>
     <string name="module_lith_warmth_label">Wärme</string>
     <string name="module_lith_warmth_help">Lachsfarbener Ton der Lichter und brauner Ton der Schatten (0 = neutral).</string>
+    <string name="module_cyanotype_title">Cyanotypie</string>
+    <string name="module_cyanotype_amount_label">Stärke</string>
+    <string name="module_cyanotype_amount_help">Anteil der Cyanotypie (0 = aus, 1 = voller Blaudruck).</string>
+    <string name="module_cyanotype_contrast_label">Kontrast</string>
+    <string name="module_cyanotype_contrast_help">Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und früher tiefes Blau.</string>
+    <string name="module_cyanotype_tea_label">Teetönung</string>
+    <string name="module_cyanotype_tea_help">Tönung mit Gerbsäure: Blau wird violettbraun, das Papier cremefarben (0 = reines Blau).</string>
     <string name="module_autochrome_title">Autochrom</string>
     <string name="module_autochrome_amount_label">Stärke</string>
     <string name="module_autochrome_amount_help">Anteil der Autochrom-Platte (0 = aus).</string>
@@ -94,4 +125,18 @@
     <string name="module_instant_chem_amount_help">Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).</string>
     <string name="module_instant_chem_cast_label">Farbstich</string>
     <string name="module_instant_chem_cast_help">Farbstich frischer Sofortbilder: −1 warm, +1 kühl (Cyan-Grün), 0 = keiner.</string>
+    <string name="module_scanner_title">Scanner</string>
+    <string name="module_scanner_amount_label">Stärke</string>
+    <string name="module_scanner_amount_help">Charakter eines Filmscanners: Streifen in Scanrichtung und Rauschen in dunklen Stellen (0 = aus).</string>
+    <string name="module_scanner_streaks_label">Streifen</string>
+    <string name="module_scanner_streaks_help">Feine Linien entlang der langen Bildseite von ungleichen Zellen der Sensorzeile.</string>
+    <string name="module_scanner_shadow_noise_label">Schattenrauschen</string>
+    <string name="module_scanner_shadow_noise_help">Rauschen des Sensors, sichtbar in dichten, dunklen Bildteilen.</string>
+    <string name="module_projector_title">Diaprojektion</string>
+    <string name="module_projector_amount_label">Stärke</string>
+    <string name="module_projector_amount_help">Dia auf der Leinwand: helle Mitte, warmes Lampenlicht, feine Leinwandstruktur (0 = aus).</string>
+    <string name="module_projector_hotspot_label">Helle Mitte</string>
+    <string name="module_projector_hotspot_help">Abfall der Lampenausleuchtung zum Rand; bei 1 erhalten die Ecken ein Viertel der Mitte.</string>
+    <string name="module_projector_warmth_label">Lampenfarbe</string>
+    <string name="module_projector_warmth_help">Anteil der Farbe der Halogenlampe (3200 K), den das Auge nicht ausgleicht; 1 = Kamera auf Tageslicht.</string>
 </resources>

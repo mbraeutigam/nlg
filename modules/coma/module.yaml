@@ -1,0 +1,39 @@
+# Coma (Seidel, third order): off-axis image points spread into a comet whose tail points radially outwards and whose
+# size grows with the distance from the image center. Linear point spread function on all of the scene light (no
+# detection of light sources): bright points get visible tails, ordinary detail only a slight one-sided softness.
+id: coma
+version: 1
+stage: scene
+ui: standard
+title: {de: Koma, en: Coma}
+hooks:
+  scene.light: 350
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Koma, en: Coma}
+    help: {de: "Stärke der Koma: Lichtpunkte zum Rand hin werden zu Kometen mit einem Schweif nach außen, in der Bildmitte bleiben sie rund (0 = aus).", en: "Strength of the coma: points of light towards the edge become comets with a tail pointing outwards, in the centre they stay round (0 = off)."}
+  length:
+    kind: number
+    art: live
+    default: 0.03
+    range: [0.01, 0.06]
+    level: expert
+    label: {de: Schweiflänge, en: Tail length}
+    help: {de: "Länge des Kometen in der Bildecke bei voller Stärke, als Anteil der halben Bilddiagonale.", en: "Length of the comet in the image corner at full strength, as a fraction of the half image diagonal."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: coma
+      settings: {coma.amount: 1.0, coma.length: 0.06}
+    - name: coma_bright
+      settings: {coma.amount: 1.0, coma.length: 0.06}
+      input: bright
