@@ -1078,6 +1078,11 @@ TEST(film_standard_modules_change_image) {
         CHECK_MSG(load_from_directory(std::string(kRoot) + kSets[0], tables, err), err);
         FilmPass pass(ctx);
         CHECK_MSG(pass.create(tables, err), err);
+        // Depth map of the scene, far at the top and near at the bottom. Every check runs without and with it: a control
+        // passes if it acts in one of the two runs. Some act only with a depth map (depth_when, e.g.
+        // motion_blur.parallax), others only without one (haze.horizon, which the depth replaces).
+        const float depth[16] = {0.0f, 0.0f, 0.0f, 0.0f, 0.33f, 0.33f, 0.33f, 0.33f,
+                                 0.67f, 0.67f, 0.67f, 0.67f, 1.0f, 1.0f, 1.0f, 1.0f};
         OffscreenRenderer r(ctx, pass);
         CHECK_MSG(r.set_input(input, w, h, err), err);
         auto render = [&](const FilmSettings& s) {
@@ -1089,7 +1094,6 @@ TEST(film_standard_modules_change_image) {
         FilmSettings base = pass.defaults();
         base.frame = 7;  // grain fixed
         base.um_per_px = 36000.0f / float(w);
-        const std::vector<float> ref = render(base);
         auto far = [](const StandardLiveParam& p) {
             return std::abs(p.max - p.def) >= std::abs(p.min - p.def) ? p.max : p.min;
         };
@@ -1106,43 +1110,53 @@ TEST(film_standard_modules_change_image) {
             if (modules.empty() || modules.back().first != mod) modules.push_back({mod, {}});
             modules.back().second.push_back(i);
         }
-        for (const auto& [mod, idx] : modules) {
-            FilmSettings all = base;
-            for (int i : idx) CHECK_MSG(set_module_param(all, params[i].name, far(params[i])), params[i].name);
-            const std::vector<float> all_out = render(all);
-            const double d_all = mean_diff(all_out, ref);
-            std::printf("    %s: all %zu controls at the far end, mean deviation %.2e\n", mod.c_str(), idx.size(),
-                        d_all);
-            CHECK_MSG(d_all > 1e-4, mod + ": no effect");
-            for (int i : idx) {
-                const StandardLiveParam& p = params[i];
-                FilmSettings alone = base;
-                CHECK_MSG(set_module_param(alone, p.name, far(p)), p.name);
-                const double d_alone = mean_diff(render(alone), ref);
-                FilmSettings others = all;  // remaining controls at the far end, this one at the default
-                CHECK_MSG(set_module_param(others, p.name, p.def), p.name);
-                const double d_with = mean_diff(all_out, render(others));
-                std::printf("    %s = %g: alone %.2e, with the others at the far end %.2e\n", p.name, double(far(p)),
-                            d_alone, d_with);
-                double d_mid = 0.0;
-                if (d_alone <= 1e-4 && d_with <= 1e-4) {
-                    // Periodic controls (angle, hue: the far end 360 equals the default 0) and controls that act
-                    // only when others are between their ends: all controls halfway to the far end, this one a
-                    // quarter of the way against its default
-                    auto toward = [&](const StandardLiveParam& q, float t) { return q.def + t * (far(q) - q.def); };
-                    FilmSettings mid = base;
-                    for (int j : idx) CHECK_MSG(set_module_param(mid, params[j].name, toward(params[j], 0.5f)),
-                                                params[j].name);
-                    FilmSettings mid_def = mid;
-                    CHECK_MSG(set_module_param(mid, p.name, toward(p, 0.25f)), p.name);
-                    CHECK_MSG(set_module_param(mid_def, p.name, p.def), p.name);
-                    d_mid = mean_diff(render(mid), render(mid_def));
-                    std::printf("    %s = %g with the others halfway: %.2e\n", p.name, double(toward(p, 0.25f)),
-                                d_mid);
+        std::vector<bool> acts(size_t(count), false);
+        std::vector<std::string> module_acts;
+        for (const bool with_depth : {false, true}) {
+            CHECK_MSG(pass.set_scene_depth(with_depth ? depth : nullptr, 4, 4, err), err);
+            std::printf("    -- %s depth map\n", with_depth ? "with" : "without");
+            const std::vector<float> ref = render(base);
+            for (const auto& [mod, idx] : modules) {
+                FilmSettings all = base;
+                for (int i : idx) CHECK_MSG(set_module_param(all, params[i].name, far(params[i])), params[i].name);
+                const std::vector<float> all_out = render(all);
+                const double d_all = mean_diff(all_out, ref);
+                std::printf("    %s: all %zu controls at the far end, mean deviation %.2e\n", mod.c_str(), idx.size(),
+                            d_all);
+                if (d_all > 1e-4) module_acts.push_back(mod);
+                for (int i : idx) {
+                    const StandardLiveParam& p = params[i];
+                    FilmSettings alone = base;
+                    CHECK_MSG(set_module_param(alone, p.name, far(p)), p.name);
+                    const double d_alone = mean_diff(render(alone), ref);
+                    FilmSettings others = all;  // remaining controls at the far end, this one at the default
+                    CHECK_MSG(set_module_param(others, p.name, p.def), p.name);
+                    const double d_with = mean_diff(all_out, render(others));
+                    std::printf("    %s = %g: alone %.2e, with the others at the far end %.2e\n", p.name, double(far(p)),
+                                d_alone, d_with);
+                    double d_mid = 0.0;
+                    if (d_alone <= 1e-4 && d_with <= 1e-4) {
+                        // Periodic controls (angle, hue: the far end 360 equals the default 0) and controls that act
+                        // only when others are between their ends: all controls halfway to the far end, this one a
+                        // quarter of the way against its default
+                        auto toward = [&](const StandardLiveParam& q, float t) { return q.def + t * (far(q) - q.def); };
+                        FilmSettings mid = base;
+                        for (int j : idx) CHECK_MSG(set_module_param(mid, params[j].name, toward(params[j], 0.5f)),
+                                                    params[j].name);
+                        FilmSettings mid_def = mid;
+                        CHECK_MSG(set_module_param(mid, p.name, toward(p, 0.25f)), p.name);
+                        CHECK_MSG(set_module_param(mid_def, p.name, p.def), p.name);
+                        d_mid = mean_diff(render(mid), render(mid_def));
+                        std::printf("    %s = %g with the others halfway: %.2e\n", p.name, double(toward(p, 0.25f)),
+                                    d_mid);
+                    }
+                    if (d_alone > 1e-4 || d_with > 1e-4 || d_mid > 1e-4) acts[size_t(i)] = true;
                 }
-                CHECK_MSG(d_alone > 1e-4 || d_with > 1e-4 || d_mid > 1e-4, std::string(p.name) + ": no effect");
             }
         }
+        for (const auto& [mod, idx] : modules)
+            CHECK_MSG(std::find(module_acts.begin(), module_acts.end(), mod) != module_acts.end(), mod + ": no effect");
+        for (int i = 0; i < count; ++i) CHECK_MSG(acts[size_t(i)], std::string(params[i].name) + ": no effect");
     }
     nlg::vk::destroy_context(ctx);
 }
