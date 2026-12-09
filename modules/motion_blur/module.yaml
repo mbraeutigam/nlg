@@ -1,5 +1,7 @@
 # Camera shake or panning blur: the image moves uniformly along a straight line during the exposure, so the scene is
-# averaged along that path (box blur). Optional second-curtain flash: a sharp image at the end of the path.
+# averaged along that path (box blur). Optional second-curtain flash: a sharp image at the end of the path. Parallax: a
+# camera that moves sideways (photo from a car or a train) shifts near objects more than far ones; with a depth map of
+# the scene (reads scene.depth) the path scales with the relative inverse depth.
 id: motion_blur
 version: 1
 stage: scene
@@ -33,12 +35,24 @@ params:
     level: expert
     label: {de: Blitz am Ende, en: Rear flash}
     help: {de: "Anteil eines scharfen Bildes am Ende des Weges (Blitz auf den zweiten Verschlussvorhang).", en: "Share of a sharp image at the end of the path (flash on the second shutter curtain)."}
+  parallax:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Parallaxe, en: Parallax}
+    help: {de: "Verschobene statt geschwenkte Kamera (Foto aus dem Auto oder Zug): Nahes verwischt um den vollen Weg, Fernes kaum. Braucht die Tiefenkarte; ohne sie verwischt alles gleich (0 = geschwenkt).", en: "Camera moved sideways instead of panned (photo from a car or train): near objects blur by the full length, far ones hardly. Needs the depth map; without it everything blurs the same (0 = panned)."}
 viewfinder: approx
 textures: []
-reads: [scene.xyz]
+reads: [scene.xyz, scene.depth]
+depth_when: parallax  # the app estimates the depth while the parallax is on
 selectable: false
 uniforms: 2
 parity:
   cases:
     - name: motion_blur
       settings: {motion_blur.length: 0.04, motion_blur.angle: 20.0, motion_blur.flash: 0.3}
+    - name: motion_blur_parallax
+      settings: {motion_blur.length: 0.05, motion_blur.angle: 0.0, motion_blur.flash: 0.0, motion_blur.parallax: 1.0}
+      frame: {depth: 0.9}

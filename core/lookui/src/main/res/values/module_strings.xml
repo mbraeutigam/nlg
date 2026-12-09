@@ -17,6 +17,8 @@
     <string name="module_motion_blur_angle_help">Direction of the motion of the image in degrees (0 = right, 90 = down).</string>
     <string name="module_motion_blur_flash_label">Rear flash</string>
     <string name="module_motion_blur_flash_help">Share of a sharp image at the end of the path (flash on the second shutter curtain).</string>
+    <string name="module_motion_blur_parallax_label">Parallax</string>
+    <string name="module_motion_blur_parallax_help">Camera moved sideways instead of panned (photo from a car or train): near objects blur by the full length, far ones hardly. Needs the depth map; without it everything blurs the same (0 = panned).</string>
     <string name="module_zoom_burst_title">Zoom burst</string>
     <string name="module_zoom_burst_amount_label">Amount</string>
     <string name="module_zoom_burst_amount_help">Change of the magnification during the exposure (0 = off, 0.5 = half size at the end).</string>

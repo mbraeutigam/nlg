@@ -21,6 +21,7 @@ float haze_airlight = 1.5f;  // haze.airlight: Helligkeit des Dunstes
 float motion_blur_length = 0.0f;  // motion_blur.length: Weg
 float motion_blur_angle = 0.0f;  // motion_blur.angle: Richtung
 float motion_blur_flash = 0.0f;  // motion_blur.flash: Blitz am Ende
+float motion_blur_parallax = 0.0f;  // motion_blur.parallax: Parallaxe
 float zoom_burst_amount = 0.0f;  // zoom_burst.amount: Stärke
 float zoom_burst_center_x = 0.5f;  // zoom_burst.center_x: Mitte waagrecht
 float zoom_burst_center_y = 0.5f;  // zoom_burst.center_y: Mitte senkrecht

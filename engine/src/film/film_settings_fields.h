@@ -49,6 +49,7 @@
     X("motion_blur.length", "motion_blur.length", motion_blur_length, motion_blur_length, 0.0f, false)               \
     X("motion_blur.angle", "motion_blur.angle", motion_blur_angle, motion_blur_angle, 0.0f, false)                   \
     X("motion_blur.flash", "motion_blur.flash", motion_blur_flash, motion_blur_flash, 0.0f, false)                   \
+    X("motion_blur.parallax", "motion_blur.parallax", motion_blur_parallax, motion_blur_parallax, 0.0f, false)       \
     X("zoom_burst.amount", "zoom_burst.amount", zoom_burst_amount, zoom_burst_amount, 0.0f, false)                   \
     X("zoom_burst.center_x", "zoom_burst.center_x", zoom_burst_center_x, zoom_burst_center_x, 0.5f, false)           \
     X("zoom_burst.center_y", "zoom_burst.center_y", zoom_burst_center_y, zoom_burst_center_y, 0.5f, false)           \

@@ -81,3 +81,37 @@ def test_keeps_earlier_changes():
     out = lab.scene_light(xyz, {"p": p, "px": px}, _u(scene, length=0.05))
     ref = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, length=0.05))
     np.testing.assert_allclose(out, ref + 0.25, atol=1e-4)
+
+
+def _two_points_scene():
+    s = np.zeros((H, W, 3), np.float32)
+    s[H // 4, W // 2] = 100.0  # top row: far (depth map rises from 0 at the top)
+    s[3 * H // 4, W // 2] = 100.0  # bottom row: near
+    return s
+
+
+def _lit_length(row):
+    return np.count_nonzero(row > 1e-3)
+
+
+def test_parallax_blurs_near_objects_more_than_far_ones():
+    lab = reg.LAB["motion_blur"]
+    p, px = _grid()
+    scene = _two_points_scene()
+    depth = np.repeat(np.linspace(0.0, 1.0, H)[:, None], W, axis=1)  # 0 = far at the top, 1 = near at the bottom
+    out = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, length=0.1, parallax=1.0, depth=depth))
+    far, near = _lit_length(out[H // 4, :, 1]), _lit_length(out[3 * H // 4, :, 1])
+    assert near >= 2 * far and near >= 12
+    # without parallax both blur by the same path
+    same = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, length=0.1, parallax=0.0, depth=depth))
+    assert abs(_lit_length(same[H // 4, :, 1]) - _lit_length(same[3 * H // 4, :, 1])) <= 1
+
+
+def test_parallax_without_depth_map_is_uniform():
+    lab = reg.LAB["motion_blur"]
+    p, px = _grid()
+    scene = _two_points_scene()
+    u = _u(scene, length=0.1, parallax=1.0)
+    out = lab.scene_light(scene, {"p": p, "px": px}, u)
+    plain = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, length=0.1))
+    np.testing.assert_array_equal(out, plain)

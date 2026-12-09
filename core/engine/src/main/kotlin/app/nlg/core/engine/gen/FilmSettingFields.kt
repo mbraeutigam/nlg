@@ -4,7 +4,7 @@ package app.nlg.core.engine
 /** Controls of the film preview in engine order (field table film_settings_fields.h). */
 object FilmSettingFields {
     /** Number of values in the engine array. */
-    const val COUNT: Int = 99
+    const val COUNT: Int = 100
 
     /**
      * Name per value as in [Viewfinder.FilmSettings], lists per element with index ("filtrationCc[0]"); controls
@@ -35,6 +35,7 @@ object FilmSettingFields {
         "motion_blur.length",
         "motion_blur.angle",
         "motion_blur.flash",
+        "motion_blur.parallax",
         "zoom_burst.amount",
         "zoom_burst.center_x",
         "zoom_burst.center_y",
@@ -138,6 +139,7 @@ object FilmSettingFields {
         "motion_blur.length",
         "motion_blur.angle",
         "motion_blur.flash",
+        "motion_blur.parallax",
         "zoom_burst.amount",
         "zoom_burst.center_x",
         "zoom_burst.center_y",
@@ -241,6 +243,7 @@ object FilmSettingFields {
         0.0f, // motion_blur.length
         0.0f, // motion_blur.angle
         0.0f, // motion_blur.flash
+        0.0f, // motion_blur.parallax
         0.0f, // zoom_burst.amount
         0.5f, // zoom_burst.center_x
         0.5f, // zoom_burst.center_y
@@ -358,6 +361,7 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     extra["motion_blur.length"] ?: 0.0f,
     extra["motion_blur.angle"] ?: 0.0f,
     extra["motion_blur.flash"] ?: 0.0f,
+    extra["motion_blur.parallax"] ?: 0.0f,
     extra["zoom_burst.amount"] ?: 0.0f,
     extra["zoom_burst.center_x"] ?: 0.5f,
     extra["zoom_burst.center_y"] ?: 0.5f,
@@ -450,46 +454,46 @@ internal fun unpackFields(v: FloatArray): Viewfinder.FilmSettings = Viewfinder.F
     bloomTint = v[14],
     bloomTintHue = v[15],
     bloomNeutral = v[16],
-    misregRxUm = v[32],
-    misregRyUm = v[33],
-    misregBxUm = v[34],
-    misregByUm = v[35],
-    fringe = v[36],
-    fringeWidthUm = v[37],
-    fringeThresholdEv = v[38],
-    fringeMode = v[39],
-    fringeHue = v[40],
-    lateralCa = v[48],
-    lateralCaCenter = v[49],
-    lateralCaColorInner = v[50],
-    lateralCaColorOuter = v[51],
-    lateralCaType = v[52],
-    lateralCaProfile = v[53],
-    vignetteEv = v[54],
-    vignetteShape = v[55],
-    halation = v[61],
-    crossShadowHue = v[62],
-    crossShadow = v[63],
-    crossHighHue = v[64],
-    crossHigh = v[65],
-    adjacency = v[66],
-    grain = v[67],
-    highlights = v[73],
-    splitShadowHue = v[74],
-    splitShadow = v[75],
-    splitHighHue = v[76],
-    splitHigh = v[77],
-    splitBalance = v[78],
-    matte = v[79],
-    fade = v[85],
-    fadeLight = v[86],
-    yellowing = v[87],
-    paperTexture = v[88],
-    textureUm = v[89],
-    dust = v[90],
-    dustUm = v[91],
-    scratches = v[92],
-    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("zoom_burst.amount", v[24], 0.0f).withExtra("zoom_burst.center_x", v[25], 0.5f).withExtra("zoom_burst.center_y", v[26], 0.5f).withExtra("prism.amount", v[27], 0.0f).withExtra("prism.offset", v[28], 0.08f).withExtra("prism.angle", v[29], 0.0f).withExtra("prism.coverage", v[30], 0.5f).withExtra("prism.dispersion", v[31], 0.5f).withExtra("lens_ghosts.amount", v[41], 0.0f).withExtra("lens_ghosts.coating", v[42], 0.0f).withExtra("lens_ghosts.blur", v[43], 0.5f).withExtra("anamorphic.amount", v[44], 0.0f).withExtra("anamorphic.length", v[45], 0.4f).withExtra("anamorphic.hue", v[46], 220.0f).withExtra("anamorphic.saturation", v[47], 0.8f).withExtra("collodion.amount", v[56], 0.0f).withExtra("collodion.ortho", v[57], 0.0f).withExtra("collodion.edge", v[58], 0.5f).withExtra("infrared.amount", v[59], 0.0f).withExtra("infrared.foliage", v[60], 1.0f).withExtra("reticulation.amount", v[68], 0.0f).withExtra("reticulation.cell_um", v[69], 120.0f).withExtra("uneven_dev.mottle", v[70], 0.0f).withExtra("uneven_dev.surge", v[71], 0.0f).withExtra("uneven_dev.scale_mm", v[72], 4.0f).withExtra("lith.amount", v[80], 0.0f).withExtra("lith.contrast", v[81], 1.0f).withExtra("lith.warmth", v[82], 0.7f).withExtra("autochrome.amount", v[83], 0.0f).withExtra("autochrome.grain_um", v[84], 12.0f).withExtra("newton.amount", v[93], 0.0f).withExtra("newton.count", v[94], 2.0f).withExtra("newton.size_mm", v[95], 6.0f).withExtra("newton.seed", v[96], 0.0f).withExtra("instant_chem.amount", v[97], 0.0f).withExtra("instant_chem.cast", v[98], 0.0f),
+    misregRxUm = v[33],
+    misregRyUm = v[34],
+    misregBxUm = v[35],
+    misregByUm = v[36],
+    fringe = v[37],
+    fringeWidthUm = v[38],
+    fringeThresholdEv = v[39],
+    fringeMode = v[40],
+    fringeHue = v[41],
+    lateralCa = v[49],
+    lateralCaCenter = v[50],
+    lateralCaColorInner = v[51],
+    lateralCaColorOuter = v[52],
+    lateralCaType = v[53],
+    lateralCaProfile = v[54],
+    vignetteEv = v[55],
+    vignetteShape = v[56],
+    halation = v[62],
+    crossShadowHue = v[63],
+    crossShadow = v[64],
+    crossHighHue = v[65],
+    crossHigh = v[66],
+    adjacency = v[67],
+    grain = v[68],
+    highlights = v[74],
+    splitShadowHue = v[75],
+    splitShadow = v[76],
+    splitHighHue = v[77],
+    splitHigh = v[78],
+    splitBalance = v[79],
+    matte = v[80],
+    fade = v[86],
+    fadeLight = v[87],
+    yellowing = v[88],
+    paperTexture = v[89],
+    textureUm = v[90],
+    dust = v[91],
+    dustUm = v[92],
+    scratches = v[93],
+    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("motion_blur.length", v[21], 0.0f).withExtra("motion_blur.angle", v[22], 0.0f).withExtra("motion_blur.flash", v[23], 0.0f).withExtra("motion_blur.parallax", v[24], 0.0f).withExtra("zoom_burst.amount", v[25], 0.0f).withExtra("zoom_burst.center_x", v[26], 0.5f).withExtra("zoom_burst.center_y", v[27], 0.5f).withExtra("prism.amount", v[28], 0.0f).withExtra("prism.offset", v[29], 0.08f).withExtra("prism.angle", v[30], 0.0f).withExtra("prism.coverage", v[31], 0.5f).withExtra("prism.dispersion", v[32], 0.5f).withExtra("lens_ghosts.amount", v[42], 0.0f).withExtra("lens_ghosts.coating", v[43], 0.0f).withExtra("lens_ghosts.blur", v[44], 0.5f).withExtra("anamorphic.amount", v[45], 0.0f).withExtra("anamorphic.length", v[46], 0.4f).withExtra("anamorphic.hue", v[47], 220.0f).withExtra("anamorphic.saturation", v[48], 0.8f).withExtra("collodion.amount", v[57], 0.0f).withExtra("collodion.ortho", v[58], 0.0f).withExtra("collodion.edge", v[59], 0.5f).withExtra("infrared.amount", v[60], 0.0f).withExtra("infrared.foliage", v[61], 1.0f).withExtra("reticulation.amount", v[69], 0.0f).withExtra("reticulation.cell_um", v[70], 120.0f).withExtra("uneven_dev.mottle", v[71], 0.0f).withExtra("uneven_dev.surge", v[72], 0.0f).withExtra("uneven_dev.scale_mm", v[73], 4.0f).withExtra("lith.amount", v[81], 0.0f).withExtra("lith.contrast", v[82], 1.0f).withExtra("lith.warmth", v[83], 0.7f).withExtra("autochrome.amount", v[84], 0.0f).withExtra("autochrome.grain_um", v[85], 12.0f).withExtra("newton.amount", v[94], 0.0f).withExtra("newton.count", v[95], 2.0f).withExtra("newton.size_mm", v[96], 6.0f).withExtra("newton.seed", v[97], 0.0f).withExtra("instant_chem.amount", v[98], 0.0f).withExtra("instant_chem.cast", v[99], 0.0f),
 )
 
 /** Value of the control with the qualified name <module>.<control>, null for an unknown name. */
@@ -518,6 +522,7 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "motion_blur.length" -> extra["motion_blur.length"] ?: 0.0f
     "motion_blur.angle" -> extra["motion_blur.angle"] ?: 0.0f
     "motion_blur.flash" -> extra["motion_blur.flash"] ?: 0.0f
+    "motion_blur.parallax" -> extra["motion_blur.parallax"] ?: 0.0f
     "zoom_burst.amount" -> extra["zoom_burst.amount"] ?: 0.0f
     "zoom_burst.center_x" -> extra["zoom_burst.center_x"] ?: 0.5f
     "zoom_burst.center_y" -> extra["zoom_burst.center_y"] ?: 0.5f
@@ -622,6 +627,7 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "motion_blur.length" -> copy(extra = extra.withExtra("motion_blur.length", value, 0.0f))
     "motion_blur.angle" -> copy(extra = extra.withExtra("motion_blur.angle", value, 0.0f))
     "motion_blur.flash" -> copy(extra = extra.withExtra("motion_blur.flash", value, 0.0f))
+    "motion_blur.parallax" -> copy(extra = extra.withExtra("motion_blur.parallax", value, 0.0f))
     "zoom_burst.amount" -> copy(extra = extra.withExtra("zoom_burst.amount", value, 0.0f))
     "zoom_burst.center_x" -> copy(extra = extra.withExtra("zoom_burst.center_x", value, 0.5f))
     "zoom_burst.center_y" -> copy(extra = extra.withExtra("zoom_burst.center_y", value, 0.5f))

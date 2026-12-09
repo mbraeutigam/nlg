@@ -26,7 +26,7 @@ Columns: **Hook / order** is the entry in `hooks:` of the `module.yaml`. **Check
 | Module id | German label | Hook / order | What it simulates | Checkbox value (main control first) | Viewfinder | Parity |
 |---|---|---|---|---|---|---|
 | `haze` | Dunst | `scene.light` 10 | Aerial perspective: distant parts of the scene become paler, brighter and bluer (Koschmieder's law, wavelength dependent extinction). | `haze.density` 0.1 | same | exact |
-| `motion_blur` | Verwackeln | `scene.light` 20 | Camera shake or panning: the scene is averaged along a straight path (box blur), optionally with a sharp rear-curtain flash image at the end. | `motion_blur.length` 0.02 | approx (8 taps instead of 16) | exact |
+| `motion_blur` | Verwackeln | `scene.light` 20 | Camera shake or panning: the scene is averaged along a straight path (box blur), optionally with a sharp rear-curtain flash image at the end. With the control `parallax` and a depth map near objects blur more than far ones (camera moved sideways). | `motion_blur.length` 0.02 | approx (8 taps instead of 16) | exact |
 | `zoom_burst` | Zoomeffekt | `scene.light` 30 | Zooming during the exposure: radial streaks away from a zoom center. | `zoom_burst.amount` 0.15 | approx (8 taps instead of 16) | exact |
 | `prism` | Prismenfilter | `scene.light` 40 | A faceted glass filter overlays a displaced copy of the scene with rainbow edges (Cauchy dispersion). | `prism.amount` 0.7 | same | exact |
 | `lens_ghosts` | Blendenflecke | `scene.light` 300 | Double reflections inside the lens: five mirrored, scaled, defocused and tinted ghost images of the scene, tint from the coating. | `lens_ghosts.amount` 1, `lens_ghosts.coating` 0.5 | approx (3 taps per ghost instead of 8) | exact |
@@ -45,7 +45,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 | Module | Further controls |
 |---|---|
 | `haze` | `horizon` (0.45), `blue` (exponent k, 1.5, range 0 … 4), `airlight` (EV over middle grey, 1.5, range −3 … 5) |
-| `motion_blur` | `angle` (0°, 0 = right, 90 = down), `flash` (share of the sharp rear flash image) |
+| `motion_blur` | `angle` (0°, 0 = right, 90 = down), `flash` (share of the sharp rear flash image), `parallax` (0, range 0 … 1: with a depth map the path is path · mix(1, z, parallax), near objects blur by the full length, far ones by (1 − parallax) of it; without a depth map the path stays uniform; reads `scene.depth`, `depth_when: parallax`) |
 | `zoom_burst` | `center_x`, `center_y` (0.5) |
 | `prism` | `offset` (0.08 of the long side), `angle`, `coverage` (0.5), `dispersion` (0.5) |
 | `lens_ghosts` | `coating` (0 = modern coating, 1 = uncoated), `blur` (0.5) |
@@ -89,7 +89,7 @@ All 14 modules are own implementations based on general expertise. Method implem
 | Module | Named source in the README |
 |---|---|
 | `haze` | H. Koschmieder, "Theorie der horizontalen Sichtweite" (1924); Lord Rayleigh (J. W. Strutt, 1871), scattering by small particles; public-domain textbook knowledge. Depth-based fog as in classic computer graphics (e.g. OpenGL 1.0 fog, 1992). The soft band shape (SOFT, UP_FALLOFF) and the ground plane distance model are own simple assumptions; the airlight takes the color of the scene light. |
-| `motion_blur` | Exposure as the time integral of the image irradiance during uniform motion (box kernel), general optics and photography textbook knowledge. |
+| `motion_blur` | Exposure as the time integral of the image irradiance during uniform motion (box kernel), general optics and photography textbook knowledge. Parallax: image shift = focal length · camera translation / depth, basic projective geometry; velocity-buffer motion blur as long-known real-time graphics practice (e.g. GPU Gems 3, ch. 27, 2007), prior art only, no text or code taken over. |
 | `zoom_burst` | Exposure as the time integral while the image scale changes (geometric optics), textbook knowledge. |
 | `prism` | Thin prism (deviation δ = (n − 1)·α); A. L. Cauchy, dispersion formula (1836); textbook knowledge. |
 | `lens_ghosts` | M. B. Hullin, E. Eisemann, H.-P. Seidel, S. Lee, "Physically-Based Real-Time Lens Flare Rendering", ACM SIGGRAPH 2011 (method only, the module does not trace rays); E. Hecht, *Optics* (5th ed., 2017): Fresnel reflection, reflectance of a single thin film; R2 dither (M. Roberts, 2018) and golden-angle spiral for disk taps (H. Vogel, 1979) as general numerical methods. |
@@ -136,9 +136,9 @@ All 14 modules are own implementations based on general expertise. Method implem
 
 ## 6. Tests
 
-- **Lab tests** (`modules/<id>/test_<id>.py`, 63 tests in total). Every module has `test_off_is_identity`. Further tests:
+- **Lab tests** (`modules/<id>/test_<id>.py`, 65 tests in total). Every module has `test_off_is_identity`. Further tests:
   - `haze` (8): haze band densest at the horizon without an edge, transmission of the scene light, distance turns blue, airlight brightness in EV and color of the scene light, up direction follows the EXIF orientation, the depth map replaces the horizon, without a depth map the horizon applies.
-  - `motion_blur` (5): point becomes a line along the motion, vertical motion and viewfinder, rear flash leaves a sharp image at the end of the path, keeps earlier changes.
+  - `motion_blur` (7): point becomes a line along the motion, vertical motion and viewfinder, rear flash leaves a sharp image at the end of the path, keeps earlier changes, parallax blurs near objects more than far ones, without a depth map the parallax is uniform.
   - `zoom_burst` (4): radial streak away from the center, center in the image crop and viewfinder, keeps earlier changes.
   - `prism` (3): copy appears behind the facet with rainbow, white stays white.
   - `lens_ghosts` (5): ghosts lie mirrored about the center, ghost light is linear in the scene light, coating tints and weakens the ghosts, uniform field gets the sum of the ghosts. A ghost of bare glass carries 5 % of the light, a coated ghost about 0.01 … 0.4 %.
@@ -153,6 +153,7 @@ All 14 modules are own implementations based on general expertise. Method implem
   - `instant_chem` (5): cast cool and warm keeps the luminance, far edge and corners stay undeveloped, roller marks are bands across the spread, portrait frame spreads from the bottom.
 - **Parity cases** (engine ↔ lab, in the `parity:` entry of each `module.yaml`, all `compare: exact`, generated into `PARITY_CASES` by the generator, docs/46 §4):
   - `haze` (and `haze_depth`: density 0.15, horizon 0.4, blue 2.0, airlight 1.0, `depth` 0.9; and `haze_portrait`: `orientation` 6, `frame_w` 0.9), `motion_blur`, `zoom_burst`, `prism`, `collodion`, `uneven_dev`, `instant_chem` with a crop (`frame_w`, `frame_h`).
+  - `motion_blur_parallax`: length 0.05, angle 0, flash 0, `parallax` 1.0, frame `depth` 0.9.
   - `lens_ghosts` (uncoated, blurred), `lens_ghosts_coated` (coated, sharp) and `anamorphic` with the input `lamp` (8 × 8 px, Y 3000).
   - `infrared`, `lith`, `reticulation` (cell 400 µm), `autochrome` (grain 300 µm) and `newton` (3 patches, seed 7) on the color chart. The chart has about 79 µm per pixel, so `autochrome` needs 300 µm grains and `reticulation` 400 µm cells to compare the full pattern.
 - **Look card:** `SpecialEffectsTest` (`core/lookui`, JVM unit test):

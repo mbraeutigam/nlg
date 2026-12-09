@@ -10,6 +10,12 @@ adds a sharp image at the end of the path. Hook `scene.light`, order 20, on the 
   of motion.
 - Earlier changes of the light (haze, light sources) are kept: out = xyz + (result − scene_xyz(p)). The blur therefore
   acts on the unchanged scene; the changes of earlier modules are not blurred.
+- Parallax: a camera that moves sideways (photo from a car or train) shifts a point in proportion to its inverse depth.
+  With a depth map (`scene_depth(p)` ≥ 0, 1 = near) the path at p is path · mix(1, z, parallax): near objects move by
+  the full length, far ones by (1 − parallax) of it. The gather uses the path of the pixel itself, like a post-process
+  blur from a velocity buffer. Without a depth map the path stays uniform. The module reads `scene.depth`
+  (`depth_when: parallax`, docs/46 §5.3), so the app estimates the depth while the parallax is on.
+  Uniform layout: `mod_motion_blur[0].z` = parallax.
 - Samples: 16 in the photo, 8 in the viewfinder (`viewfinder: approx`, `motion_blur_scene_light_viewfinder`). At long
   paths in large photos the taps are several pixels apart, which can show steps in fine bright details.
 
@@ -18,12 +24,18 @@ adds a sharp image at the end of the path. Hook `scene.light`, order 20, on the 
 | `motion_blur.length` | 0 | Length of the path as a fraction of the long side (0 = off, up to 0.1) |
 | `motion_blur.angle` | 0° | Direction of the motion (0 = right, 90 = down) |
 | `motion_blur.flash` | 0 | Share of the sharp flash image at the end of the path |
+| `motion_blur.parallax` | 0 | Share of the depth dependence of the path (0 = panned, uniform; 1 = far objects do not move) |
 
-- Tests: `test_motion_blur.py`, parity case `motion_blur`.
+- Tests: `test_motion_blur.py` (including `test_parallax_blurs_near_objects_more_than_far_ones` and
+  `test_parallax_without_depth_map_is_uniform`), parity cases `motion_blur` and `motion_blur_parallax` (length 0.05,
+  angle 0, flash 0, parallax 1.0, frame depth 0.9).
 
 ## Source and License
 
 Exposure as the time integral of the image irradiance during a uniform motion (box kernel), general optics and
-photography textbook knowledge in the public domain. Own implementation based on general expertise. Method implemented
+photography textbook knowledge in the public domain. Parallax: the image shift is focal length · camera translation /
+depth, basic projective geometry and textbook knowledge. Blurring with the path of the pixel itself is long-known
+real-time graphics practice (motion blur from a velocity buffer, e.g. GPU Gems 3, ch. 27, 2007), named only as prior
+art. Own implementation based on general expertise. Method implemented
 independently, no code or text taken over. The code of the module is the project's own code and is under the
 repository's license.

@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 99
+#define NLG_FILM_SETTING_COUNT 100
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -24,6 +24,7 @@ float haze_airlight;  // haze.airlight: Helligkeit des Dunstes
 float motion_blur_length;  // motion_blur.length: Weg
 float motion_blur_angle;  // motion_blur.angle: Richtung
 float motion_blur_flash;  // motion_blur.flash: Blitz am Ende
+float motion_blur_parallax;  // motion_blur.parallax: Parallaxe
 float zoom_burst_amount;  // zoom_burst.amount: Stärke
 float zoom_burst_center_x;  // zoom_burst.center_x: Mitte waagrecht
 float zoom_burst_center_y;  // zoom_burst.center_y: Mitte senkrecht

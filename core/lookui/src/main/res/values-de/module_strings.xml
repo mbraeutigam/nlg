@@ -17,6 +17,8 @@
     <string name="module_motion_blur_angle_help">Richtung der Bewegung des Bildes in Grad (0 = nach rechts, 90 = nach unten).</string>
     <string name="module_motion_blur_flash_label">Blitz am Ende</string>
     <string name="module_motion_blur_flash_help">Anteil eines scharfen Bildes am Ende des Weges (Blitz auf den zweiten Verschlussvorhang).</string>
+    <string name="module_motion_blur_parallax_label">Parallaxe</string>
+    <string name="module_motion_blur_parallax_help">Verschobene statt geschwenkte Kamera (Foto aus dem Auto oder Zug): Nahes verwischt um den vollen Weg, Fernes kaum. Braucht die Tiefenkarte; ohne sie verwischt alles gleich (0 = geschwenkt).</string>
     <string name="module_zoom_burst_title">Zoomeffekt</string>
     <string name="module_zoom_burst_amount_label">Stärke</string>
     <string name="module_zoom_burst_amount_help">Änderung des Abbildungsmaßstabs während der Belichtung (0 = aus, 0,5 = halbe Größe am Ende).</string>

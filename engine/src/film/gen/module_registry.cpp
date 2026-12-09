@@ -529,6 +529,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.motion_blur_flash = v;
         return true;
     }
+    if (name == "motion_blur.parallax") {
+        s.motion_blur_parallax = v;
+        return true;
+    }
     if (name == "zoom_burst.amount") {
         s.zoom_burst_amount = v;
         return true;
@@ -891,6 +895,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"motion_blur.length", 0.0f, 0.1f, 0.0f},
     {"motion_blur.angle", 0.0f, 360.0f, 0.0f},
     {"motion_blur.flash", 0.0f, 1.0f, 0.0f},
+    {"motion_blur.parallax", 0.0f, 1.0f, 0.0f},
     {"zoom_burst.amount", 0.0f, 0.5f, 0.0f},
     {"zoom_burst.center_x", 0.0f, 1.0f, 0.5f},
     {"zoom_burst.center_y", 0.0f, 1.0f, 0.5f},
