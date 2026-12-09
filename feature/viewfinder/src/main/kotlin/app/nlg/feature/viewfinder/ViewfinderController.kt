@@ -18,6 +18,7 @@ import app.nlg.core.camera.Tier
 import app.nlg.core.camera.TierClassifier
 import app.nlg.core.camera.ViewfinderCamera
 import app.nlg.core.engine.ModuleInputs
+import app.nlg.core.engine.get
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
@@ -331,25 +332,43 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
             applyBokeh()
         }
 
-    // Depth estimation on its own thread "nlg-depth"
-    private val depth = if (app.nlg.core.engine.EngineFeatures.BOKEH) BokehDepth(context, scope, viewfinder, bokeh = { bokeh },
-        cameraInfo = { cameraInfo }, lens = ::bokehLens, focus = ::bokehFocus) else null
+    // Depth estimation on its own thread "nlg-depth": for the bokeh and for the modules that read the depth of the scene
+    private val depth = if (app.nlg.core.engine.EngineFeatures.BOKEH) ViewfinderDepth(context, scope, viewfinder,
+        bokeh = { bokeh }, sceneDepth = { sceneDepth }, cameraInfo = { cameraInfo }, lens = ::bokehLens,
+        focus = ::bokehFocus) else null
 
-    /** Bokeh to the engine: switch on or off, start or stop the depth estimation. */
+    /** A module that reads the depth of the scene is on in the current settings (ModuleDepth, e.g. haze). */
+    @Volatile private var sceneDepth = false
+
+    /** Bokeh to the engine: switch on or off, start or stop the depth estimation (also for the modules). */
     private fun applyBokeh() {
         if (!app.nlg.core.engine.EngineFeatures.BOKEH) return
         val depth = depth ?: return
-        if (bokeh == null || camera == null) {
+        val camera = camera
+        if (bokeh == null) viewfinder.setBokeh(null, null, 0, 0, 0.5f, 0.5f)
+        if (!sceneDepth) viewfinder.setSceneDepth(null, 0, 0)
+        if ((bokeh == null && !sceneDepth) || camera == null) {
             depth.stop()
-            viewfinder.setBokeh(null, null, 0, 0, 0.5f, 0.5f)
             updateDetectRate()
             return
         }
-        if (depth.running) return
+        updateDetectRate()
+        if (depth.running) return  // the loop gives the bokeh its lens with the next depth
         // Immediately on (still without depth, the image stays sharp): only then does the viewfinder draw images for the estimation
         cameraInfo?.let { info -> bokeh?.let { b -> bokehFocus(info).let { (fu, fv) -> viewfinder.setBokeh(bokehLens(b), null, 0, 0, fu, fv) } } }
-        updateDetectRate()
         depth.start()
+    }
+
+    /** Depth for the modules after a change of the settings: start or stop the estimation (main thread). */
+    private fun applySceneDepth(settings: Viewfinder.FilmSettings) {
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) { applySceneDepth(settings) }
+            return
+        }
+        val wanted = app.nlg.core.presets.ModuleDepth.needed { settings[it] }
+        if (wanted == sceneDepth) return
+        sceneDepth = wanted
+        applyBokeh()
     }
 
     /**
@@ -372,9 +391,9 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         return SensorMapping.of(info).point(p.first, p.second)
     }
 
-    /** Images for the depth estimation of the bokeh. */
+    /** Images for the depth estimation of the bokeh and of the modules. */
     private fun updateDetectRate() {
-        viewfinder.setDetectRate(if (bokeh != null && camera != null) DEPTH_HZ else 0.0)
+        viewfinder.setDetectRate(if ((bokeh != null || sceneDepth) && camera != null) DEPTH_HZ else 0.0)
     }
 
     // --- Long exposure (docs/25) ---------------------------------------------------------------------------
@@ -811,6 +830,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         // (docs/16 §3.2, docs/22 §6), therefore no surcharge here anymore.
         viewfinder.setFilmSettings(s.copy(halation = s.halation * e.halation,
             adjacency = s.adjacency * e.adjacency))
+        applySceneDepth(s)
     }
 
     private fun applySurfaceScale() {

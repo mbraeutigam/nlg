@@ -608,7 +608,7 @@ def _core_nullptr_bindings() -> tuple[int, ...]:
 def test_module_slots_match_core_nullptrs():
     from nlglab.modules_schema import MODULE_TEXTURE_SLOTS
 
-    assert MODULE_TEXTURE_SLOTS == (6, 7, 11, 12, 13, 14, 15, 16, 17, 18) and CORE_TEXTURES == 9
+    assert MODULE_TEXTURE_SLOTS == (6, 7, 11, 12, 13, 14, 15, 16, 17) and CORE_TEXTURES == 10
     assert _core_nullptr_bindings() == tuple(sorted(MODULE_TEXTURE_SLOTS))
     assert CORE_TEXTURES + len(MODULE_TEXTURE_SLOTS) == TEXTURE_BUDGET
 
@@ -676,8 +676,8 @@ def test_module_index_constants(tmp_path):
     assert ids.index("inline constexpr int kModule_beta = 0;") < ids.index("inline constexpr int kModule_alpha = 1;")
     assert "inline constexpr int kModuleCount = 2;" in ids
     h = gen.write_module_uniforms_h(mods)
-    assert "inline constexpr uint32_t kModuleTextureSlots[] = {6, 7, 11, 12, 13, 14, 15, 16, 17, 18};" in h
-    assert "inline constexpr int kModuleTextureSlotCount = 10;" in h
+    assert "inline constexpr uint32_t kModuleTextureSlots[] = {6, 7, 11, 12, 13, 14, 15, 16, 17};" in h
+    assert "inline constexpr int kModuleTextureSlotCount = 9;" in h
 
 
 def test_real_baked_textures_have_bake_fn():
@@ -968,7 +968,7 @@ def test_reads_lint_core_textures_need_reads(tmp_path):
 
     src = (REPO / "engine/shaders/film_common.glsl").read_text(encoding="utf-8")
     textures = re.findall(r"^layout\(set = \d, binding = \d+\) uniform (?:sampler|texture)[23]D (\w+);", src, re.M)
-    assert len(textures) == 9  # scene_tex and 8 fixed bindings in set 1 (CORE_TEXTURES)
+    assert len(textures) == 10  # scene_tex and 9 fixed bindings in set 1 (CORE_TEXTURES, binding 18 = depth_map_t)
     patterns = {p for pats in CORE_READS.values() for p in pats}
     for t in textures:
         assert t in patterns, t
@@ -986,7 +986,8 @@ def test_reads_lint_core_textures_need_reads(tmp_path):
             m = _stage_module(tmp_path / mid, mid, "print", {"print.color": 10}, body=body)
             with pytest.raises(ModuleError, match=re.escape(name)):
                 load_modules(tmp_path / mid)
-            _yaml_update(m, reads=[name])
+            # the depth of the scene also needs the control that switches it on
+            _yaml_update(m, reads=[name], **({"depth_when": "strength"} if name == "scene.depth" else {}))
             assert load_modules(tmp_path / mid)
     assert checked == 2 * len(textures) - 1  # scene_tex without macro
 
@@ -1227,15 +1228,16 @@ def test_core_holds_core_params_only():
 
 
 def test_budget_after_plan2():
-    """Texture budget since Plan 2: 9 in the core (scene_tex and bindings 1–5, 8–10), the module textures in the budget. In general
-    since Plan 5b, task 2: The nine textures from the start stay, a new module may occupy the free slot."""
+    """Texture budget since Plan 2: in the core scene_tex and bindings 1–5, 8–10 and (since the depth map of the scene)
+    18, the module textures in the budget. Since Plan 5b, task 2: the nine module textures stay; the depth map took
+    the last free slot."""
     from nlglab.modules_schema import MODULE_TEXTURE_SLOTS
 
     mods = load_modules(REPO / "modules")
     textures = [f"{m.id}.{t.name}" for m in mods for t in m.textures]
     assert {"scene_optics.light", "halation.halo", "graduated.a_lut", "multi_exposure.sum", "light_leak.leak",
             "sabattier_film.mackie", "adjacency.blurred", "dodge.ev", "sabattier_paper.mackie"} <= set(textures)
-    assert CORE_TEXTURES == 9 and TEXTURE_BUDGET == 19
+    assert CORE_TEXTURES == 10 and TEXTURE_BUDGET == 19
     assert CORE_TEXTURES + len(textures) <= TEXTURE_BUDGET
     assert _core_nullptr_bindings() == tuple(sorted(MODULE_TEXTURE_SLOTS))
     h = (REPO / "engine" / "src" / "film" / "gen" / "module_uniforms.h").read_text(encoding="utf-8")
@@ -4178,3 +4180,34 @@ def test_lookui_compiles_module_ui_dirs():
     sections = (lookui / "LookSections.kt").read_text(encoding="utf-8")
     assert sections.index("SelectableModuleGroups(ModuleCatalog.MODULES") < sections.index(
         "ModuleOwnCards.Effect(look, onLook)")
+
+
+def test_depth_when_names_the_control_that_needs_the_depth(tmp_path):
+    make(tmp_path, "fog", reads=["scene.depth"], depth_when="strength")
+    (m,) = load_modules(tmp_path)
+    assert m.depth_when == "strength"
+
+
+def test_reading_the_depth_needs_depth_when(tmp_path):
+    make(tmp_path, "fog", reads=["scene.depth"])
+    with pytest.raises(ModuleError, match="depth_when.*required with reads: \\[scene.depth\\]"):
+        load_modules(tmp_path)
+
+
+def test_depth_when_needs_reads_and_a_live_number(tmp_path):
+    make(tmp_path, "fog", depth_when="strength")
+    with pytest.raises(ModuleError, match="only with reads: \\[scene.depth\\]"):
+        load_modules(tmp_path)
+
+def test_depth_when_must_be_a_live_number_control(tmp_path):
+    make(tmp_path, "mist", reads=["scene.depth"], depth_when="amount")
+    with pytest.raises(ModuleError, match="'amount' is not a live number control"):
+        load_modules(tmp_path)
+
+
+def test_stage_glsl_with_scene_depth_needs_reads(tmp_path):
+    m = make(tmp_path, "fog")
+    (m / "stage.glsl").write_text("vec3 fog_exposure_logh(vec3 l, vec2 px) { return l * scene_depth(px); }\n",
+                                  encoding="utf-8")
+    with pytest.raises(ModuleError, match="scene_depth\\(' needs reads: \\[scene.depth\\]"):
+        load_modules(tmp_path)

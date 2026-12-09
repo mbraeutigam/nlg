@@ -3,9 +3,9 @@
 <resources>
     <string name="module_haze_title">Haze</string>
     <string name="module_haze_density_label">Density</string>
-    <string name="module_haze_density_help">Extinction per unit of distance; the bottom edge of the frame is at 1, the horizon is farthest (0 = off).</string>
+    <string name="module_haze_density_help">Extinction per unit of distance; the nearest object (without a depth map the bottom edge of the frame) is at 1, the sky is farthest (0 = off).</string>
     <string name="module_haze_horizon_label">Horizon</string>
-    <string name="module_haze_horizon_help">Height of the horizon in the upright frame (0 = top, 1 = bottom); the haze is densest there.</string>
+    <string name="module_haze_horizon_help">Height of the horizon in the upright frame (0 = top, 1 = bottom); the haze is densest there. Applies only without a depth map.</string>
     <string name="module_haze_blue_label">Blue cast</string>
     <string name="module_haze_blue_help">Exponent k of the scattering ∝ λ^−k: 0 grey fog, 4 pure Rayleigh scattering.</string>
     <string name="module_haze_airlight_label">Haze brightness</string>

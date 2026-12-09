@@ -13,6 +13,7 @@ import app.nlg.core.engine.Viewfinder
 import app.nlg.core.models.ModelStore
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.FilmLibrary
+import app.nlg.core.presets.ModuleDepth
 import app.nlg.core.settings.AppSettings
 import app.nlg.core.settings.FileFormat
 import app.nlg.core.settings.OutputColorSpace
@@ -73,8 +74,9 @@ class DevelopService private constructor(context: Context) {
                 if (recipe.isNewerFormat) Log.w(TAG, "${dng.name}: recipe ${recipe.format} from a newer NLG version, " +
                     "developed with the known values")
                 shading(dng, recipe)
-                // Bokeh without a depth map: estimate the depth from a small rendering first, so the photo is developed
-                // only once at full size (before: develop, estimate from the JPEG, develop again with bokeh)
+                // Bokeh or a module that reads the depth (haze) without a depth map: estimate the depth from a small rendering
+                // first, so the photo is developed only once at full size (before: develop, estimate from the JPEG, develop
+                // again with bokeh)
                 if (depthFirst(dng, recipe)) runCatching { estimateDepth(dng) { depthImage(dng, recipe) } }
                     .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; Log.w(TAG, "Depth for ${dng.name}", it) }
                 val pack = library.prepare(recipe.film, recipe.output, recipe.adjustments.groups.values)
@@ -147,14 +149,15 @@ class DevelopService private constructor(context: Context) {
     /**
      * Depth map for the capture (setting "Tiefe speichern" (save depth)): once per capture from the developed image, in the
      * background after developing. Nothing happens without a loaded model. If the recipe has a "bokeh" entry
-     * (viewfinder, docs/35 K6), the depth is also computed when the setting is off and the photo is then developed once
-     * more with bokeh; the first JPEG is replaced in the process. The second development triggers nothing new,
-     * because the depth map is then already there (hasDepth).
+     * (viewfinder, docs/35 K6) or a module that reads the depth of the scene is on (ModuleDepth, e.g. haze), the depth
+     * is also computed when the setting is off and the photo is then developed once more with it; the first JPEG is
+     * replaced in the process. The second development triggers nothing new, because the depth map is then already
+     * there (hasDepth).
      */
     private fun saveDepth(dng: File) {
         if (!app.nlg.core.engine.EngineFeatures.BOKEH || hasDepth(dng)) return
-        // Bokeh from the viewfinder (docs/35 K6) needs the depth, even if "Tiefe speichern" is off
-        val bokeh = store.readRecipe(dng)?.bokeh != null
+        // Bokeh from the viewfinder (docs/35 K6) and the modules need the depth, even if "Tiefe speichern" is off
+        val bokeh = store.readRecipe(dng)?.let(::needsDepth) == true
         if (!settings.current.saveDepth && !bokeh) return
         _depthInWork.update { it + 1 }
         background.launch {
@@ -168,7 +171,7 @@ class DevelopService private constructor(context: Context) {
                         now.copy(developed = now.developed + (DEPTH_FAILED to true))
                     }
                 }
-                // Only with the depth map does the bokeh take effect: develop once more (replaces the first JPEG)
+                // Only with the depth map do bokeh and modules take effect: develop once more (replaces the first JPEG)
                 if (ok && bokeh) runCatching { develop(dng) }.onFailure { Log.w(TAG, "Bokeh for ${dng.name}", it) }
             } finally {
                 _depthInWork.update { it - 1 }
@@ -217,11 +220,12 @@ class DevelopService private constructor(context: Context) {
     }
 
     /**
-     * Bokeh from the viewfinder (docs/35 K6) and no depth map yet: [develop] estimates the depth before developing. Not
-     * after a failed estimate (note in the recipe), so a missing depth does not cost a rendering on every development.
+     * Bokeh from the viewfinder (docs/35 K6) or a module that reads the depth, and no depth map yet: [develop] estimates
+     * the depth before developing. Not after a failed estimate (note in the recipe), so a missing depth does not cost a
+     * rendering on every development.
      */
     private fun depthFirst(dng: File, recipe: Recipe): Boolean =
-        app.nlg.core.engine.EngineFeatures.BOKEH && recipe.bokeh != null && recipe.developed[DEPTH_FAILED] != true &&
+        app.nlg.core.engine.EngineFeatures.BOKEH && needsDepth(recipe) && recipe.developed[DEPTH_FAILED] != true &&
             !hasDepth(dng) && depthModelReady()
 
     /**
@@ -517,9 +521,20 @@ class DevelopService private constructor(context: Context) {
     fun darkroomAdjust(recipe: Recipe, dng: File, adjustments: Adjustments, bokeh: RecipeBokeh?): String? {
         val st = recipe.file?.settings(settings.current) ?: settings.current
         val out = fileOutput(recipe, st, location = false)
-        val b = bokehEngineJson(bokeh, dng, out.aspect, out.zoom) ?: return adjustments.engineJson()
-        return (adjustments.engineJson()?.let(::JSONObject) ?: JSONObject()).put("bokeh", b).toString()
+        val b = bokehEngineJson(bokeh, dng, out.aspect, out.zoom)
+        // Depth of the scene for the modules: always when it exists, the controls change live without a new look
+        val depth = sceneDepthPath(dng)
+        if (b == null && depth == null) return adjustments.engineJson()
+        val json = adjustments.engineJson()?.let(::JSONObject) ?: JSONObject()
+        b?.let { json.put("bokeh", it) }
+        depth?.let { json.put("depth", it) }
+        return json.toString()
     }
+
+    /** Path of the depth map for the modules that read the depth of the scene; null without one (or without depth support). */
+    private fun sceneDepthPath(dng: File): String? =
+        if (!app.nlg.core.engine.EngineFeatures.BOKEH) null
+        else DepthMap.fileFor(dng).takeIf { it.isFile }?.absolutePath
 
     fun openDarkroom(dng: File, maxSize: Int = DarkroomSession.DEFAULT_SIZE): DarkroomSession {
         val recipe = store.readRecipe(dng)  // viewfinder measurement as in the development (docs/22 §4)
@@ -562,14 +577,20 @@ class DevelopService private constructor(context: Context) {
         file = file,
     )
 
+    /** The recipe needs the depth map: bokeh, or a module that reads the depth of the scene is on (e.g. haze). */
+    private fun needsDepth(recipe: Recipe): Boolean = recipe.bokeh != null || ModuleDepth.needed(recipe.settings)
+
     /** Adjustments and creative blocks for the engine, plus the further exposures (absolute paths). */
     private fun engineAdjust(recipe: Recipe, dng: File): String? {
         val long = recipe.long?.durationS?.takeIf { it > 0.0 }
         // Bokeh (docs/35 K6); the engine sets the crop from the file output
         val bokeh = bokehEngineJson(recipe.bokeh, dng, 0.0, 1.0)
-        if (recipe.exposures.isEmpty() && long == null && bokeh == null) return recipe.adjustments.engineJson()
+        // Depth of the scene for the modules (haze), only while one of them is on
+        val depth = sceneDepthPath(dng).takeIf { ModuleDepth.needed(recipe.settings) }
+        if (recipe.exposures.isEmpty() && long == null && bokeh == null && depth == null) return recipe.adjustments.engineJson()
         val json = recipe.adjustments.engineJson()?.let(::JSONObject) ?: JSONObject()
         bokeh?.let { json.put("bokeh", it) }
+        depth?.let { json.put("depth", it) }
         if (recipe.exposures.isNotEmpty())
             json.put("exposures", org.json.JSONArray(recipe.exposures.map { File(dng.parentFile, it.file).absolutePath }))
         // Weighting of the double exposure (docs/26): [EV of the last, EV of the earlier ones]

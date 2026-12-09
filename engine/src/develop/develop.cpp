@@ -73,6 +73,41 @@ void set_scene_orientation(preview::FilmPass& pass, int orientation) {
     pass.set_module_inputs("haze", "orientation", &o, 1);
 }
 
+// Depth map of the scene for the film pass (modules with reads: [scene.depth]): the map lies upright over the output
+// crop (aspect, zoom); the film pass sees the scene in sensor orientation. Sampled onto a grid with the aspect of the
+// scene and at most kSceneDepthSide on the long side (the map itself has about 518 px); the shader interpolates.
+constexpr int kSceneDepthSide = 1024;
+
+bool apply_scene_depth(preview::FilmPass& pass, const std::vector<float>& map, int mw, int mh, int scene_w, int scene_h,
+                       int orientation, double aspect, double zoom, std::string& error) {
+#if NLG_BOKEH
+    if (map.empty() || scene_w <= 0 || scene_h <= 0) return pass.set_scene_depth(nullptr, 0, 0, error);
+    const double k = std::min(1.0, double(kSceneDepthSide) / double(std::max(scene_w, scene_h)));
+    const int w = std::max(1, int(std::lround(scene_w * k))), h = std::max(1, int(std::lround(scene_h * k)));
+    BokehOptions o;
+    o.aspect = aspect;
+    o.zoom = zoom;
+    std::vector<float> depth;
+    float focus = 0.0f;
+    depth_for_scene(map, mw, mh, w, h, orientation, o, depth, focus);
+    return pass.set_scene_depth(depth.data(), w, h, error);
+#else  // the release build has no depth estimation: no map ever comes
+    (void)map, (void)mw, (void)mh, (void)scene_w, (void)scene_h, (void)orientation, (void)aspect, (void)zoom;
+    return pass.set_scene_depth(nullptr, 0, 0, error);
+#endif
+}
+
+bool read_scene_depth(const std::string& path, std::vector<float>& map, int& mw, int& mh, std::string& error) {
+    map.clear();
+    mw = mh = 0;
+#if NLG_BOKEH
+    return read_depth_map(path, mw, mh, map, error);
+#else
+    (void)path;
+    return error = "depth map: not in this build", false;
+#endif
+}
+
 double ms_since(std::chrono::steady_clock::time_point t0) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
@@ -173,6 +208,30 @@ bool DarkroomSession::set_module_inputs(const char* module, const char* input, c
     return true;
 }
 
+bool DarkroomSession::set_scene_depth(const std::string& path, std::string& error) {
+    if (path == depth_path_) return true;
+    depth_path_.clear();
+    depth_map_.clear();
+    depth_mw_ = depth_mh_ = 0;
+    bool ok = true;
+    if (!path.empty()) {
+        ok = read_scene_depth(path, depth_map_, depth_mw_, depth_mh_, error);
+        if (ok) depth_path_ = path;
+    }
+    if (pass_) apply_depth(*pass_, false);
+    if (detail_pass_) apply_depth(*detail_pass_, true);
+    return ok;
+}
+
+void DarkroomSession::apply_depth(preview::FilmPass& pass, bool region) {
+    std::string error;
+    const Scene& sc = region ? full_ : scene_;
+    // The region image is already the crop: the map lies over all of it
+    if (!apply_scene_depth(pass, depth_map_, depth_mw_, depth_mh_, sc.width, sc.height, sc.orientation,
+                           region ? 0.0 : aspect_, region ? 1.0 : zoom_, error))
+        __android_log_print(ANDROID_LOG_WARN, "nlg.develop", "depth of the scene: %s", error.c_str());
+}
+
 void DarkroomSession::apply_inputs() {
     inputs_.apply(*pass_);
     set_scene_orientation(*pass_, scene_.orientation);
@@ -240,6 +299,7 @@ bool DarkroomSession::set_look(const std::string& pack_dir, const std::string& f
     }
     look_cct_ = cct;
     status_ = tables.status;
+    apply_depth(*pass_, false);
     if (extras_.empty()) {  // remembered inputs also without further exposures (like set_module_inputs with a pass)
         apply_inputs();
         return true;
@@ -340,6 +400,7 @@ bool DarkroomSession::render_detail_into(const preview::FilmSettings* settings, 
         auto pass = std::make_unique<preview::FilmPass>(dev_.ctx());
         if (!pass->create(tables_, error)) return false;
         set_scene_orientation(*pass, scene_.orientation);
+        apply_depth(*pass, true);
         detail_pass_ = std::move(pass);
         detail_renderer_ = std::make_unique<preview::OffscreenRenderer>(dev_.ctx(), *detail_pass_);
         detail_renderer_->set_region(detail_rw_, detail_rh_);
@@ -431,6 +492,15 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
     preview::FilmPass pass(ctx());
     if (!pass.create(tables, error)) return false;
     set_scene_orientation(pass, scene.orientation);
+    if (!req.depth_path.empty()) {  // depth of the scene for the modules; without it they compute as without a map
+        std::vector<float> map;
+        int mw = 0, mh = 0;
+        std::string depth_error;
+        if (!read_scene_depth(req.depth_path, map, mw, mh, depth_error) ||
+            !apply_scene_depth(pass, map, mw, mh, scene.width, scene.height, scene.orientation, req.file.aspect,
+                               req.file.zoom, depth_error))
+            __android_log_print(ANDROID_LOG_WARN, "nlg.develop", "depth of the scene: %s", depth_error.c_str());
+    }
     // Weighting (docs/26) as inputs of multi_exposure; NaN (not in the adjustment JSON) = evEach of the block
     const float ev_last = float(req.bake.multi_ev_last), ev_others = float(req.bake.multi_ev_others);
     pass.set_module_inputs("multi_exposure", "ev_last", &ev_last, 1);

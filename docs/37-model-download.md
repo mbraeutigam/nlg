@@ -42,6 +42,7 @@ Module `core/media`:
 - **`DepthMap`:** file `<capture>.depth` next to the DNG.
   - Header: "NLGD", version u16, width u16, height u16, kind u8 = 1.
   - Then float16, little endian, 1 = near, 0 = far.
+- **Depth for the modules:** The depth map also serves the modules of the film shader that read `scene.depth` (first user: `haze`, docs/46 §5.3). The app estimates the depth only when needed: for the bokeh or while such a module is on (`ModuleDepth.needed(recipe.settings)`), in `DevelopService` and in `Leftovers.open`. In the viewfinder, `ViewfinderDepth` runs the estimation loop in the same cases. Development and darkroom pass the path of the `.depth` file as `"depth"` in the adjust JSON; a missing map only logs a warning. Depth estimation exists only in the debug build, so in the release build the modules run without depth.
 - **`DevelopService`:** computes the depth in the background after developing, once per capture, from the developed image (at most 1024 px). When the user deletes a photo (`PhotoStore.delete`), the app deletes the file.
 
 Settings:

@@ -307,6 +307,19 @@ int nlg_viewfinder_take_detect_frame(nlg_viewfinder* v, uint8_t* rgb, int capaci
     return 1;
 }
 
+void nlg_viewfinder_set_scene_depth(nlg_viewfinder* v, const float* depth, int w, int h) {
+    if (!v) return;
+    std::vector<float> d;
+    const int64_t n = depth && w > 0 && h > 0 ? int64_t(w) * h : 0;
+    try {  // without memory, simply no depth
+        if (n > 0 && n <= (int64_t(1) << 24)) d.assign(depth, depth + n);
+    } catch (const std::exception&) {
+        d.clear();
+    }
+    const bool any = !d.empty();  // before the move: the order of the arguments is unspecified
+    v->vf->set_scene_depth(std::move(d), any ? w : 0, any ? h : 0);
+}
+
 #if NLG_BOKEH
 void nlg_viewfinder_set_bokeh(nlg_viewfinder* v, int on, const float* lens, const float* depth, int w, int h,
                               float focus_u, float focus_v) {

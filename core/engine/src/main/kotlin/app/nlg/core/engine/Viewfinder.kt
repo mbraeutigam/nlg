@@ -293,6 +293,13 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
         if (EngineFeatures.BOKEH) nativeSetBokeh(hd, lens != null, lens, depth, w, h, focusU, focusV)
     }
 
+    /**
+     * Depth of the scene for the modules that read it (module.yaml `reads: [scene.depth]`, e.g. haze): [w] × [h]
+     * values in the orientation of the camera buffer over the whole buffer, 1 = near; null = none. Also from the depth
+     * estimation thread.
+     */
+    fun setSceneDepth(depth: FloatArray?, w: Int, h: Int) = ifOpen(Unit) { hd -> nativeSetSceneDepth(hd, depth, w, h) }
+
     /** Current values; after [setFilmFromPack] the defaults of the preset. */
     fun filmSettings(): FilmSettings = guarded { h -> FilmSettings.fromEngineArray(nativeFilmSettings(h)) }
 
@@ -428,6 +435,7 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
         @JvmStatic private external fun nativeSetBokeh(handle: Long, on: Boolean, lens: FloatArray?, depth: FloatArray?, w: Int,
                                                        h: Int, focusU: Float, focusV: Float)
         @JvmStatic private external fun nativeSetDetectRate(handle: Long, hz: Double)
+        @JvmStatic private external fun nativeSetSceneDepth(handle: Long, depth: FloatArray?, w: Int, h: Int)
         @JvmStatic private external fun nativeTakeDetectFrame(handle: Long, out: java.nio.ByteBuffer): Int
         @JvmStatic private external fun nativeSetModuleInputs(handle: Long, module: String, input: String,
                                                               values: FloatArray): Boolean

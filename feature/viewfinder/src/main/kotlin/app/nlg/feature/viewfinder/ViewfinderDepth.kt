@@ -14,16 +14,18 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Depth estimation for the bokeh in the viewfinder (docs/35 K6) on its own thread "nlg-depth" (a GPU delegate belongs
- * to the thread that creates it). Estimates the depth in a loop from the viewfinder's detection images, smooths it
- * over time and passes it with lens ([lens]) and focus ([focus]) to the engine. [ViewfinderController] decides
- * on and off; the loop ends by itself when [bokeh] becomes null.
+ * Depth estimation in the viewfinder on its own thread "nlg-depth" (a GPU delegate belongs to the thread that creates
+ * it), for the bokeh (docs/35 K6) and for the modules that read the depth of the scene ([sceneDepth], e.g. haze).
+ * Estimates the depth in a loop from the viewfinder's detection images and smooths it over time. The bokeh gets it
+ * with lens ([lens]) and focus ([focus]), the modules as the depth of the scene. [ViewfinderController] decides on and
+ * off; the loop ends by itself when neither [bokeh] nor [sceneDepth] needs it any more.
  */
-internal class BokehDepth(
+internal class ViewfinderDepth(
     private val context: Context,
     private val scope: CoroutineScope,
     private val viewfinder: Viewfinder,
     private val bokeh: () -> ViewfinderBokeh?,
+    private val sceneDepth: () -> Boolean,
     private val cameraInfo: () -> CameraCapabilities?,
     private val lens: (ViewfinderBokeh) -> FloatArray,
     private val focus: (CameraCapabilities) -> Pair<Float, Float>,
@@ -48,10 +50,10 @@ internal class BokehDepth(
             val est = estimator ?: (if (DEPTH_GPU) DepthEstimator.create(context, gpu = true)
                 else DepthEstimator.shared(context))?.also {
                 estimator = it
-                Log.i(TAG, "Bokeh: depth model on " + (if (it.onGpu) "GPU" else "CPU"))
+                Log.i(TAG, "Depth: model on " + (if (it.onGpu) "GPU" else "CPU"))
             }
                 ?: run {
-                    Log.w(TAG, "Bokeh: no depth model")
+                    Log.w(TAG, "Depth: no depth model")
                     return@launch
                 }
             val frame = java.nio.ByteBuffer.allocateDirect(Viewfinder.DETECT_SIZE * Viewfinder.DETECT_SIZE * 3)
@@ -62,7 +64,7 @@ internal class BokehDepth(
             var bmp: android.graphics.Bitmap? = null
             try {
                 while (isActive) {
-                    if (bokeh() == null) break
+                    if (bokeh() == null && !sceneDepth()) break
                     val info = cameraInfo()
                     val size = viewfinder.takeDetectFrame(frame)
                     if (info == null || size == null) {
@@ -88,22 +90,28 @@ internal class BokehDepth(
                     val map = runCatching { est.estimate(image) }.onFailure { Log.w(TAG, "Depth in the viewfinder", it) }.getOrNull()
                         ?: continue
                     // Smoothing over time: the model delivers relative depth per image, otherwise the blur flickers.
-                    // In place: setBokeh copies the values, the array stays here.
+                    // In place: setBokeh and setSceneDepth copy the values, the array stays here.
                     val prev = smooth
                     val depth = if (prev != null && prev.size == map.values.size) {
                         for (i in prev.indices) prev[i] = prev[i] + DEPTH_SMOOTHING * (map.values[i] - prev[i])
                         prev
                     } else map.values.copyOf()
                     smooth = depth
-                    // The estimate blocks for about 550 ms: bokeh may have been switched off or changed meanwhile
+                    // The estimate blocks for about 550 ms: bokeh or the modules may have been switched off or changed meanwhile
                     if (!isActive) break
-                    val current = bokeh() ?: break
-                    val (fu, fv) = focus(info)
-                    viewfinder.setBokeh(lens(current), depth, map.width, map.height, fu, fv)
+                    val scene = sceneDepth()
+                    if (scene) viewfinder.setSceneDepth(depth, map.width, map.height)
+                    val current = bokeh()
+                    if (current == null && !scene) break
+                    if (current != null) {
+                        val (fu, fv) = focus(info)
+                        viewfinder.setBokeh(lens(current), depth, map.width, map.height, fu, fv)
+                    }
                     val now = SystemClock.elapsedRealtime()
                     if (now - logged > 5_000) {
                         logged = now
-                        Log.d(TAG, "Bokeh: Tiefe ${map.width}×${map.height} in ${now - t0} ms, Fokus %.2f/%.2f".format(fu, fv))
+                        Log.d(TAG, "Depth ${map.width}×${map.height} in ${now - t0} ms (bokeh ${current != null}, " +
+                            "scene $scene)")
                     }
                 }
             } finally {

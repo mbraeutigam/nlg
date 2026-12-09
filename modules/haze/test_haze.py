@@ -121,3 +121,34 @@ def test_up_direction_follows_the_exif_orientation():
     # the crop: frame_w applies to the upright vertical of orientation 6 (the long side of the sensor image)
     cx, cy, c = lab.up_axis(6, 0.5, 1.0)
     assert (cx, cy) == (2.0, 0.0) and c == 0.5 - 1.0
+
+
+def test_depth_map_replaces_the_horizon():
+    """With a depth map the distance comes from the depth (1 / max(z, DEPTH_MIN)), not from the horizon: a near object
+    in the middle of the frame stays clear, the sky (depth 0) gets the most haze; the horizon no longer matters."""
+    lab = reg.LAB["haze"]
+    p, px = _grid()
+    depth = np.zeros((H, W), np.float32)  # sky everywhere …
+    depth[40:60, 10:30] = 1.0  # … except a near object at the horizon height
+    scene = _grey(0.05)
+    out = lab.scene_light(scene, {"p": p, "px": px}, _u(density=0.2, depth=depth))
+    g = _green(out)
+    near, sky = g[50, 20], g[5, 20]
+    assert near < sky  # the airlight is brighter than the scene: more haze = brighter
+    t_near = np.exp(-lab.extinction(0.2, 1.5)[1] * 1.0)
+    a = lab.airlight(1.5)[1]
+    assert abs(near - (0.05 * t_near + a * (1 - t_near))) < 2e-3
+    other = lab.scene_light(scene, {"p": p, "px": px}, _u(density=0.2, depth=depth, horizon=0.9))
+    assert np.allclose(other, out)
+
+
+def test_without_depth_map_the_horizon_applies():
+    """No depth map (None) is the horizon model; the scene_depth helper returns −1 there."""
+    from nlglab import scene_depth
+    lab = reg.LAB["haze"]
+    p, px = _grid()
+    scene = _grey(0.05)
+    a = lab.scene_light(scene, {"p": p, "px": px}, _u(density=0.2))
+    b = lab.scene_light(scene, {"p": p, "px": px}, _u(density=0.2, depth=None))
+    assert np.array_equal(a, b)
+    assert np.all(scene_depth.sample(None, p) == scene_depth.NO_DEPTH)

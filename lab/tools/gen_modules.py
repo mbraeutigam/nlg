@@ -1179,7 +1179,7 @@ PACKAGE = "nlg_modules"
 # PreviewTables::scene_white_xyz, D65 for tables from a folder).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
-              "develop", "orientation", "scene_white")
+              "develop", "orientation", "scene_white", "depth")
 
 
 def _load(mod_id: str) -> ModuleType:
@@ -1614,7 +1614,8 @@ def write_module_catalog_kt(mods: list[ModuleSpec]) -> str:
         out.append(f"        ModuleInfo({_kt_str(m.id)}, stage = {_kt_str(m.stage)}, ui = {_kt_str(m.ui)}, "
                    f"selectable = {'true' if m.selectable else 'false'}, plugin = {_kt_str(m.plugin)},")
         out.append(f"            variants = {_kt_list(list(m.variants))},")
-        out.append(f"            params = {_kt_list(params)}),")
+        depth = f", depthWhen = {_kt_str(qualified(m, m.depth_when))}" if m.depth_when else ""
+        out.append(f"            params = {_kt_list(params)}{depth}),")
     out += ["    )", "", "    val PARAMS: List<ParamInfo> = listOf("]
     for m in order:
         for n, p in m.params.items():

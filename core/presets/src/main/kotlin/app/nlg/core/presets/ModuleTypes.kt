@@ -43,6 +43,11 @@ data class ModuleInfo(
     val plugin: String?,
     val variants: List<String>,
     val params: List<String>,
+    /**
+     * Control (`<module>.<control>`) that switches the use of the scene depth on while it is ≠ 0 (module.yaml
+     * `depth_when`); null = the module reads no depth.
+     */
+    val depthWhen: String? = null,
 )
 
 /** Kind of a field in a list element (`items.fields.<field>.kind` in module.yaml). */

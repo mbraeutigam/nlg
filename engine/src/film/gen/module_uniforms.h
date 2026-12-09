@@ -63,12 +63,12 @@ inline constexpr int kModuleTextureCount = 9;
 
 // Textures of the film shader in total (CORE_TEXTURES in the core plus module textures); FilmPass::create checks them
 // against maxPerStageDescriptorSampledImages of the device (check_texture_limit)
-inline constexpr uint32_t kFilmTextureCount = 18;  // 9 + 9
+inline constexpr uint32_t kFilmTextureCount = 19;  // 10 + 9
 
 // Bindings in set 1 that the scaffold hands out to module textures (MODULE_TEXTURE_SLOTS); in kTextureNames
 // (film_pass.cpp) exactly these entries are nullptr
-inline constexpr uint32_t kModuleTextureSlots[] = {6, 7, 11, 12, 13, 14, 15, 16, 17, 18};
-inline constexpr int kModuleTextureSlotCount = 10;
+inline constexpr uint32_t kModuleTextureSlots[] = {6, 7, 11, 12, 13, 14, 15, 16, 17};
+inline constexpr int kModuleTextureSlotCount = 9;
 
 inline constexpr int kModuleUboVec4 = 182;
 static_assert(sizeof(ModuleUbo) == 16 * 182, "ModuleUbo does not match the modules");

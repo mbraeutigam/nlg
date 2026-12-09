@@ -33,6 +33,9 @@ struct Request {
     std::vector<std::string> exposures;  // multiple exposure: further captures (DNG, same size; docs/13 §4.1)
     int tile_rows = 0;                   // strip height of the film pass; 0 = automatic (≈ 1.5 MP per strip)
     BokehOptions bokeh;                  // bokeh from the depth map (docs/35 K6), off = without
+    // Depth map of the scene (DepthMap, upright over the output crop) for the modules with reads: [scene.depth]; empty =
+    // without. A missing or broken map only leaves the depth out (log), the photo is developed anyway.
+    std::string depth_path;
 };
 
 struct Result {
@@ -77,6 +80,10 @@ public:
     // (multi_exposure.image_px) is set by the session itself. Unknown module, unknown input, wrong number n or
     // an input with set_by: engine (multi_exposure.count/image_px, adjacency.amount): false.
     bool set_module_inputs(const char* module, const char* input, const float* v, int n);
+    // Depth map of the scene (DepthMap, upright over the output crop) for the modules with reads: [scene.depth]; empty
+    // path = without. Read once per path; applies to the current and every new look and to the region. A missing or
+    // broken map: false with error, the session continues without depth.
+    bool set_scene_depth(const std::string& path, std::string& error);
     // Zoom: region at full resolution. open_detail develops the raw once completely (same exposure as the
     // preview image) and fixes the region size; render_detail draws the region with corner at x, y (full
     // resolution, before rotating) with the current look. Not with bokeh or multiple exposure (these exist only at
@@ -128,6 +135,12 @@ private:
     std::vector<Scene> extras_;  // earlier partial exposures at the size of the preview image
     preview::ModuleInputStore inputs_;  // inputs of the modules set by the caller
     void apply_inputs();                 // inputs_ and image size to pass_
+    // Depth map of the scene as read (upright over the output crop), path it came from; empty = without
+    std::string depth_path_;
+    std::vector<float> depth_map_;
+    int depth_mw_ = 0, depth_mh_ = 0;
+    // Depth map to pass: over the scene scene_ (with the crop aspect_, zoom_) or the region image full_ (already cropped)
+    void apply_depth(preview::FilmPass& pass, bool region);
     bool apply_multi(std::string& error);
 };
 

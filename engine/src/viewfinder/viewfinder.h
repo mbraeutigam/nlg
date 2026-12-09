@@ -105,6 +105,10 @@ public:
 #if NLG_BOKEH
     void set_bokeh(preview::ViewBokehParams params);
 #endif
+    // Depth of the scene for the modules with reads: [scene.depth] (e.g. haze): relative inverse depth, 1 = near, rows
+    // from the top, in the orientation of the camera buffer over the whole buffer (like the bokeh depth); empty = none.
+    // frame() gives it to the film before the next image (and again after a film change).
+    void set_scene_depth(std::vector<float> depth, int width, int height);
     // HQ preview in the viewfinder (docs/09 §4.1, docs/07 §9); false: without lateral CA, color fringing, halation, adjacency
     // effects, bloom and light sources (preview::without_hq, FilmExtras::set_hq). Film tables and grain stay, the photo never changes.
     // Takes effect from the next image.
@@ -236,6 +240,11 @@ private:
     Retry swapchain_retry_{1'000'000'000};  // new swapchain after a failure at most once per second
     double detect_hz_ = 0.0;
     int64_t detect_ts_ = 0;  // timestamp of the last image for detection
+    // Depth of the scene (set_scene_depth, under mutex_): generation counts every change; film_depth_generation_ is the
+    // one the current film has (0 = none yet, set_film resets it)
+    std::vector<float> scene_depth_;
+    int scene_depth_w_ = 0, scene_depth_h_ = 0;
+    uint32_t scene_depth_generation_ = 0, film_depth_generation_ = 0;
     // Own short lock (after mutex_ if both): set_film_settings/film_settings do not wait for a frame; frame() copies them
     mutable std::mutex settings_mutex_;
     preview::FilmSettings film_settings_{};

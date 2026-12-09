@@ -66,8 +66,12 @@ layout(set = 1, binding = 9) uniform texture2D print_curves_t; // print copy: [l
 layout(set = 1, binding = 10) uniform texture2D paper_view_t;  // B&W paper: density → linear RGB [channel][1024]
 #define paper_view sampler2D(paper_view_t, film_smp)
 // Binding 11: module slot (formerly halation), assigned in gen/module_decls.glsl
-// Bindings 12 … 18: module slots (formerly adjacency effects, graduated filter, light leak, dodge and burn, light sources, Mackie lines and
-// multiple exposure), assigned in gen/module_decls.glsl
+// Bindings 12 … 17: module slots (formerly adjacency effects, graduated filter, light leak, dodge and burn, light sources and Mackie
+// lines), assigned in gen/module_decls.glsl
+// Depth map of the scene (read name scene.depth): relative inverse depth over the whole image, 1 = near, 0 = far, in
+// the orientation of the input image; placeholder −1 = no depth map (FilmPass::set_scene_depth)
+layout(set = 1, binding = 18) uniform texture2D depth_map_t;
+#define depth_map sampler2D(depth_map_t, film_smp)
 
 const float LN10 = 2.302585093;
 const float LOG10_2 = 0.301029996;
@@ -108,6 +112,10 @@ vec3 scene_xyz(vec2 p) {
     }
     return SRGB_TO_XYZ_L * lin;
 }
+
+// Depth of the scene at the position p (uv of the input image): relative inverse depth, 1 = near, 0 = far; negative =
+// no depth map. Modules that read it name scene.depth in reads and depth_when in their module.yaml.
+float scene_depth(vec2 p) { return textureLod(depth_map, p, 0.0).r; }
 
 // Small texture (¼ resolution) stretched onto the output image like ndimage.zoom(order=1) in the lab: corners on corners.
 // px = pixel center in the output image.

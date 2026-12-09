@@ -342,6 +342,23 @@ extern "C" JNIEXPORT jint JNICALL Java_app_nlg_core_engine_Viewfinder_nativeTake
     return jint((w << 16) | hh);
 }
 
+// Depth of the scene for the modules (w × h values, camera buffer, 1 = near); null = none
+extern "C" JNIEXPORT void JNICALL Java_app_nlg_core_engine_Viewfinder_nativeSetSceneDepth(JNIEnv* env, jclass, jlong h,
+                                                                                         jfloatArray depth, jint w,
+                                                                                         jint hh) {
+    std::vector<float> d;
+    const int64_t n = w > 0 && hh > 0 ? int64_t(w) * hh : 0;
+    if (depth && n > 0 && n <= (int64_t(1) << 24) && env->GetArrayLength(depth) >= n) {
+        try {
+            d.resize(size_t(n));
+        } catch (const std::bad_alloc&) {
+            d.clear();  // without memory no depth
+        }
+        if (!d.empty()) env->GetFloatArrayRegion(depth, 0, jsize(n), d.data());
+    }
+    nlg_viewfinder_set_scene_depth(handle(h), d.empty() ? nullptr : d.data(), d.empty() ? 0 : w, d.empty() ? 0 : hh);
+}
+
 #if NLG_BOKEH
 // Bokeh in the viewfinder (docs/35 K6): lens exactly NLG_VIEWFINDER_BOKEH_VALUES values in the order of
 // nlg_viewfinder_set_bokeh (shorter = bokeh off), depth w × h or null (then the image stays sharp)

@@ -20,7 +20,7 @@ object ModuleCatalog {
             params = listOf("scene_optics.bloom", "scene_optics.bloom_highlights", "scene_optics.bloom_tint", "scene_optics.bloom_tint_hue", "scene_optics.bloom_neutral")),
         ModuleInfo("haze", stage = "scene", ui = "standard", selectable = false, plugin = null,
             variants = emptyList(),
-            params = listOf("haze.density", "haze.horizon", "haze.blue", "haze.airlight")),
+            params = listOf("haze.density", "haze.horizon", "haze.blue", "haze.airlight"), depthWhen = "haze.density"),
         ModuleInfo("motion_blur", stage = "scene", ui = "standard", selectable = false, plugin = null,
             variants = emptyList(),
             params = listOf("motion_blur.length", "motion_blur.angle", "motion_blur.flash")),

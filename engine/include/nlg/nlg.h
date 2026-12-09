@@ -163,7 +163,8 @@ void nlg_viewfinder_calib_raw(nlg_viewfinder* viewfinder, int64_t timestamp_ns, 
                               const double cm1[9], const double cm2[9], const double cc1[9], const double cc2[9],
                               int illuminant1, int illuminant2, const double neutral[3]);
 void nlg_viewfinder_calib_reset(nlg_viewfinder* viewfinder);
-// Frames per second for take_detect_frame (depth estimation of the bokeh, only while it is on), 0 = none.
+// Frames per second for take_detect_frame (depth estimation of the bokeh and of the modules that read the depth of
+// the scene), 0 = none.
 void nlg_viewfinder_set_detect_rate(nlg_viewfinder* viewfinder, double hz);
 // Newest image for detection in rgb (3 bytes per pixel, at most capacity bytes): 1 with width, height; 0 = none
 // new (or capacity too small).
@@ -182,6 +183,10 @@ int nlg_viewfinder_take_detect_frame(nlg_viewfinder* viewfinder, uint8_t* rgb, i
 // camera buffer (0 … 1). Without depth (depth = NULL) the image stays sharp. The depth is reloaded only on a new call,
 // so the call may come per estimate (the engine copies it without waiting for the GPU).
 #define NLG_VIEWFINDER_BOKEH_VALUES 32
+// Depth of the scene for the modules that read it (module.yaml reads: [scene.depth], e.g. haze): w × h values in the
+// orientation of the camera buffer over the whole buffer, rows from the top, 1 = near; depth = NULL removes it. The
+// engine copies the values and gives them to the film before the next image.
+void nlg_viewfinder_set_scene_depth(nlg_viewfinder* viewfinder, const float* depth, int w, int h);
 void nlg_viewfinder_set_bokeh(nlg_viewfinder* viewfinder, int on, const float* lens, const float* depth, int w, int h,
                               float focus_u, float focus_v);
 // Named input of a module (modules/<id>/module.yaml inputs), n values = size of the input. E.g. double exposure

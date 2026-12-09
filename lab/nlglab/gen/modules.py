@@ -56,7 +56,7 @@ PACKAGE = "nlg_modules"
 # PreviewTables::scene_white_xyz, D65 for tables from a folder).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
-              "develop", "orientation", "scene_white")
+              "develop", "orientation", "scene_white", "depth")
 
 
 def _load(mod_id: str) -> ModuleType:
@@ -248,6 +248,7 @@ PARITY_CASES: dict[str, dict] = {
     'bloom': {'module': 'scene_optics', 'settings': {'scene_optics.bloom': 0.8, 'scene_optics.bloom_highlights': 0.3, 'scene_optics.bloom_tint': 0.6, 'scene_optics.bloom_neutral': 0.4}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'haze': {'module': 'haze', 'settings': {'haze.density': 0.08, 'haze.horizon': 0.4, 'haze.blue': 2.5, 'haze.airlight': 1.5}, 'frame': {'frame_w': 1.0, 'frame_h': 0.8}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'haze_portrait': {'module': 'haze', 'settings': {'haze.density': 0.2, 'haze.horizon': 0.6, 'haze.blue': 1.0, 'haze.airlight': 0.5}, 'frame': {'frame_w': 0.9, 'frame_h': 1.0, 'orientation': 6.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'haze_depth': {'module': 'haze', 'settings': {'haze.density': 0.15, 'haze.horizon': 0.4, 'haze.blue': 2.0, 'haze.airlight': 1.0}, 'frame': {'frame_w': 1.0, 'frame_h': 1.0, 'depth': 0.9}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'motion_blur': {'module': 'motion_blur', 'settings': {'motion_blur.length': 0.04, 'motion_blur.angle': 20.0, 'motion_blur.flash': 0.3}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'zoom_burst': {'module': 'zoom_burst', 'settings': {'zoom_burst.amount': 0.15, 'zoom_burst.center_x': 0.4, 'zoom_burst.center_y': 0.6}, 'frame': {'frame_w': 0.8, 'frame_h': 1.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'prism': {'module': 'prism', 'settings': {'prism.amount': 0.8, 'prism.offset': 0.06, 'prism.angle': 30.0, 'prism.coverage': 0.6, 'prism.dispersion': 0.8}, 'frame': {'frame_w': 0.8, 'frame_h': 1.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},

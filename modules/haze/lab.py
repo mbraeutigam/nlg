@@ -5,13 +5,15 @@ from __future__ import annotations
 
 import numpy as np
 
+from nlglab import scene_depth
 from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB
 
-__all__ = ["scene_light", "airlight", "D65_WHITE", "extinction", "up_axis", "distance", "SOFT", "UP_FALLOFF", "XYZ_TO_SRGB",
-           "SRGB_TO_XYZ"]
+__all__ = ["scene_light", "airlight", "D65_WHITE", "extinction", "up_axis", "distance", "depth_distance", "SOFT",
+           "UP_FALLOFF", "DEPTH_MIN", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
 
 SOFT = 0.1  # half width of the haze band at the horizon (uv of the crop): limits the distance to (1 − y_h) / SOFT
 UP_FALLOFF = 0.5  # above the horizon the distance falls off at half the rate of the ground (sky towards the zenith)
+DEPTH_MIN = 0.1  # with a depth map: below this relative depth (sky, far away) the distance stays at 1 / DEPTH_MIN
 LAMBDA = np.array([610.0, 550.0, 465.0])  # wavelengths of the channels (nm)
 # White of the scene light (XYZ, Y = 1) without a pack and in the viewfinder (camera image already white-balanced), like
 # PreviewTables::scene_white_xyz of the engine for tables from a folder
@@ -57,11 +59,19 @@ def distance(y: np.ndarray, yh: float) -> np.ndarray:
     return max(1.0 - yh, 0.05) / np.sqrt((a * (y - yh)) ** 2 + SOFT * SOFT)
 
 
+def depth_distance(z: np.ndarray) -> np.ndarray:
+    """Distance from the relative inverse depth z of the depth map (1 = nearest object, 0 = far): d = 1 / max(z,
+    DEPTH_MIN). The nearest object is at 1 like the bottom edge without a depth map; the sky (z = 0) gets the largest
+    distance 1 / DEPTH_MIN, as large as the horizon band at y_h = 0."""
+    return 1.0 / np.maximum(z, DEPTH_MIN)
+
+
 def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """xyz (h, w, 3) light after the lens; ctx: p (h, w, 2) position in uv. u: density (0 … 0.5, 0 = off), horizon
     (height in the upright crop, 0 top … 1 bottom), blue (exponent k, 0 … 4), airlight (EV over middle grey), frame_w,
-    frame_h, orientation (EXIF code of the photo, default 1) and scene_white (XYZ of the scene light, default D65; the
-    viewfinder always uses D65)."""
+    frame_h, orientation (EXIF code of the photo, default 1), scene_white (XYZ of the scene light, default D65; the
+    viewfinder always uses D65) and depth (depth map of the scene, nlglab.scene_depth; with it the distance comes from the
+    depth instead of from the horizon)."""
     density = float(np.clip(u["density"], 0.0, 0.5))
     if not density > 0.0:  # off: like mod_haze[0].x = 0
         return xyz
@@ -69,7 +79,9 @@ def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     cx, cy, c = up_axis(u.get("orientation", 1), u.get("frame_w", 1.0), u.get("frame_h", 1.0))
     p = np.asarray(ctx["p"], np.float64)
     y = cx * p[..., 0] + cy * p[..., 1] + c
-    t = np.exp(-extinction(density, u["blue"]) * distance(y, yh)[..., None])
+    z = scene_depth.sample(scene_depth.as_depth(u.get("depth")), p)
+    d = np.where(z >= 0.0, depth_distance(z), distance(y, yh))
+    t = np.exp(-extinction(density, u["blue"]) * d[..., None])
     rgb = np.asarray(xyz, np.float64) @ XYZ_TO_SRGB.T
     white = D65_WHITE if u.get("viewfinder", False) else u.get("scene_white", D65_WHITE)
     out = rgb * t + airlight(u["airlight"], white) * (1.0 - t)

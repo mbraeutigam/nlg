@@ -83,13 +83,15 @@ object Leftovers {
 
     /**
      * Open after a process death: own capture with recipe and without film roll that either has no developed JPEG
-     * or has bokeh from the viewfinder without a depth map (depth and second development only run after the first JPEG).
+     * or has bokeh from the viewfinder or a module that reads the depth (haze) without a depth map (depth and second
+     * development only run after the first JPEG).
      * The bokeh counts only with [bokehPossible] (bokeh in the engine, depth model loaded) and not if the
      * depth estimation has already failed: otherwise the photo would be developed again in vain on every start.
      */
     fun open(recipe: Recipe, depthMissing: Boolean, bokehPossible: Boolean): Boolean =
         recipe.capturedAt.isNotEmpty() && recipe.roll == null && (recipe.developed["jpeg"] == null ||
-            bokehPossible && depthMissing && recipe.bokeh != null && recipe.developed[DevelopService.DEPTH_FAILED] != true)
+            bokehPossible && depthMissing && (recipe.bokeh != null || app.nlg.core.presets.ModuleDepth.needed(recipe.settings)) &&
+            recipe.developed[DevelopService.DEPTH_FAILED] != true)
 
     /** Automatic developments per capture at most: a capture that crashes the process must not do so at every start. */
     const val MAX_AUTO_TRIES = 2

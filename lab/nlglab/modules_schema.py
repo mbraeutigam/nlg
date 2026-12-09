@@ -94,6 +94,8 @@ def _core_tex(*names: str) -> tuple[str, ...]:
 CORE_READS: dict[str, tuple[str, ...]] = {
     "scene.xyz": ("scene_xyz(", "scene_tex"),
     "scene.lens_light": ("L.xyz",),  # light after the lens in the hook scene.layers
+    # Depth of the scene (relative inverse depth, 1 = near, 0 = far; negative = no depth map). Needs depth_when.
+    "scene.depth": ("scene_depth(",) + _core_tex("depth_map"),
     "frame.geo": ("f.geo", "quarter_coord("),
     "frame.tile": ("f.tile",),
     "exposure.reference": ("f.expo",),
@@ -154,8 +156,9 @@ _OUT_NAME = re.compile(r"[a-z][a-z0-9_]*")
 _VARIANT_ID = re.compile(r"[a-z0-9][a-z0-9-]*")  # variant ID like in creative.json (doppel, flou1-4)
 # Texture slots in the film shader: fixed textures of the core (scene_tex and 8 fixed bindings in set 1) and upper limit
 # overall. If a core texture becomes a module, its binding moves to MODULE_TEXTURE_SLOTS, CORE_TEXTURES drops by 1
-# and its entry in kTextureNames (film_pass.cpp) becomes nullptr.
-CORE_TEXTURES = 9
+# and its entry in kTextureNames (film_pass.cpp) becomes nullptr. Binding 18 is the depth map of the scene (depth_map_t,
+# read name scene.depth); it used to be a module slot.
+CORE_TEXTURES = 10
 TEXTURE_BUDGET = 19
 # Bindings in set 1 of the film shader that the scaffold hands out to module textures (in module order). 6 and 7 used to carry
 # the grain bank, 11 the fixed halation texture `halo`, 13 the table A with gradient `a_lut_grad`, 14 the
@@ -163,7 +166,7 @@ TEXTURE_BUDGET = 19
 # blurred density of the adjacency effects `adjacency`, 17 the Mackie lines of the Sabattier `mackie`, 15 the dodging
 # `print_ev`. One slot per place in the budget; in kTextureNames exactly these bindings are nullptr (static_assert in
 # film_pass.cpp, check in the generator).
-MODULE_TEXTURE_SLOTS: tuple[int, ...] = (6, 7, 11, 12, 13, 14, 15, 16, 17, 18)
+MODULE_TEXTURE_SLOTS: tuple[int, ...] = (6, 7, 11, 12, 13, 14, 15, 16, 17)
 assert CORE_TEXTURES + len(MODULE_TEXTURE_SLOTS) == TEXTURE_BUDGET
 # Formats of the module textures (placeholder until the first output of the prepass); default rgba16f.
 TEXTURE_FORMATS = ("r16f", "rg16f", "rgba16f")
@@ -368,6 +371,9 @@ class ModuleSpec:
     lab_hook: str | None = None  # lab_only only: call site in the lab (LAB_HOOKS)
     scope: str | None = None  # with prepass only: global | tile (PREPASS_SCOPES)
     own_card: bool = False  # ui: own only: own card in modules/<id>/ui/ (Plan 5b, task 7)
+    # Control that switches the use of the scene depth on (≠ 0); required exactly with reads: [scene.depth]. The app
+    # estimates the depth only while such a control is on (ModuleDepth.kt).
+    depth_when: str | None = None
 
 
 def _fail(path: Path, fld: str, msg: str) -> ModuleError:
@@ -395,7 +401,7 @@ def _check_keys(path: Path, fld: str, raw: dict, allowed: tuple[str, ...]) -> No
 
 TOP_KEYS = ("id", "version", "stage", "hooks", "params", "viewfinder", "textures", "prepass", "reads", "selectable",
             "uniforms", "without_hq", "viewfinder_set", "plugin", "creative_role", "exclusive", "bake", "variants",
-            "inputs", "ui", "title", "objects", "parity", "lab_only", "lab_hook", "scope")
+            "inputs", "ui", "title", "objects", "parity", "lab_only", "lab_hook", "scope", "depth_when")
 PARAM_KEYS = ("kind", "art", "default", "range", "unit", "level", "label", "help", "legacy", "choices", "pack",
               "optional", "choice_labels", "items")
 OBJECT_KEYS = ("level", "label", "help")
@@ -421,7 +427,9 @@ PARITY_COMPARE = ("exact", "stats")
 PARITY_STATS = ("factor", "coverage", "noise")
 PARITY_STATS_KEYS = ("stat", "base", "tolerance", "ac_tolerance")
 # Frame data that check_parity reads from parity.json (part of preview.LAB_FRAME_INPUTS)
-PARITY_FRAME_KEYS = ("frame_w", "frame_h", "orientation")  # orientation: every module input of that name
+# orientation: every module input of that name; depth: synthetic depth map of the scene (nlglab.depth.parity_depth, value =
+# depth at the bottom edge, top edge 0)
+PARITY_FRAME_KEYS = ("frame_w", "frame_h", "orientation", "depth")
 # Output kinds (values of preview.OUTPUT_KINDS), for when.output_kind
 OUTPUT_KIND_NAMES = ("scan", "projection", "print", "paper", "neutral")
 _PARITY_CASE_NAME = re.compile(r"[a-z][a-z0-9_.]*")
@@ -1336,6 +1344,7 @@ def _parse_module(yaml_path: Path) -> ModuleSpec:
     if lab_only and isinstance(raw_parity, dict) and any(v not in (None, False, [], {}) for v in raw_parity.values()):
         raise _lab_only_fail(yaml_path, "parity", "Parity with the engine is", mid)
     parity = _parse_parity(yaml_path, data, mid, params, selectable, variants)
+    depth_when = _parse_depth_when(yaml_path, data, mid, params, reads)
     if stage != "core":
         _check_required_files(yaml_path, mid)
     return ModuleSpec(
@@ -1345,8 +1354,25 @@ def _parse_module(yaml_path: Path) -> ModuleSpec:
         without_hq=without_hq, viewfinder_set=viewfinder_set, approx_hooks=approx_hooks,
         plugin=plugin, creative_role=role, exclusive=exclusive, bake=bake, variants=variants, inputs=inputs,
         ui=ui, title=title, objects=objects, parity=parity, lab_only=lab_only, lab_hook=lab_hook, scope=scope,
-        own_card=own_card,
+        own_card=own_card, depth_when=depth_when,
     )
+
+
+def _parse_depth_when(path: Path, data: dict, mid: str, params: dict[str, ParamSpec], reads) -> str | None:
+    """depth_when: the number control whose value ≠ 0 means that the module uses the scene depth. Required exactly
+    when reads contains scene.depth (the app estimates the depth only for modules that are on)."""
+    name = _typed(path, data, "depth_when", str, None)
+    if name is None:
+        if "scene.depth" in reads:
+            raise _fail(path, "depth_when", f"required with reads: [scene.depth]: the number control that switches "
+                                            f"the use of the depth on (module {mid}).")
+        return None
+    if "scene.depth" not in reads:
+        raise _fail(path, "depth_when", f"only with reads: [scene.depth] (module {mid}).")
+    p = params.get(name)
+    if p is None or p.kind != "number" or p.art != "live":
+        raise _fail(path, "depth_when", f"'{name}' is not a live number control of module {mid}.")
+    return name
 
 
 def pascal(mid: str) -> str:
@@ -1905,6 +1931,8 @@ ALLOWED_LAB_IMPORTS: dict[str, tuple[str, ...] | None] = {
     "nlglab.masks": None,
     # Sampling the scene at shifted positions (register offset, color fringing), color matrices
     "nlglab.scene_sample": None,
+    # Depth map of the scene (read name scene.depth), like scene_depth in film_common.glsl
+    "nlglab.scene_depth": None,
     # Spectra: wavelength grid, standard spectral values, light sources
     "nlglab.spectral": None,
     # Context and output of baking from the pack (bake_from_pack)

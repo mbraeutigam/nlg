@@ -3,9 +3,9 @@
 <resources>
     <string name="module_haze_title">Dunst</string>
     <string name="module_haze_density_label">Dichte</string>
-    <string name="module_haze_density_help">Extinktion je Entfernungseinheit; die Bildunterkante liegt bei 1, der Horizont am weitesten entfernt (0 = aus).</string>
+    <string name="module_haze_density_help">Extinktion je Entfernungseinheit; das nächste Objekt (ohne Tiefenkarte die Bildunterkante) liegt bei 1, der Himmel am weitesten entfernt (0 = aus).</string>
     <string name="module_haze_horizon_label">Horizont</string>
-    <string name="module_haze_horizon_help">Höhe des Horizonts im aufrechten Bildausschnitt (0 = oben, 1 = unten); dort ist der Dunst am dichtesten.</string>
+    <string name="module_haze_horizon_help">Höhe des Horizonts im aufrechten Bildausschnitt (0 = oben, 1 = unten); dort ist der Dunst am dichtesten. Gilt nur ohne Tiefenkarte.</string>
     <string name="module_haze_blue_label">Blaustich</string>
     <string name="module_haze_blue_help">Exponent k der Streuung ∝ λ^−k: 0 grauer Nebel, 4 reine Rayleigh-Streuung.</string>
     <string name="module_haze_airlight_label">Helligkeit des Dunstes</string>

@@ -848,6 +848,15 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         swapchain_retry_.reset();
     }
     if (!swapchain_) return fail("no display surface");
+    // Depth of the scene to the film: the previous image is finished (wait_frame_locked), so the descriptor set of the film
+    // may change; the upload is a short job of its own (≈ 400 kB at most twice per second)
+    if (film_ && film_depth_generation_ != scene_depth_generation_) {
+        std::string depth_err;
+        const float* d = scene_depth_.empty() ? nullptr : scene_depth_.data();
+        if (!film_->set_scene_depth(d, scene_depth_w_, scene_depth_h_, depth_err))
+            LOGW("depth of the scene: %s", depth_err.c_str());
+        film_depth_generation_ = scene_depth_generation_;
+    }
     // Camera start (calib_reset): buffers of the closed camera out of the cache (no frame runs now), meter may try again
     if (camera_start_.load(std::memory_order_relaxed) && gpu_idle_locked() && camera_start_.exchange(false)) {
         clear_imports();
@@ -950,8 +959,8 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     // Exposure meter (docs/22 §4): grid of the camera image; an error here does not stop the viewfinder
     if (!meter_ && meter_retry_.due(steady_ns)) meter_ = std::make_unique<FrameMeter>(ctx_);
     // Image for the depth estimation of the bokeh in the app: at most detect_hz_ per second
-    const bool detect = detect_hz_ > 0.0 && bokeh_.on &&
-                        timestamp_ns - detect_ts_ >= int64_t(1e9 / detect_hz_);
+    // (bokeh or a module that reads the depth of the scene; the app sets the rate only then)
+    const bool detect = detect_hz_ > 0.0 && timestamp_ns - detect_ts_ >= int64_t(1e9 / detect_hz_);
     if (detect) detect_ts_ = timestamp_ns;
     bool metered = meter_ && meter_->record(cmd_, fp->set_layout, im->set, int(desc.width), int(desc.height), err, detect);
     if (meter_ && !metered) {  // record recorded nothing: the meter can go at once
@@ -1389,6 +1398,16 @@ void Viewfinder::set_bokeh(preview::ViewBokehParams params) {
 }
 #endif
 
+void Viewfinder::set_scene_depth(std::vector<float> depth, int width, int height) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const bool ok = width > 0 && height > 0 && depth.size() == size_t(width) * size_t(height);
+    if (!ok && scene_depth_.empty()) return;  // still none
+    scene_depth_ = ok ? std::move(depth) : std::vector<float>{};
+    scene_depth_w_ = ok ? width : 0;
+    scene_depth_h_ = ok ? height : 0;
+    ++scene_depth_generation_;
+}
+
 // Without mutex_ (docs/38 §13): frame() gives the value to the prepasses at its start
 void Viewfinder::set_hq_preview(bool on) {
     if (hq_.exchange(on) == on) return;
@@ -1564,6 +1583,7 @@ bool Viewfinder::set_film(const preview::PreviewTables* tables, std::string& err
             surface_format_ != VK_FORMAT_R8G8B8A8_SRGB && surface_format_ != VK_FORMAT_B8G8R8A8_SRGB;
     }
     film_ = std::move(pass);
+    film_depth_generation_ = scene_depth_generation_ - 1;  // give the depth of the scene to the new film in the next image
     if (!film_set_layout_) film_set_layout_ = film_->shared_layout();  // stays until the end of the viewfinder
     module_inputs_.apply(*film_);  // weighting and position stay across film changes (docs/26)
     extras_ = std::move(extras);

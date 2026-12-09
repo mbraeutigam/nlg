@@ -1,4 +1,6 @@
 // C interface of the development (include/nlg/nlg.h, docs/12 M3).
+#include <android/log.h>
+
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -137,8 +139,10 @@ nlg_result nlg_develop(nlg_developer* d, const nlg_develop_request* in, nlg_deve
                 return NLG_ERROR_INVALID;
             }
             nlg::json::Value v;  // Multiple exposure from the app: {"exposures": ["…/a.dng", …]}
-            if (*look.adjust && nlg::json::parse(look.adjust, v, error))
+            if (*look.adjust && nlg::json::parse(look.adjust, v, error)) {
                 for (const auto& e : v["exposures"].array) req.exposures.push_back(e.str());
+                req.depth_path = v["depth"].str();  // depth map of the scene for the modules: {"depth": "…/a.depth"}
+            }
         }
         req.cct_k = look.cct_k;
         switch (in->output_format) {
@@ -232,6 +236,13 @@ nlg_result nlg_darkroom_set_look(nlg_darkroom* r, const nlg_look* look, char* me
         if (adjust && (!nlg::preview::parse_adjust(adjust, opt, error) || !read_bokeh(adjust, bokeh, error))) {
             copy_text(error, message, message_size);
             return NLG_ERROR_INVALID;
+        }
+        {  // Depth map of the scene for the modules ({"depth": "…/a.depth"}); a broken map only leaves the depth out
+            nlg::json::Value v;
+            std::string depth_error;
+            const std::string depth = adjust && *adjust && nlg::json::parse(adjust, v, depth_error) ? v["depth"].str() : "";
+            if (!r->session.set_scene_depth(depth, depth_error))
+                __android_log_print(ANDROID_LOG_WARN, "nlg.develop", "depth of the scene: %s", depth_error.c_str());
         }
         if (!r->session.set_look(look->pack_dir, look->film, look->output, look->cct_k, opt, error, bokeh))
             return fail(r->ctx, error, message, message_size);

@@ -58,7 +58,11 @@ constexpr uint32_t kBindings = 19;
 // lab/tools/gen_modules.py reads this list as text.
 constexpr const char* kTextureNames[] = {"a_lut", "a_reach", "d_curves", "b_lut", "recip", nullptr, nullptr,
                                          "c_lut", "print_curves", "paper_view", nullptr, nullptr, nullptr, nullptr,
-                                         nullptr, nullptr, nullptr, nullptr};
+                                         nullptr, nullptr, nullptr, "depth"};
+// Binding of the depth map of the scene (depth_map_t in film_common.glsl); "depth" in images_ is the placeholder −1,
+// kSceneDepthImage the uploaded map (set_scene_depth)
+constexpr uint32_t kDepthBinding = 18;
+constexpr const char* kSceneDepthImage = "depth:scene";
 static_assert(sizeof(kTextureNames) / sizeof(kTextureNames[0]) == kBindings - 1, "kTextureNames: one line per binding");
 // Are the nullptr entries exactly the module slots (MODULE_TEXTURE_SLOTS in lab/nlglab/modules_schema.py)?
 constexpr bool module_slots_match_core() {
@@ -249,6 +253,12 @@ bool FilmPass::create(const PreviewTables& t, std::string& error) {
     } else {
         if (!upload("c_lut", vk::ImageKind::Tex3D, VK_FORMAT_R16G16B16A16_SFLOAT, 1, 1, 1, zero4, 8, error)) return false;
         if (!upload("print_curves", vk::ImageKind::Tex2D, VK_FORMAT_R16_SFLOAT, 1, 1, 1, zero4, 2, error)) return false;
+    }
+
+    {  // Depth map of the scene: placeholder −1 (no depth) until set_scene_depth
+        const uint16_t minus_one = 0xBC00;  // −1.0 as float16
+        if (!upload("depth", vk::ImageKind::Tex2D, VK_FORMAT_R16_SFLOAT, 1, 1, 1, &minus_one, 2, error)) return false;
+        scene_depth_ = false;
     }
 
     if (const Table* pv = tab("paper_view")) {
@@ -459,6 +469,50 @@ bool ModuleInputStore::set(const char* module, const char* input, const float* v
 
 void ModuleInputStore::apply(FilmPass& film) const {
     for (const Entry& e : entries_) film.set_module_inputs(e.info->module_id, e.info->name, e.v.data(), e.info->size);
+}
+
+bool FilmPass::set_scene_depth(const float* depth, int width, int height, std::string& error) {
+    if (!set_) return error = "set_scene_depth: before create()", false;
+    // The old map goes only after the new binding: drop it from images_ (pending_ is empty outside create)
+    auto drop_old = [&] {
+        for (auto it = images_.begin(); it != images_.end(); ++it) {
+            if (it->first != kSceneDepthImage) continue;
+            vk::destroy_image(ctx_, it->second);
+            images_.erase(it);
+            return;
+        }
+    };
+    if (!depth || width <= 0 || height <= 0) {
+        for (auto& [name, image] : images_)
+            if (name == "depth") bind(kDepthBinding, image.view);
+        drop_old();
+        scene_depth_ = false;
+        return true;
+    }
+    std::vector<uint16_t> half(size_t(width) * size_t(height));
+    for (size_t i = 0; i < half.size(); ++i) half[i] = float_to_half(depth[i] > 0.0f ? depth[i] : 0.0f);  // NaN as 0
+    // Upload under a temporary name, so that the old map stays bound until the new one is complete
+    const char* fresh = "depth:new";
+    if (!upload(fresh, vk::ImageKind::Tex2D, VK_FORMAT_R16_SFLOAT, uint32_t(width), uint32_t(height), 1, half.data(),
+                half.size() * 2, error) ||
+        !flush_uploads(error)) {
+        for (auto it = images_.begin(); it != images_.end(); ++it)
+            if (it->first == fresh) {
+                vk::destroy_image(ctx_, it->second);
+                images_.erase(it);
+                break;
+            }
+        pending_.clear();
+        return false;
+    }
+    drop_old();
+    for (auto& [name, image] : images_)
+        if (name == fresh) {
+            name = kSceneDepthImage;
+            bind(kDepthBinding, image.view);
+        }
+    scene_depth_ = true;
+    return true;
 }
 
 void FilmPass::bind(uint32_t binding, VkImageView view) {

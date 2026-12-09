@@ -278,11 +278,22 @@ static void check_parity(const std::string& dir_name) {
                         CHECK(pass.set_module_inputs(inputs[i].module_id, "orientation", &o, 1));
             };
             set_orientation(1.0f);
+            // depth: synthetic depth map of the scene like nlglab.scene_depth.parity_depth (24 × 32, rows rising from 0 at
+            // the top edge to the value at the bottom edge); without it each case runs without a depth map
+            CHECK_MSG(pass.set_scene_depth(nullptr, 0, 0, err), err);
             if (const auto* fr = c.find("frame")) {
                 for (const auto& [key, v] : fr->object) {
                     if (key == "frame_w") s.frame_w = static_cast<float>(v.num());
                     else if (key == "frame_h") s.frame_h = static_cast<float>(v.num());
                     else if (key == "orientation") set_orientation(static_cast<float>(v.num()));
+                    else if (key == "depth") {
+                        constexpr int kRows = 24, kCols = 32;
+                        std::vector<float> d(size_t(kRows) * kCols);
+                        for (int j = 0; j < kRows; ++j)
+                            for (int i = 0; i < kCols; ++i)
+                                d[size_t(j) * kCols + i] = float((j + 0.5) / kRows * v.num());
+                        CHECK_MSG(pass.set_scene_depth(d.data(), kCols, kRows, err), err);
+                    }
                     else CHECK_MSG(false, name + ": unknown key in frame: " + key);
                 }
             }
@@ -1548,4 +1559,55 @@ TEST(film_selectable_modules_off_by_default) {
     // with the further tasks by itself
     for (const char* id : {"graduated", "light_leak", "multi_exposure", "dodge"})
         CHECK_MSG(checked.count(id) == 1, std::string(id) + ": not checked");
+}
+
+// Depth map of the scene (binding 18, scene_depth in film_common.glsl): without one the placeholder −1 applies (haze from
+// the horizon); a near map keeps the haze thin, a far map (sky, depth 0) gives the most airlight; create() removes it.
+TEST(film_scene_depth_drives_the_haze) {
+    using namespace nlg::preview;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        PreviewTables tables;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        CHECK(!pass.has_scene_depth());
+        FilmSettings s = pass.defaults();
+        CHECK(set_module_param(s, "haze.density", 0.3f));
+        CHECK(set_module_param(s, "haze.airlight", 1.0f));
+        CHECK(set_module_param(s, "grain.strength", 0.0f));
+        pass.update(s);
+        constexpr int w = 16, h = 16;
+        std::vector<float> scene(size_t(w) * h * 3);
+        for (size_t i = 0; i < scene.size(); i += 3) {  // grey 0.05 (XYZ of D65)
+            scene[i] = 0.05f * 0.9505f;
+            scene[i + 1] = 0.05f;
+            scene[i + 2] = 0.05f * 1.089f;
+        }
+        auto mean_y = [&](const std::vector<float>* depth) {
+            CHECK_MSG(pass.set_scene_depth(depth ? depth->data() : nullptr, 4, 4, err), err);
+            pass.update(s);
+            OffscreenRenderer r(ctx, pass);
+            std::vector<float> out;
+            CHECK_MSG(r.set_input(scene, w, h, err), err);
+            CHECK_MSG(r.render(out, err), err);
+            double sum = 0.0;
+            for (size_t i = 0; i < out.size(); i += 3) sum += 0.2126 * out[i] + 0.7152 * out[i + 1] + 0.0722 * out[i + 2];
+            return sum / double(w * h);
+        };
+        const std::vector<float> near(16, 1.0f), far(16, 0.0f);
+        const double y_near = mean_y(&near);
+        CHECK(pass.has_scene_depth());
+        const double y_far = mean_y(&far);
+        const double y_none = mean_y(nullptr);
+        CHECK(!pass.has_scene_depth());
+        CHECK_MSG(y_far > y_near * 1.2, "far " + std::to_string(y_far) + ", near " + std::to_string(y_near));
+        CHECK(std::abs(y_none - y_near) > 1e-4);  // without a map the horizon model applies
+        CHECK_MSG(pass.set_scene_depth(far.data(), 4, 4, err), err);
+        CHECK_MSG(pass.create(tables, err), err);
+        CHECK(!pass.has_scene_depth());
+    }
+    nlg::vk::destroy_context(ctx);
 }

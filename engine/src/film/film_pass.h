@@ -79,6 +79,13 @@ public:
     // Unknown module, unknown input or wrong number: message in the log (nlg.film) and false. Takes effect with the
     // next update(); create() sets the defaults from module.yaml.
     bool set_module_inputs(const char* module, const char* input, const float* v, int n);
+    // Depth map of the scene for the modules with reads: [scene.depth] (binding 18, scene_depth in film_common.glsl):
+    // width × height values of relative inverse depth (1 = near, 0 = far, rows from the top), over the whole input
+    // image in its orientation; stored as float16, negative values as 0. depth = nullptr removes it (placeholder −1 =
+    // no depth). Uploads at once with its own GPU job and rewrites the descriptor set: call only while no image that
+    // uses this pass is running on the GPU. A film change (create) removes the map.
+    bool set_scene_depth(const float* depth, int width, int height, std::string& error);
+    bool has_scene_depth() const { return scene_depth_; }
     // Inputs of all modules, index kModule_<id> (tests, diagnostics)
     const ModuleInputs& module_inputs(int module) const { return module_in_[size_t(module)]; }
     // Camera calibration of the viewfinder (docs/22 §6.1): correction per brightness step and channel in log2, from
@@ -127,6 +134,7 @@ private:
     float geo_[3]{};
     float tile_[2]{};
     bool pixel_uv_ = false;
+    bool scene_depth_ = false;  // depth map of the scene bound (set_scene_depth)
     bool cam_corr_on_ = false;  // camera calibration applied
     float cam_corr_[kCamCorrBins][3]{};
     float cam_corr_lo_ = 0.0f, cam_corr_step_ = 1.0f;
