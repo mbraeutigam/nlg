@@ -61,5 +61,7 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
 
 // TIFF 16 bit RGB with ICC profile (export).
 std::vector<uint8_t> encode_tiff16(const uint16_t* rgb, int width, int height, const std::vector<uint8_t>& icc);
+// Header, tags and ICC profile of that file; the samples (width × height × 3, 16 bit little endian) follow directly.
+std::vector<uint8_t> tiff16_head(int width, int height, const std::vector<uint8_t>& icc);
 
 }  // namespace nlg::develop

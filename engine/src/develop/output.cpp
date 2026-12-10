@@ -245,7 +245,19 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
     // TIFF 16 and JPEG XL: 16 bit without dither. JPEG XL stores float XYB and needs no 8-bit input; the JPEG dither
     // would only cost bits there (docs/49 DEV-11)
     if (opt.format == OutputFormat::Tiff16 || opt.format == OutputFormat::Jxl) {
-        std::vector<uint16_t> rgb(n * 3);
+        // TIFF: header first, then the samples straight behind it into the file (docs/49 DEV-12: no second copy of
+        // 6 B/pixel); JPEG XL: into a sample buffer for the encoder
+        const bool tiff = opt.format == OutputFormat::Tiff16;
+        std::vector<uint16_t> rgb;
+        size_t off = 0;
+        if (tiff) {
+            out = tiff16_head(ow, oh, icc_profile(opt.space));
+            off = out.size();
+            out.resize(off + n * 6);
+        } else {
+            rgb.resize(n * 3);
+        }
+        uint8_t* file = out.data() + off;
         parallel_bands(oh, [&](int y0, int y1) {
             RowSource src = source_rows();
             for (int y = y0; y < y1; ++y) {
@@ -254,18 +266,23 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
                     const size_t i = size_t(y) * ow + x;
                     float o[3];
                     to_output_space(&lin[size_t(x) * 3], o, opt.space);
-                    for (int c = 0; c < 3; ++c) rgb[i * 3 + c] = uint16_t(std::lround(encode_srgb(o[c]) * 65535.0));
+                    for (int c = 0; c < 3; ++c) {
+                        const auto v = uint16_t(std::lround(encode_srgb(o[c]) * 65535.0));
+                        if (tiff) {  // little endian
+                            file[(i * 3 + c) * 2] = uint8_t(v);
+                            file[(i * 3 + c) * 2 + 1] = uint8_t(v >> 8);
+                        } else {
+                            rgb[i * 3 + c] = v;
+                        }
+                    }
                 }
             }
         });
-        if (opt.format == OutputFormat::Jxl) {
-            JxlOptions xo;
-            xo.quality = opt.quality;
-            xo.display_p3 = opt.space == OutputSpace::DisplayP3;
-            return encode_jxl(rgb.data(), ow, oh, xo, out, error);
-        }
-        out = encode_tiff16(rgb.data(), ow, oh, icc_profile(opt.space));
-        return true;
+        if (tiff) return true;
+        JxlOptions xo;
+        xo.quality = opt.quality;
+        xo.display_p3 = opt.space == OutputSpace::DisplayP3;
+        return encode_jxl(rgb.data(), ow, oh, xo, out, error);
     }
     static const std::vector<float> lut = [] {  // linear 0 … 1 in 16384 steps → sRGB tone curve 0 … 255 (also applies to Display P3)
         std::vector<float> t(16385);
@@ -311,6 +328,14 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
 }
 
 std::vector<uint8_t> encode_tiff16(const uint16_t* rgb, int w, int h, const std::vector<uint8_t>& icc) {
+    std::vector<uint8_t> out = tiff16_head(w, h, icc);
+    const size_t off = out.size(), pixels = size_t(w) * h * 6;
+    out.resize(off + pixels);
+    std::memcpy(out.data() + off, rgb, pixels);  // little endian
+    return out;
+}
+
+std::vector<uint8_t> tiff16_head(int w, int h, const std::vector<uint8_t>& icc) {
     const uint32_t pixels = uint32_t(size_t(w) * h * 6);
     auto shorts = [](uint16_t tag, std::vector<uint16_t> v) {
         TiffEntry t{tag, 3, uint32_t(v.size()), {}};
@@ -337,12 +362,8 @@ std::vector<uint8_t> encode_tiff16(const uint16_t* rgb, int w, int h, const std:
             }
         return tiff_head(tags);
     };
-    std::vector<uint8_t> out = build(0);
-    out = build(uint32_t(out.size()));
-    const size_t off = out.size();
-    out.resize(off + pixels);
-    std::memcpy(out.data() + off, rgb, pixels);  // little endian
-    return out;
+    const std::vector<uint8_t> head = build(0);
+    return build(uint32_t(head.size()));
 }
 
 }  // namespace nlg::develop
