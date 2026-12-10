@@ -44,7 +44,8 @@ size_t count_nonfinite(const std::vector<float>& v) {
 
 // ΔE2000 between two images (linear sRGB): mean and p95. Returns the number of non-finite values in both
 // images; if it is > 0, nothing is computed (std::sort with NaN is undefined).
-size_t golden_delta(const std::vector<float>& a, const std::vector<float>& b, double& mean, double& p95, double& max) {
+size_t golden_delta(const std::vector<float>& a, const std::vector<float>& b, double& mean, double& p95, double& max,
+                    double* p999 = nullptr) {
     mean = p95 = max = 0;
     if (const size_t bad = count_nonfinite(a) + count_nonfinite(b)) return bad;
     std::vector<double> de(a.size() / 3);
@@ -59,6 +60,7 @@ size_t golden_delta(const std::vector<float>& a, const std::vector<float>& b, do
     std::sort(de.begin(), de.end());
     p95 = de[de.size() * 95 / 100];
     max = de.back();
+    if (p999) *p999 = de[de.size() * 999 / 1000];
     return 0;
 }
 
@@ -74,6 +76,11 @@ double max_abs_diff(const std::vector<float>& a, const std::vector<float>& b) {
     for (size_t i = 0; i < a.size() && i < b.size(); ++i) worst = std::max(worst, double(std::fabs(a[i] - b[i])));
     return worst;
 }
+
+// Local errors (docs/49 TST-04): the golden images come from the same device and code, so ΔE is about 0 everywhere.
+// Not 1.5 × the measurement: on 2026-12-10 the images were older than the commits of 2026-12-09 (keep_light, bloom),
+// and cases with bloom or optics showed p99.9 up to 10.7 and max up to 30.8 with mean and p95 still inside.
+constexpr double kGoldenP999 = 1.0, kGoldenMax = 5.0;
 
 enum class RecordMode { compare, all, missing };  // without variable, NLG_GOLDEN_RECORD=1, NLG_GOLDEN_RECORD=new
 
@@ -144,15 +151,18 @@ void run_cases(const nlg::vk::Context& ctx, nlg::preview::FilmPass& pass, const 
             if (!read_floats(path, golden) || golden.size() != out.size()) {
                 CHECK_MSG(false, path + " is missing or has the wrong size");
             } else {
-                double mean = 0, p95 = 0, max = 0;
-                const size_t bad = golden_delta(golden, out, mean, p95, max);
+                double mean = 0, p95 = 0, max = 0, p999 = 0;
+                const size_t bad = golden_delta(golden, out, mean, p95, max, &p999);
                 CHECK_MSG(bad == 0, label + ": " + std::to_string(bad) + " non-finite values");
                 if (gc.tile_rows == 0 && ref)
-                    std::printf("    %-46s ΔE2000 mean %.3f  p95 %.3f  max %.3f  effect %.3e\n", label.c_str(),
-                                mean, p95, max, max_abs_diff(out, *ref));
+                    std::printf("    %-46s ΔE2000 mean %.3f  p95 %.3f  p99.9 %.3f  max %.3f  effect %.3e\n",
+                                label.c_str(), mean, p95, p999, max, max_abs_diff(out, *ref));
                 else
-                    std::printf("    %-46s ΔE2000 mean %.3f  p95 %.3f  max %.3f\n", label.c_str(), mean, p95, max);
+                    std::printf("    %-46s ΔE2000 mean %.3f  p95 %.3f  p99.9 %.3f  max %.3f\n", label.c_str(), mean, p95,
+                                p999, max);
                 CHECK_MSG(bad == 0 && mean <= 0.1 && p95 <= 0.3, label);
+                // Local errors (docs/49 TST-04): same device, same code gives ΔE 0 almost everywhere
+                CHECK_MSG(p999 <= kGoldenP999 && max <= kGoldenMax, label + ": local error (p99.9 or max)");
             }
         }
         done.emplace_back(gc.name, std::move(out));

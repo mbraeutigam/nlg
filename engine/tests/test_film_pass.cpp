@@ -222,6 +222,16 @@ TEST(film_shader_matches_lab_preview) {
     }
 }
 
+// Bounds for local errors in check_parity (docs/49 TST-04): 1.5 × the largest value measured on the emulator per group
+// (preview sets, module sets under pack_ref, cases with the lamp input), measured 2026-12-10 at 61ffa20:
+// core p99.9 1.52 / max 2.54 (lateral_ca_singlet), module 0.66 / 1.07, lamp 0.17 / 3.72 (lens_ghosts),
+// mean in the window at the lamp 0.073.
+struct LocalLimit {
+    double p999, max;
+};
+constexpr LocalLimit kLimitCore{2.3, 3.8}, kLimitModule{1.0, 1.6}, kLimitLamp{0.25, 5.6};
+constexpr double kLimitLampWindow = 0.11;
+
 static void check_parity(const std::string& dir_name) {
     const std::string dir = kRoot + dir_name;
     const char* kDir = dir.c_str();
@@ -343,8 +353,23 @@ static void check_parity(const std::string& dir_name) {
             std::vector<double> sorted = de;
             std::sort(sorted.begin(), sorted.end());
             const double p95 = sorted[sorted.size() * 95 / 100];
-            std::printf("    %-20s ΔE2000 mean %.3f  p95 %.3f  max %.3f\n", name.c_str(), mean, p95, sorted.back());
+            const double p999 = sorted[sorted.size() * 999 / 1000];
+            std::printf("    %-20s ΔE2000 mean %.3f  p95 %.3f  p99.9 %.3f  max %.3f\n", name.c_str(), mean, p95, p999,
+                        sorted.back());
             CHECK_MSG(mean <= 0.5 && p95 <= 1.0, name);
+            // Local errors (halo, seam, edge of a prepass) move neither mean nor p95: p99.9 and max per group
+            const bool lamp = c.find("input") && c["input"].str() == "input_lamp.bin";
+            const LocalLimit& lim = lamp ? kLimitLamp : dir_name.rfind("pack_ref/", 0) == 0 ? kLimitModule : kLimitCore;
+            CHECK_MSG(p999 <= lim.p999 && sorted.back() <= lim.max, name + ": local error (p99.9 or max)");
+            if (lamp) {  // mean in a 64 × 64 window around the lamp (8 × 8 px in the center of the input)
+                double sum = 0.0;
+                int n = 0;
+                for (int y = std::max(0, h / 2 - 32); y < std::min(h, h / 2 + 32); ++y)
+                    for (int x = std::max(0, w / 2 - 32); x < std::min(w, w / 2 + 32); ++x, ++n)
+                        sum += de[size_t(y) * w + x];
+                std::printf("    %-20s ΔE2000 mean at the lamp %.3f\n", name.c_str(), sum / n);
+                CHECK_MSG(sum / n <= kLimitLampWindow, name + ": error at the lamp");
+            }
             // Neutral output: every gray point stays gray (R = G = B). Deep shadows (below 0.05) excluded: under
             // tungsten light the reciprocity hits the weakly exposed z̄ layer harder there (docs/45 §4).
             // The chain computes tables and intermediate values in half precision (16 bit): about 0.3 % error per layer.

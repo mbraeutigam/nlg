@@ -20,6 +20,10 @@ using namespace nlg::develop;
 
 namespace {
 
+// Local errors (docs/49 TST-04): 1.5 × the largest value of all captures, measured on the emulator 2026-12-10
+// (p99.9 0.745, max 1.151, rggb_d65)
+constexpr double kDevelopP999 = 1.12, kDevelopMax = 1.73;
+
 const std::string kRawDir = "/data/local/tmp/nlg_data/raw_ref";
 const std::string kPackDir = "/data/local/tmp/nlg_data/packs";
 // The capture of the emulator camera (CaptureEndToEndTest) is optional local data
@@ -76,10 +80,12 @@ void check_develop_case(Developer& dev, const std::string& name) {
         std::vector<double> sorted = de;
         std::sort(sorted.begin(), sorted.end());
         const double mean = sum / double(n), p95 = sorted[size_t(0.95 * double(n - 1))], worst = sorted.back();
-        std::printf("    %-20s %-24s ΔE2000 mean %.3f  p95 %.3f  max %.3f  "
+        const double p999 = sorted[size_t(0.999 * double(n - 1))];
+        std::printf("    %-20s %-24s ΔE2000 mean %.3f  p95 %.3f  p99.9 %.3f  max %.3f  "
                     "(RAW %.0f ms, bake %.0f ms, film %.0f ms)\n",
-                    name.c_str(), fo.c_str(), mean, p95, worst, res.raw_ms, res.bake_ms, res.render_ms);
+                    name.c_str(), fo.c_str(), mean, p95, p999, worst, res.raw_ms, res.bake_ms, res.render_ms);
         CHECK_MSG(mean <= 0.3 && p95 <= 1.0, name + " " + fo + ": parity");
+        CHECK_MSG(p999 <= kDevelopP999 && worst <= kDevelopMax, name + " " + fo + ": local error (p99.9 or max)");
         CHECK(res.rgba.size() == n * 4);
     }
 }
