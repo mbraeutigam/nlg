@@ -273,7 +273,7 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
     fun setGhost(rgba: java.nio.ByteBuffer, width: Int, height: Int): Boolean =
         ifOpen(false) { h -> nativeSetGhostRgba(h, rgba, width, height) }
 
-    /** Depth estimation of the bokeh: draw this many images per second for [takeDetectFrame]; 0 = none. */
+    /** Depth estimation of the bokeh: > 0 turns the images for [takeDetectFrame] on, 0 = off. One is drawn per empty poll. */
     fun setDetectRate(hz: Double) {
         ifOpen(Unit) { h -> nativeSetDetectRate(h, hz) }
     }

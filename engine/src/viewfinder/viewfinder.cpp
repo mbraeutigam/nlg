@@ -1010,10 +1010,12 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
                          nullptr, 1, &acquire);
     // Exposure meter (docs/22 §4): grid of the camera image; an error here does not stop the viewfinder
     if (!meter_ && meter_retry_.due(steady_ns)) meter_ = std::make_unique<FrameMeter>(ctx_);
-    // Image for the depth estimation of the bokeh in the app: at most detect_hz_ per second
-    // (bokeh or a module that reads the depth of the scene; the app sets the rate only then)
-    const bool detect = detect_hz_ > 0.0 && timestamp_ns - detect_ts_ >= int64_t(1e9 / detect_hz_);
-    if (detect) detect_ts_ = timestamp_ns;
+    // Image for the depth estimation (bokeh or a module that reads the scene depth): only when the app asked for one (VF-04)
+    const bool detect = detect_hz_ > 0.0 && detect_wanted_;
+    if (detect) {
+        detect_wanted_ = false;
+        ++detect_n_;
+    }
     bool metered = meter_ && meter_->record(cmd_, fp->set_layout, im->set, int(desc.width), int(desc.height), err, detect);
     if (meter_ && !metered) {  // record recorded nothing: the meter can go at once
         LOGW("meter: %s", err.c_str());
@@ -1414,10 +1416,11 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         if (now - win_start > std::chrono::seconds(5)) {
             __android_log_print(ANDROID_LOG_INFO, LOG_TAG,
                                 "Frames 5 s: %d, mean %.1f ms, max %.1f ms, over 30 ms: %d, %.1f fps, exposure for "
-                                "frame %u of %u",
+                                "frame %u of %u, detect images %d",
                                 win_n, win_sum / win_n, win_max, win_over, stats_.fps, exposure_exact_frames_,
-                                exposure_frames_);
+                                exposure_frames_, detect_n_);
             exposure_frames_ = exposure_exact_frames_ = 0;
+            detect_n_ = 0;
             Timing& tm = *timing_;
             if (tm.frames > 0) {
                 const double n = double(tm.frames), g = double(std::max(tm.gpu_frames, 1));
@@ -1503,7 +1506,9 @@ void Viewfinder::set_detect_rate(double detect_hz) {
 
 bool Viewfinder::take_detect_frame(std::vector<uint8_t>& rgb, int& w, int& h) {
     std::lock_guard<std::mutex> lock(mutex_);
-    return meter_ && meter_->take_detect(rgb, w, h);
+    const bool taken = meter_ && meter_->take_detect(rgb, w, h);
+    detect_wanted_ = !taken;  // none ready: draw one in the next frame; taken: none until the app asks again
+    return taken;
 }
 
 // Camera calibration: raw grid (camera RGB) → linear sRGB D65 like the development, then comparison with the grid of the

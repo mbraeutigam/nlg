@@ -104,7 +104,8 @@ public:
     bool set_module_inputs(const char* module, const char* input, const float* v, int n);
     // Inputs of the module module (index kModule_<id>) in the current film; empty without a film (tests, diagnostics)
     preview::ModuleInputs film_module_inputs(int module) const;
-    // Images for the depth estimation of the bokeh: draw about detect_hz images per second for take_detect_frame; 0 = none
+    // Images for the depth estimation of the bokeh: > 0 switches them on, 0 = none. An image is drawn only after
+    // take_detect_frame found none, so it is at most a few frames old when the model starts (VF-04).
     void set_detect_rate(double detect_hz);
     // Newest image for detection: RGB, 3 bytes per pixel, in the orientation of the camera buffer; false = none new
     bool take_detect_frame(std::vector<uint8_t>& rgb, int& w, int& h);
@@ -251,7 +252,8 @@ private:
     std::atomic<bool> camera_start_{false};  // set by calib_reset, taken over by frame()
     Retry swapchain_retry_{1'000'000'000};  // new swapchain after a failure at most once per second
     double detect_hz_ = 0.0;
-    int64_t detect_ts_ = 0;  // timestamp of the last image for detection
+    bool detect_wanted_ = false;  // the app polled take_detect_frame without getting an image (VF-04)
+    int detect_n_ = 0;            // images for detection drawn in the current 5 s window (log)
     // Depth of the scene (set_scene_depth, under mutex_): generation counts every change; film_depth_generation_ is the
     // one the current film has (0 = none yet, set_film resets it)
     std::vector<float> scene_depth_;
