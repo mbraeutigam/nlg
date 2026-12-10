@@ -16,20 +16,25 @@ layout(location = 0) out vec4 color;
 
 float blur(int channel, float sigma) { return gauss_blur(src, ivec2(p.dir_sigma.xy), channel, sigma); }
 
-// Same σ in all layers (light sources, diffusion, bloom): one loop for all three, same weights and
-// order as blur() per layer, so the same result with a third of the samples
+// Same σ in all layers (light sources, diffusion, bloom): one loop for all three. Taps k and k + 1 share one
+// bilinear fetch at k + w(k+1) / (w(k) + w(k+1)) (docs/49 FILM-04): half the fetches, equal to blur() up to the
+// filter precision of the GPU. Needs a linear sampler (tile_blur_prepass.cpp, scene_optics.cpp).
 vec3 blur3(float sigma) {
     ivec2 c = ivec2(gl_FragCoord.xy);
     if (sigma < 0.15) return texelFetch(src, c, 0).rgb;
-    ivec2 size = textureSize(src, 0);
+    vec2 size = vec2(textureSize(src, 0));
     int radius = int(4.0 * sigma + 0.5);
-    ivec2 d = ivec2(p.dir_sigma.xy);
-    vec3 sum = vec3(0.0);
-    float wsum = 0.0;
-    for (int k = -radius; k <= radius; ++k) {
-        float w = exp(-0.5 * float(k * k) / (sigma * sigma));
-        sum += w * texelFetch(src, clamp(c + d * k, ivec2(0), size - 1), 0).rgb;
-        wsum += w;
+    vec2 d = p.dir_sigma.xy / size;
+    vec2 pc = (vec2(c) + 0.5) / size;
+    vec3 sum = texelFetch(src, c, 0).rgb;
+    float wsum = 1.0;
+    for (int k = 1; k <= radius; k += 2) {
+        float wa = exp(-0.5 * float(k * k) / (sigma * sigma));
+        float wb = k < radius ? exp(-0.5 * float((k + 1) * (k + 1)) / (sigma * sigma)) : 0.0;
+        float wab = wa + wb;
+        vec2 o = d * (float(k) + wb / wab);
+        sum += wab * (texture(src, pc + o).rgb + texture(src, pc - o).rgb);
+        wsum += 2.0 * wab;
     }
     return sum / wsum;
 }

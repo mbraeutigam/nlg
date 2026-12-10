@@ -94,7 +94,7 @@ bool TileBlurPrepass::create_static(std::string& error) {
         !(rp_ || make_color_pass(ctx_, kFormat, rp_, error)))
         return false;
     VkSamplerCreateInfo sci{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
-    sci.magFilter = sci.minFilter = VK_FILTER_NEAREST;
+    sci.magFilter = sci.minFilter = VK_FILTER_LINEAR;
     sci.addressModeU = sci.addressModeV = sci.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     if (!sampler_ && vkCreateSampler(ctx_.device, &sci, nullptr, &sampler_) != VK_SUCCESS)
         return error = "tile blur sampler", false;
