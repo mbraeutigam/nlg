@@ -1071,6 +1071,9 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         extras_drawn_ = nullptr;
         if (extras_) extras_->invalidate();
         if (fading_ && fading_->extras) fading_->extras->invalidate();
+#if NLG_BOKEH
+        if (view_bokeh_) view_bokeh_->invalidate();  // a new depth was copied in the discarded commands (VF-10)
+#endif
         if (multi_) multi_->rollback(multi_mark);
         ghost_capture_ = ghost_capture;
         ghost_clear_ = ghost_clear;

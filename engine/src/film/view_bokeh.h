@@ -73,6 +73,10 @@ public:
     // push: uv mapping output → camera buffer (like viewfinder.vert).
     // All passes into the command buffer of the image (also the copy of a new depth, without waiting for the GPU).
     bool record(VkCommandBuffer cmd, const float push[8], std::string& error);
+    // Call when the command buffer of the last record() was discarded without submit: the next record() copies the
+    // staged depth again (VF-10).
+    void invalidate() { if (staged_) depth_dirty_ = true; }
+    bool depth_pending() const { return depth_dirty_; }  // for tests: next record() copies a new depth
 
 private:
     struct Target {
@@ -136,6 +140,7 @@ private:
     vk::Image depth_, kernels_;
     vk::Buffer depth_staging_;         // new depth; copied in record() in the command buffer of the image (instead of upload_image, which waits for the GPU)
     bool depth_dirty_ = false;
+    bool staged_ = false;              // depth_staging_ holds the newest depth for the current depth_ (not the upload of a rebuild)
     Pair back_[2], front_[2];          // sums behind and in front of the focal plane (¼ resolution), alternating
     uint32_t sum_w_ = 0, sum_h_ = 0;
     int sharp0_ = 0, sharp1_ = 0;      // first and last sharp layer (without convolution, only in vfbokeh_norm)

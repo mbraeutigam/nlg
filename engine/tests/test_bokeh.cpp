@@ -761,3 +761,59 @@ TEST(bokeh_viewfinder_prepare_states) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// VF-10: a new depth goes into the staging buffer and is copied in record(). If that command buffer is thrown away
+// (frame failed before submit), invalidate() makes the next record() copy it again. A rebuild uploads the depth at
+// once; then invalidate() has nothing to copy.
+TEST(bokeh_viewfinder_depth_survives_discarded_frame) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err), err);
+    if (!ctx.device) return;
+    {
+        const VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+        nlg::vk::Image scene, out;
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, 320, 240, 1, usage,
+                                        scene, err), err);
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, 320, 240, 1, usage,
+                                        out, err), err);
+        nlg::preview::ViewBokeh vb(ctx);
+        nlg::preview::ViewBokehParams p;
+        p.on = true;
+        p.depth_w = 64;
+        p.depth_h = 48;
+        p.depth.resize(size_t(p.depth_w) * p.depth_h);
+        auto fill = [&](bool mirrored) {
+            for (int y = 0; y < p.depth_h; ++y)
+                for (int x = 0; x < p.depth_w; ++x) {
+                    const float t = float(mirrored ? p.depth_w - 1 - x : x) / float(p.depth_w - 1);
+                    p.depth[size_t(y) * p.depth_w + x] = 0.1f + 0.8f * t;
+                }
+        };
+        fill(false);
+        p.f_number = 1.4f;
+        p.generation = 1;
+        CHECK_MSG(vb.prepare(320, 240, 20.0f, p, scene.view, out.view, err) && vb.active(), err);  // build
+        CHECK(!vb.depth_pending());  // uploaded with the build
+        vb.invalidate();
+        CHECK(!vb.depth_pending());  // nothing staged
+        fill(true);  // same range: only the depth is new
+        p.generation = 2;
+        CHECK_MSG(vb.prepare(320, 240, 20.0f, p, scene.view, out.view, err) && vb.active(), err);
+        CHECK(vb.depth_pending());
+        const float push[8] = {1, 0, 0, 1, 0, 0, 0, 0};
+        {
+            nlg::vk::OneShot job(ctx);
+            VkCommandBuffer cmd = job.begin(err);
+            CHECK_MSG(cmd != VK_NULL_HANDLE, err);
+            CHECK_MSG(vb.record(cmd, push, err), err);
+            vkEndCommandBuffer(cmd);  // thrown away: never submitted
+        }
+        CHECK(!vb.depth_pending());
+        vb.invalidate();
+        CHECK(vb.depth_pending());  // copied again with the next frame
+        nlg::vk::destroy_image(ctx, scene);
+        nlg::vk::destroy_image(ctx, out);
+    }
+    nlg::vk::destroy_context(ctx);
+}

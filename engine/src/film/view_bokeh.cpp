@@ -261,6 +261,7 @@ bool ViewBokeh::prepare_impl(uint32_t width, uint32_t height, float um_per_px, c
         auto* dst = static_cast<uint16_t*>(depth_staging_.mapped);
         for (size_t i = 0; i < p.depth.size(); ++i) dst[i] = float_to_half(p.depth[i]);
         depth_dirty_ = true;
+        staged_ = true;
         active_ = true;
         return true;
     }
@@ -269,6 +270,7 @@ bool ViewBokeh::prepare_impl(uint32_t width, uint32_t height, float um_per_px, c
     __android_log_print(ANDROID_LOG_INFO, "nlg.bokeh", "Layers renewed: range %.1f px, %ux%u", range, width, height);
     destroy_layers();
     depth_dirty_ = false;
+    staged_ = false;
     active_ = false;
     width_ = width;
     height_ = height;
