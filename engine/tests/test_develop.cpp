@@ -67,6 +67,18 @@ void check_develop_case(Developer& dev, const std::string& name) {
         CHECK(nlg::test::read_floats(dir + "/develop_" + film + "_" + output + ".bin", ref));
         CHECK_MSG(ref.size() == res.linear.size(), name + " " + fo + ": size");
         if (ref.size() != res.linear.size()) continue;
+        {  // non-finite values and negative light are invisible to ΔE (to_lab clamps below 0), docs/49 TST-10
+            size_t bad = 0;
+            float lo_out = 0.0f, lo_ref = 0.0f;
+            for (float v : res.linear) {
+                if (!std::isfinite(v)) ++bad;
+                else lo_out = std::min(lo_out, v);
+            }
+            for (float v : ref)
+                if (std::isfinite(v)) lo_ref = std::min(lo_ref, v);
+            CHECK_MSG(bad == 0, name + " " + fo + ": " + std::to_string(bad) + " non-finite values");
+            CHECK_MSG(lo_out >= 1.5f * lo_ref - 1e-3f, name + " " + fo + ": minimum below the lab minimum");
+        }
         const size_t n = ref.size() / 3;
         std::vector<double> de(n);
         double sum = 0.0;

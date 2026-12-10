@@ -232,6 +232,23 @@ struct LocalLimit {
 constexpr LocalLimit kLimitCore{2.3, 3.8}, kLimitModule{1.0, 1.6}, kLimitLamp{0.25, 5.6};
 constexpr double kLimitLampWindow = 0.11;
 
+// Non-finite values and negative light (docs/49 TST-10): ΔE cannot see them, because to_lab clamps below 0 and NaN
+// makes the sort undefined. The output must be finite and not go far below the minimum of the lab result.
+static void check_range(const std::string& name, const std::vector<float>& out, const std::vector<float>& expected) {
+    size_t bad = 0;
+    float lo_out = 0.0f, lo_expected = 0.0f;
+    for (float v : out) {
+        if (!std::isfinite(v)) ++bad;
+        else lo_out = std::min(lo_out, v);
+    }
+    for (float v : expected)
+        if (std::isfinite(v)) lo_expected = std::min(lo_expected, v);
+    CHECK_MSG(bad == 0, name + ": " + std::to_string(bad) + " non-finite values");
+    // small undershoot near edges is normal (anamorphic: -0.0123 against the lab -0.0093 on 2026-12-10)
+    CHECK_MSG(lo_out >= 1.5f * lo_expected - 1e-3f,
+              name + ": minimum " + std::to_string(lo_out) + " below the lab minimum " + std::to_string(lo_expected));
+}
+
 static void check_parity(const std::string& dir_name) {
     const std::string dir = kRoot + dir_name;
     const char* kDir = dir.c_str();
@@ -340,6 +357,8 @@ static void check_parity(const std::string& dir_name) {
             CHECK_MSG(sizes_ok, name + ": size (render " + std::to_string(out.size()) + ", reference " +
                                     std::to_string(expected.size()) + ")");
             if (!sizes_ok) continue;
+            // to_lab clamps below 0 and NaN breaks the sort: count non-finite values, compare the minimum with the lab
+            check_range(name, out, expected);
             std::vector<double> de(size_t(w) * h);
             for (size_t i = 0; i < de.size(); ++i) {
                 double la[3], lb[3];
