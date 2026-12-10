@@ -6,6 +6,7 @@
 
 #include <array>
 #include <map>
+#include <stdexcept>
 #include <limits>
 #include <string>
 #include <vector>
@@ -64,6 +65,13 @@ bool check_pack_format(const json::Value& index, const json::Value& basis, std::
 bool read_film_defaults(const json::Value& film_info, const std::string& film,
                         std::vector<std::pair<std::string, float>>& out, std::string& error);
 
+// Array name of part (film, output, basis) for the bake. Missing: throws MissingArray "<part> part: array <name> is
+// missing", which Pack::bake returns as its error (FILM-09; before, the text of std::map::at reached the user).
+struct MissingArray : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+const Array& need_array(const std::map<std::string, Array>& arrays, const char* part, const char* name);
+
 // Shape of a known table from film.json, output.json or basis.json; unknown names are not checked.
 bool check_array_shape(const std::string& name, const std::vector<int>& shape, std::string& error);
 
@@ -104,6 +112,8 @@ private:
         std::map<std::string, Array> arrays;
     };
     bool load_part(const std::string& dir, const std::string& json_name, Part& out, std::string& error) const;
+    bool bake_impl(const std::string& film, const std::string& output, double cct_k, PreviewTables& out,
+                   std::string& error, const BakeOptions& options) const;
     // Read a pack file and check it against the signature (docs/01 §9): only listed files with matching SHA-256.
     bool read_signed(const std::string& path, std::string& out, std::string& error) const;
     std::map<std::string, std::string> signed_;  // relative path → SHA-256 (hex)

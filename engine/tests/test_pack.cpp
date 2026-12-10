@@ -1830,3 +1830,18 @@ TEST(pack_list_schema_generic) {
           table[0].field_count == 5 && std::strcmp(table[0].noun_plural, "strokes") == 0);
     std::printf("    %d cases with own schema as in the lab\n", n);
 }
+
+// FILM-09: an array the bake needs but the part lacks gives an error that names it (Pack::bake returns it), not the
+// text of std::map::at. A signed test pack without recip cannot be built here, so the lookup is checked directly.
+TEST(pack_missing_array_is_named) {
+    std::map<std::string, nlg::preview::Array> arrays;
+    arrays["d_curves"].shape = {3, 1024};
+    CHECK(&nlg::preview::need_array(arrays, "film", "d_curves") == &arrays["d_curves"]);
+    std::string what;
+    try {
+        nlg::preview::need_array(arrays, "film", "recip");
+    } catch (const nlg::preview::MissingArray& e) {
+        what = e.what();
+    }
+    CHECK_MSG(what == "film part: array recip is missing", what);
+}

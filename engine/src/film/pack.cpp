@@ -618,7 +618,7 @@ bool Pack::filter_transmission(const json::Value& v, std::vector<double>& t, std
 }
 
 std::vector<double> Pack::illuminant_from_cct(double t) const {
-    const Array& cmfs = basis_.arrays.at("cmfs");
+    const Array& cmfs = need_array(basis_.arrays, "basis", "cmfs");
     std::vector<double> sd(kNW);
     if (t < 4500.0) {  // Planckian radiator (c₂ per ITS-90, like the lab)
         for (int i = 0; i < kNW; ++i) {
@@ -632,7 +632,7 @@ std::vector<double> Pack::illuminant_from_cct(double t) const {
         const double m = 0.0241 + 0.2562 * x - 0.7341 * y;
         const double m1 = std::nearbyint((-1.3515 - 1.7703 * x + 5.9114 * y) / m * 1000.0) / 1000.0;
         const double m2 = std::nearbyint((0.0300 - 31.4424 * x + 30.0717 * y) / m * 1000.0) / 1000.0;
-        const Array& s = basis_.arrays.at("d_series");
+        const Array& s = need_array(basis_.arrays, "basis", "d_series");
         for (int i = 0; i < kNW; ++i) sd[i] = s.data[i] + m1 * s.data[kNW + i] + m2 * s.data[2 * kNW + i];
     }
     double y_sum = 0.0;
@@ -652,8 +652,23 @@ void put_table(PreviewTables& out, const std::string& name, std::vector<int> sha
     out.tables[name] = std::move(t);
 }
 
+const Array& need_array(const std::map<std::string, Array>& arrays, const char* part, const char* name) {
+    const auto it = arrays.find(name);
+    if (it == arrays.end()) throw MissingArray(std::string(part) + " part: array " + name + " is missing");
+    return it->second;
+}
+
 bool Pack::bake(const std::string& film, const std::string& output, double cct, PreviewTables& out, std::string& error,
                 const BakeOptions& options) const {
+    try {
+        return bake_impl(film, output, cct, out, error, options);
+    } catch (const MissingArray& e) {
+        return error = e.what(), false;
+    }
+}
+
+bool Pack::bake_impl(const std::string& film, const std::string& output, double cct, PreviewTables& out,
+                     std::string& error, const BakeOptions& options) const {
     const double exposure_index = options.exposure_index, shutter_s = options.shutter_s;
     if (!(cct > 0.0 && std::isfinite(cct))) return error = "color temperature must be a positive finite number", false;
     Part f, o;
@@ -668,8 +683,8 @@ bool Pack::bake(const std::string& film, const std::string& output, double cct, 
     if (options.cross && !cross) return error = "Cross processing not in pack", false;
     const json::Value& fi = f.info;
     const json::Value& oi = o.info;
-    auto farr = [&](const char* n) -> const Array& { return f.arrays.at(n); };
-    auto oarr = [&](const char* n) -> const Array& { return o.arrays.at(n); };
+    auto farr = [&](const char* n) -> const Array& { return need_array(f.arrays, "film", n); };
+    auto oarr = [&](const char* n) -> const Array& { return need_array(o.arrays, "output", n); };
 
     out = PreviewTables{};
     out.format_version = 1;
@@ -683,7 +698,7 @@ bool Pack::bake(const std::string& film, const std::string& output, double cct, 
     // --- A: weights under the scene light, model grid from the base -------------------------------------
     const std::vector<double> ill = illuminant_from_cct(cct);
     {  // white of the scene light (Y = 1, illuminant_from_cct already normalizes to Y)
-        const Array& cmfs = basis_.arrays.at("cmfs");
+        const Array& cmfs = need_array(basis_.arrays, "basis", "cmfs");
         double xyz[3] = {0, 0, 0};
         for (int i = 0; i < kNW; ++i)
             for (int k = 0; k < 3; ++k) xyz[k] += ill[i] * cmfs.data[i * 3 + k];
@@ -726,8 +741,8 @@ bool Pack::bake(const std::string& film, const std::string& output, double cct, 
         }
     }
     out.layer_weights.assign(w.begin(), w.end());  // lateral CA (docs/33 §3.1)
-    const Array& coeffs = basis_.arrays.at("a_coeffs");  // (3, 33, 33, 33, 3)
-    const Array& scale = basis_.arrays.at("a_scale");
+    const Array& coeffs = need_array(basis_.arrays, "basis", "a_coeffs");  // (3, 33, 33, 33, 3)
+    const Array& scale = need_array(basis_.arrays, "basis", "a_scale");
     const size_t points = scale.count();
     double lnorm[kNW], lnorm2[kNW];
     for (int i = 0; i < kNW; ++i) {
@@ -755,10 +770,10 @@ bool Pack::bake(const std::string& film, const std::string& output, double cct, 
     std::vector<int> a_shape = coeffs.shape;
     a_shape.back() = 4;
     put_table(out, "a_lut", a_shape, bake_a(w));
-    const Array& reach = basis_.arrays.at("a_reach");
+    const Array& reach = need_array(basis_.arrays, "basis", "a_reach");
     put_table(out, "a_reach", reach.shape, reach.data);
 
-    const Array& cmfs = basis_.arrays.at("cmfs");
+    const Array& cmfs = need_array(basis_.arrays, "basis", "cmfs");
     std::array<double, 3> src_white{};
     for (int i = 0; i < kNW; ++i)
         for (int k = 0; k < 3; ++k) src_white[k] += ill[i] * cmfs.data[i * 3 + k];
@@ -797,7 +812,7 @@ bool Pack::bake(const std::string& film, const std::string& output, double cct, 
     const std::string kind = oi["kind"].str();  // kind of the output: modules (BakeContext) and table B
     const BakeContext bake_ctx{fi, &oi, pair, kind, out.width_px, out.height_px, out.um_per_px, h_white, h_mid_box,
                                options.f_number, shutter_s, w, a_shape, bake_a, layer_light,
-                               [&](const char* n) -> const Array& { return basis_.arrays.at(n); }, oarr, out};
+                               [&](const char* n) -> const Array& { return need_array(basis_.arrays, "basis", n); }, oarr, out};
     if (!bake_modules(BakeSite::Exposure, bake_ctx, selection, out, error, bake_table)) return false;
 
     // --- Reciprocity, gradation; halation, adjacency effects, grain at the film site -----------------------
