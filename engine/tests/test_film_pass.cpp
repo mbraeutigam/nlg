@@ -226,7 +226,7 @@ static void check_parity(const std::string& dir_name) {
     const std::string dir = kRoot + dir_name;
     const char* kDir = dir.c_str();
     if (!std::ifstream(std::string(kDir) + "/parity/parity.json")) {
-        std::printf("    skipped: parity data is missing (%s)\n", kDir);
+        ::nlg::test::skip(std::string("parity data is missing (") + kDir + ")");
         return;
     }
     nlg::json::Value info;
@@ -391,7 +391,7 @@ TEST(film_shader_region_equals_whole) {
         const std::string dir = std::string(kRoot) + "pack_ref/" + name;
         std::vector<float> input;
         if (!read_floats(dir + "/parity/input.bin", input)) {
-            std::printf("    skipped: %s is missing\n", name);
+            ::nlg::test::skip(std::string(name) + " is missing");
             continue;
         }
         const int w = 454, h = 306;
@@ -442,7 +442,7 @@ TEST(film_shader_tiles_equal_whole) {
         const std::string dir = std::string(kRoot) + "pack_ref/" + name;
         std::vector<float> input;
         if (!read_floats(dir + "/parity/input.bin", input)) {
-            std::printf("    skipped: %s is missing\n", name);
+            ::nlg::test::skip(std::string(name) + " is missing");
             continue;
         }
         const int w = 454, h = 306;  // color chart of the parity vectors
@@ -485,7 +485,7 @@ TEST(film_set_layout_is_shared) {
     nlg::preview::PreviewTables ta, tb;
     if (!nlg::preview::load_from_directory(std::string(kRoot) + kSets[0], ta, err) ||
         !nlg::preview::load_from_directory(std::string(kRoot) + kSets[2], tb, err)) {
-        std::printf("    skipped: tables are missing (%s)\n", err.c_str());
+        ::nlg::test::skip(std::string("tables are missing (") + err + ")");
         nlg::vk::destroy_context(ctx);
         return;
     }
@@ -545,7 +545,7 @@ TEST(viewfinder_without_hq_skips_extras_and_ca) {
     std::vector<float> input;
     nlg::preview::PreviewTables tables;
     if (!read_floats(dir + "/parity/input.bin", input) || !nlg::preview::load_from_directory(dir, tables, err)) {
-        std::printf("    skipped: warm400_aura is missing\n");
+        ::nlg::test::skip("warm400_aura is missing");
         nlg::vk::destroy_context(ctx);
         return;
     }
@@ -1317,7 +1317,7 @@ TEST(film_shader_grain_layer_share_reduces_colour_grain) {
         CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + kSets[0], tables, err), err);
         auto& grain = tables.modules[nlg::preview::kModule_grain];
         if (!grain.selected) {
-            std::printf("    skipped: no grain in %s\n", kSets[0]);
+            ::nlg::test::skip(std::string("no grain in ") + kSets[0]);
             nlg::vk::destroy_context(ctx);
             return;
         }
@@ -1363,7 +1363,7 @@ TEST(film_shader_grain_layer_share_reduces_colour_grain) {
 TEST(film_double_exposure_shift_and_weight) {
     const std::string dir = std::string(kRoot) + "pack_ref/warm400_neutral";
     if (!std::ifstream(dir + "/manifest.json")) {
-        std::printf("    skipped: pack is missing\n");
+        ::nlg::test::skip("pack is missing");
         return;
     }
     constexpr int W = 240, H = 160, X0 = 100, X1 = 120, Y0 = 70, Y1 = 90, kShift = 10;

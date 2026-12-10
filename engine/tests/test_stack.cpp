@@ -94,7 +94,7 @@ void residual(const RawImage& out, const RawImage& ref, double& mean, double& sd
 // N identical frames yield the image; noise drops with the mean of N frames ≈ 1/√N
 TEST(stack_mean) {
     const std::string path = reference_dng();
-    if (path.empty()) return void(std::printf("    skipped: no reference DNG\n"));
+    if (path.empty()) SKIP_OPTIONAL("no reference DNG (private data)");
     RawImage ref;
     std::string err;
     CHECK_MSG(read_dng(path, ref, err), err);
@@ -137,7 +137,7 @@ TEST(stack_mean) {
 // A moving bright dot becomes a bright line with light trails, in the plain mean it stays faint
 TEST(stack_trails) {
     const std::string path = reference_dng();
-    if (path.empty()) return void(std::printf("    skipped: no reference DNG\n"));
+    if (path.empty()) SKIP_OPTIONAL("no reference DNG (private data)");
     RawImage ref;
     std::string err;
     CHECK_MSG(read_dng(path, ref, err), err);
@@ -175,7 +175,7 @@ TEST(stack_trails) {
 // A shifted frame is shifted back: mean shift as specified, result like the reference
 TEST(stack_align) {
     const std::string path = reference_dng();
-    if (path.empty()) return void(std::printf("    skipped: no reference DNG\n"));
+    if (path.empty()) SKIP_OPTIONAL("no reference DNG (private data)");
     RawImage ref;
     std::string err;
     CHECK_MSG(read_dng(path, ref, err), err);

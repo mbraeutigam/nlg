@@ -91,7 +91,7 @@ void compare_case(const std::string& name, const std::string& film, const std::s
                   const BakeOptions& options = {}) {
     const std::string ref_dir = std::string(kRefDir) + "/" + name;
     if (!std::ifstream(ref_dir + "/manifest.json")) {
-        std::printf("    skipped: %s is missing\n", ref_dir.c_str());
+        ::nlg::test::skip(ref_dir + " is missing");
         return;
     }
     Pack pack;
@@ -141,7 +141,7 @@ TEST(pack_illuminant_daylight_and_tungsten) {
     Pack pack;
     std::string err;
     if (!std::ifstream(std::string(kPackDir) + "/index.json")) {
-        std::printf("    skipped: pack is missing\n");
+        ::nlg::test::skip("pack is missing");
         return;
     }
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -201,7 +201,7 @@ TEST(pack_bake_aging_matches_lab) {
 
 TEST(pack_lists_creative_presets) {
     if (!std::ifstream(std::string(kPackDir) + "/creative.json")) {
-        std::printf("    skipped: creative.json is missing\n");
+        ::nlg::test::skip("creative.json is missing");
         return;
     }
     Pack pack;
@@ -218,7 +218,7 @@ TEST(pack_bake_cross_matches_lab) {
 }
 
 TEST(pack_cross_outputs) {
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -227,7 +227,7 @@ TEST(pack_cross_outputs) {
 }
 
 TEST(pack_lens_defaults_color_only) {  // factory lateral CA for color films, not for B&W (docs/33 §3.1)
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -247,7 +247,7 @@ TEST(pack_lens_defaults_color_only) {  // factory lateral CA for color films, no
 
 // Factory settings from film.json "defaults" land generically on FilmSettings; keep today's values per film
 TEST(pack_defaults_applied_to_settings) {
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -342,7 +342,7 @@ TEST(pack_bake_film_modules_match_lab) {
     Pack pack;
     std::string err;
     if (!std::ifstream(std::string(kPackDir) + "/index.json")) {
-        std::printf("    skipped: pack is missing\n");
+        ::nlg::test::skip("pack is missing");
         return;
     }
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -350,7 +350,7 @@ TEST(pack_bake_film_modules_match_lab) {
         const std::string ref_dir = std::string(kRefDir) + "/" + s.name;
         PreviewTables dev, ref;
         if (!load_from_directory(ref_dir, ref, err)) {
-            std::printf("    skipped: %s (%s)\n", s.name, err.c_str());
+            ::nlg::test::skip(std::string(s.name) + " (" + err + ")");
             continue;
         }
         CHECK_MSG(pack.bake(s.film, s.output, 5503.0, dev, err, adjusted(s.adjust)), err);
@@ -366,7 +366,7 @@ TEST(pack_bake_film_modules_match_lab) {
 // pack_adjust._fit_grain_process); the donor's grain stays (masses change, clumps and clouds stay)
 TEST(pack_grain_group_keeps_own_process) {
     if (!std::ifstream(std::string(kPackDir) + "/index.json")) {
-        std::printf("    skipped: pack is missing\n");
+        ::nlg::test::skip("pack is missing");
         return;
     }
     Pack pack;
@@ -403,7 +403,7 @@ TEST(pack_adjust_rejects_unknown) {
     CHECK(!parse_adjust("{\"fNumber\": 1e999}", o, err) && !err.empty());
     CHECK(!parse_adjust("{\"multiEv\": [0, -inf]}", o, err) && !err.empty());
     CHECK(!parse_adjust("{\"multiTransform\": [1, 0, 0, 1, 0, 1e999]}", o, err) && !err.empty());
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     CHECK_MSG(pack.open(kPackDir, err), err);
     PreviewTables t;
@@ -414,7 +414,7 @@ TEST(pack_adjust_rejects_unknown) {
 
 // Baked values and groups come from schema.json: all 13 baked values and the four groups work, live and lab values do not
 TEST(pack_adjust_keys_from_schema) {
-    if (!std::ifstream(std::string(kPackDir) + "/schema.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/schema.json")) SKIP(std::string(kPackDir) + "/schema.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -524,7 +524,7 @@ TEST(pack_rejects_wrong_format_and_shapes) {
 TEST(pack_signature_is_enforced) {
     namespace fs = std::filesystem;
     if (!std::ifstream(std::string(kPackDir) + "/signature.json")) {
-        std::printf("    skipped: pack without signature\n");
+        ::nlg::test::skip("pack without signature");
         return;
     }
     const fs::path src = kPackDir, dst = "/data/local/tmp/nlg_pack_tamper";
@@ -601,7 +601,7 @@ static void compare_modules(const std::string& name, const std::string& film, co
                             const BakeOptions& options) {
     compare_case(name, film, output, cct, options);
     const std::string ref_dir = std::string(kRefDir) + "/" + name;
-    if (!std::ifstream(ref_dir + "/manifest.json")) return;
+    if (!std::ifstream(ref_dir + "/manifest.json")) SKIP(ref_dir + "/manifest.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -688,7 +688,7 @@ TEST(pack_bake_multi_exposure_matches_lab) {
 }
 
 TEST(pack_modules_listed_and_checked) {
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -731,7 +731,7 @@ TEST(pack_modules_listed_and_checked) {
 // Foreign recipes: baked values outside the schema range are clamped, block values limited (no
 // giant loop, no radii with tens of thousands of samples per pixel)
 TEST(pack_adjust_values_clamped_to_schema) {
-    if (!std::ifstream(std::string(kPackDir) + "/schema.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/schema.json")) SKIP(std::string(kPackDir) + "/schema.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -778,7 +778,7 @@ TEST(pack_adjust_values_clamped_to_schema) {
 
 // Block values at the edge of the Kotlin range (EV −20 … 20, PresetShare): all tables and values stay finite
 TEST(pack_module_ev_extremes_finite) {
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -810,7 +810,7 @@ TEST(pack_module_ev_extremes_finite) {
 // Light source blocks append their steps to scene_ops in recipe order (scope cut 5, Plan 3): two or three
 // blocks in different orders, each entry bit-identical to that of the block alone
 TEST(pack_scene_ops_in_recipe_order) {
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -1115,7 +1115,7 @@ std::array<float, 3> paper_rgb(const PreviewTables& t, double d) {
 }  // namespace
 
 TEST(pack_bake_toning_toner) {
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPackDir, err), err);
@@ -1726,7 +1726,7 @@ TEST(pack_module_selection_without_variant) {
     CHECK(test_sel.size() == 1 && test_sel[0].values["angleDeg"].num() == 5.0 && test_sel[0].values.size() == 2);
 
     // Baking with the pack: module ID against a variant whose values via moduleValues are exactly the default values
-    if (!std::ifstream(std::string(kPackDir) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPackDir) + "/index.json")) SKIP(std::string(kPackDir) + "/index.json is missing");
     Pack pack;
     CHECK_MSG(pack.open(kPackDir, err), err);
     std::string plain;

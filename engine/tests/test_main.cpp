@@ -1,8 +1,12 @@
+#include <cstdlib>
 #include <cstring>
+#include <set>
+#include <string>
 
 #include "nlg_test.h"
 
 // Without arguments all tests; otherwise only those whose name contains one of the arguments (e.g. "develop_memory").
+// NLG_STRICT=1: a skipped test (missing data or hardware) fails the run; optional skips (private data) do not.
 int main(int argc, char** argv) {
     int failed_cases = 0, run = 0;
     for (const auto& c : nlg::test::registry()) {
@@ -11,12 +15,23 @@ int main(int argc, char** argv) {
         if (!wanted) continue;
         ++run;
         const int before = nlg::test::failures();
+        nlg::test::current() = c.name;
         std::printf("[ RUN  ] %s\n", c.name);
         c.fn();
         const bool ok = nlg::test::failures() == before;
         if (!ok) ++failed_cases;
         std::printf("[ %s ] %s\n", ok ? " OK " : "FAIL", c.name);
     }
-    std::printf("%d Tests, %d failed\n", run, failed_cases);
-    return (failed_cases == 0 && run > 0) ? 0 : 1;
+    std::set<std::string> skipped, required;
+    for (const auto& s : nlg::test::skips()) {
+        skipped.insert(s.test);
+        if (!s.optional) required.insert(s.test);
+        std::printf("SKIPPED %s%s: %s\n", s.test.c_str(), s.optional ? " (optional)" : "", s.msg.c_str());
+    }
+    const char* strict_env = std::getenv("NLG_STRICT");
+    const bool strict = strict_env != nullptr && std::strcmp(strict_env, "1") == 0;
+    std::printf("%d Tests, %d failed, %zu skipped\n", run, failed_cases, skipped.size());
+    if (strict && !required.empty())
+        std::printf("NLG_STRICT=1: %zu tests skipped for missing data or hardware\n", required.size());
+    return (failed_cases == 0 && run > 0 && !(strict && !required.empty())) ? 0 : 1;
 }

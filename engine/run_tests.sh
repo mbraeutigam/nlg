@@ -6,6 +6,7 @@
 # NLG_GOLDEN_RECORD=new records only missing golden images, compares the existing ones and leaves them unchanged.
 # NLG_REFPHOTOS=<lab/private/realworld> uploads the reference photos for the test reference_photos (private, not
 # checked in); NLG_REFPHOTOS_RECORD=1 records them and stores them under lab/out/refphotos.
+# NLG_STRICT=1 (default): a test that skips for missing data or hardware fails the run; NLG_STRICT=0 allows skips.
 # Paths as in local.properties (docs/12 §2); overridable via environment, the lab Python via NLG_PY.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -126,10 +127,13 @@ fi
 pack_ref() {  # name, film, output, color temperature, filters (comma-separated), aging, "cross", further arguments …
   local ref="lab/out/pack_ref/$1"
   if [ ! -f "$ref/manifest.json" ]; then
+    # Bake into a temporary folder: an aborted bake must not leave a half-written folder that counts as done
     local cross_args=()
     [ "${7:-}" = cross ] && cross_args=(--cross)
+    rm -rf "$ref" "$ref.tmp"
     lab_py -m nlglab pack-bake --pack out/packs --film "$2" \
-      --output "$3" --cct "$4" --filters "${5:-}" --aging "${6:-}" ${cross_args[@]+"${cross_args[@]}"} "${@:8}" -o "out/pack_ref/$1" >/dev/null
+      --output "$3" --cct "$4" --filters "${5:-}" --aging "${6:-}" ${cross_args[@]+"${cross_args[@]}"} "${@:8}" -o "out/pack_ref/$1.tmp" >/dev/null
+    mv "$ref.tmp" "$ref"
   fi
 }
 pack_ref warm400_neutral warm400 neutral 5503
@@ -255,7 +259,7 @@ for m in load_modules(Path('../modules')):
   fi
 fi
 status=0
-"$ADB" shell "chmod 755 /data/local/tmp/nlg_engine_tests && $RUN_ENV NLG_THREADS=${NLG_THREADS:-} NLG_GOLDEN_RECORD=$GOLDEN_RECORD NLG_REFPHOTOS_RECORD=$REFPHOTOS_RECORD /data/local/tmp/nlg_engine_tests $*" || status=$?  # arguments: filter by test name
+"$ADB" shell "chmod 755 /data/local/tmp/nlg_engine_tests && $RUN_ENV NLG_STRICT=${NLG_STRICT:-1} NLG_THREADS=${NLG_THREADS:-} NLG_GOLDEN_RECORD=$GOLDEN_RECORD NLG_REFPHOTOS_RECORD=$REFPHOTOS_RECORD /data/local/tmp/nlg_engine_tests $*" || status=$?  # arguments: filter by test name
 # Fetch the capture before cleaning up: first into a temporary folder, replace lab/out/golden only after a successful run
 # (otherwise a failure or a filter without matches would leave an empty or half-filled folder)
 if [ "$GOLDEN_RECORD" = 1 ] || [ "$GOLDEN_RECORD" = new ]; then

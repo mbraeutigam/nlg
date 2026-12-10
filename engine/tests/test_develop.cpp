@@ -26,7 +26,7 @@ const std::string kPackDir = "/data/local/tmp/nlg_data/packs";
 void check_develop_case(Developer& dev, const std::string& name) {
     const std::string dir = kRawDir + "/" + name;
     if (!std::ifstream(dir + "/info.json")) {
-        std::printf("    skipped: %s is missing\n", dir.c_str());
+        ::nlg::test::skip(dir + " is missing");
         return;
     }
     nlg::json::Value info;
@@ -85,7 +85,7 @@ void check_develop_case(Developer& dev, const std::string& name) {
 
 TEST(develop_matches_lab) {
     if (!std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: pack is missing\n");
+        ::nlg::test::skip("pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -109,14 +109,14 @@ TEST(develop_matches_lab) {
 TEST(darkroom_proxy_matches_lab) {
     const std::string dir = kRawDir + "/emulator";
     if (!std::ifstream(dir + "/info.json") || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: emulator capture or pack is missing\n");
+        ::nlg::test::skip("emulator capture or pack is missing");
         return;
     }
     nlg::json::Value info;
     std::string err;
     CHECK_MSG(nlg::test::read_json(dir + "/info.json", info, err), err);
     const auto& proxy = info["proxy"];
-    if (proxy.is_null()) return;
+    if (proxy.is_null()) SKIP("emulator capture has no proxy reference");
     nlg::vk::Context ctx;
     CHECK_MSG(nlg::vk::create_context(ctx, err), err);
     {
@@ -201,7 +201,7 @@ TEST(darkroom_proxy_matches_lab) {
 TEST(darkroom_crops_like_output) {
     const std::string dir = kRawDir + "/rggb_d65";  // synthetic, 454 × 306
     if (!std::ifstream(dir + "/input.dng") || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: test capture or pack is missing\n");
+        ::nlg::test::skip("test capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -270,7 +270,7 @@ TEST(darkroom_crops_like_output) {
 TEST(develop_applies_all_settings) {
     const std::string dir = kRawDir + "/emulator";
     if (!std::ifstream(dir + "/input.dng") || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: emulator capture or pack is missing\n");
+        ::nlg::test::skip("emulator capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -346,7 +346,7 @@ TEST(develop_applies_all_settings) {
 TEST(darkroom_add_exposures_replaces) {
     const std::string dng = kRawDir + "/emulator/input.dng";
     if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: emulator capture or pack is missing\n");
+        ::nlg::test::skip("emulator capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -378,7 +378,7 @@ TEST(darkroom_add_exposures_replaces) {
 TEST(darkroom_add_exposures_keeps_on_error) {
     const std::string dng = kRawDir + "/emulator/input.dng";
     if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: emulator capture or pack is missing\n");
+        ::nlg::test::skip("emulator capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -414,7 +414,7 @@ TEST(darkroom_no_grain_by_name) {
     CHECK(nlg::preview::set_module_param(probe, "grain.strength", 0.0f));  // name also applies without test data
     const std::string dng = kRawDir + "/rggb_d65/input.dng";
     if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: test capture or pack is missing\n");
+        ::nlg::test::skip("test capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -470,7 +470,7 @@ TEST(darkroom_no_grain_by_name) {
 TEST(darkroom_multi_exposure_inputs_by_name) {
     const std::string dng = kRawDir + "/rggb_d65/input.dng";
     if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: test capture or pack is missing\n");
+        ::nlg::test::skip("test capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -529,7 +529,7 @@ TEST(darkroom_multi_exposure_inputs_by_name) {
 TEST(develop_multi_transform_by_name) {
     const std::string dng = kRawDir + "/rggb_d65/input.dng";
     if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: test capture or pack is missing\n");
+        ::nlg::test::skip("test capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;
@@ -585,7 +585,7 @@ double rss_mb() {
 TEST(develop_memory_12mp) {
     const std::string dng = kRawDir + "/large_12mp/input.dng";
     if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        std::printf("    skipped: large capture or pack is missing\n");
+        ::nlg::test::skip("large capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;

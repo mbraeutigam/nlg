@@ -177,7 +177,7 @@ TEST(bake_key_counts_light_in_10_mired_steps) {
 
 TEST(viewfinder_prebake_then_set_uses_cache) {
     if (!std::ifstream(std::string(kPacks) + "/index.json")) {
-        std::printf("    skipped: pack is missing\n");
+        ::nlg::test::skip("pack is missing");
         return;
     }
     // Look as from the app: no filters, no aging, no adjustments
@@ -191,7 +191,7 @@ TEST(viewfinder_prebake_then_set_uses_cache) {
     nlg_viewfinder* v = nullptr;
     char msg[512] = {};
     if (nlg_viewfinder_create(&v, msg, sizeof(msg)) != NLG_OK) {
-        std::printf("    skipped: no viewfinder (%s)\n", msg);
+        ::nlg::test::skip(std::string("no viewfinder (") + msg + ")");
         return;
     }
     CHECK(!nlg_viewfinder_film_pack_ready(v, &teal));
@@ -227,7 +227,7 @@ TEST(viewfinder_prebake_then_set_uses_cache) {
 }
 
 TEST(prebaked_tables_equal_direct_bake) {
-    if (!std::ifstream(std::string(kPacks) + "/index.json")) return;
+    if (!std::ifstream(std::string(kPacks) + "/index.json")) SKIP(std::string(kPacks) + "/index.json is missing");
     nlg::preview::Pack pack;
     std::string err;
     CHECK_MSG(pack.open(kPacks, err), err);

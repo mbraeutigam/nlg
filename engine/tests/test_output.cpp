@@ -204,7 +204,7 @@ TEST(jpeg_and_tiff_structure) {
 TEST(develop_to_jpeg_file) {
     const std::string dng = "/data/local/tmp/nlg_data/raw_ref/emulator/input.dng";
     if (!std::ifstream(dng) || !std::ifstream("/data/local/tmp/nlg_data/packs/index.json")) {
-        std::printf("    skipped: capture or pack is missing\n");
+        ::nlg::test::skip("capture or pack is missing");
         return;
     }
     nlg::vk::Context ctx;

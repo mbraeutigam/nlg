@@ -27,7 +27,10 @@ struct Run {
     bool ok = false;
     explicit Run(const std::vector<float>& scene) {
         std::string err;
-        if (!std::ifstream(std::string(kDir) + "/manifest.json")) return;
+        if (!std::ifstream(std::string(kDir) + "/manifest.json")) {
+            ::nlg::test::skip(std::string(kDir) + " is missing");
+            return;
+        }
         CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
         CHECK_MSG(nlg::preview::load_from_directory(kDir, tables, err), err);
         pass = std::make_unique<nlg::preview::FilmPass>(ctx);
@@ -71,7 +74,7 @@ TEST(lens_off_is_identical) {
         for (int x = 200; x < 220; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * 4.0f;
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     const auto a = run.render([](auto&) {});
     const auto b = run.render([](auto& s) { s.fringe_hue = 200.0f; s.cross_high_hue = 10.0f; });  // hues only, strength 0
     CHECK(a == b);
@@ -142,7 +145,7 @@ TEST(lens_lateral_ca_capped) {
         return d;
     };
     const double f4 = fringe(4.0f), f40 = fringe(40.0f);
-    if (f4 < 0.0 || f40 < 0.0) return;
+    if (f4 < 0.0 || f40 < 0.0) return;  // skipped in Run
     std::printf("    Fringe in the dark: area 4× white %.4f, 40× white %.4f\n", f4, f40);
     CHECK(f4 > 0.01);
     CHECK(f40 < 1.3 * f4);
@@ -449,7 +452,7 @@ TEST(lens_bloom) {
         for (int x = 110; x < 130; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * 8.0f;
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     const auto off = run.render([](auto&) {});
     const auto one = run.render([](auto& s) { s.bloom = 1.0f; s.bloom_highlights = 0.0f; });
     const auto two = run.render([](auto& s) { s.bloom = 2.0f; s.bloom_highlights = 0.0f; });
@@ -470,7 +473,7 @@ TEST(lens_bloom_tint) {
         for (int x = 110; x < 130; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * 8.0f;
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     auto bloom = [](auto& s) { s.bloom = 1.0f; s.bloom_highlights = 0.0f; };
     const auto plain = run.render(bloom);
     const auto zero = run.render([&](auto& s) { bloom(s); s.bloom_tint = 0.0f; s.bloom_tint_hue = 30.0f; });
@@ -497,7 +500,7 @@ TEST(lens_bloom_neutral) {
         for (int x = 110; x < 130; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = violet[c] * 8.0f;
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     auto bloom = [](auto& s) { s.bloom = 1.0f; s.bloom_highlights = 0.0f; };
     const auto plain = run.render(bloom);
     const auto zero = run.render([&](auto& s) { bloom(s); s.bloom_neutral = 0.0f; });
@@ -534,7 +537,7 @@ TEST(lens_highlights) {
         for (int x = 110; x < 130; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * 0.9f;
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     const auto off = run.render([](auto&) {});
     const auto up = run.render([](auto& s) { s.highlights = 2.0f; });
     const auto down = run.render([](auto& s) { s.highlights = -2.0f; });
@@ -559,7 +562,7 @@ TEST(lens_bloom_highlights) {
         for (int x = 170; x < 190; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * 8.0f;
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     const auto off = run.render([](auto&) {});
     const auto all = run.render([](auto& s) { s.bloom = 1.0f; s.bloom_highlights = 0.0f; });
     const auto hi = run.render([](auto& s) { s.bloom = 1.0f; s.bloom_highlights = 1.0f; });
@@ -595,7 +598,7 @@ TEST(lens_bloom_highlights_camera_prescale) {
         }
     }
     Run run(enc);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     float share[2] = {};
     for (int k = 0; k < 2; ++k) {
         const float ev = k == 0 ? 0.0f : 3.0f;
@@ -624,7 +627,7 @@ TEST(lens_split_toning) {
         for (int x = 0; x < W; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * (x < W / 2 ? 0.02f : 0.6f);
     Run run(scene);
-    if (!run.ok) return void(std::printf("    skipped: pack is missing\n"));
+    if (!run.ok) return;
     const auto off = run.render([](auto&) {});
     const auto zero = run.render([](auto& s) { s.split_shadow_hue = 200.0f; s.split_high_hue = 10.0f; });
     auto toned = [&](float balance) {
@@ -660,7 +663,7 @@ TEST(lens_split_toning) {
 TEST(bench_bloom) {
     constexpr int BW = 1440, BH = 1080;
     std::string err;
-    if (!std::ifstream(std::string(kDir) + "/manifest.json")) return void(std::printf("    skipped: pack is missing\n"));
+    if (!std::ifstream(std::string(kDir) + "/manifest.json")) SKIP("pack is missing");
     nlg::vk::Context ctx;
     CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
     nlg::preview::PreviewTables tables;

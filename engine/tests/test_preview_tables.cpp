@@ -77,7 +77,7 @@ static const char* kDataDir = "/data/local/tmp/nlg_data/warm400";
 
 TEST(load_lab_export) {
     if (!std::ifstream(std::string(kDataDir) + "/manifest.json")) {
-        std::printf("    skipped: %s is missing\n", kDataDir);
+        ::nlg::test::skip(std::string(kDataDir) + " is missing");
         return;
     }
     nlg::preview::PreviewTables t;
@@ -139,7 +139,7 @@ TEST(preview_tables_modules_block) {
           err.find("modules.graduated.values: not an object") != std::string::npos);
     // Via load_from_memory with the generated table: an empty block works, an unknown module is an error
     std::string text;
-    if (!nlg::preview::read_file(std::string(kDataDir) + "/manifest.json", text)) return;
+    if (!nlg::preview::read_file(std::string(kDataDir) + "/manifest.json", text)) SKIP(std::string(kDataDir) + " is missing");
     std::map<std::string, std::string> files;
     Value m;
     CHECK_MSG(nlg::json::parse(text, m, err), err);
@@ -164,7 +164,7 @@ TEST(preview_tables_modules_block) {
 TEST(preview_tables_rejects_old_creative_keys) {
     std::string text, err;
     if (!nlg::preview::read_file(std::string(kDataDir) + "/manifest.json", text)) {
-        std::printf("    skipped: %s is missing\n", kDataDir);
+        ::nlg::test::skip(std::string(kDataDir) + " is missing");
         return;
     }
     Value m;
@@ -232,7 +232,7 @@ TEST(preview_tables_film_data_in_module_channel) {
     // Lab export: halation, adjacency effects and grain of the film in the block modules
     p::PreviewTables w;
     if (!p::load_from_directory(kDataDir, w, err)) {
-        std::printf("    skipped: %s is missing\n", kDataDir);
+        ::nlg::test::skip(std::string(kDataDir) + " is missing");
         return;
     }
     for (int k : {p::kModule_halation, p::kModule_adjacency, p::kModule_grain})
@@ -244,7 +244,7 @@ TEST(preview_tables_film_data_in_module_channel) {
 TEST(preview_tables_rejects_old_film_keys) {
     std::string text, err;
     if (!nlg::preview::read_file(std::string(kDataDir) + "/manifest.json", text)) {
-        std::printf("    skipped: %s is missing\n", kDataDir);
+        ::nlg::test::skip(std::string(kDataDir) + " is missing");
         return;
     }
     Value m;

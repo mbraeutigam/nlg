@@ -1106,7 +1106,7 @@ TEST(opcodes_reject_overflowing_gain_map) {
 static void compare_raw_case(const std::string& name) {
     const std::string dir = std::string(kRawDir) + "/" + name;
     if (!std::ifstream(dir + "/info.json")) {
-        std::printf("    skipped: %s is missing\n", dir.c_str());
+        ::nlg::test::skip(dir + " is missing");
         return;
     }
     nlg::json::Value info;
@@ -1160,7 +1160,7 @@ TEST(compressed_dng_equals_plain) {
     for (const char* name : {"ljpeg_tiles", "ljpeg_strip"}) {
         const std::string dir = std::string("/data/local/tmp/nlg_data/raw_ref/") + name;
         if (!std::ifstream(dir + "/plain.dng")) {
-            std::printf("    skipped: %s is missing\n", name);
+            ::nlg::test::skip(std::string(name) + " is missing");
             continue;
         }
         RawImage a, b;
@@ -1208,7 +1208,7 @@ TEST(bracket_merge_matches_lab) {
     for (const char* name : {"bracket_3", "bracket_short"}) {
         const std::string dir = std::string(kRawDir) + "/" + name;
         if (!std::ifstream(dir + "/info.json")) {
-            std::printf("    skipped: %s is missing\n", name);
+            ::nlg::test::skip(std::string(name) + " is missing");
             continue;
         }
         nlg::json::Value info;
@@ -1253,7 +1253,7 @@ TEST(burst_merge_matches_lab) {
     for (const char* name : {"burst_5", "burst_edge"}) {
         const std::string dir = std::string(kRawDir) + "/" + name;
         if (!std::ifstream(dir + "/info.json")) {
-            std::printf("    skipped: %s is missing\n", name);
+            ::nlg::test::skip(std::string(name) + " is missing");
             continue;
         }
         nlg::json::Value info;
@@ -1312,7 +1312,7 @@ TEST(merge_in_memory_by_bytes) {
 // series, 3 as an exposure bracket. Compare threads via NLG_THREADS.
 TEST(merge_speed_12mp) {
     const std::string src = std::string(kRawDir) + "/large_12mp/input.dng";
-    if (!std::ifstream(src)) return void(std::printf("    skipped: large_12mp is missing\n"));
+    if (!std::ifstream(src)) SKIP("large_12mp is missing");
     std::vector<std::string> paths(5, src);
     std::string err;
     MergeInfo mi;

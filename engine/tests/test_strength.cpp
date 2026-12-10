@@ -43,7 +43,7 @@ TEST(strength_full_zero_monotonic) {
     for (const char* name : {"warm400_neutral", "warm400_abzug", "cinemanight400_cinema", "bwneutral400_baryt"}) {
         const std::string dir = std::string(kRoot) + name;
         if (!std::ifstream(dir + "/manifest.json")) {
-            std::printf("    skipped: %s is missing\n", name);
+            ::nlg::test::skip(std::string(name) + " is missing");
             continue;
         }
         nlg::preview::PreviewTables tables;

@@ -30,7 +30,7 @@ bool read_floats(const std::string& path, size_t n, std::vector<float>& out) {
 
 TEST(bokeh_matches_lab) {
     if (!std::ifstream(kRefDir + "/meta.json")) {
-        std::printf("    skipped: %s is missing\n", kRefDir.c_str());
+        ::nlg::test::skip(kRefDir + " is missing");
         return;
     }
     nlg::json::Value meta;
@@ -488,7 +488,7 @@ TEST(bokeh_parse_reads_wave3_values) {
 // The result for a lens is the same whether another one was computed before or not (CPU and GPU).
 TEST(bokeh_lens_change_reuses_nothing) {
     if (!std::ifstream(kRefDir + "/meta.json")) {
-        std::printf("    skipped: %s is missing\n", kRefDir.c_str());
+        ::nlg::test::skip(kRefDir + " is missing");
         return;
     }
     nlg::json::Value meta;
