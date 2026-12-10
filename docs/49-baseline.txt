@@ -1,0 +1,37 @@
+# Benchmark baseline (docs/49 phase 0): bash engine/run_tests.sh bench_
+# commit 19749d8, emulator Medium_Phone_API_37.0 (-gpu host, MoltenVK) on MacBook Air M5, 2026-12-10 01:31
+# Compare: cd lab && .venv/bin/python tools/bench_compare.py ../docs/49-baseline.txt <after.txt> (only ratios on the same machine count)
+[ RUN  ] bench_bloom
+    1440 × 1080 (best of 4 × 20): without bloom 5.34 ms, with bloom 6.82 ms, bloom costs 1.48 ms
+[  OK  ] bench_bloom
+[ RUN  ] bench_develop_12mp
+BENCH name=develop_12mp n=5 ms_min=657.13 ms_med=660.46 ms_max=662.68 peak_mb=276 hash=aed521f658159c37
+[  OK  ] bench_develop_12mp
+[ RUN  ] bench_develop_50mp
+BENCH name=develop_50mp n=3 ms_min=3024.37 ms_med=3089.57 ms_max=3139.16 peak_mb=1149 hash=80da55227961e672
+[  OK  ] bench_develop_50mp
+[ RUN  ] bench_merge_burst4_12mp
+BENCH name=merge_burst4_12mp n=5 ms_min=434.65 ms_med=435.87 ms_max=438.91 peak_mb=278 hash=9174b387491bb44a
+[  OK  ] bench_merge_burst4_12mp
+[ RUN  ] bench_demosaic_12mp
+BENCH name=demosaic_12mp n=7 ms_min=165.21 ms_med=167.10 ms_max=168.85 peak_mb=11 hash=0038e090322ef30a
+[  OK  ] bench_demosaic_12mp
+[ RUN  ] bench_denoise_12mp
+BENCH name=denoise_12mp n=5 ms_min=285.19 ms_med=287.11 ms_max=288.17 peak_mb=138 hash=d26186b19f77bfc3
+[  OK  ] bench_denoise_12mp
+[ RUN  ] bench_bake_warm400
+BENCH name=bake_warm400 n=7 ms_min=9.27 ms_med=9.47 ms_max=9.58 peak_mb=4 hash=95323733bfd5cfab
+[  OK  ] bench_bake_warm400
+[ RUN  ] bench_film_12mp
+BENCH name=film_12mp n=5 ms_min=113.16 ms_med=113.72 ms_max=118.60 peak_mb=0 hash=2cdcd138e2cfedd7
+[  OK  ] bench_film_12mp
+[ RUN  ] bench_film_vf_typical
+BENCH name=film_vf_typical n=7 ms_min=5.96 ms_med=6.02 ms_max=6.53 peak_mb=0 hash=0e244caa7c197773
+[  OK  ] bench_film_vf_typical
+[ RUN  ] bench_film_vf_many
+BENCH name=film_vf_many n=7 ms_min=15.64 ms_med=16.22 ms_max=16.56 peak_mb=0 hash=0c2c0d9a14194389
+[  OK  ] bench_film_vf_many
+[ RUN  ] bench_bokeh_gpu_12mp
+BENCH name=bokeh_gpu_12mp n=5 ms_min=321.11 ms_med=321.74 ms_max=324.71 peak_mb=92 hash=956e9da664712c5f
+[  OK  ] bench_bokeh_gpu_12mp
+11 Tests, 0 failed, 0 skipped
