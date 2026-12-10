@@ -1680,3 +1680,54 @@ TEST(film_scene_depth_drives_the_haze) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// FILM-06: one NaN and one very bright pixel (1e6, Inf in fp16) in the scene with halation on. The upload clamps them,
+// so the blur of the prepasses does not spread NaN: away from the bad pixels the image stays as without them, and no
+// pixel turns black where the clean image is bright.
+TEST(film_shader_non_finite_pixel_stays_local) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        const std::string dir = std::string(kRoot) + "pack_ref/warm400_aura";
+        std::vector<float> input;
+        CHECK(read_floats(dir + "/parity/input.bin", input));
+        const int w = 454, h = 306;
+        CHECK(input.size() == size_t(w) * h * 3);
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+        CHECK(has_halation(tables));
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.frame = 7;
+        pass.update(s);
+        auto render = [&](const std::vector<float>& in, std::vector<uint8_t>& out) {
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            CHECK_MSG(r.set_input(in, w, h, err) && r.render_rgba8(out, nullptr, err), err);
+        };
+        std::vector<uint8_t> clean, bad_nan, bad_bright;
+        render(input, clean);
+        const int nx = 120, ny = 100, bx = 330, by = 200;
+        std::vector<float> in = input;
+        for (int c = 0; c < 3; ++c) in[(size_t(ny) * w + nx) * 3 + c] = std::numeric_limits<float>::quiet_NaN();
+        render(in, bad_nan);
+        in = input;
+        for (int c = 0; c < 3; ++c) in[(size_t(by) * w + bx) * 3 + c] = 1e6f;
+        render(in, bad_bright);
+        int worst = 0, black = 0;
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                const size_t i = (size_t(y) * w + x) * 4;
+                const bool near_nan = std::abs(x - nx) <= 2 && std::abs(y - ny) <= 2;
+                for (int c = 0; c < 3 && !near_nan; ++c)
+                    worst = std::max(worst, std::abs(int(bad_nan[i + c]) - int(clean[i + c])));
+                const bool bright = clean[i] + clean[i + 1] + clean[i + 2] > 30;
+                if (bright && !(x == bx && y == by) && bad_bright[i] + bad_bright[i + 1] + bad_bright[i + 2] == 0) ++black;
+            }
+        std::printf("    NaN: max. deviation %d/255 away from the pixel; bright pixel: %d black pixels\n", worst, black);
+        CHECK_MSG(worst <= 2, "NaN pixel spreads");
+        CHECK_MSG(black == 0, "bright pixel turns its surroundings black");
+    }
+    nlg::vk::destroy_context(ctx);
+}

@@ -380,18 +380,27 @@ uint16_t float_to_half(float f) {
 }
 
 void xyz_to_half_rgba(const float* xyz, uint16_t* rgba, size_t count) {
+    // NaN → 0 and clamp to the fp16 range (FILM-06): a NaN or Inf pixel would spread over the whole blur radius of the
+    // prepasses (halation, adjacency) and end as a black block. Finite values in range are unchanged.
+    constexpr float kMax = 65504.0f;
     const uint16_t one = float_to_half(1.0f);
     size_t i = 0;
 #if defined(__aarch64__)
     // Load four floats per pixel (the fourth already belongs to the next pixel and is replaced by 1); the last
     // pixel runs separately below, so nothing behind the buffer is read.
+    const float32x4_t lo = vdupq_n_f32(-kMax), hi = vdupq_n_f32(kMax), zero = vdupq_n_f32(0.0f);
     for (; i + 1 < count; ++i) {
-        const float32x4_t v = vsetq_lane_f32(1.0f, vld1q_f32(xyz + i * 3), 3);
+        float32x4_t v = vsetq_lane_f32(1.0f, vld1q_f32(xyz + i * 3), 3);
+        v = vbslq_f32(vceqq_f32(v, v), v, zero);  // NaN is not equal to itself
+        v = vminq_f32(vmaxq_f32(v, lo), hi);
         vst1_u16(rgba + i * 4, vreinterpret_u16_f16(vcvt_f16_f32(v)));
     }
 #endif
     for (; i < count; ++i) {
-        for (int c = 0; c < 3; ++c) rgba[i * 4 + c] = float_to_half(xyz[i * 3 + c]);
+        for (int c = 0; c < 3; ++c) {
+            const float v = xyz[i * 3 + c];
+            rgba[i * 4 + c] = float_to_half(v == v ? std::clamp(v, -kMax, kMax) : 0.0f);
+        }
         rgba[i * 4 + 3] = one;
     }
 }

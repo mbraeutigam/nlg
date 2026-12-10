@@ -1,4 +1,5 @@
 // Baking on the device (docs/12 §5): tables from the preset pack against the lab reference (nlglab pack-bake).
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -9,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <limits>
 
 #include "film/film_settings_convert.h"
 #include "film/creative.h"
@@ -37,7 +39,9 @@ TEST(float_to_half_rounds_like_numpy) {
 TEST(xyz_to_half_rgba_matches_scalar) {
     std::vector<float> xyz;
     for (float v : {0.0f, -0.0f, 1.0f, -1.0f, 65504.0f, 65520.0f, 1e9f, -1e9f, 5.9604645e-8f, 2.9802322e-8f, 2.98e-8f,
-                    3.0e-8f, 6.1e-5f, 6.1035156e-5f, 0.18f, 1.00048828125f, 1.000244140625f, 1.0007324f})
+                    3.0e-8f, 6.1e-5f, 6.1035156e-5f, 0.18f, 1.00048828125f, 1.000244140625f, 1.0007324f,
+                    std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(),
+                    -std::numeric_limits<float>::infinity(), 1e6f})
         xyz.push_back(v);
     uint32_t seed = 2024;
     while (xyz.size() < 3 * 50000) {
@@ -53,9 +57,11 @@ TEST(xyz_to_half_rgba_matches_scalar) {
     const size_t n = xyz.size() / 3;
     std::vector<uint16_t> fast(n * 4, 0);
     nlg::preview::xyz_to_half_rgba(xyz.data(), fast.data(), n);
+    // Expected: float_to_half after the guard of FILM-06 (NaN → 0, clamp to ±65504)
+    auto guarded = [](float v) { return v == v ? std::clamp(v, -65504.0f, 65504.0f) : 0.0f; };
     size_t wrong = 0;
     for (size_t i = 0; i < n; ++i) {
-        for (int c = 0; c < 3; ++c) wrong += fast[i * 4 + c] != nlg::preview::float_to_half(xyz[i * 3 + c]);
+        for (int c = 0; c < 3; ++c) wrong += fast[i * 4 + c] != nlg::preview::float_to_half(guarded(xyz[i * 3 + c]));
         wrong += fast[i * 4 + 3] != nlg::preview::float_to_half(1.0f);
     }
     CHECK(wrong == 0);

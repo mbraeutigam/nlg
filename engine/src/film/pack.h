@@ -130,7 +130,8 @@ void put_table(PreviewTables& out, const std::string& name, std::vector<int> sha
 // fp32 → fp16 (round to nearest, ties to even), like numpy astype(float16).
 uint16_t float_to_half(float f);
 // count pixels XYZ (3 floats) → RGBA fp16 with alpha 1. The same values as float_to_half per channel (rounding to the
-// nearest, ties to even); on arm64 with the processor's conversion instruction, four values at once.
+// nearest, ties to even); on arm64 with the processor's conversion instruction, four values at once. NaN becomes 0,
+// values beyond ±65504 (also Inf) are clamped to it.
 void xyz_to_half_rgba(const float* xyz, uint16_t* rgba, size_t count);
 
 }  // namespace nlg::preview
