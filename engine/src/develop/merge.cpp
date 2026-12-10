@@ -26,6 +26,9 @@ constexpr int kLevels = 4;
 // (clamp(x, 0, -1))
 constexpr int kMinSide = 32;
 constexpr int kSearchCoarse = 4, kSearchFine = 1, kSearchLocal = 2;
+// Large sensors (long side above 6000 raw pixels, e.g. 50 MP): the same hand movement is twice as many pixels, so the
+// coarsest global search goes to ±8 steps (docs/49 RAW-16; lab merge.SEARCH_COARSE_LARGE)
+constexpr int kSearchCoarseLarge = 8, kLargeSide = 6000;
 constexpr double kRobust = 8.0;
 constexpr double kPi = 3.14159265358979323846;
 
@@ -209,7 +212,8 @@ Shift global_shift(const std::vector<Plane>& pr, const std::vector<Plane>& pa) {
         const Plane& img = pr[size_t(lev)];
         const Plane& alt = pa[size_t(lev)];
         const int y = img.h / 4, x = img.w / 4, hh = std::max(img.h / 2, 1), ww = std::max(img.w / 2, 1);
-        const int r = lev == kLevels - 1 ? kSearchCoarse : kSearchFine;
+        const bool large = 2 * std::max(pr[0].w, pr[0].h) > kLargeSide;  // level 0 = quads, 2 raw pixels each
+        const int r = lev == kLevels - 1 ? (large ? kSearchCoarseLarge : kSearchCoarse) : kSearchFine;
         std::vector<double> ref;
         patch_into(ref, img, y, x, hh, ww);
         std::vector<double> diff(ref.size());

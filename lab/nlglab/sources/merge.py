@@ -8,7 +8,8 @@ After the HDR+ principle (Hasinoff et al. 2016), in image space instead of frequ
 2. **Gray-value quads:** mean of each 2×2 Bayer quad (half resolution); pyramid via 2×2 means, `LEVELS` levels.
 3. **Alignment** in two steps. Measure: sum of absolute differences (global and level 1, robust against moving
    objects), at level 0 of the squared ones; on a tie the smaller shift, then dy, dx ascending.
-   - **Global** (camera shake): central half of the image, coarsest level search ±SEARCH_COARSE, each finer level
+   - **Global** (camera shake): central half of the image, coarsest level search ±SEARCH_COARSE (±SEARCH_COARSE_LARGE
+     above LARGE_SIDE raw pixels on the long side), each finer level
      shift ×2 and search ±SEARCH_FINE; each difference capped at 3 × the median of the differences at the shift so far,
      so that moving areas do not determine the estimate.
    - **Per tile** (motion in the image): tiles of TILE × TILE quads, grid TILE/2. At level 1 search ±SEARCH_LOCAL
@@ -36,6 +37,8 @@ import numpy as np
 TILE = 16  # Quads (= 32 Rohpixel)
 LEVELS = 4
 SEARCH_COARSE = 4  # global, coarsest level (×8 quads)
+# Large sensors (long side above LARGE_SIDE raw pixels, e.g. 50 MP): ±8 on the coarsest level (docs/49 RAW-16)
+SEARCH_COARSE_LARGE, LARGE_SIDE = 8, 6000
 SEARCH_FINE = 1
 SEARCH_LOCAL = 2  # per tile at level 1 (×2 quads): local ±5 quads = ±10 raw pixels around the global shift
 ROBUST = 8.0
@@ -109,7 +112,8 @@ def global_shift(pyr_r: list, pyr_a: list) -> tuple[int, int]:
         img = pyr_r[lev]
         h, w = img.shape
         y, x, hh, ww = h // 4, w // 4, max(h // 2, 1), max(w // 2, 1)
-        r = SEARCH_COARSE if lev == LEVELS - 1 else SEARCH_FINE
+        large = 2 * max(pyr_r[0].shape) > LARGE_SIDE  # level 0 = quads, 2 raw pixels each
+        r = (SEARCH_COARSE_LARGE if large else SEARCH_COARSE) if lev == LEVELS - 1 else SEARCH_FINE
         ref_p = img[y : y + hh, x : x + ww]
         cap = max(3.0 * float(np.median(np.abs(_patch(pyr_a[lev], y + sy, x + sx, hh, ww) - ref_p))), 1e-9)
         sy, sx = _search(ref_p, pyr_a[lev], y, x, sy, sx, r, l1=True, cap=cap)

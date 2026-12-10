@@ -1558,3 +1558,52 @@ TEST(warp_keeps_fine_detail) {
     std::printf("    warp 12 MP: %.1f ms\n",
                 std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
 }
+
+// RAW-16 (docs/49): the reach of the global alignment grows for large sensors. Two frames of a long thin image with
+// 8192 raw pixels on the long side (the size rule of a 50 MP sensor), the second shifted by 150 raw pixels: beyond the
+// reach of ±4 coarse steps (about ±90 raw pixels). The burst must align it (mean weight > 0.5).
+TEST(merge_aligns_large_shift_on_large_sensor) {
+    const int w = 8192, h = 128, shift = 150;
+    // Value noise on a 24 raw pixel lattice (not periodic) plus a little noise, the same scene shifted for the second
+    // frame
+    auto lattice = [](int64_t i, int64_t j) {
+        uint64_t v = uint64_t(i) * 0x9E3779B97F4A7C15ull ^ uint64_t(j) * 0xC2B2AE3D27D4EB4Full;
+        v ^= v >> 29;
+        v *= 0xBF58476D1CE4E5B9ull;
+        v ^= v >> 32;
+        return double(v & 0xFFFF) / 65535.0;
+    };
+    auto scene = [&](double x, double y) {
+        const double gx = x / 24.0, gy = y / 24.0;
+        const int64_t i = int64_t(std::floor(gx)), j = int64_t(std::floor(gy));
+        const double tx = gx - double(i), ty = gy - double(j);
+        const double a = lattice(i, j) * (1 - tx) + lattice(i + 1, j) * tx;
+        const double b = lattice(i, j + 1) * (1 - tx) + lattice(i + 1, j + 1) * tx;
+        return 8000.0 + 24000.0 * (a * (1 - ty) + b * ty);
+    };
+    uint64_t state = 99;
+    auto noise = [&]() {
+        state = state * 6364136223846793005ull + 1442695040888963407ull;
+        return (double((state >> 11) & 1023) - 511.5) * 0.4;
+    };
+    std::vector<std::string> paths;
+    for (int k = 0; k < 2; ++k) {
+        std::vector<uint8_t> image(size_t(w) * h * 2);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                const auto v = uint16_t(std::lround(scene(x + k * shift, y) + noise()));
+                const size_t i = size_t(y) * w + x;
+                image[2 * i] = uint8_t(v);
+                image[2 * i + 1] = uint8_t(v >> 8);
+            }
+        const auto dng = tiny_dng(w, h, {}, false, image);
+        paths.push_back("/data/local/tmp/nlg_merge_shift_" + std::to_string(k) + ".dng");
+        std::ofstream(paths.back(), std::ios::binary).write(reinterpret_cast<const char*>(dng.data()),
+                                                            std::streamsize(dng.size()));
+    }
+    std::string err;
+    MergeInfo mi;
+    CHECK_MSG(merge_dngs(paths, 0, "/data/local/tmp/nlg_merge_shift_out.dng", mi, err), err);
+    std::printf("    shift %d raw pixels: mean weight %.3f, n_eff %.2f\n", shift, mi.mean_weight, mi.n_eff);
+    CHECK(mi.mean_weight > 0.5);
+}
