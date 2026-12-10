@@ -167,6 +167,7 @@ private:
     VkSwapchainKHR swapchain_ = VK_NULL_HANDLE;
     VkFormat surface_format_ = VK_FORMAT_UNDEFINED;
     VkExtent2D extent_{};
+    int window_w_ = 0, window_h_ = 0;  // window size at the last create_swapchain (VF-01: setFixedSize gives no OUT_OF_DATE)
     std::vector<VkImage> images_;
     std::vector<VkImageView> views_;
     std::vector<VkFramebuffer> framebuffers_;

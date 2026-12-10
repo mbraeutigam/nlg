@@ -145,4 +145,40 @@ class ViewfinderEndToEndTest {
                     controller.tier == app.nlg.feature.viewfinder.QualityTier.L3)
         }
     }
+
+    /** Quality tiers L2/L3 shrink the surface with setFixedSize; the swapchain must follow (docs/49 VF-01). */
+    @Test
+    fun swapchainFollowsTheSurfaceScale() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val intent = Intent(instrumentation.targetContext, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_SCREEN, Screen.VIEWFINDER.name)
+        ActivityScenario.launch<MainActivity>(intent).use {
+            fun waitFor(ms: Int, done: () -> Boolean): Boolean {
+                var waited = 0
+                while (waited < ms && !done()) {
+                    Thread.sleep(250)
+                    waited += 250
+                }
+                return done()
+            }
+            assertTrue("viewfinder not started", waitFor(15_000) { (ViewfinderDiagnostics.active?.stats()?.frames ?: 0L) >= 30 })
+            val controller = ViewfinderDiagnostics.active!!
+            val mode = controller.previewMode
+            instrumentation.runOnMainSync { controller.setPreviewMode(app.nlg.core.settings.PreviewMode.MAX) }
+            assertTrue("tier L0 not reached", waitFor(5_000) { controller.tier.surfaceScale >= 1f })
+            Thread.sleep(500)
+            val full = controller.stats().surfaceWidth
+            try {
+                instrumentation.runOnMainSync { controller.setPreviewMode(app.nlg.core.settings.PreviewMode.SAVER) }
+                val expected = (full * controller.tier.surfaceScale).toInt()
+                val shrunk = waitFor(5_000) { controller.stats().surfaceWidth == expected }
+                Log.i("nlg.test", "Surface ${controller.tier}: ${controller.stats().surfaceWidth} px (full $full, expected $expected)")
+                assertTrue("swapchain keeps $full px at ${controller.tier}, expected $expected px", shrunk)
+                instrumentation.runOnMainSync { controller.setPreviewMode(app.nlg.core.settings.PreviewMode.MAX) }
+                assertTrue("swapchain does not grow back to $full px", waitFor(5_000) { controller.stats().surfaceWidth == full })
+            } finally {
+                instrumentation.runOnMainSync { controller.setPreviewMode(mode) }
+            }
+        }
+    }
 }

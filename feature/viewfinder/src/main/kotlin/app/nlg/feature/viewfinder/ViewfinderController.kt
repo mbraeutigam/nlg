@@ -1022,6 +1022,8 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         if (!fixedSize) {  // remember natural size as long as not reduced
             naturalWidth = width
             naturalHeight = height
+            // A reduced tier set before the size was known (e.g. "battery saver" at start) takes effect now (VF-01)
+            if (quality.effects.surfaceScale < 1f) applySurfaceScale()
         }
     }
 

@@ -318,16 +318,24 @@ bool Viewfinder::create_swapchain(std::string& error) {
     for (const auto& f : formats)
         if (f.format == VK_FORMAT_R8G8B8A8_UNORM) chosen = f;
 
-    VkExtent2D extent = caps.currentExtent;
-    if (extent.width == 0xFFFFFFFFu) {
-        extent.width = static_cast<uint32_t>(ANativeWindow_getWidth(window_));
-        extent.height = static_cast<uint32_t>(ANativeWindow_getHeight(window_));
-    }
-    if (extent.width == 0 || extent.height == 0) return error = "surface has no size", false;
     // Portrait surface without pre-rotation; the compositor rotates only when the device is rotated (the app is locked to portrait).
     VkSurfaceTransformFlagBitsKHR pre = (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR)
                                             ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
                                             : caps.currentTransform;
+    // Size from the window, not from currentExtent: after SurfaceHolder.setFixedSize the Android loader still reports
+    // the old size there (emulator API 37: window 810x1080, currentExtent 1080x1440). Android scales to the window,
+    // so any size within min/maxImageExtent is valid (VF-01).
+    window_w_ = ANativeWindow_getWidth(window_);
+    window_h_ = ANativeWindow_getHeight(window_);
+    VkExtent2D extent = caps.currentExtent;
+    if (window_w_ > 0 && window_h_ > 0 && (pre == VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR || extent.width == 0xFFFFFFFFu)) {
+        extent.width = std::clamp(static_cast<uint32_t>(window_w_), caps.minImageExtent.width,
+                                  std::max(caps.minImageExtent.width, caps.maxImageExtent.width));
+        extent.height = std::clamp(static_cast<uint32_t>(window_h_), caps.minImageExtent.height,
+                                   std::max(caps.minImageExtent.height, caps.maxImageExtent.height));
+    }
+    if (extent.width == 0 || extent.height == 0 || extent.width == 0xFFFFFFFFu)
+        return error = "surface has no size", false;
     VkCompositeAlphaFlagBitsKHR alpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
     for (auto a : {VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR, VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR})
         if (caps.supportedCompositeAlpha & a) {
@@ -346,7 +354,8 @@ bool Viewfinder::create_swapchain(std::string& error) {
     const VkPresentModeKHR present_mode = mailbox ? VK_PRESENT_MODE_MAILBOX_KHR : VK_PRESENT_MODE_FIFO_KHR;
     uint32_t image_count = std::max(caps.minImageCount, std::string(forced) == "fifo2" ? 2u : 3u);
     if (caps.maxImageCount) image_count = std::min(image_count, caps.maxImageCount);
-    __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Swapchain: %s, %u images", mailbox ? "MAILBOX" : "FIFO", image_count);
+    __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Swapchain: %s, %u images, %ux%u", mailbox ? "MAILBOX" : "FIFO",
+                        image_count, extent.width, extent.height);
 
     VkSwapchainCreateInfoKHR scci{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};
     scci.surface = surface_;
@@ -851,6 +860,13 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         swapchain_retry_.reset();
     }
     if (!swapchain_) return fail("no display surface");
+    // New window size (SurfaceHolder.setFixedSize of the quality tiers): the Android loader scales the old buffers and
+    // reports neither OUT_OF_DATE nor SUBOPTIMAL, so compare the size here (VF-01)
+    if (window_ && (ANativeWindow_getWidth(window_) != window_w_ || ANativeWindow_getHeight(window_) != window_h_)) {
+        std::string swap_err;
+        if (!create_swapchain(swap_err)) return fail(swap_err);
+        if (!swapchain_) return fail("no display surface");
+    }
     // Depth of the scene to the film: the previous image is finished (wait_frame_locked), so the descriptor set of the film
     // may change; the upload is a short job of its own (≈ 400 kB at most twice per second)
     if (film_ && film_depth_generation_ != scene_depth_generation_) {
