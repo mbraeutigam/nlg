@@ -592,11 +592,14 @@ TEST(opcodes_limit_count_and_area) {
     const auto t0 = std::chrono::steady_clock::now();
     bad_pixel_values(img, w, h, {opcode(5, p)}, fixed);
     CHECK(fixed.empty());  // all pixels marked, none has a good neighbor
-    // 50 GainMaps (gain 2) over the whole image in list 3: only as many as the area allows (4)
+    // 50 GainMaps (gain 2, plane 0 only) over the whole image in list 3: only as many as the area allows (4);
+    // red becomes 0.5 · 2^4, green and blue stay
     std::vector<Opcode> maps(50, gain_map(w, h, 1.0, 2.0f));
     std::vector<float> rgb(size_t(w) * h * 3, 0.5f);
     apply_list3(rgb, w, h, maps);
-    CHECK(std::all_of(rgb.begin(), rgb.end(), [](float v) { return v == 8.0f; }));
+    bool limited = true;
+    for (size_t i = 0; i < rgb.size(); ++i) limited &= rgb[i] == (i % 3 == 0 ? 8.0f : 0.5f);
+    CHECK(limited);
     CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(2));
 }
 
