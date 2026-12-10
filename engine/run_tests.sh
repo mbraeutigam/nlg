@@ -270,8 +270,8 @@ if stale raw "$H_RAW" || [ ! -f lab/out/raw_ref/rggb_d65/develop_warm400_neutral
   lab_py tools/make_raw_vectors.py -o out/raw_ref --pack out/packs >/dev/null
   stamp raw "$H_RAW"
 fi
-# Large capture (12 MP) for the memory measurement of the development (docs/12 M3)
-if [ ! -f lab/out/raw_ref/large_12mp/input.dng ]; then
+# Large captures (12 MP, 50 MP) for the memory measurement of the development (docs/12 M3) and the benchmarks
+if [ ! -f lab/out/raw_ref/large_12mp/input.dng ] || [ ! -f lab/out/raw_ref/large_50mp/info.json ]; then
   lab_py tools/make_raw_vectors.py -o out/raw_ref --large >/dev/null
 fi
 need raw && "$ADB" push lab/out/raw_ref /data/local/tmp/nlg_data/ >/dev/null

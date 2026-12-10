@@ -355,11 +355,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", default="out/raw_ref")
     ap.add_argument("--pack", default=None, help="preset pack for development references (e.g. out/packs)")
-    ap.add_argument("--large", action="store_true", help="only the large capture (12 MP) for the memory measurement")
+    ap.add_argument("--large", action="store_true",
+                    help="only the large captures (12 MP, 50 MP) for memory measurement and benchmarks")
     args = ap.parse_args()
     out = Path(args.o)
     if args.large:
         make_large_case(out, "large_12mp", 4000, 3000)
+        make_large_case(out, "large_50mp", 8160, 6144)  # bench_develop_50mp
         return
     pack = Pack(Path(args.pack)) if args.pack else None
     make_case(out, "rggb_d65", 6504.0, (0, 1, 1, 2), False, 0.6, False, "center", pack)
