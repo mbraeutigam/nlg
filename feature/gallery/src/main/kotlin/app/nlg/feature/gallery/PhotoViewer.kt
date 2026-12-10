@@ -233,7 +233,16 @@ private fun ZoomableShot(shot: Shot, fullImages: android.util.LruCache<android.n
     }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    LaunchedEffect(active) { if (!active) { scale = 1f; offset = Offset.Zero } }
+    // Deep zoom on the current page: decode this one photo up to SHARP_SIDE, so grain and detail show real pixels
+    // instead of the upscaled 2400 px image. Only the active page holds it; it is dropped on page change.
+    // It is not recycled, because it may still be drawn.
+    var sharp by remember(shot.jpeg) { mutableStateOf<Bitmap?>(null) }
+    val wantSharp = active && scale > SHARP_FROM_ZOOM
+    LaunchedEffect(wantSharp, shot.jpeg) {
+        val uri = shot.jpeg ?: return@LaunchedEffect
+        if (wantSharp && sharp == null) sharp = withContext(Dispatchers.IO) { decodeSampled(context, uri, SHARP_SIDE) }
+    }
+    LaunchedEffect(active) { if (!active) { scale = 1f; offset = Offset.Zero; sharp = null } }
     fun set(s: Float, o: Offset, w: Float, h: Float) {
         scale = s.coerceIn(1f, 5f)
         val mx = w * (scale - 1f) / 2f
@@ -261,7 +270,7 @@ private fun ZoomableShot(shot: Shot, fullImages: android.util.LruCache<android.n
                 } while (event.changes.any { it.pressed })
             }
         }, contentAlignment = Alignment.Center) {
-        val bmp = image
+        val bmp = sharp ?: image
         if (bmp != null) {
             Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer {
                 scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y
@@ -488,3 +497,7 @@ private fun unknownInfoValue(v: Any?): String = when {
 
 /** Full-size images kept by the photo view (current page and its neighbours). */
 private const val FULL_IMAGE_CACHE = 3
+// Zoom above which the active page gets the sharp image (2400 px fill a phone screen up to about 1.7×)
+private const val SHARP_FROM_ZOOM = 1.7f
+// Long side of the sharp image: 4800 × 3600 × 4 B ≈ 69 MB stays below the 100 MB a canvas draws (12 MP photos at full size)
+private const val SHARP_SIDE = 4800
