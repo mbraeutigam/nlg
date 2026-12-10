@@ -34,11 +34,34 @@ def test_coverage_matches_engine_formula():
     for kind, colour in (("scan", 0.95), ("projection", 0.02)):
         out = reg.apply_hook("aging.color", c, {"px": px}, dict(ON, manifest={"output": {"kind": kind}}))
         covered = np.abs(out - c).max(axis=1) > 0.01
-        m64 = lab.coverage(px.astype(np.float64) * UM, 1.0, 300.0, 1.0, np.float64)
+        m64 = lab.coverage(px.astype(np.float64) * UM, 1.0, 300.0, 1.0, np.float64, um_per_px=UM)
         share, share64 = covered.mean(), (np.abs(m64 * (colour - 0.3)) > 0.01).mean()
         assert share > 0.01  # visible effect
-        assert abs(share - share64) <= 0.2 * share64
+        # 0.3: since MOD-07 the scratches are 3 px wide at 79 µm per pixel, and the float64 hash turns on other
+        # scratch bands (8 of 15 against 5; share 0.056 against 0.071); the engine stays within 0.12 of the float32 lab
+        assert abs(share - share64) <= 0.3 * share64
         # like check_parity_stats: at least 50 covered pixels in the color of the dust (±0.002)
         full = covered & (np.abs(out - colour).max(axis=1) < 2e-3)
         assert full.sum() >= 50
         assert np.all(np.sign(out[covered] - c[covered]) == np.sign(colour - 0.3))  # toward the color of the dust
+
+
+def test_scratch_cover_independent_of_pixel_size():
+    # docs/49 MOD-07: a scratch (4 … 9 µm) is narrower than a viewfinder pixel. Lines at least 0.7 px wide with scaled
+    # coverage: the mean coverage of the same film area agrees at 4.4, 8.8 and 19 µm per pixel, and the line has no
+    # gaps: per pixel row the summed coverage of a band varies little (with point samples it fell into dots)
+    lab = reg.LAB["dust"]
+    means, spread = [], []
+    for um in (4.4, 8.8, 19.0):
+        nx, ny = int(20000 / um), int(3000 / um)
+        y, x = np.mgrid[0:ny, 0:nx]
+        p = np.stack([x.ravel() + 0.5, y.ravel() + 0.5], axis=1) * um
+        m = lab.coverage(p, 0.0, 40.0, 1.0, um_per_px=um).reshape(ny, nx)
+        means.append(float(m.mean()))
+        band = np.floor((np.arange(nx) + 0.5) * um / 2500.0)
+        rows = np.stack([m[:, band == b].sum(axis=1) for b in np.unique(band) if m[:, band == b].max() > 0], axis=1)
+        spread.append(float((rows.std(axis=0) / rows.mean(axis=0)).max()))
+    means = np.array(means)
+    assert means.min() > 0.0
+    assert means.max() / means.min() - 1.0 < 0.1, means
+    assert max(spread) < 0.2, spread

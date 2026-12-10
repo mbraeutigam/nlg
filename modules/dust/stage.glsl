@@ -16,7 +16,8 @@ vec3 dust_aging_color(vec3 c, vec2 px) {
                 if (hash12(cc + 17.0) > 0.08 * f.mod_dust[0].y) continue;
                 vec2 pos = (cc + vec2(hash12(cc + 3.1), hash12(cc + 7.7))) * cell;
                 float r = f.mod_dust[0].z * (0.3 + 0.7 * hash12(cc + 11.3));
-                m = max(m, 1.0 - smoothstep(0.6 * r, r, length(um - pos)));
+                float w = max(r, 0.7 * f.geo.z);  // radius at least 0.7 px, coverage scaled by area (docs/49 MOD-07)
+                m = max(m, (r / w) * (r / w) * (1.0 - smoothstep(0.6 * w, w, length(um - pos))));
             }
     }
     if (f.mod_dust[0].w > 0.0) {  // scratches along the film (vertical in the image), slightly waved
@@ -24,7 +25,10 @@ vec3 dust_aging_color(vec3 c, vec2 px) {
         float bi = floor(um.x / band);
         if (hash12(vec2(bi, 5.0)) < 0.35 * f.mod_dust[0].w) {
             float x0 = (bi + hash12(vec2(bi, 9.0))) * band + 40.0 * sin(um.y / 900.0 + bi);
-            m = max(m, 0.8 * (1.0 - smoothstep(4.0, 9.0, abs(um.x - x0))));
+            // Full-cover half-width at least 0.7 px, coverage scaled down to keep its mean (docs/49 MOD-07, like
+            // reticulation)
+            float k = max(1.0, 0.7 * f.geo.z / 4.0);
+            m = max(m, 0.8 / k * (1.0 - smoothstep(4.0 * k, 9.0 * k, abs(um.x - x0))));
         }
     }
     return mix(c, f.mod_dust[1].x > 0.5 ? vec3(0.95) : vec3(0.02), clamp(m, 0.0, 1.0));

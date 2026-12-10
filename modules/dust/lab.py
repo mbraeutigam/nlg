@@ -26,10 +26,12 @@ def parity_info(case: str, manifest: dict) -> dict:
     return {"color": dust_color(manifest)}
 
 
-def coverage(um: np.ndarray, dust: float, size_um: float, scratches: float, dtype=np.float32) -> np.ndarray:
+def coverage(um: np.ndarray, dust: float, size_um: float, scratches: float, dtype=np.float32,
+             um_per_px: float = 0.0) -> np.ndarray:
     """Coverage m (N,) 0 … 1 per location um (N, 2) in µm on the film: dust specks (cells 600 µm, probability
     0.08 · dust, radius size · (0.3 … 1), edge from 0.6 · radius) and scratches (bands 2500 µm, probability
-    0.35 · scratches, coverage 0.8, waved with 40 µm)."""
+    0.35 · scratches, coverage 0.8, waved with 40 µm). Speck radius and line half-width (full cover) are at least
+    0.7 · um_per_px, the coverage is scaled down to keep the mean (docs/49 MOD-07, like stage.glsl)."""
     um = np.asarray(um, dtype)
     m = np.zeros(len(um), dtype)
 
@@ -45,15 +47,17 @@ def coverage(um: np.ndarray, dust: float, size_um: float, scratches: float, dtyp
                 on = hash12(cc + dtype(17.0), dtype) <= dtype(0.08) * dtype(dust)
                 pos = (cc + np.stack([hash12(cc + dtype(3.1), dtype), hash12(cc + dtype(7.7), dtype)], axis=1)) * cell
                 r = dtype(size_um) * (dtype(0.3) + dtype(0.7) * hash12(cc + dtype(11.3), dtype))
+                w = np.maximum(r, dtype(0.7) * dtype(um_per_px))
                 d = np.sqrt(((um - pos) ** 2).sum(axis=1))
-                m = np.where(on, np.maximum(m, dtype(1.0) - smooth(dtype(0.6) * r, r, d)), m)
+                m = np.where(on, np.maximum(m, (r / w) * (r / w) * (dtype(1.0) - smooth(dtype(0.6) * w, w, d))), m)
     if scratches > 0:
         band = dtype(BAND_UM)
         bi = np.floor(um[:, 0] / band)
         on = hash12(np.stack([bi, np.full_like(bi, 5.0)], axis=1), dtype) < dtype(0.35) * dtype(scratches)
         x0 = (bi + hash12(np.stack([bi, np.full_like(bi, 9.0)], axis=1), dtype)) * band \
             + dtype(40.0) * np.sin(um[:, 1] / dtype(900.0) + bi)
-        line = dtype(0.8) * (dtype(1.0) - smooth(dtype(4.0), dtype(9.0), np.abs(um[:, 0] - x0)))
+        k = dtype(max(1.0, 0.7 * um_per_px / 4.0))
+        line = dtype(0.8) / k * (dtype(1.0) - smooth(dtype(4.0) * k, dtype(9.0) * k, np.abs(um[:, 0] - x0)))
         m = np.where(on, np.maximum(m, line), m)
     return np.clip(m, 0.0, 1.0).astype(dtype)
 
@@ -67,5 +71,5 @@ def aging_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     if not (dust > 0 or scratches > 0):
         return c
     um = np.asarray(ctx["px"], np.float32) * np.float32(u["um_per_px"])
-    m = coverage(um, dust, float(u["size_um"]), scratches)[:, None]
+    m = coverage(um, dust, float(u["size_um"]), scratches, um_per_px=float(u["um_per_px"]))[:, None]
     return (c + (np.float32(dust_color(u.get("manifest"))) - c) * m).astype(c.dtype)
