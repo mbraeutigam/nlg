@@ -99,16 +99,22 @@ public:
         const int s0 = tv.start[size_t(j)], cnt = tv.count[size_t(j)], cap = tv.width;
         have_ = std::max(have_, s0);
         for (; have_ < s0 + cnt; ++have_) horizontal(have_, &ring_[size_t(have_ % cap) * ow_ * 3]);
-        for (int x = 0; x < ow_; ++x)
-            for (int c = 0; c < 3; ++c) {
-                float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;  // clamped like the horizontal pass
-                for (int k = 0; k < cnt; ++k) {
-                    const float v = ring_[(size_t((s0 + k) % cap) * ow_ + x) * 3 + c];
-                    s += tv.w[size_t(j) * tv.width + k] * v;
-                    if (tv.w[size_t(j) * tv.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
-                }
-                out_[size_t(x) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
-            }
+        // Taps outside, samples of the row inside (vectorises); per sample the same sums in the same order as one
+        // loop over the taps per sample, so bit-identical (docs/49 DEV-17). Clamped like the horizontal pass.
+        const size_t n = size_t(ow_) * 3;
+        float* s = out_.data();
+        std::fill(s, s + n, 0.0f);
+        lo_.assign(n, HUGE_VALF);
+        hi_.assign(n, -HUGE_VALF);
+        for (int k = 0; k < cnt; ++k) {
+            const float wk = tv.w[size_t(j) * tv.width + k];
+            const float* v = &ring_[size_t((s0 + k) % cap) * n];
+            for (size_t i = 0; i < n; ++i) s[i] += wk * v[i];
+            if (wk != 0.0f)
+                for (size_t i = 0; i < n; ++i) lo_[i] = std::min(lo_[i], v[i]), hi_[i] = std::max(hi_[i], v[i]);
+        }
+        for (size_t i = 0; i < n; ++i)
+            if (lo_[i] <= hi_[i]) s[i] = std::clamp(s[i], lo_[i], hi_[i]);
         return out_.data();
     }
 
@@ -135,7 +141,7 @@ private:
     Rect r_;
     int ow_;
     const Taps *th_, *tv_;
-    std::vector<float> out_, line_, ring_;
+    std::vector<float> out_, line_, ring_, lo_, hi_;
     int have_ = 0;  // source rows below have_ are in the ring (the last tv.width of them)
 };
 
