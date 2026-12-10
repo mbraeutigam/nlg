@@ -33,9 +33,9 @@ constexpr size_t kMaxImports = 12;      // ImageReader uses a few buffers in a c
 constexpr uint32_t kMaxDescriptorSets = 32;
 constexpr int64_t kStartupHoldNs = 2'000'000'000;  // start: black instead of the raw image for at most this long
 constexpr int64_t kStartupFilmNs = 6'000'000'000;  // … while the film pipeline is still being compiled
-constexpr int64_t kFilmWaitNs = 500'000'000;
+constexpr int64_t kFilmWaitNs = 500'000'000;  // film without pipeline: hold the previous image this long, then the raw image
 // During a photo development recompute the prepasses only every so-many-th image (docs/38 §13)
-constexpr uint32_t kExtrasEveryDeveloping = 3;  // film without pipeline: hold the previous image this long, then the raw image
+constexpr uint32_t kExtrasEveryDeveloping = 3;
 constexpr uint64_t kDetachWaitNs = 1'000'000'000;  // releasing the surface: wait for the GPU at most this long
 
 #define VF_CHECK(call, what)                                          \
@@ -106,6 +106,10 @@ struct Viewfinder::Timing {
     double cpu_record = 0.0, wait_image = 0.0, wait_gpu = 0.0;  // sums in ms over the 5 s window
     double gpu_meter = 0.0, gpu_pre = 0.0, gpu_film = 0.0;
     int frames = 0, gpu_frames = 0;
+    // 5 s log window of the frame times (per viewfinder, not shared between viewfinder objects)
+    double win_max = 0.0, win_sum = 0.0;
+    int win_n = 0, win_over = 0;
+    std::chrono::steady_clock::time_point win_start = std::chrono::steady_clock::now();
     std::array<double, 256> recent{};  // last frame times (ms) for p50 and p95, ring
     size_t recent_n = 0;
 
@@ -863,7 +867,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         return false;
     };
     if (ctx_.lost) return fail(kDeviceLost);  // no swapchain work on a lost device (VF-02)
-    if (!buffer) return fail("no display surface");
+    if (!buffer) return fail("no camera buffer");
     // Previous image still on the GPU: do not submit a new one. Otherwise vkQueuePresentKHR waits without a time limit for the
     // previous image (BufferQueue throttles) and holds both locks in the process (hang of 2026-11-15).
     if (!wait_frame_locked(0)) {
@@ -893,6 +897,14 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         swapchain_retry_.reset();
     }
     if (!swapchain_) return fail("no display surface");
+    // Semaphore lost after a failed submit (creation failed there): create it again, otherwise no frame
+    if (!acquired_) {
+        VkSemaphoreCreateInfo semci{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+        if (vkCreateSemaphore(ctx_.device, &semci, nullptr, &acquired_) != VK_SUCCESS) {
+            acquired_ = VK_NULL_HANDLE;
+            return fail("vkCreateSemaphore");
+        }
+    }
     // New window size (SurfaceHolder.setFixedSize of the quality tiers): the Android loader scales the old buffers and
     // reports neither OUT_OF_DATE nor SUBOPTIMAL, so compare the size here (VF-01)
     if (window_ && (ANativeWindow_getWidth(window_) != window_w_ || ANativeWindow_getHeight(window_) != window_h_)) {
@@ -1266,7 +1278,8 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         if (acquired_) vkDestroySemaphore(ctx_.device, acquired_, nullptr);
         acquired_ = VK_NULL_HANDLE;
         VkSemaphoreCreateInfo semci{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
-        vkCreateSemaphore(ctx_.device, &semci, nullptr, &acquired_);
+        if (vkCreateSemaphore(ctx_.device, &semci, nullptr, &acquired_) != VK_SUCCESS)
+            acquired_ = VK_NULL_HANDLE;  // the next frame() tries again
         undo_recorded();
         return fail("vkQueueSubmit: " + vk::result_string(r));
     }
@@ -1402,9 +1415,12 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         events_ = 0;
     }
     {
-        static double win_max = 0.0, win_sum = 0.0;
-        static int win_n = 0, win_over = 0;
-        static auto win_start = std::chrono::steady_clock::now();
+        Timing& tm = *timing_;
+        double& win_max = tm.win_max;
+        double& win_sum = tm.win_sum;
+        int& win_n = tm.win_n;
+        int& win_over = tm.win_over;
+        auto& win_start = tm.win_start;
         win_max = std::max(win_max, ms);
         win_sum += ms;
         ++win_n;
@@ -1421,7 +1437,6 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
                                 exposure_frames_, detect_n_);
             exposure_frames_ = exposure_exact_frames_ = 0;
             detect_n_ = 0;
-            Timing& tm = *timing_;
             if (tm.frames > 0) {
                 const double n = double(tm.frames), g = double(std::max(tm.gpu_frames, 1));
                 __android_log_print(ANDROID_LOG_INFO, LOG_TAG,
