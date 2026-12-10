@@ -11,7 +11,11 @@ object ImageContainers {
 
     // --- WebP (RIFF) --------------------------------------------------------------------------------------
 
-    private class Chunk(val id: String, val data: ByteArray)
+    // A chunk is a view into [src], not a copy: the image chunk is almost the whole file.
+    private class Chunk(val id: String, val src: ByteArray, val off: Int, val len: Int) {
+        constructor(id: String, data: ByteArray) : this(id, data, 0, data.size)
+        val data: ByteArray get() = if (off == 0 && len == src.size) src else src.copyOfRange(off, off + len)
+    }
 
     private fun riffChunks(webp: ByteArray): List<Chunk> {
         require(webp.size >= 12 && String(webp, 0, 4, Charsets.US_ASCII) == "RIFF" &&
@@ -22,7 +26,7 @@ object ImageContainers {
             val id = String(webp, pos, 4, Charsets.US_ASCII)
             val len = le32(webp, pos + 4)
             require(len >= 0 && pos + 8 + len <= webp.size) { "WebP: broken chunk $id" }
-            out += Chunk(id, webp.copyOfRange(pos + 8, pos + 8 + len))
+            out += Chunk(id, webp, pos + 8, len)
             pos += 8 + len + (len and 1)
         }
         return out
@@ -53,16 +57,17 @@ object ImageContainers {
             tiff?.let { add(Chunk("EXIF", it)) }
             packet?.let { add(Chunk("XMP ", it)) }
         }
-        val body = ByteArrayOutputStream()
-        body.write("WEBP".toByteArray(Charsets.US_ASCII))
+        // Written straight into the final array: one copy of the image data instead of four.
+        val bodySize = 4 + chunks.sumOf { 8 + it.len + (it.len and 1) }
+        val out = ByteArray(8 + bodySize)
+        var pos = 0
+        fun put(b: ByteArray, off: Int = 0, len: Int = b.size) { System.arraycopy(b, off, out, pos, len); pos += len }
+        put("RIFF".toByteArray(Charsets.US_ASCII)); put(le32Bytes(bodySize)); put("WEBP".toByteArray(Charsets.US_ASCII))
         for (c in chunks) {
-            body.write(c.id.toByteArray(Charsets.US_ASCII))
-            body.write(le32Bytes(c.data.size))
-            body.write(c.data)
-            if (c.data.size and 1 == 1) body.write(0)
+            put(c.id.toByteArray(Charsets.US_ASCII)); put(le32Bytes(c.len)); put(c.src, c.off, c.len)
+            if (c.len and 1 == 1) pos++  // padding byte, already 0
         }
-        val b = body.toByteArray()
-        return "RIFF".toByteArray(Charsets.US_ASCII) + le32Bytes(b.size) + b
+        return out
     }
 
     /** Replace the EXIF of an extended WebP (e.g. without location for sharing); the rest stays. */
@@ -76,8 +81,8 @@ object ImageContainers {
         val rebuilt = ByteArrayOutputStream().apply {
             write("WEBP".toByteArray(Charsets.US_ASCII))
             for (c in image) {
-                write(c.id.toByteArray(Charsets.US_ASCII)); write(le32Bytes(c.data.size)); write(c.data)
-                if (c.data.size and 1 == 1) write(0)
+                write(c.id.toByteArray(Charsets.US_ASCII)); write(le32Bytes(c.len)); write(c.src, c.off, c.len)
+                if (c.len and 1 == 1) write(0)
             }
         }.toByteArray()
         val bare = "RIFF".toByteArray(Charsets.US_ASCII) + le32Bytes(rebuilt.size) + rebuilt
