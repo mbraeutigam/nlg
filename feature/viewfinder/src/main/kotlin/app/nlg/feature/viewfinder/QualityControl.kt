@@ -86,7 +86,7 @@ internal class QualityControl(private val context: Context) {
         if (Build.VERSION.SDK_INT < 31 || threadId == 0) return
         closeHints()
         val manager = context.getSystemService(PerformanceHintManager::class.java) ?: return
-        hints.set(runCatching { manager.createHintSession(intArrayOf(threadId), 1_000_000_000L / fps) }.getOrNull())
+        hints.set(runCatching { manager.createHintSession(intArrayOf(threadId), targetNs()) }.getOrNull())
     }
 
     /** Camera ends: close the session, the next camera creates a new one with its thread. */
@@ -97,9 +97,13 @@ internal class QualityControl(private val context: Context) {
 
     private fun closeHints() = hints.set(null)
 
+    // Target below the frame interval: the reported work waits for the GPU, and a target equal to the interval lets
+    // the system clock down until a small delay misses the next camera frame
+    private fun targetNs(): Long = 1_000_000_000L * HINT_TARGET_SHARE / 100 / fps
+
     fun updateHintTarget() {
         if (Build.VERSION.SDK_INT >= 31)
-            hints.use { (it as? PerformanceHintManager.Session)?.updateTargetWorkDuration(1_000_000_000L / fps) }
+            hints.use { (it as? PerformanceHintManager.Session)?.updateTargetWorkDuration(targetNs()) }
     }
 
     fun reportWork(durationNs: Long) {
@@ -115,6 +119,7 @@ internal class QualityControl(private val context: Context) {
 
     private companion object {
         const val TAG = "nlg.viewfinder"
+        const val HINT_TARGET_SHARE = 80  // % of the frame interval as ADPF target
     }
 }
 
