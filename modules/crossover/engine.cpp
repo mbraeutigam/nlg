@@ -16,12 +16,6 @@ void pack_crossover(const FilmSettings& s, const ModuleFrame& frame, float (*v)[
         for (int i = 0; i < 4; ++i) v[k][i] = 0.0f;
     const PreviewTables& t = *frame.tables;
     if (t.kind == OutputKind::Paper || !(s.cross_shadow > 0.0f || s.cross_high > 0.0f)) return;
-    auto hue_y1 = [](float deg) {  // hue → linear sRGB, brightness 1
-        std::array<float, 3> c = hue_rgb(deg);
-        const float y = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
-        for (float& x : c) x /= std::max(y, 1e-3f);
-        return c;
-    };
     const float sign = t.kind == OutputKind::Projection ? -1.0f : 1.0f;
     auto offs = [&](float hue, float amount, float* out) {
         const auto c = hue_y1(hue);

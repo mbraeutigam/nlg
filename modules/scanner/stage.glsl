@@ -12,22 +12,13 @@
 // mod_scanner[0] = (on, A, s, 0), [1] = (frame_w, frame_h, 0, 0)
 const float SCANNER_BAND_UM = 300.0;
 
-uint scanner_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
 float scanner_unit(uint h) {
     return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
 }
 
 // Random number of the cell i of the sensor line (stream s)
 float scanner_rand(int i, uint s) {
-    return scanner_unit(scanner_hash((uint(i) * 73856093u) ^ scanner_hash(s)));
+    return scanner_unit(hash_u32((uint(i) * 73856093u) ^ hash_u32(s)));
 }
 
 // 1D value noise 0 … 1 with smooth interpolation between the grid points
@@ -40,14 +31,12 @@ float scanner_noise(float a, uint s) {
 }
 
 float scanner_next(inout uint st) {
-    st = scanner_hash(st + 0x9e3779b9u);
+    st = hash_u32(st + 0x9e3779b9u);
     return scanner_unit(st);
 }
 
 vec3 scanner_aging_color(vec3 c, vec2 px) {
-    vec2 fr = f.mod_scanner[1].xy;
-    vec2 ts = lens_aspect();
-    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 fr = frame_turned(f.mod_scanner[1].xy);
     vec2 hf = f.geo.xy * fr;  // frame extents (px)
     bool wide = hf.x >= hf.y;
     vec3 o = c;
@@ -62,7 +51,7 @@ vec3 scanner_aging_color(vec3 c, vec2 px) {
     float s = f.mod_scanner[0].z;
     if (s > 0.0) {
         ivec2 ip = ivec2(floor(px));
-        uint st = scanner_hash((uint(ip.x) * 73856093u) ^ (uint(ip.y) * 19349663u) ^ scanner_hash(17u));
+        uint st = hash_u32((uint(ip.x) * 73856093u) ^ (uint(ip.y) * 19349663u) ^ hash_u32(17u));
         float u1 = scanner_next(st), u2 = scanner_next(st), u3 = scanner_next(st), u4 = scanner_next(st);
         float r1 = sqrt(-2.0 * log(u1)), r2 = sqrt(-2.0 * log(u3));
         vec3 z = vec3(r1 * cos(6.2831853 * u2), r1 * sin(6.2831853 * u2), r2 * cos(6.2831853 * u4));

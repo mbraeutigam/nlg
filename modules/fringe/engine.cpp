@@ -10,16 +10,6 @@
 #include "film/module.h"
 
 namespace nlg::preview {
-namespace {
-
-std::array<float, 3> hue_y1(float deg) {  // hue → linear sRGB, brightness 1
-    std::array<float, 3> c = hue_rgb(deg);
-    const float y = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
-    for (float& v : c) v /= std::max(y, 1e-3f);
-    return c;
-}
-
-}  // namespace
 
 void pack_fringe(const FilmSettings& s, const ModuleFrame&, float (*v)[4]) {
     const float strength = std::clamp(s.fringe, 0.0f, 3.0f);

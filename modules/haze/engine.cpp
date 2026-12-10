@@ -37,17 +37,7 @@ void pack_haze(const FilmSettings& s, const ModuleFrame& frame, float (*v)[4]) {
         v[1][c] = m[c][0] * x[0] + m[c][1] * x[1] + m[c][2] * x[2];
         v[2][c] = density * std::pow(550.0f / lambda[c], k);
     }
-    // Up axis: the film pass runs on the unrotated image (sensor orientation), the photo is turned upright only at the
-    // output (EXIF orientation 1, 3, 6, 8; others as 1)
-    const float fw = std::clamp(frame.frame_w, 1e-3f, 1.0f), fh = std::clamp(frame.frame_h, 1e-3f, 1.0f);
-    const int o = static_cast<int>(std::lround(frame.inputs[kModule_haze].v[kInput_haze_orientation]));
-    float cx = 0.0f, cy = 1.0f / fh, c = 0.5f - 0.5f / fh;                        // 1: top of the photo at the top
-    if (o == 3) cx = 0.0f, cy = -1.0f / fh, c = 0.5f + 0.5f / fh;                 // 180°: top at the bottom
-    else if (o == 6) cx = 1.0f / fw, cy = 0.0f, c = 0.5f - 0.5f / fw;             // 90° clockwise: top at the left
-    else if (o == 8) cx = -1.0f / fw, cy = 0.0f, c = 0.5f + 0.5f / fw;            // 90° counterclockwise: top at the right
-    v[3][0] = cx;
-    v[3][1] = cy;
-    v[3][2] = c;
+    up_axis(frame, static_cast<int>(std::lround(frame.inputs[kModule_haze].v[kInput_haze_orientation])), v[3]);
 }
 
 }  // namespace nlg::preview

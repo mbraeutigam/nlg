@@ -7,14 +7,9 @@
 // mod_lens_ghosts[1 + k] = (tint of ghost k in linear sRGB incl. amount, disk radius as a fraction of the long side), k = 0 … 4
 const float LENS_GHOSTS_M[5] = float[5](-0.6, -1.3, 0.4, -0.25, 1.7);
 
-float lens_ghosts_dither(vec2 px) {
-    uvec2 ip = uvec2(px);
-    return float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u) * (1.0 / 16777216.0);
-}
-
 vec3 lens_ghosts_sum(vec2 p, vec2 px, int n) {
     vec2 asp = lens_aspect();
-    float j = lens_ghosts_dither(px);
+    float j = r2_dither(px);
     vec3 ghost = vec3(0.0);
     for (int k = 0; k < 5; ++k) {
         vec4 g = f.mod_lens_ghosts[1 + k];

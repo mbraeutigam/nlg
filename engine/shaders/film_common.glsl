@@ -199,6 +199,46 @@ vec2 lens_aspect() {
     return ts / max(ts.x, ts.y);  // uv → axes of equal length
 }
 
+// Helpers shared by the modules (docs/49 MOD-13). Integer hash lowbias32 by Chris Wellons, hash-prospector
+// (https://github.com/skeeto/hash-prospector), Unlicense; the same in the lab.
+uint hash_u32(uint x) {
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+// Random number in (0, 1) per cell c and stream s (reticulation, uneven_dev, projector)
+float rand_cell(ivec2 c, uint s) {
+    uint h = hash_u32((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ hash_u32(s));
+    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
+}
+
+// Value noise 0 … 1 with smooth interpolation between the grid points of rand_cell (uneven_dev, projector)
+float value_noise(vec2 q, uint s) {
+    vec2 fl = floor(q);
+    ivec2 i = ivec2(fl);
+    vec2 t = q - fl;
+    t = t * t * (3.0 - 2.0 * t);
+    float a = rand_cell(i, s), b = rand_cell(i + ivec2(1, 0), s);
+    float c = rand_cell(i + ivec2(0, 1), s), d = rand_cell(i + ivec2(1, 1), s);
+    return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
+}
+
+// R2 dither 0 … 1 per pixel from an integer hash of px (lens_ghosts, anamorphic, coma)
+float r2_dither(vec2 px) {
+    uvec2 ip = uvec2(px);
+    return float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u) * (1.0 / 16777216.0);
+}
+
+// Crop fraction (frame_w, frame_h) turned like the scene image (rotated viewfinder: swapped)
+vec2 frame_turned(vec2 fr) {
+    vec2 ts = lens_aspect();
+    return (ts.x >= ts.y) != (f.geo.x >= f.geo.y) ? fr.yx : fr;
+}
+
 // Hooks scene.source (scene light: modules/scene_optics with light sources and bloom, otherwise scene_xyz), scene.light
 // (register offset, color fringing) and scene.layers (lateral CA: modules/lateral_ca fills L.layer and L.ca_w). Without a
 // module in the hook scene.layers every layer equals L.xyz. layers: this many layers are needed by the caller (photo).

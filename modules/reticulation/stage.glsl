@@ -9,21 +9,6 @@
 const float RETICULATION_GAIN = 0.5;
 const float RETICULATION_LINE = 0.06;  // half width of the line as a fraction of the cell
 
-uint reticulation_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
-// Random number in (0, 1) per cell c and stream s
-float reticulation_rand(ivec2 c, uint s) {
-    uint h = reticulation_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ reticulation_hash(s));
-    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
-}
-
 // Network of one cell size: line weight 0 … 1 at the location um (µm)
 float reticulation_net(vec2 um, float cell, uint s) {
     vec2 q = um / cell;
@@ -32,7 +17,7 @@ float reticulation_net(vec2 um, float cell, uint s) {
     for (int j = -1; j <= 1; ++j)
         for (int i = -1; i <= 1; ++i) {
             ivec2 c = ci + ivec2(i, j);
-            vec2 pt = vec2(c) + vec2(reticulation_rand(c, s), reticulation_rand(c, s + 1u));
+            vec2 pt = vec2(c) + vec2(rand_cell(c, s), rand_cell(c, s + 1u));
             float d = length(q - pt);
             if (d < f1) {
                 f2 = f1;

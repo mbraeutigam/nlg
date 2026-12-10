@@ -6,21 +6,12 @@
 // D-max fine, mass coarse, mass fine (µm² · D), [5] split coarse/fine: x low, y high, z scale, w reversal film + 2 ·
 // same grains per layer, [6] scale: x µm per pixel, y clump radius (µm), z cloud radius (µm), w grains per
 // clump, [7] x share of grains common to the color layers (0 … 1, docs/11 §3.5)
-uint grain_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
 uint grain_key(ivec2 c, uint stream) {
-    return grain_hash((uint(c.x) * 1597334677u) ^ (uint(c.y) * 3812015801u) ^ grain_hash(stream));
+    return hash_u32((uint(c.x) * 1597334677u) ^ (uint(c.y) * 3812015801u) ^ hash_u32(stream));
 }
 
 float grain_next(inout uint st) {
-    st = grain_hash(st + 0x9e3779b9u);
+    st = hash_u32(st + 0x9e3779b9u);
     return (float(st >> 8) + 0.5) * (1.0 / 16777216.0);
 }
 

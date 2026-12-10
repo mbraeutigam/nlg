@@ -13,8 +13,7 @@
 // mod_coma[0] = (on, k, 0, 0)
 vec2 coma_dither(vec2 px) {
     uvec2 ip = uvec2(px);
-    return vec2(float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u),
-                float((ip.x * 2447445413u + ip.y * 3242174889u) >> 8u)) * (1.0 / 16777216.0);
+    return vec2(r2_dither(px), float((ip.x * 2447445413u + ip.y * 3242174889u) >> 8u) * (1.0 / 16777216.0));
 }
 
 vec3 coma_spread(vec2 p, vec2 px, int n) {

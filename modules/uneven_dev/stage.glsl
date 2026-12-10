@@ -12,42 +12,15 @@ const float UNEVEN_DEV_MOTTLE = 0.15;
 const float UNEVEN_DEV_SURGE = 0.25;
 const float UNEVEN_DEV_PITCH = 4750.0;  // perforation pitch of 135 film (µm)
 
-uint uneven_dev_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
-float uneven_dev_rand(ivec2 c, uint s) {
-    uint h = uneven_dev_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ uneven_dev_hash(s));
-    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
-}
-
-// Value noise 0 … 1 with smooth interpolation between the grid points
-float uneven_dev_noise(vec2 q, uint s) {
-    vec2 fl = floor(q);
-    ivec2 i = ivec2(fl);
-    vec2 t = q - fl;
-    t = t * t * (3.0 - 2.0 * t);
-    float a = uneven_dev_rand(i, s), b = uneven_dev_rand(i + ivec2(1, 0), s);
-    float c = uneven_dev_rand(i + ivec2(0, 1), s), d = uneven_dev_rand(i + ivec2(1, 1), s);
-    return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
-}
-
 vec3 uneven_dev_negative_density(vec3 dens, vec3 log_h, vec2 px) {
-    vec2 fr = f.mod_uneven_dev[1].xy;
-    vec2 ts = lens_aspect();
-    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 fr = frame_turned(f.mod_uneven_dev[1].xy);
     vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
     vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;  // half extents of the frame (µm)
     float k = 1.0;
     if (f.mod_uneven_dev[0].y > 0.0) {
         vec2 m = q / f.mod_uneven_dev[0].w;
         vec2 m2 = 2.3 * vec2(0.8 * m.x - 0.6 * m.y, 0.6 * m.x + 0.8 * m.y);  // turned by 37° against the grid
-        float n = (uneven_dev_noise(m, 5u) + 0.5 * uneven_dev_noise(m2, 7u)) / 1.5;
+        float n = (value_noise(m, 5u) + 0.5 * value_noise(m2, 7u)) / 1.5;
         k += UNEVEN_DEV_MOTTLE * f.mod_uneven_dev[0].y * (2.0 * n - 1.0);
     }
     if (f.mod_uneven_dev[0].z > 0.0) {

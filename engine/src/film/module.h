@@ -16,6 +16,7 @@
 
 #include <vulkan/vulkan.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <string_view>
 #include <vector>
@@ -88,6 +89,20 @@ struct ModuleFrame {
     const ModuleInputs* inputs;          // per module (index kModule_<id>), kModuleCount entries
     ModuleCache* caches;                 // per module (index kModule_<id>), kModuleCount entries
 };
+
+// Up axis of the upright photo (haze, ground_fog): height in the upright crop y = out[0] · p.x + out[1] · p.y + out[2].
+// The film pass runs on the unrotated image (sensor orientation), the photo is turned upright only at the output
+// (EXIF orientation 1, 3, 6, 8; others as 1).
+inline void up_axis(const ModuleFrame& frame, int orientation, float out[3]) {
+    const float fw = std::clamp(frame.frame_w, 1e-3f, 1.0f), fh = std::clamp(frame.frame_h, 1e-3f, 1.0f);
+    float cx = 0.0f, cy = 1.0f / fh, c = 0.5f - 0.5f / fh;                                  // 1: top of the photo at the top
+    if (orientation == 3) cx = 0.0f, cy = -1.0f / fh, c = 0.5f + 0.5f / fh;                 // 180°: top at the bottom
+    else if (orientation == 6) cx = 1.0f / fw, cy = 0.0f, c = 0.5f - 0.5f / fw;             // 90° clockwise: top at the left
+    else if (orientation == 8) cx = -1.0f / fw, cy = 0.0f, c = 0.5f + 0.5f / fw;            // 90° counterclockwise: top right
+    out[0] = cx;
+    out[1] = cy;
+    out[2] = c;
+}
 
 // Fills the vec4s of a module (vec4s points to its first vec4 in ModuleUbo).
 using PackFn = void (*)(const FilmSettings&, const ModuleFrame&, float (*vec4s)[4]);

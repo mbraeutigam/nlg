@@ -19,9 +19,7 @@ vec3 instant_chem_aging_color(vec3 c, vec2 px) {
     vec3 o = c * f.mod_instant_chem[1].xyz;
     float amt = f.mod_instant_chem[0].y;
     if (amt > 0.0) {
-        vec2 fr = f.mod_instant_chem[2].xy;
-        vec2 ts = lens_aspect();
-        if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+        vec2 fr = frame_turned(f.mod_instant_chem[2].xy);
         vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
         vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;
         bool wide = hf.x >= hf.y;

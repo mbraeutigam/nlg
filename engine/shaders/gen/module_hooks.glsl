@@ -227,14 +227,9 @@ vec3 fringe_scene_light(vec3 xyz, vec2 p, vec2 px) {
 // mod_lens_ghosts[1 + k] = (tint of ghost k in linear sRGB incl. amount, disk radius as a fraction of the long side), k = 0 … 4
 const float LENS_GHOSTS_M[5] = float[5](-0.6, -1.3, 0.4, -0.25, 1.7);
 
-float lens_ghosts_dither(vec2 px) {
-    uvec2 ip = uvec2(px);
-    return float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u) * (1.0 / 16777216.0);
-}
-
 vec3 lens_ghosts_sum(vec2 p, vec2 px, int n) {
     vec2 asp = lens_aspect();
-    float j = lens_ghosts_dither(px);
+    float j = r2_dither(px);
     vec3 ghost = vec3(0.0);
     for (int k = 0; k < 5; ++k) {
         vec4 g = f.mod_lens_ghosts[1 + k];
@@ -279,8 +274,7 @@ vec3 lens_ghosts_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
 // mod_coma[0] = (on, k, 0, 0)
 vec2 coma_dither(vec2 px) {
     uvec2 ip = uvec2(px);
-    return vec2(float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u),
-                float((ip.x * 2447445413u + ip.y * 3242174889u) >> 8u)) * (1.0 / 16777216.0);
+    return vec2(r2_dither(px), float((ip.x * 2447445413u + ip.y * 3242174889u) >> 8u) * (1.0 / 16777216.0));
 }
 
 vec3 coma_spread(vec2 p, vec2 px, int n) {
@@ -318,14 +312,9 @@ vec3 coma_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
 // pixel by an R2 dither (integer hash of px): a small source gives a continuous line on average instead of n copies.
 // Linear in the scene light, no light-source detection.
 // mod_anamorphic[0] = (on, L, 0, 0), mod_anamorphic[1] = (tint in linear sRGB · share of the light, 0)
-float anamorphic_dither(vec2 px) {
-    uvec2 ip = uvec2(px);
-    return float((ip.x * 3242174889u + ip.y * 2447445413u) >> 8u) * (1.0 / 16777216.0);
-}
-
 vec3 anamorphic_streak(vec2 p, vec2 px, int n) {
     float len = f.mod_anamorphic[0].y;
-    float j = anamorphic_dither(px);
+    float j = r2_dither(px);
     int h = n / 2;
     vec3 acc = vec3(0.0);
     for (int i = 0; i < h; ++i) {
@@ -699,21 +688,12 @@ vec3 adjacency_negative_density(vec3 dens, vec3 log_h, vec2 px) {
 // D-max fine, mass coarse, mass fine (µm² · D), [5] split coarse/fine: x low, y high, z scale, w reversal film + 2 ·
 // same grains per layer, [6] scale: x µm per pixel, y clump radius (µm), z cloud radius (µm), w grains per
 // clump, [7] x share of grains common to the color layers (0 … 1, docs/11 §3.5)
-uint grain_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
 uint grain_key(ivec2 c, uint stream) {
-    return grain_hash((uint(c.x) * 1597334677u) ^ (uint(c.y) * 3812015801u) ^ grain_hash(stream));
+    return hash_u32((uint(c.x) * 1597334677u) ^ (uint(c.y) * 3812015801u) ^ hash_u32(stream));
 }
 
 float grain_next(inout uint st) {
-    st = grain_hash(st + 0x9e3779b9u);
+    st = hash_u32(st + 0x9e3779b9u);
     return (float(st >> 8) + 0.5) * (1.0 / 16777216.0);
 }
 
@@ -883,21 +863,6 @@ vec3 grain_negative_density(vec3 dens, vec3 log_h, vec2 px) {
 const float RETICULATION_GAIN = 0.5;
 const float RETICULATION_LINE = 0.06;  // half width of the line as a fraction of the cell
 
-uint reticulation_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
-// Random number in (0, 1) per cell c and stream s
-float reticulation_rand(ivec2 c, uint s) {
-    uint h = reticulation_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ reticulation_hash(s));
-    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
-}
-
 // Network of one cell size: line weight 0 … 1 at the location um (µm)
 float reticulation_net(vec2 um, float cell, uint s) {
     vec2 q = um / cell;
@@ -906,7 +871,7 @@ float reticulation_net(vec2 um, float cell, uint s) {
     for (int j = -1; j <= 1; ++j)
         for (int i = -1; i <= 1; ++i) {
             ivec2 c = ci + ivec2(i, j);
-            vec2 pt = vec2(c) + vec2(reticulation_rand(c, s), reticulation_rand(c, s + 1u));
+            vec2 pt = vec2(c) + vec2(rand_cell(c, s), rand_cell(c, s + 1u));
             float d = length(q - pt);
             if (d < f1) {
                 f2 = f1;
@@ -942,42 +907,15 @@ const float UNEVEN_DEV_MOTTLE = 0.15;
 const float UNEVEN_DEV_SURGE = 0.25;
 const float UNEVEN_DEV_PITCH = 4750.0;  // perforation pitch of 135 film (µm)
 
-uint uneven_dev_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
-float uneven_dev_rand(ivec2 c, uint s) {
-    uint h = uneven_dev_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ uneven_dev_hash(s));
-    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
-}
-
-// Value noise 0 … 1 with smooth interpolation between the grid points
-float uneven_dev_noise(vec2 q, uint s) {
-    vec2 fl = floor(q);
-    ivec2 i = ivec2(fl);
-    vec2 t = q - fl;
-    t = t * t * (3.0 - 2.0 * t);
-    float a = uneven_dev_rand(i, s), b = uneven_dev_rand(i + ivec2(1, 0), s);
-    float c = uneven_dev_rand(i + ivec2(0, 1), s), d = uneven_dev_rand(i + ivec2(1, 1), s);
-    return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
-}
-
 vec3 uneven_dev_negative_density(vec3 dens, vec3 log_h, vec2 px) {
-    vec2 fr = f.mod_uneven_dev[1].xy;
-    vec2 ts = lens_aspect();
-    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 fr = frame_turned(f.mod_uneven_dev[1].xy);
     vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
     vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;  // half extents of the frame (µm)
     float k = 1.0;
     if (f.mod_uneven_dev[0].y > 0.0) {
         vec2 m = q / f.mod_uneven_dev[0].w;
         vec2 m2 = 2.3 * vec2(0.8 * m.x - 0.6 * m.y, 0.6 * m.x + 0.8 * m.y);  // turned by 37° against the grid
-        float n = (uneven_dev_noise(m, 5u) + 0.5 * uneven_dev_noise(m2, 7u)) / 1.5;
+        float n = (value_noise(m, 5u) + 0.5 * value_noise(m2, 7u)) / 1.5;
         k += UNEVEN_DEV_MOTTLE * f.mod_uneven_dev[0].y * (2.0 * n - 1.0);
     }
     if (f.mod_uneven_dev[0].z > 0.0) {
@@ -1244,9 +1182,7 @@ vec3 instant_chem_aging_color(vec3 c, vec2 px) {
     vec3 o = c * f.mod_instant_chem[1].xyz;
     float amt = f.mod_instant_chem[0].y;
     if (amt > 0.0) {
-        vec2 fr = f.mod_instant_chem[2].xy;
-        vec2 ts = lens_aspect();
-        if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+        vec2 fr = frame_turned(f.mod_instant_chem[2].xy);
         vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
         vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;
         bool wide = hf.x >= hf.y;
@@ -1276,22 +1212,13 @@ vec3 instant_chem_aging_color(vec3 c, vec2 px) {
 // mod_scanner[0] = (on, A, s, 0), [1] = (frame_w, frame_h, 0, 0)
 const float SCANNER_BAND_UM = 300.0;
 
-uint scanner_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
 float scanner_unit(uint h) {
     return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
 }
 
 // Random number of the cell i of the sensor line (stream s)
 float scanner_rand(int i, uint s) {
-    return scanner_unit(scanner_hash((uint(i) * 73856093u) ^ scanner_hash(s)));
+    return scanner_unit(hash_u32((uint(i) * 73856093u) ^ hash_u32(s)));
 }
 
 // 1D value noise 0 … 1 with smooth interpolation between the grid points
@@ -1304,14 +1231,12 @@ float scanner_noise(float a, uint s) {
 }
 
 float scanner_next(inout uint st) {
-    st = scanner_hash(st + 0x9e3779b9u);
+    st = hash_u32(st + 0x9e3779b9u);
     return scanner_unit(st);
 }
 
 vec3 scanner_aging_color(vec3 c, vec2 px) {
-    vec2 fr = f.mod_scanner[1].xy;
-    vec2 ts = lens_aspect();
-    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 fr = frame_turned(f.mod_scanner[1].xy);
     vec2 hf = f.geo.xy * fr;  // frame extents (px)
     bool wide = hf.x >= hf.y;
     vec3 o = c;
@@ -1326,7 +1251,7 @@ vec3 scanner_aging_color(vec3 c, vec2 px) {
     float s = f.mod_scanner[0].z;
     if (s > 0.0) {
         ivec2 ip = ivec2(floor(px));
-        uint st = scanner_hash((uint(ip.x) * 73856093u) ^ (uint(ip.y) * 19349663u) ^ scanner_hash(17u));
+        uint st = hash_u32((uint(ip.x) * 73856093u) ^ (uint(ip.y) * 19349663u) ^ hash_u32(17u));
         float u1 = scanner_next(st), u2 = scanner_next(st), u3 = scanner_next(st), u4 = scanner_next(st);
         float r1 = sqrt(-2.0 * log(u1)), r2 = sqrt(-2.0 * log(u3));
         vec3 z = vec3(r1 * cos(6.2831853 * u2), r1 * sin(6.2831853 * u2), r2 * cos(6.2831853 * u4));
@@ -1350,42 +1275,15 @@ vec3 scanner_aging_color(vec3 c, vec2 px) {
 const float PROJECTOR_SCREEN_UM = 20.0;
 const float PROJECTOR_TEXTURE = 0.06;
 
-uint projector_hash(uint x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
-float projector_rand(ivec2 c, uint s) {
-    uint h = projector_hash((uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ projector_hash(s));
-    return (float(h >> 8) + 0.5) * (1.0 / 16777216.0);
-}
-
-// Value noise 0 … 1 with smooth interpolation between the grid points
-float projector_noise(vec2 q, uint s) {
-    vec2 fl = floor(q);
-    ivec2 i = ivec2(fl);
-    vec2 t = q - fl;
-    t = t * t * (3.0 - 2.0 * t);
-    float a = projector_rand(i, s), b = projector_rand(i + ivec2(1, 0), s);
-    float c = projector_rand(i + ivec2(0, 1), s), d = projector_rand(i + ivec2(1, 1), s);
-    return mix(mix(a, b, t.x), mix(c, d, t.x), t.y);
-}
-
 vec3 projector_aging_color(vec3 c, vec2 px) {
-    vec2 fr = f.mod_projector[2].xy;
-    vec2 ts = lens_aspect();
-    if ((ts.x >= ts.y) != (f.geo.x >= f.geo.y)) fr = fr.yx;
+    vec2 fr = frame_turned(f.mod_projector[2].xy);
     vec2 q = (px - 0.5 * f.geo.xy) * f.geo.z;
     vec2 hf = 0.5 * f.geo.xy * fr * f.geo.z;  // half extents of the frame (µm)
     float e = 1.0 + f.mod_projector[0].z * dot(q, q) / dot(hf, hf);
     float k = 1.0 / (e * e);
     vec2 m = q / PROJECTOR_SCREEN_UM;
     vec2 m2 = 2.3 * vec2(0.8 * m.x - 0.6 * m.y, 0.6 * m.x + 0.8 * m.y);  // turned by 37° against the grid
-    float n = (projector_noise(m, 3u) + 0.5 * projector_noise(m2, 4u)) / 1.5;
+    float n = (value_noise(m, 3u) + 0.5 * value_noise(m2, 4u)) / 1.5;
     float att = min(1.0, PROJECTOR_SCREEN_UM / max(f.geo.z, 1e-3));
     k *= 1.0 + PROJECTOR_TEXTURE * f.mod_projector[0].y * att * (2.0 * n - 1.0);
     return c * f.mod_projector[1].xyz * k;

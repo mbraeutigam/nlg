@@ -37,17 +37,7 @@ void pack_ground_fog(const FilmSettings& s, const ModuleFrame& frame, float (*v)
     v[1][1] = y;
     v[1][2] = y * w[2] / wy;
     v[1][3] = std::max(1.0f - yh, 0.05f);
-    // Up axis: the film pass runs on the unrotated image (sensor orientation), the photo is turned upright only at the
-    // output (EXIF orientation 1, 3, 6, 8; others as 1)
-    const float fw = std::clamp(frame.frame_w, 1e-3f, 1.0f), fh = std::clamp(frame.frame_h, 1e-3f, 1.0f);
-    const int o = static_cast<int>(std::lround(frame.inputs[kModule_ground_fog].v[kInput_ground_fog_orientation]));
-    float cx = 0.0f, cy = 1.0f / fh, c = 0.5f - 0.5f / fh;                        // 1: top of the photo at the top
-    if (o == 3) cx = 0.0f, cy = -1.0f / fh, c = 0.5f + 0.5f / fh;                 // 180°: top at the bottom
-    else if (o == 6) cx = 1.0f / fw, cy = 0.0f, c = 0.5f - 0.5f / fw;             // 90° clockwise: top at the left
-    else if (o == 8) cx = -1.0f / fw, cy = 0.0f, c = 0.5f + 0.5f / fw;            // 90° counterclockwise: top at the right
-    v[2][0] = cx;
-    v[2][1] = cy;
-    v[2][2] = c;
+    up_axis(frame, static_cast<int>(std::lround(frame.inputs[kModule_ground_fog].v[kInput_ground_fog_orientation])), v[2]);
 }
 
 }  // namespace nlg::preview
