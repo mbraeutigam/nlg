@@ -707,6 +707,7 @@ struct OffscreenRenderer::State {
     uint32_t rw = 0, rh = 0;          // region without margin (0: no region)
     int margin = 0, tile_rows = 0;
     float um = 0.0f;  // µm per pixel of the additional passes
+    bool released = false;  // release_gpu_inputs: only the readback buffer is left
 };
 
 OffscreenRenderer::OffscreenRenderer(const vk::Context& ctx, FilmPass& pass) : ctx_(ctx), pass_(pass) {}
@@ -761,9 +762,11 @@ bool OffscreenRenderer::setup(uint32_t w, uint32_t h, std::string& error) {
     tiles_ = int((h + st.stride - 1) / st.stride);
     if (!vk::create_image(ctx, vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, tw, th, 1,
                           VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, o.target, error)) return false;
-    const VkDeviceSize readback_px = st.rw > 0 ? VkDeviceSize(st.rw) * st.rh : VkDeviceSize(w) * h;
-    if (!vk::create_host_buffer(ctx, readback_px * 8, VK_BUFFER_USAGE_TRANSFER_DST_BIT, o.readback, error,
-                                /*readback=*/true)) return false;
+    // Readback of a region at once; of the whole image only at the first draw, after the upload (docs/49 DEV-04: 8 B/px
+    // less at the peak of the upload)
+    if (st.rw > 0 && !vk::create_host_buffer(ctx, VkDeviceSize(st.rw) * st.rh * 8, VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                                             o.readback, error, /*readback=*/true))
+        return false;
 
     VkSamplerCreateInfo sci{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
     // Linear as in the viewfinder: at the pixel centers the same, shifted samples (lateral CA, register offset,
@@ -867,7 +870,7 @@ static bool upload_xyz(const vk::Context& ctx, vk::Image& im, const std::vector<
 }
 
 bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, int height, std::string& error) {
-    if (!st_ || st_->w != uint32_t(width) || st_->h != uint32_t(height))
+    if (!st_ || st_->released || st_->w != uint32_t(width) || st_->h != uint32_t(height))
         return error = "further exposure: size differs from the image", false;
     State& st = *st_;
     if (!st.multi) {
@@ -906,7 +909,7 @@ void OffscreenRenderer::clear_exposures() {
 
 bool OffscreenRenderer::set_input(const std::vector<float>& xyz, int width, int height, std::string& error) {
     const uint32_t w = static_cast<uint32_t>(width), h = static_cast<uint32_t>(height);
-    if (!st_ || st_->w != w || st_->h != h || st_->tile_rows != tile_rows_ ||
+    if (!st_ || st_->released || st_->w != w || st_->h != h || st_->tile_rows != tile_rows_ ||
         (region_w_ > 0) != (st_->rw > 0) || (region_w_ > 0 && (st_->rw != std::min(w, uint32_t(region_w_)) ||
                                                                  st_->rh != std::min(h, uint32_t(region_h_))))) {
         const auto t0 = std::chrono::steady_clock::now();
@@ -1011,15 +1014,32 @@ bool OffscreenRenderer::render_half(const uint16_t*& data, std::string& error) {
     return true;
 }
 
+void OffscreenRenderer::release_gpu_inputs() {
+    if (!st_ || st_->released || ctx_.hung) return;
+    State& st = *st_;
+    // Every draw waited for its jobs (submit_and_wait): nothing on the GPU uses these objects any more
+    st.multi.reset();
+    st.extras.reset();
+    vk::destroy_image(ctx_, st.extra);
+    if (st.o.framebuffer) vkDestroyFramebuffer(ctx_.device, st.o.framebuffer, nullptr);
+    st.o.framebuffer = VK_NULL_HANDLE;
+    vk::destroy_image(ctx_, st.o.target);
+    vk::destroy_image(ctx_, st.o.input);
+    st.released = true;
+}
+
 int OffscreenRenderer::tile_height() const { return st_ ? int(st_->tile_h) : 0; }
 int OffscreenRenderer::tile_margin() const { return st_ ? st_->margin : 0; }
 
 bool OffscreenRenderer::draw(std::string& error) {
-    if (!st_) return error = "no input image", false;
+    if (!st_ || st_->released) return error = "no input image", false;
     if (st_->rw > 0) return error = "Region: use render_region", false;
     State& st = *st_;
     Offscreen& o = st.o;
     const vk::Context& ctx = ctx_;
+    if (!o.readback.buffer && !vk::create_host_buffer(ctx, VkDeviceSize(st.w) * st.h * 8, VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                                                      o.readback, error, /*readback=*/true))
+        return false;
     FilmPass& pass = pass_;
     const uint32_t w = st.w, h = st.h, th = st.tile_h;
     const VkDescriptorSet set0 = st.set0;

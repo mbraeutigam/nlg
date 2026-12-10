@@ -588,6 +588,7 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
                             sm.empty() ? 0.0 : sm[sm.size() / 2], sm.empty() ? 0.0 : sm.back());
     }
     if (vf_tiles) learn_stripes(renderer, scene.width);
+    renderer.release_gpu_inputs();  // only the readback buffer is read from here on (docs/49 DEV-04)
     if (plain) {
         if (!renderer.encode_rgba8(out.rgba, req.keep_linear ? &out.linear : nullptr)) return error = "no result", false;
     } else {  // Output stage: crop, upright, downscale, color space, encode

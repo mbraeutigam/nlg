@@ -198,6 +198,9 @@ public:
     bool encode_rgba8(std::vector<uint8_t>& rgba, std::vector<float>* linear) const;
     // Draw; data then points to the readback buffer (RGBA fp16, width × height), valid until the next draw.
     bool render_half(const uint16_t*& data, std::string& error);
+    // After the last draw: free the input image, the prepass images and the target, keep only the readback buffer
+    // (docs/49 DEV-04: less memory while the result is encoded). A later set_input creates them anew.
+    void release_gpu_inputs();
     // Draw the region (after set_region) with its top left corner as close to x, y as possible, anchored at the image
     // edge; grain, masks, halation and light leak as in the whole image. rgba: sRGB 8 bit (region size), ox/oy: corner.
     bool render_region_rgba8(int x, int y, std::vector<uint8_t>& rgba, int& ox, int& oy, std::string& error);
