@@ -10,6 +10,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Local settings (not in the repo): nlg.debug.abis
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
 // Signing of the release build: credentials of the upload key live only locally in keystore.properties
 // (not in the repo; template keystore.properties.example). If the file is missing, the release build stays unsigned.
 val keystoreProps = Properties().apply {
@@ -41,7 +45,10 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"  // de.mb.nlg.dev: debug and release can be installed side by side
-            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }  // x86_64 for emulators on Windows
+            // arm64 only (Mac emulator, Pixel); an x86_64 emulator (Windows) adds it via local.properties,
+            // e.g. nlg.debug.abis=arm64-v8a,x86_64 (docs/49 DEV-18, as in core/engine)
+            val abis = localProps.getProperty("nlg.debug.abis")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ndk { abiFilters += abis?.takeIf { it.isNotEmpty() } ?: listOf("arm64-v8a") }
         }
         release {
             ndk {

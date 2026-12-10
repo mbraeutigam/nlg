@@ -27,7 +27,10 @@ android {
     // Bokeh only in the debug build: release lacks code, shaders and UI (release in the USA)
     buildTypes {
         debug {
-            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }  // x86_64 for the emulator
+            // Mac emulator and Pixel are arm64; an x86_64 emulator (Windows) adds it via local.properties,
+            // e.g. nlg.debug.abis=arm64-v8a,x86_64 (docs/49 DEV-18)
+            val abis = localProps.getProperty("nlg.debug.abis")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ndk { abiFilters += abis?.takeIf { it.isNotEmpty() } ?: listOf("arm64-v8a") }
             buildConfigField("boolean", "BOKEH", "true")
             externalNativeBuild { cmake { arguments += "-DNLG_BOKEH=ON" } }
         }
