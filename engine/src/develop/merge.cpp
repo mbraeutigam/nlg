@@ -425,11 +425,13 @@ void frame_noise(const RawImage& img, double& s, double& o, std::vector<double>*
             for (int c = 0; c < 3; ++c) pairs->push_back(model->s[c]), pairs->push_back(model->o[c]);
         return;
     }
-    std::vector<double> d;
-    d.reserve(size_t(w - 2) * h);
-    for (int y = 0; y < h; ++y)
-        for (int x = 0; x + 2 < w; ++x) d.push_back(std::fabs(double(img.cfa[size_t(y) * w + x + 2]) - img.cfa[size_t(y) * w + x]));
-    const double sigma = median(std::move(d)) / 0.6745 / std::sqrt(2.0);
+    // Median over a regular sample like the denoiser (docs/49 RAW-17): a full copy cost 8 B/pixel on one thread. The lab
+    // takes the full median; files without NoiseProfile may differ slightly (camera frames have a profile).
+    const int dw = w - 2;
+    const double sigma = median_sampled(dw, h, [&](size_t j) {
+        const size_t p = (j / size_t(dw)) * size_t(w) + j % size_t(dw);
+        return std::fabs(img.cfa[p + 2] - img.cfa[p]);
+    }) / 0.6745 / std::sqrt(2.0);
     o = std::max(sigma * sigma, 1e-12);
     if (pairs)
         for (int c = 0; c < 3; ++c) pairs->push_back(0.0), pairs->push_back(o);

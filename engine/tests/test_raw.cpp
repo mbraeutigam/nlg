@@ -1629,3 +1629,45 @@ TEST(merge_aligns_large_shift_on_large_sensor) {
     std::printf("    shift %d raw pixels: mean weight %.3f, n_eff %.2f\n", shift, mi.mean_weight, mi.n_eff);
     CHECK(mi.mean_weight > 0.5);
 }
+
+// Frames without NoiseProfile on a large sensor (docs/49 RAW-17): the noise is estimated from a sample of the
+// same-colour differences instead of a full copy; the written NoiseProfile still matches the true noise.
+TEST(merge_noise_without_profile_large) {
+    const int w = 1200, h = 1000, n = 2;
+    const double sigma = 500.0;
+    uint64_t state = 4242;
+    auto gauss = [&]() {  // Box-Muller from a 64-bit LCG
+        auto uni = [&]() {
+            state = state * 6364136223846793005ull + 1442695040888963407ull;
+            return (double((state >> 11) & ((1ull << 53) - 1)) + 0.5) / double(1ull << 53);
+        };
+        const double u = uni(), v = uni();
+        return std::sqrt(-2.0 * std::log(u)) * std::cos(2.0 * 3.14159265358979323846 * v);
+    };
+    std::vector<std::string> paths;
+    for (int k = 0; k < n; ++k) {
+        std::vector<uint8_t> image(size_t(w) * h * 2);
+        for (size_t i = 0; i < size_t(w) * h; ++i) {
+            const auto v = uint16_t(std::lround(20000.0 + sigma * gauss()));
+            image[2 * i] = uint8_t(v);
+            image[2 * i + 1] = uint8_t(v >> 8);
+        }
+        const auto dng = tiny_dng(w, h, {}, false, image);
+        paths.push_back("/data/local/tmp/nlg_merge_noprofile_" + std::to_string(k) + ".dng");
+        std::ofstream(paths.back(), std::ios::binary).write(reinterpret_cast<const char*>(dng.data()),
+                                                            std::streamsize(dng.size()));
+    }
+    std::string err;
+    MergeInfo mi;
+    const std::string out = "/data/local/tmp/nlg_merge_noprofile_out.dng";
+    CHECK_MSG(merge_dngs(paths, 0, out, mi, err), err);
+    RawImage r;
+    CHECK_MSG(read_dng(out, r, err), err);
+    CHECK(r.tags.count(51041) && r.tags.at(51041).size() >= 2);
+    if (!r.tags.count(51041) || r.tags.at(51041).size() < 2) return;
+    const double o = r.tags.at(51041)[1] * mi.n_eff, expect = (sigma / 65535.0) * (sigma / 65535.0);
+    std::printf("    O × n_eff %.4g, expected %.4g (n_eff %.2f)\n", o, expect, mi.n_eff);
+    CHECK(std::fabs(o / expect - 1.0) < 0.05);
+    for (const std::string& p : paths) std::remove(p.c_str());
+    std::remove(out.c_str());
+}

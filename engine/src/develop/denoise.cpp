@@ -388,4 +388,8 @@ DenoiseTimings& last_denoise_timings() {
     return t;
 }
 
+double median_sampled(int w, int h, const std::function<float(size_t)>& value) {
+    return sampled_median(w, h, sample_step(w, h), value);
+}
+
 }  // namespace nlg::develop

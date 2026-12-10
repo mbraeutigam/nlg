@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <optional>
 #include <vector>
@@ -27,6 +28,10 @@ constexpr size_t kDenoiseMaxBytes = size_t(768) << 20;
 inline bool denoise_fits(int width, int height) {
     return width >= 0 && height >= 0 && size_t(width) * size_t(height) * 3 * sizeof(float) <= kDenoiseMaxBytes;
 }
+
+// Median of value(j) (j = y · w + x) over every q-th row and column, q from the sample size of the denoiser (at least
+// 262144 values; q = 1 for small images). Like numpy.median on [::q, ::q] of the lab.
+double median_sampled(int w, int h, const std::function<float(size_t)>& value);
 
 // rgb: H × W × 3, linear, also negative (noise around black), in place; clipped at 0 afterwards.
 // model = nullopt: estimate the noise from the image. neutral: neutral color (AsShotNeutral) for rule 5d, nullptr = without.
