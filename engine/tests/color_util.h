@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -11,6 +12,17 @@
 #include "util/json.h"
 
 namespace nlg::test {
+
+// Prints the provenance of recorded reference images (BASELINE.txt, written by run_tests.sh on record): commit,
+// dirty flag, device, date. Without the file the images come from an unknown commit.
+inline void print_baseline(const std::string& path) {
+    std::ifstream f(path);
+    if (!f) {
+        std::printf("    Baseline: unknown (%s is missing)\n", path.c_str());
+        return;
+    }
+    for (std::string line; std::getline(f, line);) std::printf("    Baseline: %s\n", line.c_str());
+}
 
 inline bool read_floats(const std::string& path, std::vector<float>& out) {
     std::ifstream f(path, std::ios::binary);

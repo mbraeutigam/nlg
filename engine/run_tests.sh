@@ -6,6 +6,8 @@
 # NLG_GOLDEN_RECORD=new records only missing golden images, compares the existing ones and leaves them unchanged.
 # NLG_REFPHOTOS=<lab/private/realworld> uploads the reference photos for the test reference_photos (private, not
 # checked in); NLG_REFPHOTOS_RECORD=1 records them and stores them under lab/out/refphotos.
+# Recording (NLG_GOLDEN_RECORD=1, NLG_REFPHOTOS_RECORD=1) needs a clean git tree, unless NLG_GOLDEN_FORCE=1; the
+# script writes BASELINE.txt (commit, dirty flag, device, date) into the recorded folder (docs/12 §6).
 # NLG_STRICT=1 (default): a test that skips for missing data or hardware fails the run; NLG_STRICT=0 allows skips.
 # Paths as in local.properties (docs/12 §2); overridable via environment, the lab Python via NLG_PY.
 set -euo pipefail
@@ -30,6 +32,19 @@ case "$(uname -s)" in
     PY="${NLG_PY:-.venv/Scripts/python.exe}"
     ;;
 esac
+# Re-recording replaces the references with the current output: only from a clean tree, so the commit names them
+if { [ "${NLG_GOLDEN_RECORD:-}" = 1 ] || [ "${NLG_REFPHOTOS_RECORD:-}" = 1 ]; } && \
+   [ -n "$(git status --porcelain)" ] && [ "${NLG_GOLDEN_FORCE:-}" != 1 ]; then
+  echo "run_tests.sh: recording needs a clean git tree (commit first, or set NLG_GOLDEN_FORCE=1)." >&2
+  exit 1
+fi
+# Provenance line of a recording: commit, dirty flag, device, date, mode
+baseline_line() {  # mode
+  local dirty=""
+  [ -n "$(git status --porcelain)" ] && dirty=" (dirty)"
+  echo "commit $(git rev-parse --short HEAD)$dirty, device $("$ADB" shell getprop ro.product.model | tr -d '\r')" \
+    "(${ANDROID_SERIAL:-default}), $(date '+%Y-%m-%d %H:%M'), $1"
+}
 export MSYS_NO_PATHCONV=1  # Git Bash must not rewrite device paths
 SHA="shasum -a 256"
 command -v shasum >/dev/null 2>&1 || SHA="sha256sum"
@@ -268,6 +283,11 @@ if [ "$GOLDEN_RECORD" = 1 ] || [ "$GOLDEN_RECORD" = new ]; then
     rm -rf lab/out/golden.new
     if "$ADB" pull /data/local/tmp/nlg_data/golden lab/out/golden.new >/dev/null && \
        [ -n "$(ls lab/out/golden.new 2>/dev/null)" ]; then
+      if [ "$GOLDEN_RECORD" = 1 ]; then
+        baseline_line "recorded all" > lab/out/golden.new/BASELINE.txt
+      else
+        baseline_line "recorded missing only" >> lab/out/golden.new/BASELINE.txt
+      fi
       rm -rf lab/out/golden
       mv lab/out/golden.new lab/out/golden
     else
@@ -284,6 +304,7 @@ if [ -n "${NLG_REFPHOTOS:-}" ] && [ "$REFPHOTOS_RECORD" = 1 ]; then
   if [ "$status" -eq 0 ]; then
     rm -rf lab/out/refphotos.new
     if "$ADB" pull "$RP_OUT" lab/out/refphotos.new >/dev/null && [ -n "$(ls lab/out/refphotos.new 2>/dev/null)" ]; then
+      baseline_line "recorded all" > lab/out/refphotos.new/BASELINE.txt
       rm -rf lab/out/refphotos
       mv lab/out/refphotos.new lab/out/refphotos
     else

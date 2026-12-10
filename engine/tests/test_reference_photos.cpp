@@ -165,6 +165,7 @@ TEST(reference_photos) {
         CHECK_MSG(false, err + " (set NLG_REFPHOTOS when calling run_tests.sh)");
         return;
     }
+    if (!record) nlg::test::print_baseline(kOutDir + "/BASELINE.txt");
     const char* photos[] = {"ast", "kirche"};
     for (const char* photo : photos)
         if (!std::ifstream(kRefDir + "/" + photo + ".dng")) {

@@ -7,6 +7,8 @@
 // Groups: per set from kSets the cases of the film chain, per creative set creative/creative_tiled (tables baked by the
 // lab), per recipe case from kRecipeCases recipe2 (Pack::bake of the app, Plan 3 task 1) and per legacy file from
 // core/media/src/test/resources/look_v1 look_files (resolved inputs from the snapshot, Plan 4a task 1).
+// Provenance: run_tests.sh writes golden/BASELINE.txt (commit, device, date) on record; the test prints it. A failing
+// golden case is a regression until proven otherwise: do not re-record to make it pass (docs/12 §6).
 #include <dirent.h>
 
 #include <algorithm>
@@ -305,6 +307,7 @@ TEST(golden_pipeline) {
                              "): first record with NLG_GOLDEN_RECORD=1, locally under lab/out/golden");
         return;
     }
+    if (mode != RecordMode::all) nlg::test::print_baseline(golden_dir + "BASELINE.txt");
     std::printf("    %s\n", mode == RecordMode::all       ? "Recording the golden images"
                            : mode == RecordMode::missing ? "Recording missing golden images, comparing the rest"
                                                          : "Comparison with the golden images");
