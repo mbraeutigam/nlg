@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cstring>
 #include <iterator>
+#include <limits>
 #include <string>
+#include <vector>
 
 #include "film/film_settings_convert.h"
 #include "film/module.h"
@@ -143,4 +145,27 @@ TEST(film_settings_qualified_names) {
     CHECK(film_setting_index_qualified("core.strength") == name_index("strength"));
     CHECK(film_setting_index_qualified("core.filtration_cc_1") == name_index("filtrationCc[1]"));
     CHECK(film_setting_index_qualified("vignetteEv") == -1);  // Kotlin names do not apply
+}
+
+// MOD-15: a NaN control (e.g. from a broken recipe) leaves vignette and lateral CA off instead of switching them on
+// with NaN uniforms.
+TEST(module_pack_nan_control_stays_off) {
+    using namespace nlg::preview;
+    int count = 0;
+    const ModuleInfo* mods = module_table(&count);
+    std::vector<ModuleCache> caches(static_cast<size_t>(kModuleCount));
+    const ModuleFrame frame{1.0f, 1.0f, false, 4.0f, nullptr, nullptr, nullptr, caches.data()};
+    FilmSettings s;
+    s.vignette_ev = std::numeric_limits<float>::quiet_NaN();
+    s.lateral_ca = std::numeric_limits<float>::quiet_NaN();
+    int seen = 0;
+    for (int i = 0; i < count; ++i) {
+        const std::string id = mods[i].id;
+        if (id != "vignette" && id != "lateral_ca") continue;
+        ++seen;
+        std::vector<float> v(size_t(mods[i].ubo_count_vec4) * 4, -1.0f);
+        mods[i].pack(s, frame, reinterpret_cast<float(*)[4]>(v.data()));
+        CHECK_MSG(v[0] == 0.0f, id + ": on with a NaN control");
+    }
+    CHECK(seen == 2);
 }

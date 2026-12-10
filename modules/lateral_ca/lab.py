@@ -28,7 +28,7 @@ def scene_layers(L: dict, ctx: dict, u: dict) -> dict:
     already contained in layer_scenes; ca_w is 1 here as soon as the module computes.
     """
     strength = float(u["strength"])
-    if strength == 0.0:  # off: like the dispatcher in the shader (mod_lateral_ca[0].x = 0)
+    if strength == 0.0 or not np.isfinite(strength):  # off (NaN too): like the dispatcher in the shader (mod_lateral_ca[0].x = 0)
         return L
     scene = np.asarray(u["scene"])
     weights = np.asarray(u["manifest"]["exposure"]["layerWeights"], float)

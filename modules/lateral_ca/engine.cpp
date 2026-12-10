@@ -147,11 +147,12 @@ void ca_uniforms(const std::vector<float>& weights, int type, float (*c)[4]) {
 }  // namespace
 
 void pack_lateral_ca(const FilmSettings& s, const ModuleFrame& frame, float (*v)[4]) {
-    v[0][0] = s.lateral_ca != 0.0f ? 1.0f : 0.0f;
+    const bool on = std::isfinite(s.lateral_ca) && s.lateral_ca != 0.0f;  // NaN: off (MOD-15)
+    v[0][0] = on ? 1.0f : 0.0f;
     v[0][1] = std::clamp(s.lateral_ca, kMin_lateral_ca_strength, kMax_lateral_ca_strength) * 1e-3f;
     v[0][2] = std::clamp(s.lateral_ca_profile, 0.0f, 1.0f);  // profile
     v[0][3] = std::clamp(s.lateral_ca_center, 0.0f, 1.0f);   // decentered element
-    if (s.lateral_ca == 0.0f) {  // off: the shader does not read the rest
+    if (!on) {  // off: the shader does not read the rest
         std::memset(v[1], 0, sizeof(float) * 4 * kCaVec4);
         return;
     }

@@ -14,7 +14,7 @@ def exposure_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     width, height (size of the scene image in pixels; from them the aspect ratio like lens_aspect() in the shader).
     """
     ev = float(u["ev"])
-    if ev == 0.0:  # off: like the dispatcher in the shader (mod_vignette[0].x = 0)
+    if ev == 0.0 or not np.isfinite(ev):  # off (NaN too): like the dispatcher in the shader (mod_vignette[0].x = 0)
         return xyz
     require(u, "width", "height", module="vignette")
     shape = 1.0 + 2.0 * float(np.clip(u["shape"], 0.0, 1.0))
