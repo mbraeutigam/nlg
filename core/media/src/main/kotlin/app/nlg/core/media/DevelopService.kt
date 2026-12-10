@@ -572,7 +572,7 @@ class DevelopService private constructor(context: Context) {
         return withDev {
             it.openDarkroom(dng.absolutePath, maxSize, viewMeter = recipe?.viewMeter,
                 zoom = (recipe?.zoom?.crop ?: 1.0).coerceAtLeast(1.0), aspect = st.aspect.ratio,
-                viewMeterLimit = recipe?.let(::viewMeterLimit) ?: false)
+                viewMeterLimit = recipe?.let(::viewMeterLimit) ?: false, formatLongMm = st.aspect.formatLongMm)
         }
     }
 

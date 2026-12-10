@@ -320,10 +320,11 @@ typedef struct nlg_darkroom_info {
 // Opens a DNG with the developer (shares context and pack). max_size: long side of the preview image.
 // view_meter, view_limit, zoom: viewfinder measurement, its limit and zoom as in nlg_develop_request (0 = none).
 // aspect: format as nlg_output_options.aspect (0 = whole image); preview image and region show, like the photo, only
-// the crop from aspect and zoom.
+// the crop from aspect and zoom. format_long_mm: film format as nlg_output_options.format_long_mm (0 = 36 mm); grain
+// and halation of the preview at the scale of the photo.
 nlg_result nlg_darkroom_open(nlg_developer* developer, const char* dng_path, int max_size, int meter,
-                                 double view_meter, int view_limit, double zoom, double aspect, nlg_darkroom** out,
-                                 char* message, int message_size);
+                                 double view_meter, int view_limit, double zoom, double aspect, double format_long_mm,
+                                 nlg_darkroom** out, char* message, int message_size);
 void nlg_darkroom_close(nlg_darkroom* darkroom);
 // Change look (bakes); cct_k 0 = from the capture.
 nlg_result nlg_darkroom_set_look(nlg_darkroom* darkroom, const nlg_look* look, char* message, int message_size);

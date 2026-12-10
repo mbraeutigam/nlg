@@ -160,7 +160,7 @@ const preview::Pack* Developer::pack(const std::string& dir, std::string& error)
 // --- Development space --------------------------------------------------------------------------------------------
 
 bool DarkroomSession::open(const std::string& dng_path, int max_size, Meter meter, std::string& error,
-                          const ViewMeter& view, double aspect, double zoom) {
+                          const ViewMeter& view, double aspect, double zoom, double format_long_mm) {
     RawImage raw;
     if (!read_dng(dng_path, raw, error)) return false;
     scene_ = Scene{};
@@ -178,6 +178,7 @@ bool DarkroomSession::open(const std::string& dng_path, int max_size, Meter mete
     view_ = view;
     aspect_ = aspect;
     zoom_ = zoom;
+    format_long_mm_ = format_long_mm > 0.0 ? format_long_mm : 36.0;
     if (!develop_scene(raw, meter, scene_, error, max_size, {}, view)) return false;
     // Crop as in Developer::develop (output_crop on the scene before rotating), so the preview shows the format
     // of the photo
@@ -259,8 +260,8 @@ bool DarkroomSession::update_bokeh(const BokehOptions& b, std::string& error) {
     if (b.on) {
         bokeh_xyz_ = scene_.xyz;
         // Like Developer::develop: long side of the format onto the long side of the crop, here in preview pixels, so the
-        // blur relative to the image is the same as in the export (default format; the session does not know another)
-        const float um = float(OutputOptions{}.format_long_mm * 1000.0) / float(std::max({crop_.w, crop_.h, 1}));
+        // blur relative to the image is the same as in the export
+        const float um = preview_um();
         if (!apply_bokeh(bokeh_xyz_, scene_.width, scene_.height, scene_.orientation, um, b, error, &dev_.ctx())) {
             bokeh_xyz_.clear();
             return false;
@@ -292,6 +293,9 @@ bool DarkroomSession::set_look(const std::string& pack_dir, const std::string& f
     detail_renderer_.reset();  // region: new look, pass anew at the next drawing
     detail_pass_.reset();
     tables_ = tables;
+    preview::FilmSettings s0 = pass_->defaults();  // the renderer sizes the prepasses at this pixel size (set_input)
+    s0.um_per_px = preview_um();
+    pass_->update(s0);
     if (!renderer_->set_input(bokeh_xyz_.empty() ? scene_.xyz : bokeh_xyz_, scene_.width, scene_.height, error)) {
         renderer_.reset();
         pass_.reset();
@@ -317,8 +321,8 @@ bool DarkroomSession::prepare_render(const preview::FilmSettings* settings, bool
         __android_log_print(ANDROID_LOG_ERROR, "nlg.develop", "no_grain: control grain.strength is missing");
     s.camera_input = false;
     s.encode_srgb = false;
-    // Grain, halation and adjacency effects at the scale of the preview image (like the full development, only smaller)
-    s.um_per_px = 36000.0f / float(std::max(scene_.width, scene_.height));
+    // Grain, halation and adjacency effects at the scale of the photo (format over the crop), in preview pixels
+    s.um_per_px = preview_um();
     // Relate the vignette to the crop of the photo (format, zoom), as in Developer::develop
     s.frame_w = float(crop_.w) / float(std::max(scene_.width, 1));
     s.frame_h = float(crop_.h) / float(std::max(scene_.height, 1));
@@ -404,6 +408,9 @@ bool DarkroomSession::render_detail_into(const preview::FilmSettings* settings, 
         detail_pass_ = std::move(pass);
         detail_renderer_ = std::make_unique<preview::OffscreenRenderer>(dev_.ctx(), *detail_pass_);
         detail_renderer_->set_region(detail_rw_, detail_rh_);
+        preview::FilmSettings s0 = detail_pass_->defaults();  // prepasses at the pixel size of the region (set_input)
+        s0.um_per_px = detail_um();
+        detail_pass_->update(s0);
         if (!detail_renderer_->set_input(full_.xyz, full_.width, full_.height, error)) {
             detail_renderer_.reset();
             detail_pass_.reset();
@@ -414,8 +421,8 @@ bool DarkroomSession::render_detail_into(const preview::FilmSettings* settings, 
     if (settings) s = with_user_settings(s, *settings);
     s.camera_input = false;
     s.encode_srgb = false;
-    // Grain, halation and adjacency effects at the scale of the whole image at full resolution (like the preview, only larger)
-    s.um_per_px = 36000.0f / float(std::max(full_.width, full_.height));
+    // Grain, halation and adjacency effects at the scale of the photo at full resolution (full_ is already cropped)
+    s.um_per_px = detail_um();
     detail_pass_->update(s);
     return detail_renderer_->render_region_rgba8(x, y, dst, capacity, ox, oy, error);
 }

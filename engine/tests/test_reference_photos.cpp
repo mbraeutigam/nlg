@@ -182,7 +182,7 @@ TEST(reference_photos) {
     for (const char* photo : photos) {
         nlg_darkroom* dr = nullptr;
         const std::string dng = kRefDir + "/" + photo + ".dng";
-        if (nlg_darkroom_open(dev, dng.c_str(), 1024, 0, 0.0, 0, 0.0, 0.0, &dr, msg, sizeof msg) != NLG_OK) {
+        if (nlg_darkroom_open(dev, dng.c_str(), 1024, 0, 0.0, 0, 0.0, 0.0, 0.0, &dr, msg, sizeof msg) != NLG_OK) {
             CHECK_MSG(false, dng + ": darkroom_open: " + msg);
             continue;
         }

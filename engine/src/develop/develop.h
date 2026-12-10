@@ -60,13 +60,17 @@ public:
     explicit DarkroomSession(Developer& dev) : dev_(dev) {}
     // view: viewfinder meter value (docs/22 §4), as in the development
     // aspect, zoom: crop of the output as in OutputOptions (output_crop); preview image and region show only
-    // this part, bokeh and multiple exposure compute like the development on the whole image
+    // this part, bokeh and multiple exposure compute like the development on the whole image.
+    // format_long_mm: film format as OutputOptions::format_long_mm (scale of grain, halation and bokeh, docs/49 DEV-02)
     bool open(const std::string& dng_path, int max_size, Meter meter, std::string& error, const ViewMeter& view = {},
-              double aspect = 0.0, double zoom = 1.0);
+              double aspect = 0.0, double zoom = 1.0, double format_long_mm = 36.0);
     // Look: film, output, light (0 = measured), filter, aging, cross. Bakes anew.
     bool set_look(const std::string& pack_dir, const std::string& film, const std::string& output, double cct_k,
                   const preview::BakeOptions& options, std::string& error, const BokehOptions& bokeh = {});
     preview::FilmSettings defaults() const;
+    // µm per pixel like Developer::develop (format over the long side of the crop): preview image, region at full size
+    float preview_um() const { return float(format_long_mm_ * 1000.0) / float(std::max({crop_.w, crop_.h, 1})); }
+    float detail_um() const { return float(format_long_mm_ * 1000.0) / float(std::max({full_.width, full_.height, 1})); }
     // settings = nullptr: default values of the look; linear = nullptr: no linear image.
     bool render(const preview::FilmSettings* settings, bool no_grain, std::vector<float>* linear,
                 std::vector<uint8_t>& rgba, std::string& error);
@@ -109,7 +113,7 @@ public:
 private:
     Developer& dev_;
     Scene scene_;
-    double aspect_ = 0.0, zoom_ = 1.0;
+    double aspect_ = 0.0, zoom_ = 1.0, format_long_mm_ = 36.0;
     Rect crop_;  // crop of the output in scene_
     std::vector<uint8_t> uncropped_;  // whole preview image before the crop (reused)
     // Scene light with bokeh (empty = without) and the values it was computed for: anew only for other values

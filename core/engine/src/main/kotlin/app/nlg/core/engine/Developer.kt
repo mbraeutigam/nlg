@@ -201,10 +201,11 @@ class Developer private constructor(private var handle: Long) : AutoCloseable {
     /** Open the development space for a DNG (shares context and pack with this developer). */
     /** [viewMeter], [viewMeterLimit], [zoom]: viewfinder meter value, limit and zoom as in [Request] (docs/22 §4). */
     /** [aspect]: format as [Output.aspect]; like the photo, the preview shows only the crop from [aspect], [zoom]. */
+    /** [formatLongMm]: film format as [Output.formatLongMm]; grain and halation of the preview at the scale of the photo. */
     fun openDarkroom(dngPath: String, maxSize: Int = DarkroomSession.DEFAULT_SIZE, meter: Meter = Meter.CENTER,
                      viewMeter: Double? = null, zoom: Double = 1.0, aspect: Double = 0.0,
-                     viewMeterLimit: Boolean = false): DarkroomSession =
-        DarkroomSession.open(this, dngPath, maxSize, meter, viewMeter ?: 0.0, viewMeterLimit, zoom, aspect)
+                     viewMeterLimit: Boolean = false, formatLongMm: Double = 36.0): DarkroomSession =
+        DarkroomSession.open(this, dngPath, maxSize, meter, viewMeter ?: 0.0, viewMeterLimit, zoom, aspect, formatLongMm)
 
     companion object {
         init {

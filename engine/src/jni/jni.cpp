@@ -553,11 +553,11 @@ nlg_darkroom* room(jlong h) { return reinterpret_cast<nlg_darkroom*>(h); }
 
 extern "C" JNIEXPORT jlong JNICALL Java_app_nlg_core_engine_DarkroomSession_nativeOpen(
     JNIEnv* env, jclass, jlong dev, jstring dng, jint max_size, jint meter, jdouble view_meter, jboolean view_limit,
-    jdouble zoom, jdouble aspect, jobjectArray error) {
+    jdouble zoom, jdouble aspect, jdouble format_long_mm, jobjectArray error) {
     Utf d(env, dng);
     char message[512] = {};
     nlg_darkroom* r = nullptr;
-    if (nlg_darkroom_open(dev_handle(dev), d.c, max_size, meter, view_meter, view_limit ? 1 : 0, zoom, aspect, &r,
+    if (nlg_darkroom_open(dev_handle(dev), d.c, max_size, meter, view_meter, view_limit ? 1 : 0, zoom, aspect, format_long_mm, &r,
                           message, sizeof(message)) != NLG_OK) {
         env->SetObjectArrayElement(error, 0, env->NewStringUTF(message));
         return 0;

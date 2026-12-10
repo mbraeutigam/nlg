@@ -194,8 +194,8 @@ nlg_result nlg_develop(nlg_developer* d, const nlg_develop_request* in, nlg_deve
 }
 
 nlg_result nlg_darkroom_open(nlg_developer* d, const char* dng_path, int max_size, int meter, double view_meter,
-                                 int view_limit, double zoom, double aspect, nlg_darkroom** out, char* message,
-                                 int message_size) {
+                                 int view_limit, double zoom, double aspect, double format_long_mm, nlg_darkroom** out,
+                                 char* message, int message_size) {
     return guarded(message, message_size, [&]() -> nlg_result {
         if (!d || !dng_path || !out) return NLG_ERROR_INVALID;
         *out = nullptr;
@@ -207,7 +207,7 @@ nlg_result nlg_darkroom_open(nlg_developer* d, const char* dng_path, int max_siz
                        : meter == 2 ? nlg::develop::Meter::Average : nlg::develop::Meter::Center;
         const double z = zoom > 1.0 ? zoom : 1.0;
         if (!r->session.open(dng_path, max_size, m, error, nlg::develop::ViewMeter{view_meter, z, view_limit != 0}, aspect > 0.0 ? aspect : 0.0,
-                             z)) {
+                             z, format_long_mm > 0.0 ? format_long_mm : 36.0)) {
             if (d->dev.ctx().hung) (void)r.release();  // hung GPU: leak, as nlg_darkroom_close
             return fail(d->dev.ctx(), error, message, message_size);
         }

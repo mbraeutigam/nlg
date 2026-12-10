@@ -234,13 +234,18 @@ TEST(darkroom_crops_like_output) {
         CHECK_MSG(whole.set_look(kPackDir, "warm400", "neutral", 5500.0, {}, err), err);
         const int sw = whole.scene().width, sh = whole.scene().height;
         CHECK(whole.width() == sw && whole.height() == sh);
+        // Halation, adjacency effects and bloom off: their scale follows the crop (DEV-02), the pixels of the crop are
+        // then no longer those of the whole image
+        nlg::preview::FilmSettings flat = whole.defaults();
+        flat.halation = flat.adjacency = flat.bloom = 0.0f;
         std::vector<float> lw;
         std::vector<uint8_t> rw;
-        CHECK_MSG(whole.render(nullptr, true, &lw, rw, err), err);
-        struct Case { double aspect, zoom; };
-        for (const Case cs : {Case{1.5, 1.0}, Case{1.0, 1.0}, Case{1.5, 2.0}}) {
+        CHECK_MSG(whole.render(&flat, true, &lw, rw, err), err);
+        struct Case { double aspect, zoom, format_mm; };
+        for (const Case cs : {Case{1.5, 1.0, 36.0}, Case{1.0, 1.0, 56.0}, Case{1.5, 2.0, 36.0}}) {
             DarkroomSession session(dev);
-            CHECK_MSG(session.open(dir + "/input.dng", 640, Meter::Center, err, {}, cs.aspect, cs.zoom), err);
+            CHECK_MSG(session.open(dir + "/input.dng", 640, Meter::Center, err, {}, cs.aspect, cs.zoom, cs.format_mm),
+                      err);
             CHECK_MSG(session.set_look(kPackDir, "warm400", "neutral", 5500.0, {}, err), err);
             CHECK(session.scene().width == sw && session.scene().height == sh);  // scene stays whole (bokeh, multiple)
             const Rect r = output_crop(sw, sh, cs.aspect, cs.zoom);
@@ -258,7 +263,7 @@ TEST(darkroom_crops_like_output) {
             // Pixels: exactly the crop of the whole preview image
             std::vector<float> lc;
             std::vector<uint8_t> rc;
-            CHECK_MSG(session.render(nullptr, true, &lc, rc, err), err);
+            CHECK_MSG(session.render(&flat, true, &lc, rc, err), err);
             CHECK(rc.size() == size_t(r.w) * r.h * 4 && lc.size() == size_t(r.w) * r.h * 3);
             bool same = rc.size() == size_t(r.w) * r.h * 4;
             for (int y = 0; same && y < r.h; ++y)
@@ -267,7 +272,7 @@ TEST(darkroom_crops_like_output) {
                                   rw.begin() + ptrdiff_t((size_t(r.y + y) * sw + r.x) * 4));
             CHECK_MSG(same, "Preview image = crop of the whole image");
             std::vector<uint8_t> direct(rc.size() + 16, 7);
-            CHECK_MSG(session.render_into(nullptr, true, direct.data(), direct.size(), err), err);
+            CHECK_MSG(session.render_into(&flat, true, direct.data(), direct.size(), err), err);
             CHECK(std::equal(rc.begin(), rc.end(), direct.begin()) && direct.back() == 7);
             std::vector<uint8_t> small(rc.size() - 1, 7);
             err.clear();
@@ -277,6 +282,12 @@ TEST(darkroom_crops_like_output) {
             CHECK_MSG(whole.open_detail(64, 64, err), err);
             const Rect f = output_crop(whole.detail_width(), whole.detail_height(), cs.aspect, cs.zoom);
             CHECK(session.detail_width() == f.w && session.detail_height() == f.h);
+            // Film scale (DEV-02): like Developer::develop, format over the long side of the crop at full resolution;
+            // the preview image at the same scale relative to the image
+            const double um_photo = cs.format_mm * 1000.0 / std::max(f.w, f.h);
+            const double um_preview = um_photo * std::max(f.w, f.h) / std::max(r.w, r.h);
+            CHECK_MSG(std::fabs(session.detail_um() / um_photo - 1.0) < 1e-6, std::to_string(session.detail_um()));
+            CHECK_MSG(std::fabs(session.preview_um() / um_preview - 1.0) < 1e-6, std::to_string(session.preview_um()));
             std::printf("    Format %.2f, zoom %.1f: preview image %d × %d of %d × %d, full %d × %d\n", cs.aspect,
                         cs.zoom, r.w, r.h, sw, sh, f.w, f.h);
         }

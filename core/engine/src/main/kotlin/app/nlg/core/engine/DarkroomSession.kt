@@ -137,11 +137,12 @@ class DarkroomSession private constructor(private val developer: Developer, priv
         }
 
         internal fun open(dev: Developer, dngPath: String, maxSize: Int, meter: Developer.Meter, viewMeter: Double,
-                          viewMeterLimit: Boolean, zoom: Double, aspect: Double = 0.0): DarkroomSession {
+                          viewMeterLimit: Boolean, zoom: Double, aspect: Double = 0.0,
+                          formatLongMm: Double = 36.0): DarkroomSession {
             val error = arrayOfNulls<String>(1)
             return synchronized(dev) {
                 val h = nativeOpen(dev.checkOpen(), dngPath, maxSize, meter.ordinal, viewMeter, viewMeterLimit, zoom, aspect,
-                    error)
+                    formatLongMm, error)
                 if (h == 0L) dev.fail("darkroom", error[0])
                 DarkroomSession(dev, h).also(dev::register)
             }
@@ -149,7 +150,7 @@ class DarkroomSession private constructor(private val developer: Developer, priv
 
         @JvmStatic private external fun nativeOpen(dev: Long, dng: String, maxSize: Int, meter: Int, viewMeter: Double,
                                                    viewMeterLimit: Boolean, zoom: Double, aspect: Double,
-                                                   error: Array<String?>): Long
+                                                   formatLongMm: Double, error: Array<String?>): Long
         @JvmStatic private external fun nativeClose(handle: Long)
         @JvmStatic private external fun nativeSetLook(handle: Long, lookText: Array<String?>, lookValues: DoubleArray): String?
         @JvmStatic private external fun nativeInfo(handle: Long, text: Array<String?>): DoubleArray?
