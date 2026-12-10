@@ -139,18 +139,18 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 
 | Done | Id | Title | Kind | Priority | Confidence |
 |---|---|---|---|---|---|
-| [ ] | TST-01 | Golden images can be re-recorded without a trace | missing test | must | verified |
-| [ ] | TST-02 | No benchmark: speed claims cannot be checked | missing test | must | verified |
-| [ ] | TST-03 | A green run can mean that the tests were skipped | missing test | must | verified |
+| [x] | TST-01 | Golden images can be re-recorded without a trace (c523361; goldens re-recorded 10.12.) | missing test | must | verified |
+| [x] | TST-02 | No benchmark: speed claims cannot be checked (86230e4; baseline docs/49-baseline.txt) | missing test | must | verified |
+| [x] | TST-03 | A green run can mean that the tests were skipped (b724a75, 3ec8f22) | missing test | must | verified |
 | [ ] | VF-01 | A new surface size probably never reaches the swapchain (quality levels L2/L3) | bug | must | likely |
-| [ ] | TST-04 | Mean and p95 cannot see local errors | missing test | should | verified |
-| [ ] | TST-05 | `check_parity` skips a case when the size is wrong | bug | should | verified |
+| [x] | TST-04 | Mean and p95 cannot see local errors (d15b210) | missing test | should | verified |
+| [x] | TST-05 | `check_parity` skips a case when the size is wrong (0ae05f6) | bug | should | verified |
 | [ ] | TST-06 | The real viewfinder path has no pixel test | missing test | should | verified |
 | [ ] | TST-07 | Viewfinder bokeh is smoke-tested only | missing test | should | verified |
 | [ ] | TST-08 | Encoders are checked for structure, not for pixels | missing test | should | verified |
 | [ ] | TST-09 | Grain is never checked at photo size | missing test | should | verified |
-| [ ] | TST-10 | Negative and non-finite output is invisible to the ΔE tests | missing test | should | verified |
-| [ ] | TST-11 | Every filtered run uploads about 3 GB | speed | should | likely |
+| [x] | TST-10 | Negative and non-finite output is invisible to the ΔE tests (048e677) | missing test | should | verified |
+| [x] | TST-11 | Every filtered run uploads about 3 GB (d2fe7ff) | speed | should | likely |
 | [ ] | VF-02 | A lost Vulkan device is never detected; the viewfinder stays black until the app restarts | bug | should | verified |
 | [ ] | VF-03 | Swapchain is rebuilt on every frame when the display transform is not identity | bug | should | likely |
 | [ ] | VF-04 | Detect image is drawn 10 times per second, the depth model takes about 2 | speed | should | verified |
@@ -195,18 +195,18 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [ ] | DEV-07 | GPU bokeh: the fill passes run in full even when nothing is filled | speed | should | verified for the code |
 | [ ] | DEV-15 | No on-device test decodes what the JPEG encoder writes | missing test | should | verified |
 | [ ] | DEV-16 | No memory test for the file output paths | missing test | should | verified |
-| [ ] | KT-01 | Darkroom session is closed without the engine lock | bug | should | likely |
-| [ ] | KT-02 | Fixed sRGB tone curve has too few points near black | quality | should | likely |
-| [ ] | KT-03 | Camera edge sharpening is not switched off for the viewfinder stream | quality | should | likely |
-| [ ] | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times | speed | should | verified |
-| [ ] | KT-05 | Darkroom allocates new bitmaps for every render | memory | should | needs measurement |
-| [ ] | KT-06 | Closing the camera blocks the main thread for up to 4 s | speed | should | needs measurement |
-| [ ] | KT-08 | Large outputs go through Java-heap buffers several times | memory | should | likely |
-| [ ] | KT-09 | Photo viewer never shows more than 2400 px, but zooms to 5 times | quality | should | verified |
-| [ ] | TST-12 | Some tolerances are far wider than the effect they guard | missing test | nice | verified |
-| [ ] | TST-13 | `golden_pipeline` is one test for 197 cases | lean | nice | likely |
-| [ ] | TST-14 | One thrown exception ends the whole run | bug | nice | verified |
-| [ ] | TST-15 | Viewfinder timing has no p95 and no way out of logcat | missing test | nice | verified |
+| closed | KT-01 | Darkroom session is closed without the engine lock — closed: already thread-safe (session owns its pools; device wait under queue_mutex) | bug | should | likely |
+| [x] | KT-02 | Fixed sRGB tone curve has too few points near black (fcc54f0) | quality | should | likely |
+| [x] | KT-03 | Camera edge sharpening is not switched off for the viewfinder stream (7ec71a8) | quality | should | likely |
+| open | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times — open | speed | should | verified |
+| open | KT-05 | Darkroom allocates new bitmaps for every render — open | memory | should | needs measurement |
+| [x] | KT-06 | Closing the camera blocks the main thread for up to 4 s (cbca939; needs Pixel measurement) | speed | should | needs measurement |
+| partial | KT-08 | Large outputs go through Java-heap buffers several times — partial: 0f6a017 (WebP copy once) | memory | should | likely |
+| [x] | KT-09 | Photo viewer never shows more than 2400 px, but zooms to 5 times (4feb122) | quality | should | verified |
+| [x] | TST-12 | Some tolerances are far wider than the effect they guard (7f36774) | missing test | nice | verified |
+| [x] | TST-13 | `golden_pipeline` is one test for 197 cases (9b78ebd) | lean | nice | likely |
+| [x] | TST-14 | One thrown exception ends the whole run (4e184c9) | bug | nice | verified |
+| [x] | TST-15 | Viewfinder timing has no p95 and no way out of logcat (61ffa20) | missing test | nice | verified |
 | [ ] | TST-16 | Two controls have a reference on one side only | missing test | nice | likely |
 | [ ] | TST-17 | Test messages in German | lean | nice | verified |
 | [ ] | VF-09 | Final bokeh pass reads the ¼ sums with the wrong scale when the size is not a multiple of 4 | bug | nice | verified |
@@ -251,13 +251,13 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [ ] | DEV-14 | JPEG encoder uses the standard Huffman tables | lean | nice | likely |
 | [ ] | DEV-17 | Float sums in the resize are not vectorised; release has no LTO and `-O2` | speed | nice | needs measurement |
 | [ ] | DEV-18 | The debug build compiles the engine for x86_64 as well | lean | nice | likely |
-| [ ] | KT-07 | Hint session can be closed while the preview thread still reports to it | bug | nice | likely |
-| [ ] | KT-10 | ADPF target equals the whole frame interval | speed | nice | needs measurement |
-| [ ] | KT-11 | Raw calibration allocates many small arrays every second | speed | nice | needs measurement |
-| [ ] | KT-12 | Viewfinder depth loop runs back to back (debug build only) | speed | nice | likely |
-| [ ] | KT-13 | JNI: exceptions and non-UTF-8 text can cross the boundary | bug | nice | likely |
-| [ ] | KT-14 | Raw statistics use one black level for all four channels | quality | nice | verified |
-| [ ] | KT-15 | Gallery re-reads every recipe after each development | speed | nice | needs measurement |
+| [x] | KT-07 | Hint session can be closed while the preview thread still reports to it (890c7ab) | bug | nice | likely |
+| [x] | KT-10 | ADPF target equals the whole frame interval (103ccb6; needs Pixel measurement) | speed | nice | needs measurement |
+| [x] | KT-11 | Raw calibration allocates many small arrays every second (99093d0 (array reuse; lambda cost negligible)) | speed | nice | needs measurement |
+| [x] | KT-12 | Viewfinder depth loop runs back to back (debug build only) (36bb311) | speed | nice | likely |
+| [x] | KT-13 | JNI: exceptions and non-UTF-8 text can cross the boundary (c2b6906 (bad_alloc part; UTF-8 part already safe)) | bug | nice | likely |
+| [x] | KT-14 | Raw statistics use one black level for all four channels (5276492) | quality | nice | verified |
+| closed | KT-15 | Gallery re-reads every recipe after each development — closed: already done (RecipeCache) | speed | nice | needs measurement |
 
 
 ## 5. Verdict and limits
