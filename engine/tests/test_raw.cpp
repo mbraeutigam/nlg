@@ -1521,3 +1521,40 @@ TEST(read_dng_applies_black_level_deltas) {
     dng = tiny_dng(8, 8, {{50714, 3, {64}}, {50717, 3, {4095}}, {50716, 5, {0, 0, 0, 0, 0, 0, 0, 5000}}}, false, image);
     CHECK(!read_dng_memory(dng.data(), dng.size(), raw, err) && err.find("corrupt") != std::string::npos);
 }
+
+// RAW-06 (docs/49): WarpRectilinear resamples with a 4 × 4 Catmull-Rom kernel. Stripes at half the limit frequency
+// (period 4 px), warp with kr0 = 1 + s so that the source moves by 0.45 … 0.55 px in the measuring window: bilinear kept
+// about 71 % of the contrast there, Catmull-Rom about 88 %. Also prints the time of the warp at 12 MP.
+TEST(warp_keeps_fine_detail) {
+    const int w = 300, h = 8;
+    const double s = 0.5 / 100.5, kw = 3.14159265358979 / 2.0;
+    std::vector<float> rgb(size_t(w) * h * 3);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            for (int c = 0; c < 3; ++c) rgb[(size_t(y) * w + x) * 3 + c] = float(0.5 + 0.5 * std::cos(kw * x + 0.3));
+    auto warp_op = [](double kr0) {
+        std::vector<uint8_t> p;
+        put_be32(p, 1);
+        for (double v : {kr0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5}) put_be64(p, v);
+        return opcode(1, p);
+    };
+    apply_list3(rgb, w, h, {warp_op(1.0 + s)});
+    // Amplitude at the local frequency kw · (1 + s) in x 240 … 259 (offset 0.45 … 0.55 px, five periods), row 4
+    double re = 0.0, im = 0.0, mean = 0.0;
+    for (int x = 240; x < 260; ++x) mean += rgb[(size_t(4) * w + x) * 3 + 1] / 20.0;
+    for (int x = 240; x < 260; ++x) {
+        const double v = rgb[(size_t(4) * w + x) * 3 + 1] - mean, a = kw * (1.0 + s) * (x + 0.5 - 150.0) + kw * 149.5;
+        re += v * std::cos(a);
+        im += v * std::sin(a);
+    }
+    const double contrast = 2.0 * std::hypot(re, im) / 20.0 / 0.5;
+    std::printf("    contrast after a shift of 0.5 px at half the limit frequency: %.3f\n", contrast);
+    CHECK(contrast > 0.8 && contrast < 1.05);
+    // Time at 12 MP (4000 × 3000), radial term like a real lens
+    const int W = 4000, H = 3000;
+    std::vector<float> big(size_t(W) * H * 3, 0.25f);
+    const auto t0 = std::chrono::steady_clock::now();
+    apply_list3(big, W, H, {warp_op(1.002)});
+    std::printf("    warp 12 MP: %.1f ms\n",
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+}

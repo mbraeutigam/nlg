@@ -14,7 +14,8 @@ Supported are the opcodes that Android (DngCreator) and common converters write:
   (center x + ½, y + ½) with Δ = (pixel − center) / m, m = largest distance from the center to the image corners:
   r² = Δx² + Δy², f = kr0 + kr1 r² + kr2 r⁴ + kr3 r⁶,
   source = center + m · (f Δx + 2 kt0 Δx Δy + kt1 (r² + 2 Δx²), f Δy + kt0 (r² + 2 Δy²) + 2 kt1 Δx Δy),
-  read bilinearly, edge clamped. One coefficient plane applies to all colors, otherwise one per color.
+  read with a 4 × 4 Catmull-Rom kernel, edge clamped. One coefficient plane applies to all colors, otherwise one per
+  color.
 
 Unknown opcodes are skipped and noted as a hint. All numbers in the opcode are big endian.
 """
@@ -216,7 +217,32 @@ def apply_warp(rgb: np.ndarray, wp: Warp) -> np.ndarray:
         f = kr0 + r2 * (kr1 + r2 * (kr2 + r2 * kr3))
         sx = cx + m * (f * dx + 2 * kt0 * dx * dy + kt1 * (r2 + 2 * dx * dx)) - 0.5
         sy = cy + m * (f * dy + kt0 * (r2 + 2 * dy * dy) + 2 * kt1 * dx * dy) - 0.5
-        out[..., c] = bilinear(rgb[..., c], sx, sy)
+        out[..., c] = catmull_rom(rgb[..., c], sx, sy)
+    return out
+
+
+def _cr_weights(t: np.ndarray) -> list[np.ndarray]:
+    t2, t3 = t * t, t * t * t
+    return [0.5 * (-t3 + 2.0 * t2 - t), 0.5 * (3.0 * t3 - 5.0 * t2 + 2.0), 0.5 * (-3.0 * t3 + 4.0 * t2 + t),
+            0.5 * (t3 - t2)]
+
+
+def catmull_rom(img: np.ndarray, sx: np.ndarray, sy: np.ndarray) -> np.ndarray:
+    """4 × 4 Catmull-Rom at (sx, sy) like apply_warp in opcodes.cpp (docs/49 RAW-06): position clamped to the image as
+    in bilinear, taps x0 − 1 … x0 + 2 clamped to the edge, negative lobes kept."""
+    h, w = img.shape
+    sx = np.clip(sx, 0.0, w - 1.0)
+    sy = np.clip(sy, 0.0, h - 1.0)
+    x0 = np.minimum(np.floor(sx).astype(int), w - 2)
+    y0 = np.minimum(np.floor(sy).astype(int), h - 2)
+    wx, wy = _cr_weights(sx - x0), _cr_weights(sy - y0)
+    out = np.zeros(sx.shape)
+    for j in range(4):
+        yj = np.clip(y0 - 1 + j, 0, h - 1)
+        row = np.zeros(sx.shape)
+        for i in range(4):
+            row += wx[i] * img[yj, np.clip(x0 - 1 + i, 0, w - 1)]
+        out += wy[j] * row
     return out
 
 

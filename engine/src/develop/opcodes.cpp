@@ -107,6 +107,15 @@ bool covers(uint32_t pitch, uint32_t start, int pos) {
     return ((pos - int(start)) % 2 + 2) % 2 == 0;
 }
 
+// Catmull-Rom weights of the four taps x0 − 1 … x0 + 2 at the fraction t (docs/49 RAW-06; lab dng_opcodes.catmull_rom)
+void catmull_rom(double t, double wt[4]) {
+    const double t2 = t * t, t3 = t2 * t;
+    wt[0] = 0.5 * (-t3 + 2.0 * t2 - t);
+    wt[1] = 0.5 * (3.0 * t3 - 5.0 * t2 + 2.0);
+    wt[2] = 0.5 * (-3.0 * t3 + 4.0 * t2 + t);
+    wt[3] = 0.5 * (t3 - t2);
+}
+
 void apply_warp(std::vector<float>& rgb, int w, int h, const Opcode& op) {
     Be r{op.params};
     const uint32_t n = r.u32();
@@ -133,8 +142,8 @@ void apply_warp(std::vector<float>& rgb, int w, int h, const Opcode& op) {
             for (int x = 0; x < w; ++x) {
                 const double dx = (x + 0.5 - cx) / m, dy = (y + 0.5 - cy) / m;
                 const double r2 = dx * dx + dy * dy;
-                int x0 = 0, yy0 = 0;
-                double tx = 0.0, ty = 0.0;
+                int xi[4] = {}, yi[4] = {};
+                double wx[4] = {}, wy[4] = {};
                 for (int c = 0; c < 3; ++c) {
                     if (c == 0 || !same) {
                         const double* qc = q[c];
@@ -144,15 +153,25 @@ void apply_warp(std::vector<float>& rgb, int w, int h, const Opcode& op) {
                         // like std::clamp, but NaN (inf · 0 with extreme coefficients) ends up at 0 instead of in int(NaN)
                         sx = sx > 0.0 ? std::min(sx, w - 1.0) : 0.0;
                         sy = sy > 0.0 ? std::min(sy, h - 1.0) : 0.0;
-                        x0 = std::min(int(std::floor(sx)), w - 2);
-                        yy0 = std::min(int(std::floor(sy)), h - 2);
-                        tx = sx - x0;
-                        ty = sy - yy0;
+                        const int x0 = std::min(int(std::floor(sx)), w - 2);
+                        const int yy0 = std::min(int(std::floor(sy)), h - 2);
+                        // 4 × 4 Catmull-Rom instead of 2 × 2 bilinear: keeps fine detail at fractional offsets
+                        // (docs/49 RAW-06); taps clamped to the image, negative lobes stay (linear float)
+                        catmull_rom(sx - x0, wx);
+                        catmull_rom(sy - yy0, wy);
+                        for (int i = 0; i < 4; ++i) {
+                            xi[i] = std::clamp(x0 - 1 + i, 0, w - 1);
+                            yi[i] = std::clamp(yy0 - 1 + i, 0, h - 1);
+                        }
                     }
-                    auto at = [&](int yy, int xx) { return double(rgb[(size_t(yy) * w + xx) * 3 + c]); };
-                    out[(size_t(y) * w + x) * 3 + c] =
-                        float((at(yy0, x0) * (1 - tx) + at(yy0, x0 + 1) * tx) * (1 - ty) +
-                              (at(yy0 + 1, x0) * (1 - tx) + at(yy0 + 1, x0 + 1) * tx) * ty);
+                    double v = 0.0;
+                    for (int j = 0; j < 4; ++j) {
+                        const float* row = &rgb[size_t(yi[j]) * w * 3 + c];
+                        double r = 0.0;
+                        for (int i = 0; i < 4; ++i) r += wx[i] * row[size_t(xi[i]) * 3];
+                        v += wy[j] * r;
+                    }
+                    out[(size_t(y) * w + x) * 3 + c] = float(v);
                 }
             }
     });

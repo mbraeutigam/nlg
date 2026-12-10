@@ -238,7 +238,9 @@ def test_warp_rectilinear_scales_about_center():
     cx = w / 2
     x = np.arange(w) + 0.5
     expect = np.clip(cx + 1.1 * (x - cx) - 0.5, 0, w - 1)
-    assert np.allclose(out[h // 2, :, 0], expect)
+    # Catmull-Rom (docs/49 RAW-06) reproduces a ramp exactly except where its taps reach past the edge (clamped)
+    inner = (expect >= 1.0) & (expect <= w - 2.0)
+    assert np.allclose(out[h // 2, inner, 0], expect[inner])
     # three planes: lateral chromatic aberration per color
     ca = opc.apply_warp(ramp, opc.Warp(np.array([[1.01, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0], [0.99, 0, 0, 0, 0, 0]]),
                                        (0.5, 0.5)))
