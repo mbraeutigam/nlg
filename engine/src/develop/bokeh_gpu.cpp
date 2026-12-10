@@ -365,14 +365,17 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
                 pc.gr = gr;
                 pc.rsq = (lp.rs + 1.0f) * (lp.rs + 1.0f);
                 if (!run(kDown, pc, lp.sw, lp.sh)) return false;
-                if (!run(kRegion, pc, lp.sw, lp.sh)) return false;
-                if (!run(kRegionH, pc, lp.sw, lp.sh)) return false;
-                for (int plane : {3, 0, 1, 2}) {
-                    pc.plane = plane;
-                    if (!run(kGaussH, pc, lp.sw, lp.sh)) return false;
-                    if (!run(kGaussV, pc, lp.sw, lp.sh)) return false;
+                // Front-most layer: nothing lies in front of it, so no pixel is filled (docs/49 DEV-07)
+                if (li + 1 < plans.size()) {
+                    if (!run(kRegion, pc, lp.sw, lp.sh)) return false;
+                    if (!run(kRegionH, pc, lp.sw, lp.sh)) return false;
+                    for (int plane : {3, 0, 1, 2}) {
+                        pc.plane = plane;
+                        if (!run(kGaussH, pc, lp.sw, lp.sh)) return false;
+                        if (!run(kGaussV, pc, lp.sw, lp.sh)) return false;
+                    }
+                    if (!run(kFill, pc, lp.sw, lp.sh)) return false;
                 }
-                if (!run(kFill, pc, lp.sw, lp.sh)) return false;
                 // 4 adjacent pixels per thread (bokeh_conv.comp); large kernels: one pixel per thread (bokeh_conv_big.comp)
                 const bool small = kmax <= kSmallKernel;
                 if (!run(small ? kConv : kConvBig, pc, small ? (lp.sw + 3) / 4 : lp.sw, lp.sh)) return false;
