@@ -106,7 +106,7 @@ void compare_case(const std::string& name, const std::string& film, const std::s
     PreviewTables dev, ref;
     const auto t0 = std::chrono::steady_clock::now();
     CHECK_MSG(pack.bake(film, output, cct, dev, err, options), err);
-    std::printf("    %s gebacken in %.0f ms\n", name.c_str(),
+    std::printf("    %s baked in %.0f ms\n", name.c_str(),
                 std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
     CHECK_MSG(load_from_directory(ref_dir, ref, err), err);
     CHECK(dev.kind == ref.kind);

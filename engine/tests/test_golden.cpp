@@ -145,7 +145,7 @@ void run_cases(const nlg::vk::Context& ctx, nlg::preview::FilmPass& pass, const 
             if (mode == RecordMode::missing && gc.tile_rows == 0 && ref)
                 std::printf("    %-46s recorded, effect vs. %s %.3e\n", label.c_str(), gc.ref, max_abs_diff(out, *ref));
             else
-                std::printf("    %-46s aufgenommen\n", label.c_str());
+                std::printf("    %-46s recorded\n", label.c_str());
         } else {
             std::vector<float> golden;
             if (!read_floats(path, golden) || golden.size() != out.size()) {

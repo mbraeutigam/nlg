@@ -182,7 +182,7 @@ TEST(darkroom_proxy_matches_lab) {
                         "(open %.0f ms, bake %.0f ms, render %.0f ms)\n",
                         look["film"].str().c_str(), look["output"].str().c_str(), mean, p95, open_ms, bake_ms,
                         render_ms);
-            CHECK_MSG(mean <= 0.3 && p95 <= 1.0, "Vorschaubild " + look["film"].str());
+            CHECK_MSG(mean <= 0.3 && p95 <= 1.0, "preview image " + look["film"].str());
         }
         // Controls act without a new bake: +1 EV makes the center brighter
         std::vector<float> a, b;

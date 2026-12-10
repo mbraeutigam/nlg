@@ -1366,7 +1366,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         stats_.p50_ms = sorted[n / 2];
         stats_.p95_ms = sorted[std::min(n - 1, n * 95 / 100)];
     }
-    if (ms > 50.0) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Langer Frame: %.1f ms", ms);
+    if (ms > 50.0) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Long frame: %.1f ms", ms);
     {  // Stutter (docs/38 §13): gap to the previous displayed image, not only the duration of this call
         const int64_t now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
                                    std::chrono::steady_clock::now().time_since_epoch()).count();

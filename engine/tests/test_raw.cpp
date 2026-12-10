@@ -1284,8 +1284,8 @@ static void compare_raw_case(const std::string& name) {
     CHECK(scene.width == int(info["width"].num()) && scene.height == int(info["height"].num()));
     CHECK(scene.orientation == int(info["orientation"].num()));
     CHECK_MSG(std::fabs(scene.cct - info["cct"].num()) < 0.01, name + ": CCT");
-    CHECK_MSG(std::fabs(scene.meter_scale / info["meterScale"].num() - 1.0) < 1e-4, name + ": Belichtungsmesser");
-    CHECK_MSG(std::fabs(scene.clipped_share - info["clippedShare"].num()) < 1e-6, name + ": ausgefressen");
+    CHECK_MSG(std::fabs(scene.meter_scale / info["meterScale"].num() - 1.0) < 1e-4, name + ": meter scale");
+    CHECK_MSG(std::fabs(scene.clipped_share - info["clippedShare"].num()) < 1e-6, name + ": clipped share");
     std::ifstream f(dir + "/xyz.bin", std::ios::binary);
     std::vector<float> ref(scene.xyz.size());
     f.read(reinterpret_cast<char*>(ref.data()), std::streamsize(ref.size() * sizeof(float)));
