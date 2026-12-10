@@ -187,8 +187,8 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
         return count == 1 ? 0.0f
                           : std::clamp((coc[i] - lo) / (hi - lo) * float(count - 1), 0.0f, float(count - 1));
     };
-    // Content of a layer l: all pixels with |pos − l| < 1, i.e. l = ⌊pos⌋ or ⌈pos⌉; per row and layer the
-    // horizontal range is remembered. pos itself is written only into the GPU buffer below (docs/49 DEV-08: no
+    // Content of a layer l: the pixels that alpha_at gives to it, l = ⌊pos + 0.5⌋ (like the CPU path; docs/49 DEV-06);
+    // the plan margin covers the neighbourhood. Per row and layer the horizontal range is remembered. pos itself is written only into the GPU buffer below (docs/49 DEV-08: no
     // second full-size copy)
     std::vector<int> row_x0(size_t(count) * h, w), row_x1(size_t(count) * h, -1);
     parallel_rows(h, [&](int ya, int yb) {
@@ -196,13 +196,10 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
             for (int x = 0; x < w; ++x) {
                 const size_t i = size_t(y) * w + x;
                 const float p = pos_at(i);
-                const int a = int(std::floor(p)), b = int(std::ceil(p));
-                for (int l : {a, b}) {
-                    if (l < 0 || l >= count || std::fabs(p - float(l)) >= 1.0f) continue;
-                    const size_t r = size_t(l) * h + y;
-                    row_x0[r] = std::min(row_x0[r], x);
-                    row_x1[r] = std::max(row_x1[r], x);
-                }
+                const int l = std::min(int(std::floor(p + 0.5f)), count - 1);
+                const size_t r = size_t(l) * h + y;
+                row_x0[r] = std::min(row_x0[r], x);
+                row_x1[r] = std::max(row_x1[r], x);
             }
     });
     struct Box { int x0, y0, x1, y1; };
