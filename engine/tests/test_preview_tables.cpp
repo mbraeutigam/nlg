@@ -156,6 +156,14 @@ TEST(preview_tables_modules_block) {
     CHECK_MSG(nlg::preview::load_from_memory(with_block("{}"), files, a, err), err);
     CHECK(!nlg::preview::load_from_memory(with_block(R"({"gibtsnicht": {"selected": true}})"), files, b, err) &&
           err.find("gibtsnicht") != std::string::npos);
+    // FILM-08: a shape with the right byte count but the wrong rank (a_lut as 107811 × 4) is rejected;
+    // FilmPass::create would index shape[2] and shape[3]
+    std::string bad = text;
+    const size_t at = bad.find("[", bad.find("\"shape\"", bad.find("\"a_lut\"")));
+    bad.replace(at, bad.find("]", at) + 1 - at, "[107811, 4]");
+    nlg::preview::PreviewTables c;
+    CHECK(!nlg::preview::load_from_memory(bad, files, c, err) && err.find("a_lut") != std::string::npos);
+    std::printf("    wrong shape: %s\n", err.c_str());
 }
 
 // Manifests with the keys of the creative blocks before Plan 3 (graduated, lightLeak, multiExposure, sabattier,

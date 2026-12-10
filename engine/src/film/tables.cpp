@@ -194,9 +194,24 @@ bool load_from_memory(const std::string& manifest_text, const std::map<std::stri
     if (const auto* mb = m.find("modules"))  // bake result of the modules (module_bake.h)
         if (!read_modules_block(*mb, out, error)) return false;
 
+    // Shapes that FilmPass::create indexes and the shader samples with fixed sizes (FILM-08); other tables only > 0
+    static const std::map<std::string, std::vector<int>> kShapes = {
+        {"a_lut", {3, 33, 33, 33, 4}}, {"b_lut", {33, 33, 33, 4}}, {"c_lut", {33, 33, 33, 4}},
+        {"a_reach", {3, 64, 64}},      {"recip", {3, 512}},       {"d_curves", {3, 1024}},
+        {"print_curves", {3, 1024}},   {"neutral_curves", {3, 1024}}, {"paper_view", {3, 1024}},
+    };
     for (const auto& [name, info] : m["tables"].object) {
         Table t;
         for (double d : info["shape"].numbers()) t.shape.push_back(static_cast<int>(d));
+        const auto want = kShapes.find(name);
+        bool ok = !t.shape.empty() && (want == kShapes.end() || t.shape == want->second);
+        for (int d : t.shape) ok = ok && d > 0;
+        if (!ok) {
+            std::string got;
+            for (int d : t.shape) got += (got.empty() ? "" : ", ") + std::to_string(d);
+            error = "Table " + name + ": shape (" + got + ") not allowed";
+            return false;
+        }
         auto it = files.find(info["file"].str());
         if (it == files.end()) {
             error = "Table " + name + ": file " + info["file"].str() + " is missing";
