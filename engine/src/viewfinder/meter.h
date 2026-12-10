@@ -25,7 +25,7 @@ public:
     FrameMeter(const FrameMeter&) = delete;
     FrameMeter& operator=(const FrameMeter&) = delete;
 
-    static constexpr int kDetectSize = 320;  // long side of the image for detection
+    static constexpr int kDetectSize = 518;  // long side of the image for detection (input size of the depth model)
 
     // Draw the grid for a camera buffer buffer_w × buffer_h and copy it into the readback buffer (outside
     // a render pass). set0: camera buffer with its sampler. detect: also the image for detection.

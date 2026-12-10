@@ -415,7 +415,7 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
 
     companion object {
         /** Long side of the image for detection (FrameMeter::kDetectSize). */
-        const val DETECT_SIZE = 320
+        const val DETECT_SIZE = 518
         /** Number of values in [setBokeh] (NLG_VIEWFINDER_BOKEH_VALUES of the engine). */
         const val BOKEH_VALUES = 32
         /** Error of [frame] after a lost Vulkan device (viewfinder::kDeviceLost): only [recreate] helps. */

@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "develop/raw.h"
+#include "detect_frag.h"      // generated from shaders/detect.frag (image for the depth estimation)
 #include "meter_frag.h"       // generated from shaders/meter.frag
 #include "film/passes.h"
 #include "film/tables.h"  // half_to_float
-#include "viewfinder_frag.h"  // generated from shaders/viewfinder.frag (pass the camera image through)
 #include "viewfinder_vert.h"  // generated from shaders/viewfinder.vert
 
 namespace nlg::viewfinder {
@@ -56,7 +56,7 @@ bool FrameMeter::ensure(Pass& pass, int w, int h, std::string& error) {
         pass.format = is_meter ? VK_FORMAT_R16G16B16A16_SFLOAT : VK_FORMAT_R8G8B8A8_UNORM;
         pass.bytes_per_px = is_meter ? 8 : 4;
         if (!(is_meter ? preview::make_module(ctx_, shader_meter_frag, shader_meter_frag_size, pass.frag, error)
-                       : preview::make_module(ctx_, shader_viewfinder_frag, shader_viewfinder_frag_size, pass.frag, error)) ||
+                       : preview::make_module(ctx_, shader_detect_frag, shader_detect_frag_size, pass.frag, error)) ||
             !preview::make_color_pass(ctx_, pass.format, pass.rp, error))
             return false;
     }
@@ -148,7 +148,10 @@ bool FrameMeter::record(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, 
     // uv = st (buffer without rotation), cell center per pixel of the grid
     const float push[12] = {1, 0, 0, 0, 0, 1, 0, 0, 1.0f / float(gw), 1.0f / float(gh), 0, 0};
     draw(meter_, *mp, cmd, set0, push);
-    if (dp) draw(detect_, *dp, cmd, set0, push);
+    if (dp) {  // cell = one pixel of the detect image: 4 × 4 box over its footprint (VF-05)
+        const float pd[12] = {1, 0, 0, 0, 0, 1, 0, 0, 1.0f / float(detect_.w), 1.0f / float(detect_.h), 0, 0};
+        draw(detect_, *dp, cmd, set0, pd);
+    }
     return true;
 }
 
