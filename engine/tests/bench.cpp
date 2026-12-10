@@ -19,12 +19,14 @@
 #include <fstream>
 #include <functional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "develop/bokeh.h"
 #include "develop/denoise.h"
 #include "develop/develop.h"
 #include "develop/merge.h"
+#include "develop/output.h"
 #include "develop/raw.h"
 #include "film/film_pass.h"
 #include "film/pack.h"
@@ -233,6 +235,31 @@ TEST(bench_bake_warm400) {
         for (const auto& [key, table] : t.tables) h = fnv(table.data, fnv(key.data(), key.size(), h));
         return h;
     });
+}
+
+// Output stage of a 12 MP result (fp16 RGBA, rotated by 90°): JPEG-sized 8-bit RGBA with a resize to 8 MP (Lanczos 3),
+// and TIFF 16 at full size (docs/49 DEV-05, DEV-12, DEV-17)
+TEST(bench_encode_12mp) {
+    constexpr int w = 4000, h = 3000;
+    std::vector<uint16_t> half(size_t(w) * h * 4);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            for (int c = 0; c < 4; ++c)
+                half[(size_t(y) * w + x) * 4 + c] =
+                    nlg::preview::float_to_half(float(((x * 7 + y * 3 + c * 11) % 97) / 96.0 * 1.2));
+    for (auto [name, format, mp] : {std::tuple{"encode_resize8mp_12mp", OutputFormat::Rgba8, 8.0},
+                                    std::tuple{"encode_tiff16_12mp", OutputFormat::Tiff16, 0.0}}) {
+        OutputOptions opt;
+        opt.format = format;
+        opt.megapixels = mp;
+        std::vector<uint8_t> out;
+        bench(name, 5, [] {}, [&] {
+            int ow = 0, oh = 0;
+            std::string err;
+            CHECK_MSG(encode_output(half.data(), w, h, 6, opt, out, ow, oh, err), err);
+            return fnv(out);
+        });
+    }
 }
 
 // Film pass of a 12 MP scene with halation and adjacency effects on, 8-bit sRGB result (photo path without raw stage)

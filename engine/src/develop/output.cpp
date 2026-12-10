@@ -69,6 +69,84 @@ Taps taps(int n, int m) {
     return t;
 }
 
+// Rows of the upright crop at the output size in linear light (RGB float, ow × 3), for one band of output rows in
+// ascending order (docs/49 DEV-05). With a resize only the source rows of the current output row are kept, in a ring
+// of tv.width rows: no intermediate image of the crop (formerly r.h × ow × 12 B) and none of the result.
+class RowSource {
+public:
+    RowSource(const uint16_t* half, int w, int h, int orientation, const Rect& r, int ow, const Taps* th, const Taps* tv)
+        : half_(half), w_(w), h_(h), orientation_(orientation), r_(r), ow_(ow), th_(th), tv_(tv),
+          out_(size_t(ow) * 3) {
+        if (tv_) {
+            line_.resize(size_t(r.w) * 3);
+            ring_.resize(size_t(tv_->width) * ow * 3);
+        }
+    }
+    // Linear pixel (u, v) of the upright crop; source() finds it in the unrotated result of the film pass
+    void linear_at(int u, int v, float* out3) const {
+        int x, y;
+        source(r_.x + u, r_.y + v, w_, h_, orientation_, x, y);
+        const uint16_t* p = &half_[(size_t(y) * w_ + x) * 4];
+        for (int c = 0; c < 3; ++c) out3[c] = preview::half_to_float(p[c]);
+    }
+    // Output row j; valid until the next call. Calls must ascend.
+    const float* row(int j) {
+        if (!tv_) {
+            for (int x = 0; x < ow_; ++x) linear_at(x, j, &out_[size_t(x) * 3]);
+            return out_.data();
+        }
+        const Taps& tv = *tv_;
+        const int s0 = tv.start[size_t(j)], cnt = tv.count[size_t(j)], cap = tv.width;
+        have_ = std::max(have_, s0);
+        for (; have_ < s0 + cnt; ++have_) horizontal(have_, &ring_[size_t(have_ % cap) * ow_ * 3]);
+        for (int x = 0; x < ow_; ++x)
+            for (int c = 0; c < 3; ++c) {
+                float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;  // clamped like the horizontal pass
+                for (int k = 0; k < cnt; ++k) {
+                    const float v = ring_[(size_t((s0 + k) % cap) * ow_ + x) * 3 + c];
+                    s += tv.w[size_t(j) * tv.width + k] * v;
+                    if (tv.w[size_t(j) * tv.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
+                }
+                out_[size_t(x) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
+            }
+        return out_.data();
+    }
+
+private:
+    // Source row y of the crop, upright and linear, to the target width (Lanczos 3)
+    void horizontal(int y, float* dst) {
+        const Taps& th = *th_;
+        for (int u = 0; u < r_.w; ++u) linear_at(u, y, &line_[size_t(u) * 3]);
+        for (int i = 0; i < ow_; ++i)
+            for (int c = 0; c < 3; ++c) {
+                // Sum clamped to the range of the source samples (docs/49 DEV-03): no ringing to black next to
+                // bright edges in linear light
+                float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;
+                for (int k = 0; k < th.count[size_t(i)]; ++k) {
+                    const float v = line_[size_t(th.start[size_t(i)] + k) * 3 + c];
+                    s += th.w[size_t(i) * th.width + k] * v;
+                    if (th.w[size_t(i) * th.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
+                }
+                dst[size_t(i) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
+            }
+    }
+    const uint16_t* half_;
+    int w_, h_, orientation_;
+    Rect r_;
+    int ow_;
+    const Taps *th_, *tv_;
+    std::vector<float> out_, line_, ring_;
+    int have_ = 0;  // source rows below have_ are in the ring (the last tv.width of them)
+};
+
+// fn(j0, j1) for bands of output rows, in parallel; a band starts its ring anew, so few large bands
+void parallel_bands(int rows, const std::function<void(int, int)>& fn) {
+    const int bands = std::max(1, std::min(rows, worker_count() * 4));
+    parallel_rows(bands, [&](int b0, int b1) {
+        for (int b = b0; b < b1; ++b) fn(int(int64_t(rows) * b / bands), int(int64_t(rows) * (b + 1) / bands));
+    }, 1);
+}
+
 void le16(std::vector<uint8_t>& b, uint16_t v) {
     b.push_back(uint8_t(v));
     b.push_back(uint8_t(v >> 8));
@@ -157,73 +235,29 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
     if (opt.format == OutputFormat::Tiff16 && size_t(ow) * size_t(oh) * 6 + 65536 > size_t(UINT32_MAX))
         return error = "TIFF larger than 4 GB (" + std::to_string(ow) + " × " + std::to_string(oh) + ")", false;
     const bool resize = ow != r.w || oh != r.h;
-    // Linear pixel (u, v) of the upright crop; source() finds it in the unrotated result of the film pass
-    auto linear_at = [&](int u, int v, float* out3) {
-        int x, y;
-        source(r.x + u, r.y + v, w, h, orientation, x, y);
-        const uint16_t* p = &half[(size_t(y) * w + x) * 4];
-        for (int c = 0; c < 3; ++c) out3[c] = preview::half_to_float(p[c]);
-    };
-    // 1. and 2. Only if the size changes (without downscaling step 3 reads the pixels directly, linear_at): each row of
-    // the crop upright and linear (float) into a row buffer, then to the target size in linear light (Lanczos 3, first
-    // horizontal, then vertical). No intermediate image of the whole crop (12 bytes per pixel).
-    std::vector<float> crop;
-    if (resize) {
-        const Taps th = taps(r.w, ow), tv = taps(r.h, oh);
-        std::vector<float> mid(size_t(r.h) * ow * 3);
-        parallel_rows(r.h, [&](int y0, int y1) {
-            std::vector<float> line(size_t(r.w) * 3);  // per thread
-            for (int y = y0; y < y1; ++y) {
-                for (int u = 0; u < r.w; ++u) linear_at(u, y, &line[size_t(u) * 3]);
-                for (int i = 0; i < ow; ++i)
-                    for (int c = 0; c < 3; ++c) {
-                        // Sum clamped to the range of the source samples (docs/49 DEV-03): no ringing to black
-                        // next to bright edges in linear light
-                        float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;
-                        for (int k = 0; k < th.count[size_t(i)]; ++k) {
-                            const float v = line[size_t(th.start[size_t(i)] + k) * 3 + c];
-                            s += th.w[size_t(i) * th.width + k] * v;
-                            if (th.w[size_t(i) * th.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
-                        }
-                        mid[(size_t(y) * ow + i) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
-                    }
-            }
-        });
-        std::vector<float> res(size_t(oh) * ow * 3);
-        parallel_rows(oh, [&](int j0, int j1) {
-            for (int j = j0; j < j1; ++j)
-                for (int x = 0; x < ow; ++x)
-                    for (int c = 0; c < 3; ++c) {
-                        float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;  // clamped like the horizontal pass
-                        for (int k = 0; k < tv.count[size_t(j)]; ++k) {
-                            const float v = mid[(size_t(tv.start[size_t(j)] + k) * ow + x) * 3 + c];
-                            s += tv.w[size_t(j) * tv.width + k] * v;
-                            if (tv.w[size_t(j) * tv.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
-                        }
-                        res[(size_t(j) * ow + x) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
-                    }
-        });
-        crop.swap(res);
-    }
+    Taps th, tv;
+    if (resize) th = taps(r.w, ow), tv = taps(r.h, oh);
+    auto source_rows = [&] { return RowSource(half, w, h, orientation, r, ow, resize ? &th : nullptr, resize ? &tv : nullptr); };
     out_w = ow;
     out_h = oh;
-    // 3. Target space, tone curve, bit depth
+    // Per output row (RowSource: crop, upright, size), then target space, tone curve, bit depth
     const size_t n = size_t(ow) * oh;
     // TIFF 16 and JPEG XL: 16 bit without dither. JPEG XL stores float XYB and needs no 8-bit input; the JPEG dither
     // would only cost bits there (docs/49 DEV-11)
     if (opt.format == OutputFormat::Tiff16 || opt.format == OutputFormat::Jxl) {
         std::vector<uint16_t> rgb(n * 3);
-        parallel_rows(oh, [&](int y0, int y1) {
-            for (int y = y0; y < y1; ++y)
+        parallel_bands(oh, [&](int y0, int y1) {
+            RowSource src = source_rows();
+            for (int y = y0; y < y1; ++y) {
+                const float* lin = src.row(y);
                 for (int x = 0; x < ow; ++x) {
                     const size_t i = size_t(y) * ow + x;
-                    float lin[3], o[3];
-                    if (!resize) linear_at(x, y, lin);
-                    to_output_space(resize ? &crop[i * 3] : lin, o, opt.space);
+                    float o[3];
+                    to_output_space(&lin[size_t(x) * 3], o, opt.space);
                     for (int c = 0; c < 3; ++c) rgb[i * 3 + c] = uint16_t(std::lround(encode_srgb(o[c]) * 65535.0));
                 }
+            }
         });
-        std::vector<float>().swap(crop);
         if (opt.format == OutputFormat::Jxl) {
             JxlOptions xo;
             xo.quality = opt.quality;
@@ -241,18 +275,19 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
     const bool rgba = opt.format == OutputFormat::Rgba8 || opt.format == OutputFormat::RgbaFile;
     const int stride = rgba ? 4 : 3;
     std::vector<uint8_t> px(n * stride, 255);
-    parallel_rows(oh, [&](int y0, int y1) {
-        std::vector<float> lat0, lat1;  // grid rows of the coarse noise, per thread
+    parallel_bands(oh, [&](int y0, int y1) {
+        RowSource src = source_rows();
+        std::vector<float> lat0, lat1;  // grid rows of the coarse noise, per band
         for (int y = y0; y < y1; ++y) {
+            const float* lin = src.row(y);
             // Coarse noise once per pixel, the same for all channels (brightness only). It survives the
             // JPEG compression, the fine dither alone does not. Determined per pixel coordinate, hence no
             // difference between the parallel row blocks.
             const preview::DitherRow row(y, ow, lat0, lat1);
             for (int x = 0; x < ow; ++x) {
                 const size_t i = size_t(y) * ow + x;
-                float lin[3], o[3];
-                if (!resize) linear_at(x, y, lin);
-                to_output_space(resize ? &crop[i * 3] : lin, o, opt.space);
+                float o[3];
+                to_output_space(&lin[size_t(x) * 3], o, opt.space);
                 const float g = row.coarse(x);
                 for (int c = 0; c < 3; ++c) {
                     const float v = o[c] > 0.0f ? std::min(o[c], 1.0f) : 0.0f;  // NaN → 0, never outside the LUT
@@ -265,7 +300,6 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
         out.swap(px);
         return true;
     }
-    std::vector<float>().swap(crop);
     JpegOptions jo;
     jo.quality = opt.quality;
     jo.subsampling420 = opt.subsampling420;
