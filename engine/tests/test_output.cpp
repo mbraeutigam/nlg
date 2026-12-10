@@ -10,6 +10,8 @@
 #include "develop/icc.h"
 #include "develop/jpeg.h"
 #include "develop/output.h"
+#include "film/film_pass.h"  // pixel_srgb255
+#include "film/pack.h"  // float_to_half
 #include "util/dither.h"
 #include "nlg_test.h"
 #include "vk/context.h"
@@ -255,4 +257,35 @@ TEST(tiff16_over_4gb_is_an_error) {
         CHECK(out.empty());
     }
     std::printf("    %s\n", err.c_str());
+}
+
+// DEV-10 (docs/49): the darkroom preview and the plain RGBA path (pixel_srgb255) map colours outside 0 … 1 like the
+// saved file (to_output_space) instead of clipping each channel. Linear (2.0, 0.9, 0.3) has Y > 1: white in both.
+TEST(preview_maps_gamut_like_the_file) {
+    const float cols[][3] = {{2.0f, 0.9f, 0.3f}, {-0.1f, 0.5f, 0.5f}, {1.4f, 0.2f, 0.1f}, {0.18f, 0.18f, 0.18f},
+                             {0.9f, 0.5f, 0.02f}, {0.0f, 0.0f, 1.3f}, {0.6f, 1.2f, 0.1f}, {0.02f, 0.01f, 0.0f}};
+    const int n = int(sizeof cols / sizeof cols[0]);
+    std::vector<uint16_t> half(size_t(n) * 4);
+    for (int i = 0; i < n; ++i) {
+        for (int c = 0; c < 3; ++c) half[size_t(i) * 4 + c] = nlg::preview::float_to_half(cols[i][c]);
+        half[size_t(i) * 4 + 3] = 0x3C00;
+    }
+    OutputOptions opt;  // Rgba8, whole image: the file path (to_output_space, tone curve, dither)
+    std::vector<uint8_t> out;
+    int ow = 0, oh = 0;
+    std::string err;
+    CHECK_MSG(encode_output(half.data(), n, 1, 1, opt, out, ow, oh, err), err);
+    CHECK(ow == n && oh == 1 && out.size() == size_t(n) * 4);
+    double worst = 0.0;  // largest difference in 8-bit steps (the file adds its dither)
+    for (int i = 0; i < n && out.size() == size_t(n) * 4; ++i) {
+        float e[3];
+        nlg::preview::pixel_srgb255(&half[size_t(i) * 4], e);
+        for (int c = 0; c < 3; ++c) worst = std::max(worst, std::fabs(double(e[c]) - out[size_t(i) * 4 + c]));
+    }
+    float white[3];
+    nlg::preview::pixel_srgb255(&half[0], white);
+    std::printf("    preview against file: largest difference %.2f steps; (2.0, 0.9, 0.3) → %.0f %.0f %.0f\n", worst,
+                white[0], white[1], white[2]);
+    CHECK_MSG(worst < 2.0, std::to_string(worst));
+    CHECK(white[0] > 254.5f && white[1] > 254.5f && white[2] > 254.5f);
 }

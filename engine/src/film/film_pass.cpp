@@ -932,6 +932,18 @@ float half_to_srgb255(uint16_t h) {
     return lut[h];
 }
 
+void pixel_srgb255(const uint16_t* px, float out[3]) {
+    // Non-negative halves up to 1.0 (0x3C00) are ordered like their bits: fast path through the table
+    if (px[0] <= 0x3C00 && px[1] <= 0x3C00 && px[2] <= 0x3C00) {
+        for (int c = 0; c < 3; ++c) out[c] = half_to_srgb255(px[c]);
+        return;
+    }
+    const float lin[3] = {half_to_float(px[0]), half_to_float(px[1]), half_to_float(px[2])};
+    float o[3];
+    develop::to_output_space(lin, o, develop::OutputSpace::Srgb);
+    for (int c = 0; c < 3; ++c) out[c] = float(develop::encode_srgb(o[c]) * 255.0);
+}
+
 namespace {
 
 // Readback buffer RGBA fp16 (n pixels) → linear RGB in float, alpha is dropped
@@ -984,7 +996,9 @@ void OffscreenRenderer::encode_into(uint8_t* rgba) const {
             size_t i = size_t(y) * size_t(w);
             for (int x = 0; x < w; ++x, ++i) {
                 const float g = row.coarse(x);
-                for (int c = 0; c < 3; ++c) rgba[i * 4 + c] = quantize8_dither(half_to_srgb255(px[i * 4 + c]), g, x, y, c);
+                float e[3];
+                pixel_srgb255(&px[i * 4], e);
+                for (int c = 0; c < 3; ++c) rgba[i * 4 + c] = quantize8_dither(e[c], g, x, y, c);
                 rgba[i * 4 + 3] = 255;
             }
         }
@@ -1186,7 +1200,9 @@ bool OffscreenRenderer::render_region_rgba8(int x, int y, uint8_t* rgba, size_t 
             for (int c0 = 0; c0 < int(rw); ++c0, ++i) {
                 const int gx = x0 + c0;
                 const float g = row.coarse(gx);
-                for (int c = 0; c < 3; ++c) rgba[i * 4 + c] = quantize8_dither(half_to_srgb255(px[i * 4 + c]), g, gx, y0 + r, c);
+                float e[3];
+                pixel_srgb255(&px[i * 4], e);
+                for (int c = 0; c < 3; ++c) rgba[i * 4 + c] = quantize8_dither(e[c], g, gx, y0 + r, c);
                 rgba[i * 4 + 3] = 255;
             }
         }

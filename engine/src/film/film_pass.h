@@ -221,6 +221,9 @@ private:
 // Linear fp16 → sRGB 0 … 255 as float, unrounded (basis for the output with dither); via a table
 // of all 65536 fp16 values.
 float half_to_srgb255(uint16_t h);
+// RGB of an fp16 RGBA pixel → sRGB 0 … 255 (unrounded). Pixels outside 0 … 1 are mapped like the saved file
+// (develop::to_output_space: toward grey of the same luminance, Y ≥ 1 white) instead of clipping per channel (DEV-10).
+void pixel_srgb255(const uint16_t* px, float out[3]);
 
 // Device limit (spec §5.5): the film shader needs need textures in one stage (kFilmTextureCount), the device allows
 // limit (VkPhysicalDeviceLimits::maxPerStageDescriptorSampledImages). If need > limit false and error
