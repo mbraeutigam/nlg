@@ -322,6 +322,9 @@ bool Viewfinder::create_swapchain(std::string& error) {
     VkSurfaceTransformFlagBitsKHR pre = (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR)
                                             ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
                                             : caps.currentTransform;
+    // The Android loader returns SUBOPTIMAL on every present while the pre-transform differs from the transform hint
+    // (screens >= 600 dp ignore the portrait lock); a new swapchain would not change that (VF-03)
+    transform_mismatch_ = pre != caps.currentTransform;
     // Size from the window, not from currentExtent: after SurfaceHolder.setFixedSize the Android loader still reports
     // the old size there (emulator API 37: window 810x1080, currentExtent 1080x1440). Android scales to the window,
     // so any size within min/maxImageExtent is valid (VF-01).
@@ -1297,9 +1300,9 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
             lift_need_.store(lift_.need(), std::memory_order_relaxed);
         }
     }
-    if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) {
+    if (r == VK_ERROR_OUT_OF_DATE_KHR || (r == VK_SUBOPTIMAL_KHR && !transform_mismatch_)) {
         create_swapchain(err);
-    } else if (r != VK_SUCCESS) {
+    } else if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) {
         return fail("vkQueuePresentKHR: " + vk::result_string(r));
     }
 
