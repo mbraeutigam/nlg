@@ -39,6 +39,7 @@ public:
     const char* module_id() const override { return "scene_optics"; }
     // Once for the whole image, also when computing in strips
     PrepassScope scope() const override { return PrepassScope::Global; }
+    bool replaces_scene() const override { return true; }  // hook scene.source
     // Does record draw anything? (Only bokeh without visible blur: no, the film reads the scene light itself.) Depends
     // on the state after prepare (blocks of the film, bloom, HQ, bokeh), not on the controls passed in.
     bool enabled(const FilmSettings&) const override { return active_ && (bokeh_active_ || !ops_.empty()); }

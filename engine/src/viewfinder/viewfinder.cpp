@@ -1093,13 +1093,15 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
             return fail(err);
         }
         // During a photo development (docs/38 §13) viewfinder and development share GPU, memory bandwidth and
-        // power budget: the prepasses (light sources, halation, adjacency effects) then recompute only every kExtrasEveryDeveloping-th
+        // power budget: the prepasses (halation, adjacency effects) then recompute only every kExtrasEveryDeveloping-th
         // image, in between the film reads their results from the previous image. Always anew after a film or
-        // size change (intermediate images are then empty).
+        // size change (intermediate images are then empty). Prepasses that replace the scene light (light sources,
+        // bloom, bokeh) run in every image: an old result would show the old camera image (docs/49 VF-07).
         const bool fresh = extras_.get() != extras_drawn_ || extent_.width != extras_w_ || extent_.height != extras_h_ ||
                            fp->set_layout != extras_layout_;
-        if (fresh || activity::developing() == 0 || ++extras_light_ % kExtrasEveryDeveloping == 0) {
-            if (!extras_->record(cmd_, fp->set_layout, im->set, push, err)) {
+        {
+            const bool all = fresh || activity::developing() == 0 || ++extras_light_ % kExtrasEveryDeveloping == 0;
+            if (!extras_->record(cmd_, fp->set_layout, im->set, push, err, !all)) {
                 vkEndCommandBuffer(cmd_);
                 undo_recorded();
                 return fail(err);

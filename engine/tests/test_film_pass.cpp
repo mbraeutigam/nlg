@@ -15,6 +15,7 @@
 #include "film/module_bake.h"
 #include "film/film_extras.h"
 #include "film/pack.h"  // parse_adjust
+#include "film/passes.h"  // ScopedPassSplit (counts render passes)
 #include "film/prepass.h"
 #include "util/json.h"
 #include "viewfinder/viewfinder.h"
@@ -22,6 +23,7 @@
 #include "nlg_test.h"
 #include "test_sets.h"
 #include "vk/context.h"
+#include "vk/resources.h"
 
 using nlg::test::delta_e2000;
 using nlg::test::read_floats;
@@ -1897,6 +1899,101 @@ TEST(film_multi_position_is_bilinear) {
         }
         std::printf("    rotation 3°: largest difference to the CPU bilinear reference %.4f of %.4f\n", worst, range);
         CHECK(gpu.size() == cpu.size() && worst < 0.02 * range);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// VF-07 (docs/49): during a photo development the viewfinder records the prepasses only in every third image. The
+// light sources (scene_optics, hook scene.source) replace the scene light, so they must still run in the images in
+// between (FilmExtras::record with scene_only), else the film shows the old camera image. Six images like the
+// viewfinder (all prepasses in image 0 and 3): counts the render passes per image with bloom and halation on.
+TEST(scene_only_extras_still_record_scene_optics) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        CHECK_MSG(has_halation(tables), "warm400 without halation");
+        const uint32_t w = 454, h = 306;
+        nlg::vk::Image input;
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1,
+                                        VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, input, err), err);
+        std::vector<uint16_t> px(size_t(w) * h * 4, nlg::preview::float_to_half(0.5f));
+        CHECK_MSG(nlg::vk::upload_image(ctx, input, px.data(), px.size() * 2, err), err);
+        VkSamplerCreateInfo sci{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
+        sci.magFilter = sci.minFilter = VK_FILTER_LINEAR;
+        sci.addressModeU = sci.addressModeV = sci.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+        VkSampler sampler = VK_NULL_HANDLE;
+        CHECK(vkCreateSampler(ctx.device, &sci, nullptr, &sampler) == VK_SUCCESS);
+        VkDescriptorSetLayoutBinding b{0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT,
+                                       nullptr};
+        VkDescriptorSetLayoutCreateInfo dl{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
+        dl.bindingCount = 1;
+        dl.pBindings = &b;
+        VkDescriptorSetLayout layout = VK_NULL_HANDLE;
+        CHECK(vkCreateDescriptorSetLayout(ctx.device, &dl, nullptr, &layout) == VK_SUCCESS);
+        VkDescriptorPoolSize ps{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1};
+        VkDescriptorPoolCreateInfo dp{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
+        dp.maxSets = 1;
+        dp.poolSizeCount = 1;
+        dp.pPoolSizes = &ps;
+        VkDescriptorPool pool = VK_NULL_HANDLE;
+        CHECK(vkCreateDescriptorPool(ctx.device, &dp, nullptr, &pool) == VK_SUCCESS);
+        VkDescriptorSetAllocateInfo ai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
+        ai.descriptorPool = pool;
+        ai.descriptorSetCount = 1;
+        ai.pSetLayouts = &layout;
+        VkDescriptorSet set = VK_NULL_HANDLE;
+        CHECK(vkAllocateDescriptorSets(ctx.device, &ai, &set) == VK_SUCCESS);
+        VkDescriptorImageInfo ii{sampler, input.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+        VkWriteDescriptorSet wd{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
+        wd.dstSet = set;
+        wd.descriptorCount = 1;
+        wd.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        wd.pImageInfo = &ii;
+        vkUpdateDescriptorSets(ctx.device, 1, &wd, 0, nullptr);
+        {
+            nlg::preview::FilmPass pass(ctx);
+            CHECK_MSG(pass.create(tables, err), err);
+            nlg::preview::FilmExtras extras(ctx, pass);  // no set_viewfinder: halation would skip images itself
+            nlg::preview::FilmSettings s = pass.defaults();
+            s.bloom = 1.0f;  // scene_optics on (warm400 has no light source blocks)
+            const float push[8] = {1, 0, 0, 0, 0, 1, 0, 0};
+            // Render passes of one record call (end_pass calls the splitter after every pass)
+            auto passes = [&](bool scene_only) {
+                int n = 0;
+                nlg::preview::PassSplit split;
+                split.user = &n;
+                split.split = [](void* user) { return ++*static_cast<int*>(user), true; };
+                nlg::vk::OneShot job(ctx);
+                VkCommandBuffer cmd = job.begin(err);
+                CHECK_MSG(cmd != VK_NULL_HANDLE, err);
+                {
+                    nlg::preview::ScopedPassSplit scope(&split);
+                    CHECK_MSG(extras.record(cmd, layout, set, push, err, scene_only), err);
+                }
+                CHECK_MSG(job.submit_and_wait(err), err);
+                return n;
+            };
+            s.halation = 0.0f;  // only the light sources
+            pass.update(s);
+            CHECK_MSG(extras.prepare(w, h, 5.0f, err), err);
+            const int optics = passes(false);
+            s.halation = 1.0f;
+            pass.update(s);
+            CHECK_MSG(extras.prepare(w, h, 5.0f, err), err);
+            std::vector<int> per_image;
+            for (int i = 0; i < 6; ++i) per_image.push_back(passes(i % 3 != 0));
+            std::printf("    Render passes: light sources alone %d; per image %d %d %d %d %d %d\n", optics,
+                        per_image[0], per_image[1], per_image[2], per_image[3], per_image[4], per_image[5]);
+            CHECK(optics > 0);
+            for (int i = 0; i < 6; ++i) CHECK(i % 3 == 0 ? per_image[i] > optics : per_image[i] == optics);
+        }
+        vkDestroyDescriptorPool(ctx.device, pool, nullptr);
+        vkDestroyDescriptorSetLayout(ctx.device, layout, nullptr);
+        vkDestroySampler(ctx.device, sampler, nullptr);
+        nlg::vk::destroy_image(ctx, input);
     }
     nlg::vk::destroy_context(ctx);
 }

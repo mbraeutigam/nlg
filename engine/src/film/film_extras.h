@@ -30,8 +30,10 @@ public:
     int active_stages() const;
     // Creates intermediate images for the output size and sets the geometry of the film pass.
     bool prepare(uint32_t width, uint32_t height, float um_per_px, std::string& error);
+    // scene_only (viewfinder during a photo development, docs/38 §13): record only the prepasses that replace the
+    // scene light (Prepass::replaces_scene); the others keep their result of the previous image.
     bool record(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet set0, const float push[8],
-                std::string& error);
+                std::string& error, bool scene_only = false);
     // Strips (12 M3): light sources and halation once for the whole image, Mackie lines and adjacency effects per strip
     // (width × tile_height, origin via FilmPass::set_tile_origin, uv mapping via push).
     bool prepare_global(uint32_t width, uint32_t height, float um_per_px, std::string& error);

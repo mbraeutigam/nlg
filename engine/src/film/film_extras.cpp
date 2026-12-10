@@ -82,8 +82,14 @@ bool FilmExtras::prepare(uint32_t width, uint32_t height, float um_per_px, std::
 }
 
 bool FilmExtras::record(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet set0, const float push[8],
-                        std::string& error) {
-    return record_global(cmd, set0_layout, set0, push, error) && record_tile(cmd, set0_layout, set0, push, error);
+                        std::string& error, bool scene_only) {
+    if (!scene_only)
+        return record_global(cmd, set0_layout, set0, push, error) && record_tile(cmd, set0_layout, set0, push, error);
+    for (PrepassScope scope : {PrepassScope::Global, PrepassScope::Tile})  // same order as record_global, record_tile
+        for (auto& p : impl_->prepasses)
+            if (p->scope() == scope && p->replaces_scene() && !p->record(cmd, set0_layout, set0, push, error))
+                return false;
+    return true;
 }
 
 // Bokeh is not a module (spec, non-goal) but part of the prepass of the light sources: the only special case

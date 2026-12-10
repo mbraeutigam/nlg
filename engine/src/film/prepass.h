@@ -56,6 +56,9 @@ public:
     virtual void forget_pipelines() {}
     // Recorded but never submitted: surely recompute in the next image
     virtual void invalidate() {}
+    // Does the film take the scene light from this result (hook scene.source)? Then an old result shows an old camera
+    // image, so the viewfinder must record it in every frame (docs/49 VF-07).
+    virtual bool replaces_scene() const { return false; }
 };
 
 using PrepassFactory = std::unique_ptr<Prepass> (*)(const vk::Context&, FilmPass&);
