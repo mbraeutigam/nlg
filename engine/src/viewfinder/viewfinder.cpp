@@ -492,9 +492,16 @@ void Viewfinder::detach_locked() {
 
 bool Viewfinder::wait_frame_locked(uint64_t timeout_ns) {
     if (!in_flight_ || !fence_) return true;
-    if (vkWaitForFences(ctx_.device, 1, &fence_, VK_TRUE, timeout_ns) != VK_SUCCESS) return false;
+    const VkResult r = vkWaitForFences(ctx_.device, 1, &fence_, VK_TRUE, timeout_ns);
+    // A lost device runs nothing anymore: its objects may be destroyed (Vulkan spec, "Lost Device")
+    if (r != VK_SUCCESS && !lost(r)) return false;
     in_flight_ = false;
     return true;
+}
+
+bool Viewfinder::lost(VkResult r) const {
+    if (r == VK_ERROR_DEVICE_LOST) ctx_.lost = true;
+    return ctx_.lost;
 }
 
 void Viewfinder::forget_swapchain() {
@@ -834,6 +841,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         publish_stats();
         return false;
     };
+    if (ctx_.lost) return fail(kDeviceLost);  // no swapchain work on a lost device (VF-02)
     if (!buffer) return fail("no display surface");
     // Previous image still on the GPU: do not submit a new one. Otherwise vkQueuePresentKHR waits without a time limit for the
     // previous image (BufferQueue throttles) and holds both locks in the process (hang of 2026-11-15).
@@ -845,6 +853,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         }
         return fail("GPU busy: previous frame not finished");
     }
+    if (ctx_.lost) return fail(kDeviceLost);
     if (stuck_since_ != std::chrono::steady_clock::time_point{}) {
         const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - stuck_since_).count();
         diag::gpu_note("Viewfinder: GPU free again after %.1f s", s);
@@ -1132,6 +1141,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) {
         vkEndCommandBuffer(cmd_);  // recorded but never submitted
         undo_recorded();           // prepasses and ghost image did not run: anew in the next image
+        if (lost(r)) return fail(kDeviceLost);
         if (r == VK_ERROR_OUT_OF_DATE_KHR) {
             if (!create_swapchain(err)) return fail(err);
             return fail("swapchain recreated");
@@ -1218,6 +1228,10 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     }
     if (r != VK_SUCCESS) {
         diag::gpu_note("Viewfinder: vkQueueSubmit %s", vk::result_string(r).c_str());
+        if (lost(r)) {
+            undo_recorded();
+            return fail(kDeviceLost);
+        }
         // The acquired image and the signal on acquired_ would otherwise stay stuck: recreate swapchain and semaphore
         std::string swap_err;
         create_swapchain(swap_err);
@@ -1249,6 +1263,10 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     }
     if (fr == VK_SUCCESS) {
         in_flight_ = false;
+    } else if (lost(fr)) {
+        in_flight_ = false;
+        diag::gpu_note("Viewfinder: Vulkan device lost");
+        return fail(kDeviceLost);
     } else {
         stuck_since_ = t_gpu;
         diag::gpu_note("Viewfinder: image not finished on the GPU after 1 s (%s); display %s, image %ux%u, film %s, "
@@ -1300,6 +1318,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
             lift_need_.store(lift_.need(), std::memory_order_relaxed);
         }
     }
+    if (lost(r)) return fail(kDeviceLost);
     if (r == VK_ERROR_OUT_OF_DATE_KHR || (r == VK_SUBOPTIMAL_KHR && !transform_mismatch_)) {
         create_swapchain(err);
     } else if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) {

@@ -393,6 +393,24 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
         }
     }
 
+    /**
+     * Replaces the native viewfinder and its Vulkan device after [DEVICE_LOST] (docs/49 VF-02). Everything set on the
+     * old one (surface, film, settings, bokeh, exposures) is gone; the caller sets it again. Throws if the new one fails.
+     */
+    @Synchronized
+    fun recreate() {
+        life.writeLock().lock()
+        try {
+            if (handle != 0L) nativeDestroy(handle)
+            handle = 0L
+            val error = arrayOfNulls<String>(1)
+            handle = nativeCreate(error)
+            if (handle == 0L) throw IllegalStateException("viewfinder: ${error[0]}")
+        } finally {
+            life.writeLock().unlock()
+        }
+    }
+
     private fun checkOpen(): Long = handle.takeIf { it != 0L } ?: throw IllegalStateException("viewfinder closed")
 
     companion object {
@@ -400,6 +418,8 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
         const val DETECT_SIZE = 320
         /** Number of values in [setBokeh] (NLG_VIEWFINDER_BOKEH_VALUES of the engine). */
         const val BOKEH_VALUES = 32
+        /** Error of [frame] after a lost Vulkan device (viewfinder::kDeviceLost): only [recreate] helps. */
+        const val DEVICE_LOST = "Vulkan device lost"
 
         init {
             NlgEngine.load()

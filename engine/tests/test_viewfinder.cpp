@@ -3,6 +3,8 @@
 
 #include "nlg_test.h"
 #include "viewfinder/transform.h"
+#include "viewfinder/viewfinder.h"
+#include "vk/context.h"
 
 using nlg::viewfinder::apply;
 using nlg::viewfinder::fill_transform;
@@ -61,4 +63,24 @@ TEST(mirror_flips_horizontally_after_rotation) {
     plain.mirror = false;
     auto n = fill_transform(plain);
     CHECK(near(apply(m, 0, 0), apply(n, 1, 0)[0], apply(n, 1, 0)[1]));
+}
+
+// VF-02: after VK_ERROR_DEVICE_LOST frame() returns kDeviceLost at once, without Vulkan calls (no surface needed).
+TEST(viewfinder_lost_device_fails_fast) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::viewfinder::Viewfinder vf(ctx);
+        ctx.lost = true;
+        for (int i = 0; i < 3; ++i) {
+            std::string e;
+            CHECK(!vf.frame(nullptr, 0, e));
+            CHECK_MSG(e == nlg::viewfinder::kDeviceLost, e);
+        }
+        CHECK(vf.stats().last_error == nlg::viewfinder::kDeviceLost);
+        CHECK(vf.stats().dropped == 3);
+        ctx.lost = false;
+    }
+    nlg::vk::destroy_context(ctx);
 }

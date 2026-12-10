@@ -52,6 +52,10 @@ struct Stats {
     std::string last_error;
 };
 
+// Error of frame() after VK_ERROR_DEVICE_LOST: the viewfinder stays unusable, the owner must create a new one (VF-02).
+// Same text as Viewfinder.DEVICE_LOST in core/engine.
+inline constexpr const char kDeviceLost[] = "Vulkan device lost";
+
 class Viewfinder {
 public:
     explicit Viewfinder(const vk::Context& ctx);
@@ -64,6 +68,7 @@ public:
     // rotation: clockwise rotation that makes the camera image upright; mirror: front camera
     void set_orientation(int rotation_degrees, bool mirror);
     // Draws a frame and waits until the GPU has read it (the buffer may then go back to the camera).
+    // Returns kDeviceLost at once, without Vulkan calls, once the device is lost.
     bool frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::string& error);
     Stats stats() const;
 
@@ -135,6 +140,8 @@ private:
     void detach_locked();
     // Wait for the most recently submitted image, at most timeout_ns; false = GPU not finished
     bool wait_frame_locked(uint64_t timeout_ns);
+    // Marks the context as lost on VK_ERROR_DEVICE_LOST; true if it is lost
+    bool lost(VkResult r) const;
     // Give up the surface without destroying objects that the hanging GPU still uses
     void abandon_locked();
     // GPU free: no image is running and all fences of abandoned images are signaled (destroys them in the process); never waits

@@ -529,8 +529,10 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
 
     /** Format of the photo: reference of the vignette in the viewfinder (corner of the format as in the photo). */
     fun setFrameAspect(aspect: app.nlg.core.settings.Aspect) {
+        frameAspect = aspect.ratio
         viewfinder.setFrameAspect(aspect.ratio)
     }
+    private var frameAspect: Double? = null
     val targetFps: Int get() = quality.fps
 
     private var currentFilm: String? = null
@@ -947,7 +949,13 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
                 seenRequests = requests
                 viewfinder.noteCamera(dropped, requests)
             }
-            viewfinder.frame(buffer, timestamp)?.let { lastError = it }
+            viewfinder.frame(buffer, timestamp)?.let { e ->
+                lastError = e
+                if (e == Viewfinder.DEVICE_LOST && !recovering) {
+                    recovering = true
+                    scope.launch { recoverDevice() }
+                }
+            }
             val tid = cam.threadId
             if (quality.hintThreads.request(tid)) {
                 scope.launch { if (camera === cam) quality.startHints(tid) }  // not for an already ended camera
@@ -1015,6 +1023,39 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
             delay(RETRY_MS)  // another app or the camera service release the device
             // Only if meanwhile nobody else has opened (surface new, camera switch): no double opening
             if (camera == null && this@ViewfinderController.holder === h) startCamera(h)
+        }
+    }
+
+    @Volatile private var recovering = false
+    private val deviceRetry = DeviceLostRetry()
+
+    /**
+     * Lost Vulkan device (docs/49 VF-02): the GPU driver was reset, the viewfinder stays black until it gets a new
+     * device. New native viewfinder, then the same steps as at start (surface, camera, film). At most once per
+     * [DeviceLostRetry.INTERVAL_MS].
+     */
+    private suspend fun recoverDevice() {
+        try {
+            delay(deviceRetry.reserve(SystemClock.elapsedRealtime()))
+            val h = holder ?: return  // surface gone: surfaceCreated starts anew
+            Log.w(TAG, "Vulkan device lost: new viewfinder")
+            stopCamera()
+            awaitCameraClosed()
+            runCatching { viewfinder.recreate() }.onFailure {
+                lastError = it.message
+                return
+            }
+            viewfinder.setHqPreview(quality.hqPreview)
+            frameAspect?.let { viewfinder.setFrameAspect(it) }
+            surfaceCreated(h)  // attach, camera, orientation, bokeh
+            try {
+                filmLock.withLock { selection?.let { rebakeLocked(it) } }
+                double.applyGhostPose()
+            } catch (e: IllegalStateException) {  // device lost again: the next frame reports it, the next retry follows
+                lastError = e.message
+            }
+        } finally {
+            recovering = false
         }
     }
 
