@@ -27,10 +27,13 @@ vec3 zoom_burst_mean(vec2 p, int n) {
     return sum / float(n);
 }
 
+// Inside the protected center k is 0: all taps fall on p, keep_light gives xyz back (up to rounding), so no taps
 vec3 zoom_burst_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    if (zoom_burst_protect(p, f.mod_zoom_burst[0].zw) <= 0.0) return xyz;
     return keep_light(xyz, zoom_burst_mean(p, 16), scene_xyz(p));
 }
 
 vec3 zoom_burst_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    if (zoom_burst_protect(p, f.mod_zoom_burst[0].zw) <= 0.0) return xyz;
     return keep_light(xyz, zoom_burst_mean(p, 8), scene_xyz(p));
 }

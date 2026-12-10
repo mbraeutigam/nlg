@@ -18,6 +18,9 @@ vec3 lens_ghosts_sum(vec2 p, vec2 px, int n) {
     vec3 ghost = vec3(0.0);
     for (int k = 0; k < 5; ++k) {
         vec4 g = f.mod_lens_ghosts[1 + k];
+        // Ghost centre farther outside the scene image than its disk: every tap is outside and adds nothing
+        vec2 c = 0.5 + (p - 0.5) / LENS_GHOSTS_M[k], e = g.w / (asp * abs(LENS_GHOSTS_M[k])) + 1e-3;
+        if (any(lessThan(c + e, vec2(0.0))) || any(greaterThan(c - e, vec2(1.0)))) continue;
         vec3 acc = vec3(0.0);
         for (int i = 0; i < n; ++i) {
             float r = g.w * sqrt((float(i) + j) / float(n));

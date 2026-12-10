@@ -18,6 +18,7 @@ vec3 prism_scene_light(vec3 xyz, vec2 p, vec2 px) {
     float half_ext = 0.5 * (abs(dir.x) * asp.x * f.mod_prism[1].z + abs(dir.y) * asp.y * f.mod_prism[1].w);
     float s = dot(d, dir) / max(half_ext, 1e-4);
     float m = f.mod_prism[0].y * smoothstep(f.mod_prism[0].z - 0.1, f.mod_prism[0].z + 0.1, s);
+    if (m <= 0.0) return SRGB_TO_XYZ_L * (XYZ_TO_SRGB_L * xyz);  // outside the facet: same result without the taps
     vec3 ghost = vec3(0.0);
     for (int i = 0; i < 5; ++i) {
         vec2 sh = shift * (1.0 - 0.25 * f.mod_prism[0].w * PRISM_T[i]);

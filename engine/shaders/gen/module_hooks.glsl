@@ -129,11 +129,14 @@ vec3 zoom_burst_mean(vec2 p, int n) {
     return sum / float(n);
 }
 
+// Inside the protected center k is 0: all taps fall on p, keep_light gives xyz back (up to rounding), so no taps
 vec3 zoom_burst_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    if (zoom_burst_protect(p, f.mod_zoom_burst[0].zw) <= 0.0) return xyz;
     return keep_light(xyz, zoom_burst_mean(p, 16), scene_xyz(p));
 }
 
 vec3 zoom_burst_scene_light_viewfinder(vec3 xyz, vec2 p, vec2 px) {
+    if (zoom_burst_protect(p, f.mod_zoom_burst[0].zw) <= 0.0) return xyz;
     return keep_light(xyz, zoom_burst_mean(p, 8), scene_xyz(p));
 }
 
@@ -158,6 +161,7 @@ vec3 prism_scene_light(vec3 xyz, vec2 p, vec2 px) {
     float half_ext = 0.5 * (abs(dir.x) * asp.x * f.mod_prism[1].z + abs(dir.y) * asp.y * f.mod_prism[1].w);
     float s = dot(d, dir) / max(half_ext, 1e-4);
     float m = f.mod_prism[0].y * smoothstep(f.mod_prism[0].z - 0.1, f.mod_prism[0].z + 0.1, s);
+    if (m <= 0.0) return SRGB_TO_XYZ_L * (XYZ_TO_SRGB_L * xyz);  // outside the facet: same result without the taps
     vec3 ghost = vec3(0.0);
     for (int i = 0; i < 5; ++i) {
         vec2 sh = shift * (1.0 - 0.25 * f.mod_prism[0].w * PRISM_T[i]);
@@ -234,6 +238,9 @@ vec3 lens_ghosts_sum(vec2 p, vec2 px, int n) {
     vec3 ghost = vec3(0.0);
     for (int k = 0; k < 5; ++k) {
         vec4 g = f.mod_lens_ghosts[1 + k];
+        // Ghost centre farther outside the scene image than its disk: every tap is outside and adds nothing
+        vec2 c = 0.5 + (p - 0.5) / LENS_GHOSTS_M[k], e = g.w / (asp * abs(LENS_GHOSTS_M[k])) + 1e-3;
+        if (any(lessThan(c + e, vec2(0.0))) || any(greaterThan(c - e, vec2(1.0)))) continue;
         vec3 acc = vec3(0.0);
         for (int i = 0; i < n; ++i) {
             float r = g.w * sqrt((float(i) + j) / float(n));
