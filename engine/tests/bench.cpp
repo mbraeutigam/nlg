@@ -28,6 +28,7 @@
 #include "develop/raw.h"
 #include "film/film_pass.h"
 #include "film/pack.h"
+#include "film/view_bokeh.h"
 #include "nlg_test.h"
 #include "test_sets.h"
 #include "vk/context.h"
@@ -322,6 +323,98 @@ TEST(bench_film_vf_many) {
         s.matte = 0.5f;
         s.grain = 1.0f;
     });
+}
+
+// Viewfinder frame with one lens module of docs/47 and docs/48 on (MOD-04: cost per module in the viewfinder)
+TEST(bench_film_vf_lens) {
+    bench_film_vf("film_vf_lens_off", [](nlg::preview::FilmSettings&) {});
+    bench_film_vf("film_vf_coma", [](nlg::preview::FilmSettings& s) { s.coma_amount = 1.0f; });
+    bench_film_vf("film_vf_lens_ghosts", [](nlg::preview::FilmSettings& s) { s.lens_ghosts_amount = 1.0f; });
+    bench_film_vf("film_vf_anamorphic", [](nlg::preview::FilmSettings& s) { s.anamorphic_amount = 1.0f; });
+    bench_film_vf("film_vf_motion_blur", [](nlg::preview::FilmSettings& s) { s.motion_blur_length = 0.05f; });
+    bench_film_vf("film_vf_zoom_burst", [](nlg::preview::FilmSettings& s) {
+        s.zoom_burst_amount = 0.5f;
+        s.zoom_burst_protect = 0.5f;
+    });
+    bench_film_vf("film_vf_prism", [](nlg::preview::FilmSettings& s) { s.prism_amount = 1.0f; });
+}
+
+// Film change (FILM-14): FilmPass::create with tables already baked (texture uploads, descriptor set, shader module)
+TEST(bench_film_create) {
+    if (!std::ifstream(kTables + "/manifest.json")) SKIP(kTables + " is missing");
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    nlg::preview::PreviewTables tables;
+    CHECK_MSG(nlg::preview::load_from_directory(kTables, tables, err), err);
+    bench("film_create", 7, [] {}, [&] {
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        return uint64_t(0);
+    });
+    nlg::vk::destroy_context(ctx);
+}
+
+// Viewfinder CPU per frame (VF-13): FilmPass::update (runs twice per frame) and the module input lookup by name
+TEST(bench_film_update) {
+    if (!std::ifstream(kTables + "/manifest.json")) SKIP(kTables + " is missing");
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    nlg::preview::PreviewTables tables;
+    CHECK_MSG(nlg::preview::load_from_directory(kTables, tables, err), err);
+    {
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.camera_input = true;
+        const float px[2] = {1440.0f, 1080.0f};
+        bench("film_update", 7, [] {}, [&] { for (int i = 0; i < 1000; ++i) pass.update(s); return uint64_t(0); }, 1000);
+        bench("film_module_input", 7, [] {}, [&] {
+            for (int i = 0; i < 1000; ++i) pass.set_module_inputs("multi_exposure", "image_px", px, 2);
+            return uint64_t(0);
+        }, 1000);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Viewfinder bokeh (VF-08): rebuild of the layers at 1440 × 1080 when the reach leaves its step, as after a new depth
+// estimate; the f-number alternates, so every prepare rebuilds (27 kernels, two blocking uploads). ms per rebuild.
+TEST(bench_vf_bokeh_rebuild) {
+    constexpr uint32_t w = 1440, h = 1080;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err), err);
+    {
+        const VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+        nlg::vk::Image scene, out;
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1, usage,
+                                        scene, err), err);
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1, usage,
+                                        out, err), err);
+        nlg::preview::ViewBokeh vb(ctx);
+        nlg::preview::ViewBokehParams p;
+        p.on = true;
+        p.depth_w = 518;
+        p.depth_h = 389;
+        p.depth.resize(size_t(p.depth_w) * p.depth_h);
+        for (int y = 0; y < p.depth_h; ++y)
+            for (int x = 0; x < p.depth_w; ++x)
+                p.depth[size_t(y) * p.depth_w + x] = 0.1f + 0.8f * float(x) / float(p.depth_w);
+        p.lca_um = 60.0f;
+        int gen = 0;
+        bench("vf_bokeh_rebuild", 7, [] {}, [&] {
+            for (int i = 0; i < 10; ++i) {
+                p.f_number = (gen % 2) ? 1.4f : 2.0f;
+                p.generation = ++gen;
+                CHECK_MSG(vb.prepare(w, h, 25.0f, p, scene.view, out.view, err) && vb.active(), err);
+            }
+            return uint64_t(0);
+        }, 10);
+        nlg::vk::destroy_image(ctx, scene);
+        nlg::vk::destroy_image(ctx, out);
+    }
+    nlg::vk::destroy_context(ctx);
 }
 
 // GPU bokeh of a 12 MP image: highlight grid, depth from near (left) to far (right), focus at the right
