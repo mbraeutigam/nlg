@@ -638,13 +638,16 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
     for (const RawImage& im : img)
         if (im.width != w || im.height != h || std::memcmp(im.pattern, r0.pattern, sizeof r0.pattern) != 0)
             return error = "Frames differ in size or Bayer phase", false;
+    if (!bracket_fits(size_t(n), size_t(w) * h))  // docs/49 RAW-07: the caller keeps the reference frame
+        return error = "HDR merge: " + std::to_string(n) + " frames of " + std::to_string(w) + " × " + std::to_string(h) +
+                       " need more than " + std::to_string(kBracketMaxBytes >> 20) + " MB", false;
     // Quad index clamped to the last quad row/column: with odd width/height (y/2)*qw + x/2 lay
     // behind the buffer
     auto qi = [&](int y, int x) { return size_t(std::min(y / 2, qh - 1)) * qw + std::min(x / 2, qw - 1); };
     // Per frame: scale, validity, variance and weight per quad (lab: _up(…) of the quad values)
     std::vector<double> scale(static_cast<size_t>(n));
     std::vector<std::vector<uint8_t>> valid(static_cast<size_t>(n));
-    std::vector<std::vector<double>> var(static_cast<size_t>(n)), wts(static_cast<size_t>(n));
+    std::vector<std::vector<double>> var(static_cast<size_t>(n));
     for (int k = 0; k < n; ++k) {
         scale[size_t(k)] = exposures[size_t(ref)] / exposures[size_t(k)];
         double s = 0, o = 0;
@@ -652,10 +655,8 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
         const std::vector<float>& c = img[size_t(k)].cfa;
         auto& v = valid[size_t(k)];
         auto& va = var[size_t(k)];
-        auto& wt = wts[size_t(k)];
         v.resize(size_t(qw) * qh);
         va.resize(v.size());
-        wt.resize(v.size());
         const double sk = scale[size_t(k)];
         parallel_rows(qh, [&](int y0, int y1) {
         for (int y = y0; y < y1; ++y)
@@ -666,7 +667,6 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                 const double mx = std::max(std::max(a, b), std::max(cc, d));
                 v[q] = mx < kSat;
                 va[q] = sk * sk * (s * std::max(m, 0.0) + o);
-                wt[q] = (v[q] ? 1.0 : 0.0) / std::max(va[q], 1e-30);
             }
         });
     }
@@ -696,6 +696,12 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
         y = std::clamp(y, 0, h - 1);
         x = std::clamp(x, 0, w - 1);
         return qv[qi(y, x)];
+    };
+    // Weight of frame k at the pixel (clamped): 1 / variance where valid, else 0. Computed where it is read instead of a
+    // stored plane per frame (docs/49 RAW-07: 8 B per quad and frame)
+    auto weight_at = [&](int k, int y, int x) {
+        const size_t q = qi(std::clamp(y, 0, h - 1), std::clamp(x, 0, w - 1));
+        return (valid[size_t(k)][q] ? 1.0 : 0.0) / std::max(var[size_t(k)][q], 1e-30);
     };
     auto norm_quads = [&](int k) {
         Plane p;
@@ -729,7 +735,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
             ref_valid[size_t(j) * tx + i] = cnt / (size * size);
         }
     }, 1);
-    const Plane ref_q = norm_quads(ref);
+    Plane ref_q = norm_quads(ref);
     std::vector<std::vector<Shift>> shifts(static_cast<size_t>(n), std::vector<Shift>(tiles));
     for (int k = 0; k < n; ++k) {
         if (k == ref) continue;
@@ -771,6 +777,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
             sh.dx *= 2;
         }
     }
+    std::vector<double>().swap(ref_q.d);  // only the alignment reads it
     int shortest = 0;
     for (int k = 1; k < n; ++k)
         if (exposures[size_t(k)] < exposures[size_t(shortest)]) shortest = k;
@@ -808,7 +815,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                     for (int a = 0; a < th; ++a)
                         for (int b = 0; b < tw; ++b) {
                             const size_t p = size_t(a) * tw + b;
-                            const double wr = quad_at(wts[size_t(ref)], y + a, x + b);
+                            const double wr = weight_at(ref, y + a, x + b);
                             num[p] = wr * norm_at(ref, y + a, x + b);
                             den[p] = wr;
                             fallback[p] = norm_at(ref, y + a, x + b);
@@ -840,7 +847,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                         for (int a = 0; a < th; ++a)
                             for (int b = 0; b < tw; ++b) {
                                 const size_t p = size_t(a) * tw + b;
-                                double wa = quad_at(wts[size_t(k)], y + sh.dy + a, x + sh.dx + b);
+                                double wa = weight_at(k, y + sh.dy + a, x + sh.dx + b);
                                 if (blend_ref) wa *= quad_at(alpha, y + a, x + b);
                                 const double va = norm_at(k, y + sh.dy + a, x + sh.dx + b);
                                 num[p] += g * wa * va;
@@ -860,7 +867,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                             nt[p] = none;
                             if (a < size && b < size && valid[size_t(ref)][qi(y + a, x + b)]) {
                                 any_valid = true;
-                                gain += den[p] / std::max(quad_at(wts[size_t(ref)], y + a, x + b), 1e-30);
+                                gain += den[p] / std::max(weight_at(ref, y + a, x + b), 1e-30);
                                 gcnt += 1;
                             }
                         }
@@ -900,26 +907,28 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
             std::vector<uint8_t>().swap(valid[size_t(k)]);
         }
     std::vector<std::vector<double>>().swap(var);
-    std::vector<std::vector<double>>().swap(wts);
     std::vector<double>().swap(alpha);
     std::vector<double>().swap(vbuf);
     std::vector<uint8_t>().swap(nbuf);
     std::vector<std::vector<Shift>>().swap(shifts);
-    // Result, scale for 16 bit, blown-out pixels = 1.0
-    std::vector<double> out(size_t(w) * h);
-    std::vector<uint8_t> clipped(out.size());
+    // Result, scale for 16 bit, blown-out pixels = 1.0. Value and clip flag are computed from the sums where they are
+    // needed, in both passes the same way (docs/49 RAW-07: no 9 B/pixel result planes)
+    const auto result_at = [&](int y, int x, bool& clipped) {
+        const size_t p = size_t(y) * w + x;
+        const bool covered = wsum[p] > 1e-12f;
+        clipped = covered ? (double(clip_acc[p]) / wsum[p] > 0.5) : !valid[size_t(ref)][qi(y, x)];
+        return covered ? double(acc[p]) / wsum[p] : norm_at(ref, y, x);
+    };
     // Maximum of the pixels that are not blown out: per row, then merged (the maximum does not depend on the order)
     std::vector<double> row_max(size_t(h), -1.0);
     std::vector<uint8_t> row_has(size_t(h), 0);
     parallel_rows(h, [&](int y0, int y1) {
         for (int y = y0; y < y1; ++y)
             for (int x = 0; x < w; ++x) {
-                const size_t p = size_t(y) * w + x;
-                const bool covered = wsum[p] > 1e-12f;
-                out[p] = covered ? double(acc[p]) / wsum[p] : norm_at(ref, y, x);
-                clipped[p] = covered ? (double(clip_acc[p]) / wsum[p] > 0.5) : !valid[size_t(ref)][qi(y, x)];
-                if (!clipped[p]) {
-                    row_max[size_t(y)] = row_has[size_t(y)] ? std::max(row_max[size_t(y)], out[p]) : out[p];
+                bool clipped;
+                const double v = result_at(y, x, clipped);
+                if (!clipped) {
+                    row_max[size_t(y)] = row_has[size_t(y)] ? std::max(row_max[size_t(y)], v) : v;
                     row_has[size_t(y)] = 1;
                 }
             }
@@ -933,18 +942,18 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
         }
     if (!have_valid) valid_max = 1.0;
     const double sc = valid_max > 0 ? std::min(1.0, kHeadroom / valid_max) : 1.0;
+    std::vector<uint16_t> cfa16(size_t(w) * h);
+    parallel_rows(h, [&](int y0, int y1) {
+        for (int y = y0; y < y1; ++y)
+            for (int x = 0; x < w; ++x) {
+                bool clipped;
+                const double v = result_at(y, x, clipped);
+                cfa16[size_t(y) * w + x] = encode_merged(clipped ? 1.0 : v * sc);
+            }
+    });
     std::vector<float>().swap(acc);
     std::vector<float>().swap(wsum);
     std::vector<float>().swap(clip_acc);
-    std::vector<uint16_t> cfa16(out.size());
-    parallel_rows(h, [&](int y0, int y1) {
-        for (size_t p = size_t(y0) * w; p < size_t(y1) * w; ++p) {
-            const double v = clipped[p] ? 1.0 : out[p] * sc;
-            cfa16[p] = encode_merged(v);
-        }
-    });
-    std::vector<double>().swap(out);
-    std::vector<uint8_t>().swap(clipped);
     double neff = 0;
     for (double g : gains) neff += g;
     info.width = w;

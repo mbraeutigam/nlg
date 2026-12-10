@@ -1443,6 +1443,15 @@ TEST(merge_in_memory_by_bytes) {
     CHECK(!merge_in_memory(6, mp50, kMergeInMemory));
 }
 
+// Size guard of the bracket merge (docs/49 RAW-07): 3 frames at 12.5 MP fit, 50 MP brackets are refused
+TEST(bracket_fits_by_bytes) {
+    const size_t mp12 = size_t(4080) * 3072, mp50 = size_t(8160) * 6144;
+    CHECK(bracket_fits(3, mp12));
+    CHECK(bracket_fits(5, mp12));
+    CHECK(!bracket_fits(2, mp50));
+    CHECK(!bracket_fits(3, mp50));
+}
+
 // Timing of merge with full-size images (measurement only, no parity test): 5 copies of a 12 MP DNG as a
 // series, 3 as an exposure bracket. Compare threads via NLG_THREADS.
 TEST(merge_speed_12mp) {
@@ -1455,10 +1464,23 @@ TEST(merge_speed_12mp) {
     CHECK_MSG(merge_dngs(paths, 0, "/data/local/tmp/nlg_speed_burst.dng", mi, err), err);
     const double burst = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     BracketInfo bi;
+    auto status_mb = [](const char* key) {  // VmRSS / VmHWM in MB
+        std::ifstream f("/proc/self/status");
+        std::string line;
+        while (std::getline(f, line))
+            if (line.rfind(key, 0) == 0) return std::stod(line.substr(6)) / 1024.0;
+        return 0.0;
+    };
+    std::ofstream("/proc/self/clear_refs") << "5";
+    const double base = status_mb("VmRSS:");
     t0 = std::chrono::steady_clock::now();
     CHECK_MSG(merge_bracket_dngs({src, src, src}, {1.0, 0.25, 4.0}, 0, "/data/local/tmp/nlg_speed_bracket.dng", false, bi, err), err);
     const double bracket = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("    %d × %d: Series 5 frames %.0f ms, exposure bracket 3 frames %.0f ms\n", mi.width, mi.height, burst, bracket);
+    // Peak of the bracket merge per raw pixel (docs/49 RAW-07)
+    const double bpp = (status_mb("VmHWM:") - base) * 1024.0 * 1024.0 / (double(bi.width) * bi.height);
+    std::printf("    %d × %d: Series 5 frames %.0f ms, exposure bracket 3 frames %.0f ms, peak %.1f bytes/pixel\n",
+                mi.width, mi.height, burst, bracket, bpp);
+    CHECK_MSG(bpp <= 38.0, "bracket merge memory per pixel");
     // Long series at night: 12 frames, read frame by frame
     t0 = std::chrono::steady_clock::now();
     CHECK_MSG(merge_dngs(std::vector<std::string>(12, src), 0, "/data/local/tmp/nlg_speed_burst.dng", mi, err), err);

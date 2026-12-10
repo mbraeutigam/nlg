@@ -26,8 +26,14 @@ struct BracketInfo {
     double min_ghost = 1.0;    // smallest ghost factor of a tile
 };
 
+// Upper limit for merge_bracket_dngs (docs/49 RAW-07): about 14 bytes per raw pixel and frame stay in memory together
+// (frame as float, variance per quad, sums). 3 frames at 12.5 MP (≈ 525 MB) fit; 2 or more frames at 50 MP are refused
+// with an error, the app then keeps the reference frame.
+constexpr size_t kBracketMaxBytes = size_t(1200) << 20;
+constexpr bool bracket_fits(size_t frames, size_t pixels) { return frames * pixels * 14 <= kBracketMaxBytes; }
+
 // exposures: exposure per frame (time × gain, arbitrary unit). All frames are in memory simultaneously
-// (image as float, weights per quad); with 3 frames at 12 MP ≈ 1 GB.
+// (image as float, variance per quad); see kBracketMaxBytes.
 bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector<double>& exposures, int ref,
                         const std::string& out_path, bool blend_ref, BracketInfo& info, std::string& error);
 
