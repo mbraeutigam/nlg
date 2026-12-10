@@ -542,11 +542,24 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
                 sh.dx *= 2;
                 const int y = int(t / size_t(tx)) * step, x = int(t % size_t(tx)) * step;
                 double msd = 0;
-                for (int a = 0; a < size; ++a)
-                    for (int b = 0; b < size; ++b) {
-                        const double d = value(alt, y + sh.dy + a, x + sh.dx + b) - ref.cfa[size_t(y + a) * w + x + b];
-                        msd += d * d;
+                // Shifted tile inside the image: row pointers without clamping (same values, docs/49 RAW-08)
+                const int sy = y + sh.dy, sx = x + sh.dx;
+                if (sy >= 0 && sx >= 0 && sy + size <= h && sx + size <= w) {
+                    for (int a = 0; a < size; ++a) {
+                        const float* s_row = &alt.cfa[size_t(sy + a) * w + sx];
+                        const float* r_row = &ref.cfa[size_t(y + a) * w + x];
+                        for (int b = 0; b < size; ++b) {
+                            const double d = double(s_row[b]) - r_row[b];
+                            msd += d * d;
+                        }
                     }
+                } else {
+                    for (int a = 0; a < size; ++a)
+                        for (int b = 0; b < size; ++b) {
+                            const double d = value(alt, sy + a, sx + b) - ref.cfa[size_t(y + a) * w + x + b];
+                            msd += d * d;
+                        }
+                }
                 msd /= size * size;
                 const double var_d = 2.0 * (s * std::max(mean[t], 0.0) + o);
                 const double wk = robust_weight(var_d, msd);
@@ -588,9 +601,13 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
                 const int x = i * step;
                 const Shift sh = shifts[k][t];
                 const double f = weights[k][t] / den[t];
-                for (int b = 0; b < win.width(i); ++b) {
-                    const size_t p = size_t(y) * w + x + b;
-                    acc[p] = float(acc[p] + win(a) * win(b) * f * value(alt, y + sh.dy, x + sh.dx + b));
+                const int sy = y + sh.dy, sx = x + sh.dx, n = win.width(i);
+                float* row = &acc[size_t(y) * w + x];
+                if (sy >= 0 && sx >= 0 && sy < h && sx + n <= w) {  // inside: without clamping, same values
+                    const float* src = &alt.cfa[size_t(sy) * w + sx];
+                    for (int b = 0; b < n; ++b) row[b] = float(row[b] + win(a) * win(b) * f * double(src[b]));
+                } else {
+                    for (int b = 0; b < n; ++b) row[b] = float(row[b] + win(a) * win(b) * f * value(alt, sy, sx + b));
                 }
             }
         });
