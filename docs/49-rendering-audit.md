@@ -159,7 +159,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | VF-07 | During a photo development the whole viewfinder image updates only every third frame when scene optics are on (c77008e) | quality | should | likely |
 | [x] | VF-08 | Bokeh layers are rebuilt on the frame thread with two blocking uploads (d31e8a3) | speed | should | needs measurement |
 | [ ] | VF-16 | The frame path, the meter and the viewfinder bokeh have almost no native tests | missing test | should | verified |
-| [ ] | FILM-01 | Photo development keeps two full-size fp16 copies of the image | memory | should | verified |
+| [x] | FILM-01 | Photo development keeps two full-size fp16 copies of the image (c4302ea (partial: strip readback impossible, encode_output needs whole image)) | memory | should | verified |
 | closed | FILM-02 | Reciprocity costs six extra dependent fetches per pixel — closed: no measurable gain (upper bound 117.55 vs 117.8 ms) | speed | should | verified |
 | [ ] | FILM-03 | The exposure chain runs again for every prepass, and the film pass recomputes it | speed | should | verified |
 | [ ] | FILM-04 | Blur passes compute `exp()` per tap and take one texel per tap | speed | should | verified |
@@ -182,19 +182,19 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | RAW-04 | BlackLevelDeltaH and BlackLevelDeltaV are ignored (75fed75) | bug | should | verified |
 | [x] | RAW-05 | The inverse of the variance stabilisation is biased dark by S/4 (c1c8019) | quality | should | likely |
 | [x] | RAW-06 | WarpRectilinear resamples with bilinear interpolation (be5dc59) | quality | should | verified |
-| [ ] | RAW-07 | Bracket merge needs about 2.2 GB at 50 MP and has no size check | memory | should | verified |
-| [ ] | RAW-08 | Burst merge: redundant `wsum` plane and slow inner loops | speed | should | needs measurement |
-| [ ] | RAW-12 | The darkroom preview runs the whole raw stage at full resolution and shrinks afterwards | speed | should | needs measurement |
+| [x] | RAW-07 | Bracket merge needs about 2.2 GB at 50 MP and has no size check (8f34260) | memory | should | verified |
+| [x] | RAW-08 | Burst merge: redundant `wsum` plane and slow inner loops (a28a1d7 (clamp-free fast path only)) | speed | should | needs measurement |
+| open | RAW-12 | The darkroom preview runs the whole raw stage at full resolution and shrinks afterwards — open: user decides: bin mosaic in lab+engine or keep full scene in darkroom | speed | should | needs measurement |
 | [ ] | RAW-19 | The fuzz loop stops after `read_dng_memory` | missing test | should | verified |
 | [x] | DEV-01 | Halation, adjacency, bloom and Mackie lines ignore the film format and the crop; grain uses them (09dab42) | quality | should | verified |
 | [x] | DEV-02 | Darkroom preview uses a different film scale than the exported photo (2a5d9d7) | quality | should | verified |
 | [x] | DEV-03 | Lanczos resize in linear light can ring to black next to bright edges (55e174b) | quality | should | likely |
-| [ ] | DEV-04 | Peak memory of the film stage: readback is allocated before the upload, and the GPU input stays alive during encoding | memory | should | verified |
-| [ ] | DEV-05 | The resize keeps a full-height intermediate image | memory | should | verified |
-| [ ] | DEV-06 | GPU bokeh: each pixel is put into the box of two layers, but belongs to one | speed | should | verified for the code |
-| [ ] | DEV-07 | GPU bokeh: the fill passes run in full even when nothing is filled | speed | should | verified for the code |
+| [x] | DEV-04 | Peak memory of the film stage: readback is allocated before the upload, and the GPU input stays alive during encoding (c4302ea) | memory | should | verified |
+| [x] | DEV-05 | The resize keeps a full-height intermediate image (2be3fc0) | memory | should | verified |
+| [x] | DEV-06 | GPU bokeh: each pixel is put into the box of two layers, but belongs to one (92490c1) | speed | should | verified for the code |
+| [x] | DEV-07 | GPU bokeh: the fill passes run in full even when nothing is filled (d01f9b3 (needs Pixel measurement)) | speed | should | verified for the code |
 | [ ] | DEV-15 | No on-device test decodes what the JPEG encoder writes | missing test | should | verified |
-| [ ] | DEV-16 | No memory test for the file output paths | missing test | should | verified |
+| [x] | DEV-16 | No memory test for the file output paths (56fe0bd) | missing test | should | verified |
 | closed | KT-01 | Darkroom session is closed without the engine lock — closed: already thread-safe (session owns its pools; device wait under queue_mutex) | bug | should | likely |
 | [x] | KT-02 | Fixed sRGB tone curve has too few points near black (fcc54f0) | quality | should | likely |
 | [x] | KT-03 | Camera edge sharpening is not switched off for the viewfinder stream (7ec71a8) | quality | should | likely |
@@ -232,24 +232,24 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [ ] | MOD-13 | The same helper functions are copied into several modules | lean | nice | verified |
 | open | MOD-14 | Every film shader carries all modules behind 41 uniform branches — open: needs Pixel measurement, design change | speed | nice | needs measurement |
 | [x] | MOD-15 | Two pack functions let NaN switch a module on (5f87b43) | bug | nice | likely |
-| [ ] | RAW-09 | Reading a DNG: per-pixel double division and modulo, plus a full 16-bit copy | speed | nice | needs measurement |
-| [ ] | RAW-10 | Demosaic: zero fill of the output and a clip map that is always built | speed | nice | needs measurement |
-| [ ] | RAW-11 | End of `develop_scene`: three full sweeps, one of them on one thread, and a slow meter | speed | nice | needs measurement |
-| [ ] | RAW-13 | `low_light`: one pass on a single thread and two extra full planes | speed | nice | needs measurement |
-| [ ] | RAW-14 | `fix_hot_pixels` computes a square root for every pixel | speed | nice | needs measurement |
-| [ ] | RAW-15 | A second thread that calls `parallel_rows` creates its own threads for every section | speed | nice | needs measurement |
+| closed | RAW-09 | Reading a DNG: per-pixel double division and modulo, plus a full 16-bit copy — closed: no measurable gain (19-20 vs 19-21 ms) | speed | nice | needs measurement |
+| closed | RAW-10 | Demosaic: zero fill of the output and a clip map that is always built — closed: no measurable gain (166.3 vs 164.0 ms) | speed | nice | needs measurement |
+| closed | RAW-11 | End of `develop_scene`: three full sweeps, one of them on one thread, and a slow meter — closed: no measurable gain (matrix 2-3 ms, scaling 2 ms) | speed | nice | needs measurement |
+| closed | RAW-13 | `low_light`: one pass on a single thread and two extra full planes — closed: no measurable gain (28 vs 29 ms) | speed | nice | needs measurement |
+| closed | RAW-14 | `fix_hot_pixels` computes a square root for every pixel — closed: no measurable gain (739 vs 746 ms) | speed | nice | needs measurement |
+| [x] | RAW-15 | A second thread that calls `parallel_rows` creates its own threads for every section (79ae567 (needs Pixel measurement)) | speed | nice | needs measurement |
 | [x] | RAW-16 | The alignment search range is fixed in raw pixels (8fce6e0) | quality | nice | likely |
-| [ ] | RAW-17 | Noise estimate without NoiseProfile copies the image into `double` on one thread | memory | nice | verified |
-| [ ] | RAW-18 | Tag values are stored as `double`: a large byte tag costs eight times its size | memory | nice | verified |
+| [x] | RAW-17 | Noise estimate without NoiseProfile copies the image into `double` on one thread (27416fd) | memory | nice | verified |
+| [x] | RAW-18 | Tag values are stored as `double`: a large byte tag costs eight times its size (4a7facb) | memory | nice | verified |
 | [ ] | RAW-20 | No engine test for highlight reconstruction, merge borders, denoise bias or warp quality | missing test | nice | likely |
-| [ ] | DEV-08 | GPU bokeh: 44 B/px at the peak, 8 of them avoidable; no size limit on the GPU path | memory | nice | verified |
-| [ ] | DEV-09 | GPU bokeh decides once whether the viewfinder runs | speed | nice | verified |
+| [x] | DEV-08 | GPU bokeh: 44 B/px at the peak, 8 of them avoidable; no size limit on the GPU path (316e602 (partial: pos removed, coc kept for CPU fallback)) | memory | nice | verified |
+| [x] | DEV-09 | GPU bokeh decides once whether the viewfinder runs (b34793d) | speed | nice | verified |
 | [x] | DEV-10 | Preview and viewfinder clip per channel; the saved file maps the gamut differently (a080f1c) | quality | nice | likely |
 | [x] | DEV-11 | JPEG XL is fed 8-bit data with the JPEG dither baked in (3651a40) | quality | nice | verified for the code |
-| [ ] | DEV-12 | TIFF 16: two full copies of the pixels and one `pow` per sample | memory | nice | verified for the code |
+| [x] | DEV-12 | TIFF 16: two full copies of the pixels and one `pow` per sample (e143557 (sRGB table part not done)) | memory | nice | verified for the code |
 | [x] | DEV-13 | TIFF writer wraps silently above 4 GB of pixels (2c86a62) | bug | nice | verified |
 | [ ] | DEV-14 | JPEG encoder uses the standard Huffman tables | lean | nice | likely |
-| [ ] | DEV-17 | Float sums in the resize are not vectorised; release has no LTO and `-O2` | speed | nice | needs measurement |
+| [x] | DEV-17 | Float sums in the resize are not vectorised; release has no LTO and `-O2` (8e98b6d) | speed | nice | needs measurement |
 | [ ] | DEV-18 | The debug build compiles the engine for x86_64 as well | lean | nice | likely |
 | [x] | KT-07 | Hint session can be closed while the preview thread still reports to it (890c7ab) | bug | nice | likely |
 | [x] | KT-10 | ADPF target equals the whole frame interval (103ccb6; needs Pixel measurement) | speed | nice | needs measurement |
