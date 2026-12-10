@@ -108,6 +108,19 @@ def test_dng_roundtrip_reads_tags_and_crop(tmp_path):
     assert np.allclose(np.asarray(r.tags[50721]).reshape(3, 3), CAM, atol=1e-4)
 
 
+def test_dng_black_level_deltas(tmp_path):
+    """BlackLevelDeltaH/V (RAW-04) are added to BlackLevel per column/row of the active area; a delta with the wrong
+    count is ignored. Same values as read_dng_applies_black_level_deltas in engine/tests/test_raw.cpp."""
+    yy, xx = np.mgrid[0:8, 0:8]
+    cfa = (1000 + 10 * yy + 3 * xx).astype(np.uint16)
+    path = raw.write_dng(tmp_path / "d.dng", cfa, color_matrix1=CAM, white=4095,
+                         black_delta_h=[3.0 * x for x in range(8)], black_delta_v=[10.0 * y for y in range(8)])
+    r = raw.read_dng(path)
+    assert np.allclose(r.cfa, 936.0 / (4095 - 64 - 10 * yy - 3 * xx))
+    bad = raw.write_dng(tmp_path / "b.dng", cfa, color_matrix1=CAM, white=4095, black_delta_v=[10.0] * 7)
+    assert np.allclose(raw.read_dng(bad).cfa, (cfa - 64.0) / (4095 - 64))
+
+
 @pytest.mark.parametrize("pattern", [(0, 1, 1, 2), (1, 2, 0, 1)])
 def test_raw_stage_recovers_scene_chromaticity(tmp_path, pattern):
     path, xyz, boxes = chart_dng(tmp_path, pattern)

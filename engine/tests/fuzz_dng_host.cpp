@@ -12,6 +12,13 @@
 //
 // -DMAP_POPULATE=0: macOS has no MAP_POPULATE (denoise.cpp, only needed for denoise_fits). Without file arguments it
 // reads lab/data/test/pixel_raw.dng. Default: 2000 iterations per file, seed 1. Not part of the device test build.
+//
+// Seed with BlackLevelDeltaH/V (RAW-04), made by the lab writer; pass it as a further file:
+//
+//   lab/.venv/bin/python -c "import numpy as np; from nlglab.sources import raw; \
+//       y, x = np.mgrid[0:64, 0:64]; raw.write_dng('/tmp/black_delta.dng', (1000 + y + x).astype(np.uint16), \
+//       color_matrix1=np.eye(3), white=4095, black_delta_h=[0.5 * i for i in range(64)], \
+//       black_delta_v=[1.0 * i for i in range(64)])"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

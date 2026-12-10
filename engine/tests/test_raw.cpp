@@ -1355,3 +1355,34 @@ TEST(noise_model_rejects_broken_profiles) {
     const int no_blue[2][2] = {{0, 1}, {1, 0}};  // pattern without blue: no division by zero
     CHECK(!model({1e-5, 1e-9, 2e-5, 2e-9, 2e-5, 2e-9, 3e-5, 3e-9}, no_blue));
 }
+
+// RAW-04: BlackLevelDeltaH/V are added to BlackLevel per column/row of the active area: raw 1000 + 10·y + 3·x with
+// the matching deltas gives (1000 − 64) / (white − b) with b = 64 + 10·y + 3·x. A delta with the wrong count is
+// ignored. Same values as test_dng_black_level_deltas in lab/tests/test_raw.py.
+TEST(read_dng_applies_black_level_deltas) {
+    std::vector<uint8_t> image(8 * 8 * 2);
+    for (int y = 0; y < 8; ++y)
+        for (int x = 0; x < 8; ++x) {
+            const int v = 1000 + 10 * y + 3 * x;
+            image[size_t(y * 8 + x) * 2] = uint8_t(v);
+            image[size_t(y * 8 + x) * 2 + 1] = uint8_t(v >> 8);
+        }
+    std::vector<int64_t> dh, dv;
+    for (int i = 0; i < 8; ++i) dh.push_back(3 * i), dv.push_back(10 * i);
+    RawImage raw;
+    std::string err;
+    auto dng = tiny_dng(8, 8, {{50714, 3, {64}}, {50717, 3, {4095}}, {50715, 5, dh}, {50716, 5, dv}}, false, image);
+    CHECK_MSG(read_dng_memory(dng.data(), dng.size(), raw, err), err);
+    double worst = 0.0;
+    for (int y = 0; y < 8; ++y)
+        for (int x = 0; x < 8; ++x)
+            worst = std::max(worst, std::fabs(raw.cfa[size_t(y * 8 + x)] - 936.0 / (4095 - 64 - 10 * y - 3 * x)));
+    CHECK_MSG(worst < 1e-6, std::to_string(worst));
+    dv.pop_back();  // 7 values for 8 rows: ignored
+    dng = tiny_dng(8, 8, {{50714, 3, {64}}, {50717, 3, {4095}}, {50716, 5, dv}}, false, image);
+    CHECK_MSG(read_dng_memory(dng.data(), dng.size(), raw, err), err);
+    CHECK(std::fabs(raw.cfa[size_t(7 * 8)] - (1070.0 - 64.0) / (4095 - 64)) < 1e-6);
+    // Deltas that lift black to white: corrupt
+    dng = tiny_dng(8, 8, {{50714, 3, {64}}, {50717, 3, {4095}}, {50716, 5, {0, 0, 0, 0, 0, 0, 0, 5000}}}, false, image);
+    CHECK(!read_dng_memory(dng.data(), dng.size(), raw, err) && err.find("corrupt") != std::string::npos);
+}

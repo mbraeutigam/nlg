@@ -154,6 +154,19 @@ double tag(const Tags& t, int code, size_t i, double fallback) {
     return it != t.end() && it->second.size() > i ? it->second[i] : fallback;
 }
 
+// BlackLevelDeltaH (50715, one value per column) or BlackLevelDeltaV (50716, one per row) of the active area, added to
+// BlackLevel (DNG specification, RAW-04). Used only with exactly n finite values; otherwise n zeros.
+std::vector<double> black_delta(const Tags& t, int code, int n) {
+    std::vector<double> d(size_t(n), 0.0);
+    auto it = t.find(code);
+    if (it == t.end() || it->second.size() != size_t(n)) return d;
+    for (double v : it->second)
+        if (!std::isfinite(v)) return d;
+    return it->second;
+}
+
+double max_of(const std::vector<double>& v) { return v.empty() ? 0.0 : *std::max_element(v.begin(), v.end()); }
+
 // Tag value as int: NaN and values outside the int range give −1 (int(3.3e9) was undefined, host fuzz 2026-12-02)
 int tag_int(const Tags& t, int code, size_t i, int fallback) {
     const double v = tag(t, code, i, fallback);
@@ -447,6 +460,9 @@ bool read_dng_memory(const uint8_t* data, size_t size, RawImage& out, std::strin
         out.height = bottom - top;
         if (out.width <= 0 || out.height <= 0 || right > w || bottom > h) return error = "ActiveArea invalid", false;
         if (out.width < 4 || out.height < 4) return error = "DNG too small", false;
+        const std::vector<double> dh = black_delta(*raw, 50715, out.width), dv = black_delta(*raw, 50716, out.height);
+        for (size_t i = 0; i < black.size(); ++i)  // also with the largest deltas white stays above black
+            if (!(white[i % 3] > black[i] + max_of(dh) + max_of(dv))) return error = "DNG corrupt (black or white level)", false;
         out.pattern[0][0] = 0;
         out.pattern[0][1] = out.pattern[1][0] = 1;
         out.pattern[1][1] = 2;
@@ -455,7 +471,7 @@ bool read_dng_memory(const uint8_t* data, size_t size, RawImage& out, std::strin
             for (int y = y0; y < y1; ++y)
                 for (int x = 0; x < out.width; ++x)
                     for (int c = 0; c < 3; ++c) {
-                        const double b = black[(size_t(y % rr) * rc + (x % rc)) * 3 + c];
+                        const double b = black[(size_t(y % rr) * rc + (x % rc)) * 3 + c] + dh[size_t(x)] + dv[size_t(y)];
                         const double v = (linearize(img[(size_t(y + top) * w + x + left) * 3 + c]) - b) / (white[c] - b);
                         out.rgb[(size_t(y) * out.width + x) * 3 + c] = float(std::clamp(v, 0.0, 1.0));
                     }
@@ -490,11 +506,13 @@ bool read_dng_memory(const uint8_t* data, size_t size, RawImage& out, std::strin
     if (out.width <= 0 || out.height <= 0 || right > w || bottom > h) return error = "ActiveArea invalid", false;
     // Below 4 × 4 the demosaicing (reflect, window ±2) mirrored indices out of the buffer
     if (out.width < 4 || out.height < 4) return error = "DNG too small", false;
+    const std::vector<double> dh = black_delta(*raw, 50715, out.width), dv = black_delta(*raw, 50716, out.height);
+    if (!(white > max_of(black) + max_of(dh) + max_of(dv))) return error = "DNG corrupt (black or white level)", false;
     // CFA is always denoised (develop_scene), whose budget is below kMaxRawSamples: refuse before allocating
     if (!denoise_fits(out.width, out.height)) return error = "image too large for denoising", false;
     out.cfa.resize(size_t(out.width) * out.height);
     auto cfa_value = [&](int y, int x, double raw_value) {
-        const double b = black[size_t(y % rr) * rc + (x % rc)];
+        const double b = black[size_t(y % rr) * rc + (x % rc)] + dh[size_t(x)] + dv[size_t(y)];
         const double v = (linearize(raw_value) - b) / (white - b);
         // Do not clip downward (like lab sources/raw.py): the noise around black thus keeps its
         // mean until it is denoised. Clipped, it lifts dark areas, and the gains turn them magenta.

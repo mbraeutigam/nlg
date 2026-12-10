@@ -11,7 +11,8 @@ the lab:
    pixels, `dng_opcodes.py`) on the stored CFA raw image.
 2. **Linearize:** stored value x → LinearizationTable[min(x, length − 1)] (if present), then
    v = (value − black) / (white − black), clamped to 0 … 1. Black per pattern position and value
-   (BlackLevel with BlackLevelRepeatDim, for LinearRaw per channel), white per channel (WhiteLevel).
+   (BlackLevel with BlackLevelRepeatDim, for LinearRaw per channel, plus BlackLevelDeltaH/V per column/row), white
+   per channel (WhiteLevel).
 2a. **Hot pixels** (CFA only, `fix_hot_pixels`): single pixels clearly above all same-color and direct
    neighbors get the mean of the same-color neighbors (criteria there). The Pixel camera delivers no list of
    defective pixels (no OpcodeList1), and merging the series does not remove them because they sit at the same
@@ -181,13 +182,14 @@ def read_dng(path: Path) -> RawImage:
     default_white = (1 << bits) - 1 if 50712 not in raw and 0 < bits < 16 else 65535
     top, left, bottom, right = [int(v) for v in raw.get(50829, [0, 0, h, w])]
     img = img[top:bottom, left:right]
+    delta = _black_delta(raw, img.shape[0], img.shape[1])
     if linear_raw:
         rr, rc = [int(v) for v in raw.get(50713, [1, 1])]
         black = np.resize(np.asarray(raw.get(50714, [0.0]), dtype=float), rr * rc * 3).reshape(rr, rc, 3)
         white = np.resize(np.asarray(raw.get(50717, [default_white]), dtype=float), 3)
         hh, ww = img.shape[:2]
         yy, xx = np.mgrid[0:hh, 0:ww]
-        b = black[yy % rr, xx % rc]
+        b = black[yy % rr, xx % rc] + delta[..., None]
         rgb = np.clip((img - b) / (white - b), 0.0, 1.0)
         cy, cx = [int(round(v)) for v in raw.get(50719, [0, 0])][::-1]
         cw, ch = [int(round(v)) for v in raw.get(50720, [ww, hh])]
@@ -206,7 +208,7 @@ def read_dng(path: Path) -> RawImage:
     white = float(raw.get(50717, [default_white])[0])
     hh, ww = img.shape
     yy, xx = np.mgrid[0:hh, 0:ww]
-    b = black[yy % rr, xx % rc]
+    b = black[yy % rr, xx % rc] + delta
     # Do not clip at the bottom: this way the noise around black keeps its mean until it is denoised.
     # Clipped, it lifts dark areas, and the white balance gains (R, B > G) tint them magenta.
     cfa = np.minimum((img - b) / (white - b), 1.0)
@@ -216,6 +218,16 @@ def read_dng(path: Path) -> RawImage:
     crop = (cy, cx, min(ch, hh - cy), min(cw, ww - cx))
     return RawImage(cfa=cfa, pattern=pattern, crop=crop, tags=ifd0, orientation=int(ifd0.get(274, [1])[0]),
                     opcodes=opc)
+
+
+def _black_delta(raw: dict, hh: int, ww: int) -> np.ndarray:
+    """BlackLevelDeltaV (50716, per row) + BlackLevelDeltaH (50715, per column) of the active area as (hh, ww), added to
+    BlackLevel (DNG specification, RAW-04). Each tag only with exactly one finite value per row or column, otherwise 0
+    (like black_delta in engine/src/develop/raw.cpp)."""
+    def one(tag: int, n: int) -> np.ndarray:
+        v = np.asarray(raw.get(tag, []), dtype=float)
+        return v if v.size == n and np.all(np.isfinite(v)) else np.zeros(n)
+    return one(50716, hh)[:, None] + one(50715, ww)[None, :]
 
 
 def _block(data: bytes, off: int, cnt: int, comp: int, bo: str, rows: int, cols: int, name: str,
@@ -705,8 +717,9 @@ def write_dng(path: Path, cfa_raw: np.ndarray, *, pattern=(0, 1, 1, 2), black=(6
               forward_matrix1=None, orientation=1, active_area=None, default_crop=None,
               opcodes: dict[int, bytes] | None = None, noise_profile=None, compression: int = 1,
               tile: tuple[int, int] | None = None, ljpeg_components: int = 2, ljpeg_predictor: int = 1,
-              ljpeg_restart_rows: int = 0) -> Path:
-    """Minimal DNG (little endian) so that tests and engine vectors can be made without a camera."""
+              ljpeg_restart_rows: int = 0, black_delta_h=None, black_delta_v=None) -> Path:
+    """Minimal DNG (little endian) so that tests and engine vectors can be made without a camera. black_delta_h/_v:
+    BlackLevelDeltaH (per column) and BlackLevelDeltaV (per row) of the active area, as rationals (1/1000)."""
     h, w = cfa_raw.shape
     blocks: list[bytes] = []
     if tile:  # tiles, padded at the edge with the last row/column
@@ -739,6 +752,9 @@ def write_dng(path: Path, cfa_raw: np.ndarray, *, pattern=(0, 1, 1, 2), black=(6
     for k, tag in ((1, 51008), (2, 51009), (3, 51022)):  # opcode lists (big endian, see dng_opcodes)
         if opcodes and opcodes.get(k):
             entries += [(tag, 7, list(opcodes[k]))]
+    for tag, d in ((50715, black_delta_h), (50716, black_delta_v)):
+        if d is not None:
+            entries += [(tag, 5, [(int(round(v * 1000)), 1000) for v in d])]
     if noise_profile is not None:  # NoiseProfile: (S, O) per color or one pair for all
         entries += [(51041, 12, [float(v) for v in np.ravel(noise_profile)])]
     if tile:
