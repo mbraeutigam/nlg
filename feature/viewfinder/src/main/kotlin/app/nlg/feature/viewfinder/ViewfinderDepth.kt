@@ -113,6 +113,9 @@ internal class ViewfinderDepth(
                         Log.d(TAG, "Depth ${map.width}×${map.height} in ${now - t0} ms (bokeh ${current != null}, " +
                             "scene $scene)")
                     }
+                    // Rest as long as the estimate took, so the loop is busy at most half the time. A CPU estimate is
+                    // slower than the detect rate, so back to back it kept four cores busy next to the preview thread.
+                    delay(now - t0)
                 }
             } finally {
                 bmp?.recycle()

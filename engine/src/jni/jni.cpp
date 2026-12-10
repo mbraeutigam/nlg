@@ -395,7 +395,12 @@ bool module_inputs_from_java(JNIEnv* env, jstring module, jstring input, jfloatA
     if (!module || !input || !values) return false;
     const Utf m(env, module), in(env, input);
     const jsize n = env->GetArrayLength(values);
-    std::vector<float> v(static_cast<size_t>(n));
+    std::vector<float> v;
+    try {
+        v.resize(static_cast<size_t>(n));
+    } catch (const std::bad_alloc&) {
+        return false;  // an exception must not leave a JNI function (std::terminate)
+    }
     if (n > 0) env->GetFloatArrayRegion(values, 0, n, v.data());
     return m.c && in.c && set(m.c, in.c, v.data(), int(n)) == NLG_OK;
 }
@@ -482,7 +487,12 @@ extern "C" JNIEXPORT jdoubleArray JNICALL Java_app_nlg_core_engine_Developer_nat
     }
     std::vector<uint8_t> exif_bytes;
     if (exif) {
-        exif_bytes.resize(size_t(env->GetArrayLength(exif)));
+        try {
+            exif_bytes.resize(size_t(env->GetArrayLength(exif)));
+        } catch (const std::bad_alloc&) {
+            env->SetObjectArrayElement(text, 0, env->NewStringUTF("not enough memory"));
+            return nullptr;
+        }
         env->GetByteArrayRegion(exif, 0, jsize(exif_bytes.size()), reinterpret_cast<jbyte*>(exif_bytes.data()));
         req.exif = exif_bytes.data();
         req.exif_size = exif_bytes.size();
@@ -631,7 +641,12 @@ extern "C" JNIEXPORT jstring JNICALL Java_app_nlg_core_engine_DarkroomSession_na
 // --- Core image of a lens (docs/42 §6.5): size × size × 3 values (0 … 1) or null ------------------------------
 extern "C" JNIEXPORT jfloatArray JNICALL Java_app_nlg_core_engine_NlgEngine_nativeBokehKernel(JNIEnv* env, jobject,
                                                                                             jstring lens, jfloat radius) {
-    std::vector<float> rgb(size_t(64) * 64 * 3);  // radius up to about 30 px
+    std::vector<float> rgb;
+    try {
+        rgb.resize(size_t(64) * 64 * 3);  // radius up to about 30 px
+    } catch (const std::bad_alloc&) {
+        return nullptr;
+    }
     const int size = [&] {
         Utf json(env, lens);
         return nlg_bokeh_kernel(json.c, radius, rgb.data(), int(rgb.size()));
@@ -739,7 +754,14 @@ extern "C" JNIEXPORT jboolean JNICALL Java_app_nlg_core_engine_NlgEngine_nativeC
 extern "C" JNIEXPORT jbyteArray JNICALL Java_app_nlg_core_engine_Developer_nativeIccProfile(JNIEnv* env, jclass,
                                                                                             jboolean display_p3) {
     const int space = display_p3 ? 1 : 0;
-    std::vector<uint8_t> icc(nlg_icc_profile(space, nullptr, 0));
+    std::vector<uint8_t> icc;
+    try {
+        icc.resize(nlg_icc_profile(space, nullptr, 0));
+    } catch (const std::bad_alloc&) {
+        jclass oom = env->FindClass("java/lang/OutOfMemoryError");  // same error as NewByteArray when out of memory
+        if (oom) env->ThrowNew(oom, "ICC profile");
+        return nullptr;
+    }
     nlg_icc_profile(space, icc.data(), icc.size());
     jbyteArray out = env->NewByteArray(jsize(icc.size()));
     if (!out) return nullptr;

@@ -52,8 +52,19 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main +
         CoroutineExceptionHandler { _, t -> Log.e(TAG, "Viewfinder job failed", t) })
     private val viewfinder: Viewfinder = Viewfinder.create()
-    private var camera: ViewfinderCamera? = null
+    // Volatile: the preview thread of a closing camera checks whether it is still the current one
+    @Volatile private var camera: ViewfinderCamera? = null
     private var startJob: Job? = null
+    // Closes cameras off the main thread (ViewfinderCamera.close joins its threads, up to 4 s); the next start waits
+    private val cameraCloser = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "nlg-camera-close").apply { isDaemon = true }
+    }
+    private var closing: java.util.concurrent.Future<*>? = null
+
+    /** Blocks until the last closed camera has released its threads and readers. */
+    private fun awaitCameraClosed() {
+        runCatching { closing?.get() }.onFailure { Log.w(TAG, "camera close", it) }
+    }
     private var holder: SurfaceHolder? = null
     private var naturalWidth = 0
     private var naturalHeight = 0
@@ -925,7 +936,8 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         var seenDropped = -1L
         var seenRequests = -1L
         // Camera disconnected or in use (CameraAccessException): report the error instead of crashing
-        cam = runCatching { ViewfinderCamera(context, info, onFrame = { buffer, timestamp ->
+        cam = runCatching { ViewfinderCamera(context, info, onFrame = onFrame@{ buffer, timestamp ->
+            if (camera !== cam) return@onFrame  // closing camera: its last frames would use the new orientation
             val t0 = System.nanoTime()
             // Diagnostics (docs/38 §13): only on change to the engine
             val dropped = cam.previewDropped
@@ -941,7 +953,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
                 scope.launch { if (camera === cam) quality.startHints(tid) }  // not for an already ended camera
             }
             quality.reportWork(System.nanoTime() - t0)
-        }, onNeutral = { neutral, settled -> light.update(cam, neutral, settled) }, zslFrames = burstFrames(info),
+        }, onNeutral = { neutral, settled -> if (camera === cam) light.update(cam, neutral, settled) }, zslFrames = burstFrames(info),
             onFocusState = focusTracker::onAfState, onFaces = { faces -> focusTracker.onFaces(cam, faces) }) }
             .getOrElse {
                 lastError = it.message ?: it.javaClass.simpleName
@@ -952,11 +964,12 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         cam.setZoom(zoom)
         cam.setFaceDetect(focusTracker.faceDetectWanted)
         // Exposure per frame (docs/22 §6): the viewfinder converts the HDR underexposure of the camera's automatic back
-        cam.onExposure = { ts, e, comp -> viewfinder.setFrameExposure(ts, e, comp) }
+        cam.onExposure = { ts, e, comp -> if (camera === cam) viewfinder.setFrameExposure(ts, e, comp) }
         cam.onLost = { why -> scope.launch { cameraFailed(cam, why) } }  // camera thread → Main
         viewfinder.calibReset()
+        // A closing camera keeps reporting until its close ends: only the current camera feeds light, exposure and calibration
         cam.onCalibRaw = { ts, grid, w, h, t, neutral ->
-            viewfinder.calibRaw(ts, grid, w, h, t.cm1, t.cm2, t.cc1, t.cc2, t.illuminant1, t.illuminant2, neutral)
+            if (camera === cam) viewfinder.calibRaw(ts, grid, w, h, t.cm1, t.cm2, t.cc1, t.cc2, t.illuminant1, t.illuminant2, neutral)
         }
         hdr.resetEv()
         motion.start()
@@ -964,8 +977,12 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         applyBokeh()  // bokeh in the viewfinder (docs/35 K6)
         light.start()
         capture.location.warmUp(settingsRepo.current.location)
+        val previous = closing
         startJob = scope.launch {
-            runCatching { cam.start() }.onFailure {
+            runCatching {
+                if (previous != null) withContext(Dispatchers.IO) { previous.get() }  // camera device free again
+                cam.start()
+            }.onFailure {
                 lastError = it.message
                 Log.w(TAG, "camera start failed", it)
                 if (it !is kotlinx.coroutines.CancellationException) cameraFailed(cam, it.message ?: it.javaClass.simpleName)
@@ -1010,6 +1027,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         stopCamera()
+        awaitCameraClosed()  // no camera frame may reach the viewfinder after detach
         viewfinder.detach()
         this.holder = null
     }
@@ -1050,6 +1068,8 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
 
     fun release() {
         stopCamera()
+        awaitCameraClosed()
+        cameraCloser.shutdown()
         // Detach and close wait for running bakes and the GPU (up to over 1 s): not on the main thread. Calls after
         // close are ignored by the viewfinder.
         val vf = viewfinder
@@ -1111,7 +1131,8 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         light.stop()
         regulation?.cancel()  // do not let the regulation loop (0.5 s) continue without a camera; startCamera restarts it
         startJob?.cancel()
-        camera?.close()  // does not wait: the camera thread ends after the last frame
+        // After release the closer is shut down: close right here
+        camera?.let { c -> closing = runCatching { cameraCloser.submit { c.close() } }.getOrElse { c.close(); null } }
         camera = null
         quality.stopHints()  // ADPF session belongs to the threads of this camera
     }

@@ -15,9 +15,8 @@ import android.os.Process
 internal class RawSampling(
     /** Characteristics of the sensor that delivered the raw with this timestamp. */
     private val charsOf: (Long) -> CameraCharacteristics,
-    /** Fallback for white and black level: values of the logical camera, if the module gives none. */
+    /** Fallback for the white level: value of the logical camera, if the module gives none. */
     private val whiteLevel: Int,
-    private val blackLevel: Int,
     /** Ring buffer of the camera; read only under its lock. */
     private val ring: ArrayDeque<Image>,
     /** Capture data for the timestamp, if still there. */
@@ -152,8 +151,11 @@ internal class RawSampling(
         // backs out the applied compensation itself (appliedEv). With both it counted twice, and the
         // underexposure ran step by step up to the maximum (−3 EV).
         val ch = charsOf(ts)  // black and white level of the module that delivered the image
-        val white = ch.get(CameraCharacteristics.SENSOR_INFO_WHITE_LEVEL) ?: whiteLevel
-        val black = ch.get(CameraCharacteristics.SENSOR_BLACK_LEVEL_PATTERN)?.getOffsetForIndex(0, 0) ?: blackLevel
+        // Per-channel black level and the dynamic white level of this frame, as the calibration grid uses them
+        val res = resultOf(ts)
+        val white = (res?.get(CaptureResult.SENSOR_DYNAMIC_WHITE_LEVEL)
+            ?: ch.get(CameraCharacteristics.SENSOR_INFO_WHITE_LEVEL) ?: whiteLevel).toFloat()
+        val black = blackOf(res, ch)
         if (statsWorker.isShutdown) return
         // If the worker is still computing, this statistics pass is skipped; otherwise the buffers belong to it until it finishes
         if (!statsBusy.compareAndSet(false, true)) return
