@@ -37,6 +37,13 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
         val developActive: Int = 0,
         val developStarted: Long = 0,
         val lastError: String,
+        /** Median and 95th percentile of the frame time over the last 256 frames (docs/32 §3). */
+        val p50Ms: Double = 0.0,
+        val p95Ms: Double = 0.0,
+        /** GPU time per pass (moving average): metering grid, prepasses, film pass; 0 without GPU timestamps. */
+        val gpuMeterMs: Double = 0.0,
+        val gpuPreMs: Double = 0.0,
+        val gpuFilmMs: Double = 0.0,
     )
 
     /** Uniform values of the film preview (docs/08 §3): change without rebaking. */
@@ -341,6 +348,8 @@ class Viewfinder private constructor(private var handle: Long) : AutoCloseable {
             lateFrames = v.getOrElse(17) { 0.0 }.toLong(), developActive = v.getOrElse(18) { 0.0 }.toInt(),
             developStarted = v.getOrElse(19) { 0.0 }.toLong(),
             lastError = error[0].orEmpty(),
+            p50Ms = v.getOrElse(20) { 0.0 }, p95Ms = v.getOrElse(21) { 0.0 },
+            gpuMeterMs = v.getOrElse(22) { 0.0 }, gpuPreMs = v.getOrElse(23) { 0.0 }, gpuFilmMs = v.getOrElse(24) { 0.0 },
         )
     }
 

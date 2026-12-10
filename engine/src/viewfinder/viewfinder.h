@@ -46,6 +46,9 @@ struct Stats {
     uint64_t film_changes = 0;      // films applied (docs/17 §4.5)
     uint64_t slow_frames = 0;       // frames over 30 ms (docs/38)
     uint64_t late_frames = 0;       // gap to the previous displayed image over 1.5 camera intervals (docs/38 §13)
+    double p50_ms = 0.0, p95_ms = 0.0;  // median and 95th percentile of last_ms over the last 256 frames (docs/32 §3)
+    // GPU time per pass (moving average like mean_ms): metering grid, prepasses, film pass; 0 without timestamps
+    double gpu_meter_ms = 0.0, gpu_pre_ms = 0.0, gpu_film_ms = 0.0;
     std::string last_error;
 };
 

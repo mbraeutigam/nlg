@@ -192,6 +192,11 @@ nlg_result nlg_viewfinder_get_stats(const nlg_viewfinder* v, nlg_viewfinder_stat
     out->develop_active = nlg::activity::developing();
     out->develop_started = nlg::activity::develop_started();
     copy_text(s.last_error, out->last_error, sizeof(out->last_error));
+    out->p50_ms = s.p50_ms;
+    out->p95_ms = s.p95_ms;
+    out->gpu_meter_ms = s.gpu_meter_ms;
+    out->gpu_pre_ms = s.gpu_pre_ms;
+    out->gpu_film_ms = s.gpu_film_ms;
     return NLG_OK;
 }
 

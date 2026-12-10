@@ -5,6 +5,7 @@
 #include <vulkan/vulkan_android.h>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <future>
@@ -105,6 +106,8 @@ struct Viewfinder::Timing {
     double cpu_record = 0.0, wait_image = 0.0, wait_gpu = 0.0;  // sums in ms over the 5 s window
     double gpu_meter = 0.0, gpu_pre = 0.0, gpu_film = 0.0;
     int frames = 0, gpu_frames = 0;
+    std::array<double, 256> recent{};  // last frame times (ms) for p50 and p95, ring
+    size_t recent_n = 0;
 
     explicit Timing(const vk::Context& ctx) {
         VkPhysicalDeviceProperties props{};
@@ -1251,6 +1254,10 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
             tm.gpu_meter += span(0, 1);
             tm.gpu_pre += span(1, 2);
             tm.gpu_film += span(2, 3);
+            auto average = [&](double& avg, double v) { avg = tm.gpu_frames == 0 && avg == 0.0 ? v : avg * 0.95 + v * 0.05; };
+            average(stats_.gpu_meter_ms, span(0, 1));
+            average(stats_.gpu_pre_ms, span(1, 2));
+            average(stats_.gpu_film_ms, span(2, 3));
             ++tm.gpu_frames;
         }
     }
@@ -1284,6 +1291,15 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     ++stats_.frames;
     stats_.last_ms = ms;
     stats_.mean_ms = stats_.frames == 1 ? ms : stats_.mean_ms * 0.95 + ms * 0.05;
+    if (timing_) {  // p50 and p95 over the last frames (docs/32 §3)
+        Timing& tm = *timing_;
+        tm.recent[tm.recent_n++ % tm.recent.size()] = ms;
+        const size_t n = std::min(tm.recent_n, tm.recent.size());
+        std::array<double, 256> sorted = tm.recent;
+        std::sort(sorted.begin(), sorted.begin() + n);
+        stats_.p50_ms = sorted[n / 2];
+        stats_.p95_ms = sorted[std::min(n - 1, n * 95 / 100)];
+    }
     if (ms > 50.0) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Langer Frame: %.1f ms", ms);
     {  // Stutter (docs/38 §13): gap to the previous displayed image, not only the duration of this call
         const int64_t now_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(

@@ -37,8 +37,9 @@ class ViewfinderCostProbe {
             c!!
             val before = c.selectedFilm
             val beforeSettings = c.effectiveSettings()
+            // p50/p95 come from the last 256 frames (≈ 8.5 s at 30 fps): wait 6 s plus the 3 s of the samples
             fun measure(): Pair<Double, Double> {
-                Thread.sleep(1_500)
+                Thread.sleep(6_000)
                 val f0 = c.stats().frames
                 val d0 = c.stats().dropped
                 var sum = 0.0
@@ -65,7 +66,12 @@ class ViewfinderCostProbe {
                 for ((name, change) in variants) {
                     c.setFilmSettings(change(d))
                     val (ms, fps) = if (name == "full") base else measure()
-                    Log.i("nlg.probe", "Cost $film · $name: %.2f ms per frame, %.1f fps".format(ms, fps))
+                    val st = c.stats()
+                    Log.i(
+                        "nlg.probe",
+                        "Cost $film · $name: %.2f ms per frame, p50 %.2f, p95 %.2f, GPU meter %.2f, pre %.2f, film %.2f ms, %.1f fps"
+                            .format(ms, st.p50Ms, st.p95Ms, st.gpuMeterMs, st.gpuPreMs, st.gpuFilmMs, fps),
+                    )
                 }
                 c.setFilmSettings(d)
             }

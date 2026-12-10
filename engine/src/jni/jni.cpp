@@ -207,7 +207,8 @@ extern "C" JNIEXPORT jdoubleArray JNICALL Java_app_nlg_core_engine_Viewfinder_na
                               double(s.surface_height), double(s.external_format), double(s.vk_format),
                               double(s.film_active), double(s.crossfade_frames), double(s.film_changes),
                               double(s.prebake_hits), double(s.prebake_misses), double(s.slow_frames),
-                              double(s.late_frames), double(s.develop_active), double(s.develop_started)};
+                              double(s.late_frames), double(s.develop_active), double(s.develop_started),
+                              s.p50_ms, s.p95_ms, s.gpu_meter_ms, s.gpu_pre_ms, s.gpu_film_ms};
     env->SetObjectArrayElement(error, 0, env->NewStringUTF(s.last_error));
     jdoubleArray out = env->NewDoubleArray(sizeof(values) / sizeof(values[0]));
     if (!out) return nullptr;

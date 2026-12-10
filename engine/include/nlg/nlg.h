@@ -72,6 +72,8 @@ typedef struct nlg_viewfinder_stats {
     int develop_active;        // running photo developments (docs/38 §13)
     uint64_t develop_started;  // photo developments started since launch
     char last_error[256];
+    double p50_ms, p95_ms;    // median and 95th percentile of last_ms over the last 256 frames (docs/32 §3)
+    double gpu_meter_ms, gpu_pre_ms, gpu_film_ms;  // GPU time per pass (moving average), 0 without timestamps
 } nlg_viewfinder_stats;
 
 // Uniform values of the film preview: change without rebaking (docs/08 §3).
