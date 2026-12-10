@@ -133,9 +133,10 @@ def print_paper(d: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     d_s = dm / (1.0 + np.maximum(h_soft, 1e-12) ** -om["gammaSoft"])
     d2 = (sab["q"] * dm * (1.0 - np.exp(-(d_h + d_s) / dm))).reshape(d.shape)
     sigma = sab["mackie_um"] / u["um_per_px"]
-    # Source of the Mackie lines from the main image (prepass sabattier_paper_src of the engine); the gray reference of the
-    # strength in the same render reads it again (frame_prepass) instead of computing it from the gray area
+    # Source of the Mackie lines from the main image (prepass sabattier_paper_src of the engine, frame_prepass)
     around = None
+    if ctx.get("grey_reference"):  # gray reference of the strength: no Mackie lines (MOD-05)
+        return np.minimum(d + d2, dm).reshape(-1)
     if sab["mackie"] > 0 and sigma >= 0.3:
         around = frame_prepass(u, "sabattier_paper", lambda: mackie_source(d1t, sigma))
     d2 = mackie(d2, d1t, sab["mackie"], sigma, around=around)

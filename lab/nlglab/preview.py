@@ -718,10 +718,12 @@ class PreviewRenderer:
         return out.reshape(h, w, 3).astype(np.float64)
 
     def _film_out(self, dens: np.ndarray, u: dict, h: int, w: int, pxf: np.ndarray, settings: dict,
-                  image_stats: bool = True) -> np.ndarray:
+                  image_stats: bool = True, grey_reference: bool = False) -> np.ndarray:
         """B and output: density (h, w, 3) → output linear (N, 3) with the hooks print.ev, print.paper and
         print.color, like film_out in the shader. image_stats=False: without the lab automation from the image statistics
-        (integrate-to-gray), which the shader does not have (gray reference of the strength)."""
+        (integrate-to-gray), which the shader does not have (gray reference of the strength). grey_reference=True: the
+        print hooks get ctx["grey_reference"] and leave out position-dependent parts (dodge map, autochrome mosaic, Mackie
+        lines), like grey_reference in film_common.glsl (MOD-05)."""
         m, a = self.m, self.a
         # B and output; filtration as a vector from core.filtration_cc_0 … _2
         om = m["output"]
@@ -732,7 +734,7 @@ class PreviewRenderer:
         val = val4[:, :3]
         # Hook print.ev: EV onto the print, like film_out in the shader (start 0); pxf = pixel centers for the
         # per-pixel values
-        ev = gen_modules.apply_hook("print.ev", np.zeros((h * w, 1), np.float32), {"px": pxf}, settings)
+        ev = gen_modules.apply_hook("print.ev", np.zeros((h * w, 1), np.float32), {"px": pxf, "grey_reference": grey_reference}, settings)
         if om["kind"] == "scan":
             gamma = np.asarray(om["gamma"], np.float32)
             e = val + 0.01 * filtration / gamma + u["core.brightness_ev"] * np.log10(2.0)
@@ -757,7 +759,7 @@ class PreviewRenderer:
             d_s = dm / (1.0 + np.maximum(h_soft, 1e-12) ** -om["gammaSoft"])
             d = dm * (1.0 - np.exp(-(d_h + d_s) / dm))
             # Hook print.paper: paper density, like film_out
-            d = gen_modules.apply_hook("print.paper", d, {"px": pxf}, settings)
+            d = gen_modules.apply_hook("print.paper", d, {"px": pxf, "grey_reference": grey_reference}, settings)
             pv = a["paper_view"]
             out = np.stack([lerp1d(pv[i], d / om["densityMax"]) for i in range(3)], axis=1) * 2.0 ** u["core.brightness_ev"]
         elif om["kind"] == "print":
@@ -786,7 +788,7 @@ class PreviewRenderer:
             light = (10.0 ** (0.01 * filtration)).astype(np.float32)
             out = (val * light * 2.0 ** u["core.brightness_ev"] + f) / (1.0 + f)
         # Hook print.color: output (linear), like film_out
-        return gen_modules.apply_hook("print.color", out, {"px": pxf}, settings)
+        return gen_modules.apply_hook("print.color", out, {"px": pxf, "grey_reference": grey_reference}, settings)
 
     def neutral_color(self, L: dict, ctx: dict) -> np.ndarray:
         """Neutral reference of the strength (N, 3), like neutral_color in film_common.glsl: the same scene without film color,
@@ -801,7 +803,7 @@ class PreviewRenderer:
         grey_xyz = np.broadcast_to(STRENGTH_GREY, (h * w, 3))
         log_h = self._expose_a(grey_xyz, u, pxf, hs).reshape(h, w, 3)
         dens = gen_modules.apply_hook("negative.develop", self._develop(log_h, u), {"log_h": log_h, "px": px}, hs)
-        grey = self._film_out(dens, u, h, w, pxf, hs, image_stats=False)
+        grey = self._film_out(dens, u, h, w, pxf, hs, image_stats=False, grey_reference=True)
         g = np.clip(np.asarray(grey, np.float32) @ LUMA, np.float32(0.005), np.float32(0.9))
         light = lambda x: gen_modules.apply_hook("exposure.light", x, {"p": p, "px": px}, ctx["lens"])  # noqa: E731
         to_srgb = lambda x: np.asarray(x, np.float32).reshape(-1, 3) @ XYZ_TO_SRGB.T  # noqa: E731

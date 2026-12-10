@@ -17,6 +17,6 @@ float sabattier_paper_print_paper(float d, vec2 px) {
     float e_s = sdm / (1.0 + pow(max(s_soft, 1e-12), -f.paper.w));
     float d2 = f.mod_sabattier_paper[0].z * sdm * (1.0 - exp(-(e_h + e_s) / sdm));
     float m = f.mod_sabattier_paper[0].w;
-    if (m > 0.0) d2 *= exp(-m * max(0.0, texelFetch(sabattier_paper_mackie, ivec2(px - f.tile.xy), 0).r - d1t));
+    if (m > 0.0 && !grey_reference) d2 *= exp(-m * max(0.0, texelFetch(sabattier_paper_mackie, ivec2(px - f.tile.xy), 0).r - d1t));
     return min(d + d2, sdm);
 }

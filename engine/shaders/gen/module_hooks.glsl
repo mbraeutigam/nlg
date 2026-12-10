@@ -982,6 +982,7 @@ vec3 uneven_dev_negative_density(vec3 dens, vec3 log_h, vec2 px) {
 // added to the start value. px = pixel center in the whole output image.
 // mod_dodge[0] = (an, 0, width, height of the texture)
 float dodge_print_ev(float ev, vec2 px) {
+    if (grey_reference) return ev;  // gray reference of the strength: no local map (MOD-05)
     return ev + textureLod(dodge_ev, quarter_coord(px, f.mod_dodge[0].zw), 0.0).r;
 }
 
@@ -1005,7 +1006,7 @@ float sabattier_paper_print_paper(float d, vec2 px) {
     float e_s = sdm / (1.0 + pow(max(s_soft, 1e-12), -f.paper.w));
     float d2 = f.mod_sabattier_paper[0].z * sdm * (1.0 - exp(-(e_h + e_s) / sdm));
     float m = f.mod_sabattier_paper[0].w;
-    if (m > 0.0) d2 *= exp(-m * max(0.0, texelFetch(sabattier_paper_mackie, ivec2(px - f.tile.xy), 0).r - d1t));
+    if (m > 0.0 && !grey_reference) d2 *= exp(-m * max(0.0, texelFetch(sabattier_paper_mackie, ivec2(px - f.tile.xy), 0).r - d1t));
     return min(d + d2, sdm);
 }
 
@@ -1114,7 +1115,7 @@ vec3 autochrome_average(vec3 c) {
 vec3 autochrome_print_color(vec3 c, vec2 px) {
     float cell = f.mod_autochrome[0].z;
     vec3 ac = autochrome_average(c);
-    float b = smoothstep(1.5, 3.0, cell / f.geo.z);
+    float b = grey_reference ? 0.0 : smoothstep(1.5, 3.0, cell / f.geo.z);  // gray reference: average (MOD-05)
     if (b > 0.0) {
         vec2 q = px * f.geo.z / cell;
         ivec2 ci = ivec2(floor(q));

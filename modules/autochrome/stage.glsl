@@ -30,7 +30,7 @@ vec3 autochrome_average(vec3 c) {
 vec3 autochrome_print_color(vec3 c, vec2 px) {
     float cell = f.mod_autochrome[0].z;
     vec3 ac = autochrome_average(c);
-    float b = smoothstep(1.5, 3.0, cell / f.geo.z);
+    float b = grey_reference ? 0.0 : smoothstep(1.5, 3.0, cell / f.geo.z);  // gray reference: average (MOD-05)
     if (b > 0.0) {
         vec2 q = px * f.geo.z / cell;
         ivec2 ci = ivec2(floor(q));

@@ -90,7 +90,7 @@ def print_ev(ev: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """
     sel = ((u.get("manifest") or {}).get("modules") or {}).get("dodge")
     pe = (u.get("arrays") or {}).get("print_ev")
-    if not (sel and sel.get("selected")) or pe is None:
+    if not (sel and sel.get("selected")) or pe is None or ctx.get("grey_reference"):  # gray reference: no map (MOD-05)
         return ev
     h, w = int(u["height"]), int(u["width"])
     pe = pe[0]

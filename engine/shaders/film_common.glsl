@@ -278,6 +278,11 @@ vec3 keep_hue(vec3 pc, float top, vec3 r, float gam, float strength, float sprea
 // paper Sabattier …) and print.color (output: highlights, split toning, matte …). paper_density_only: return only the
 // paper density D before print.paper; sabattier_paper_src computes the first image p · D from it (input of the Mackie lines
 // of the paper).
+// True while neutral_color measures its gray reference: position-dependent print modules (dodge map, autochrome
+// mosaic, Mackie lines of the paper Sabattier) then act as on a uniform area, as if the gray were measured once per
+// frame (MOD-05).
+bool grey_reference = false;
+
 vec3 film_out(vec3 dens, vec2 px, bool paper_density_only) {
     vec3 q = dens / f.amax.xyz;
     vec4 val4 = textureLod(b_lut, vec3(tc(q.r, 33.0), tc(q.g, 33.0), tc(q.b, 33.0)), 0.0);
@@ -344,7 +349,10 @@ vec3 film_out(vec3 dens, vec2 px, bool paper_density_only) {
 vec3 neutral_color(LensLight L, vec2 uv, vec2 px) {
     const vec3 D65_GREY = vec3(0.9505, 1.0, 1.089) * 0.18;
     // Gray reference like the chain up to negative.develop, without negative.density and without aging
+    // Without the position-dependent print modules (grey_reference), so their pattern does not reach the reference
+    grey_reference = true;
     vec3 grey = film_out(chain_negative_develop(expose(D65_GREY, px), px), px, false);
+    grey_reference = false;
     float g = clamp(dot(grey, vec3(0.2126, 0.7152, 0.0722)), 0.005, 0.9);
     // Lens stays (docs/27 §2); lateral CA: red, green, blue from the image of the red, green, blue layer.
     // Light from lens_light (like the exposure of the same pixel, not computed again); the modules in the hook

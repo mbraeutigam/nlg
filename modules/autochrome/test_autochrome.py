@@ -63,3 +63,6 @@ def test_small_grains_and_viewfinder_use_average():
     np.testing.assert_allclose(small, avg, rtol=1e-12)
     vf = lab.print_color(c, {"px": _px()}, _u(viewfinder=True))
     np.testing.assert_allclose(vf, avg, rtol=1e-12)
+    # Gray reference of the strength (MOD-05): average, no mosaic
+    ref = lab.print_color(c, {"px": _px(), "grey_reference": True}, _u())
+    np.testing.assert_allclose(ref, avg, rtol=1e-12)

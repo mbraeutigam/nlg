@@ -79,7 +79,7 @@ def print_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     cell = float(np.clip(u["grain_um"], 5.0, 300.0))
     x = np.asarray(c, np.float64)
     ac = average(x)
-    b = 0.0 if u.get("viewfinder") else float(_smoothstep(1.5, 3.0, np.float32(cell) / np.float32(u["um_per_px"])))
+    b = 0.0 if u.get("viewfinder") or ctx.get("grey_reference") else float(_smoothstep(1.5, 3.0, np.float32(cell) / np.float32(u["um_per_px"])))
     if b > 0.0:
         k, cov = grain_cells(np.asarray(ctx["px"], np.float32) * np.float32(u["um_per_px"]), cell)
         f = FILTERS[k]

@@ -141,10 +141,10 @@ def test_bake_flash_from_grey_card():
 
 # --- Gray reference of the strength (R64): source of the Mackie lines from the main image -----------------------------
 
-def test_strength_reference_uses_mackie_source_of_main_image(monkeypatch):
+def test_strength_reference_without_mackie_lines(monkeypatch):
     """With strength ≠ 1 the renderer computes the gray reference (neutral_color) after the main image. As in the engine
-    (prepass sabattier_paper_src), its print.paper uses the source of the Mackie lines of the main image, not that of
-    the gray area."""
+    (grey_reference in film_common.glsl, MOD-05), its print.paper leaves out the Mackie lines: the source of the main
+    image is computed once per image and only the main image applies it."""
     from nlglab import LAB_ROOT
     from nlglab.presets import PresetLibrary
     from nlglab.preview import PreviewRenderer, bake
@@ -164,8 +164,7 @@ def test_strength_reference_uses_mackie_source_of_main_image(monkeypatch):
     off = {"grain.strength": 0.0, "halation.strength": 0.0, "adjacency.strength": 0.0}
     r = PreviewRenderer(tables)
     r.render(scene, settings=dict(off, **{"core.strength": 0.0}))
-    assert len(sources) == 1 and len(arounds) == 2  # source only in the main image; mackie in the main image and in the gray reference
-    assert arounds[1] is arounds[0]
-    assert np.ptp(arounds[0]) > 1e-2  # main image: source not uniform (that of the gray area would be)
+    assert len(sources) == 1 and len(arounds) == 1  # source and Mackie lines only in the main image
+    assert np.ptp(arounds[0]) > 1e-2  # main image: source not uniform
     r.render(scene, settings=off)  # next image: new source
-    assert len(sources) == 2 and arounds[2] is not arounds[0]
+    assert len(sources) == 2 and arounds[1] is not arounds[0]
