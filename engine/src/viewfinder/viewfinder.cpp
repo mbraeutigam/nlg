@@ -151,7 +151,9 @@ Viewfinder::~Viewfinder() {
             if (fp->film_build.valid()) fp->film_build.wait();
         (void)film_.release();
         (void)extras_.release();
+#if NLG_BOKEH
         (void)view_bokeh_.release();
+#endif
         (void)multi_.release();
         (void)meter_.release();
         if (fading_) {
