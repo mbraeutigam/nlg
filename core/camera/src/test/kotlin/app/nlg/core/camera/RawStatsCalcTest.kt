@@ -52,4 +52,20 @@ class RawStatsCalcTest {
         assertEquals(s.peak, s.headroomHigh, 0.0)
         assert(s.high < s.peak / 2.0)
     }
+
+    /** Unequal channel offsets: each CFA position is measured from its own black level, so a black frame stays black. */
+    @Test
+    fun blackLevelPerChannel() {
+        val blacks = floatArrayOf(60f, 64f, 64f, 68f)
+        val dark = RawStatsCalc.sampledRows(32).map {
+            ShortArray(64) { x -> (if (x % 2 == 0) 60 else 64).toShort() } to
+                ShortArray(64) { x -> (if (x % 2 == 0) 64 else 68).toShort() }
+        }
+        val s = RawStatsCalc.compute(dark, 64, blacks, 1023f)
+        assertEquals(RawStatsCalc.LOW_FLOOR, s.high, RawStatsCalc.LOW_FLOOR)  // all quads in the lowest bin
+        assertEquals(RawStatsCalc.LOW_FLOOR, s.peak, RawStatsCalc.LOW_FLOOR)
+        // With one black level (60) for all channels the same frame reads as brighter than black
+        val one = RawStatsCalc.compute(dark, 64, 60, 1023)
+        assert(one.high > 10 * RawStatsCalc.LOW_FLOOR)
+    }
 }

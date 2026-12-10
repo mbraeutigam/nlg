@@ -26,8 +26,18 @@ object RawStatsCalc {
      * with the brightest channel above 90 % of the white level, 0.1 % and 99.9 % quantile and median of the quad mean
      * (histogram in log2, ⅛ EV) and 99.9 % quantile of the brightest channel (peak).
      */
-    fun compute(pairs: List<Pair<ShortArray, ShortArray>>, width: Int, blackLevel: Int, whiteLevel: Int): RawStats {
-        val range = (whiteLevel - blackLevel).toDouble().coerceAtLeast(1.0)
+    fun compute(pairs: List<Pair<ShortArray, ShortArray>>, width: Int, blackLevel: Int, whiteLevel: Int): RawStats =
+        compute(pairs, width, FloatArray(4) { blackLevel.toFloat() }, whiteLevel.toFloat())
+
+    /**
+     * As above with one black level per CFA position ([blackLevels]: row 0 column 0, row 0 column 1, row 1 column 0,
+     * row 1 column 1, as SENSOR_DYNAMIC_BLACK_LEVEL).
+     */
+    fun compute(pairs: List<Pair<ShortArray, ShortArray>>, width: Int, blackLevels: FloatArray, whiteLevel: Float): RawStats {
+        val ba = blackLevels[0].toDouble(); val bb = blackLevels[1].toDouble()
+        val bc = blackLevels[2].toDouble(); val bd = blackLevels[3].toDouble()
+        val ra = (whiteLevel - ba).coerceAtLeast(1.0); val rb = (whiteLevel - bb).coerceAtLeast(1.0)
+        val rc = (whiteLevel - bc).coerceAtLeast(1.0); val rd = (whiteLevel - bd).coerceAtLeast(1.0)
         val bins = IntArray(BINS)
         val peakBins = IntArray(BINS)  // brightest channel per quad
         var clipped = 0
@@ -35,10 +45,10 @@ object RawStatsCalc {
         for ((row0, row1) in pairs) {
             for (qx in 0 until width / 2 step 4) {
                 val x = 2 * qx
-                val a = ((row0[x].toInt() and 0xFFFF) - blackLevel) / range
-                val b = ((row0[x + 1].toInt() and 0xFFFF) - blackLevel) / range
-                val c = ((row1[x].toInt() and 0xFFFF) - blackLevel) / range
-                val d = ((row1[x + 1].toInt() and 0xFFFF) - blackLevel) / range
+                val a = ((row0[x].toInt() and 0xFFFF) - ba) / ra
+                val b = ((row0[x + 1].toInt() and 0xFFFF) - bb) / rb
+                val c = ((row1[x].toInt() and 0xFFFF) - bc) / rc
+                val d = ((row1[x + 1].toInt() and 0xFFFF) - bd) / rd
                 val top = maxOf(maxOf(a, b), maxOf(c, d))
                 if (top > 0.9) clipped++
                 peakBins[if (top <= 0.0) 0 else ((kotlin.math.log2(top) + STOPS) * 8.0).toInt().coerceIn(0, BINS - 1)]++

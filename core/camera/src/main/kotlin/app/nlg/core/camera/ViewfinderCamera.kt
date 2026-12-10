@@ -723,7 +723,7 @@ class ViewfinderCamera(
     private var calibLastMs = 0L
 
     // Statistics (HDR auto mode) and camera calibration from the ring frames, each on its own threads
-    private val sampling = RawSampling(::charsOf, whiteLevel, blackLevel, ring, { results[it] }, { reader }, { closed },
+    private val sampling = RawSampling(::charsOf, whiteLevel, ring, { results[it] }, { reader }, { closed },
         { onCalibRaw }, ::colorTagsOf, ::blackOf)
 
 
