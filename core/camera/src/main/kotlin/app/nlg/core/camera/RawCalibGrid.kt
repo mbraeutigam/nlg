@@ -77,6 +77,7 @@ object RawCalibGrid {
         val regionW = (region[2] - region[0]).toDouble()
         val regionH = (region[3] - region[1]).toDouble()
         val gain = FloatArray(4)
+        val sum = DoubleArray(3)  // scratch sums, reused for every quad (about 200,000 per grid at 12 MP)
         for (cy in 0 until gh) for (cx in 0 until gw) {
             val left = region[0] + cx * cw
             val top = region[1] + cy * ch
@@ -95,7 +96,7 @@ object RawCalibGrid {
                     var x = (left + STRIDE) and 1.inv()
                     while (x + 1 < left + cw) {
                         var clip = false
-                        val sum = DoubleArray(3)
+                        sum.fill(0.0)
                         for (p in 0 until 4) {
                             val row = if (p < 2) pair.first else pair.second
                             val raw = row[x + (p and 1)].toInt() and 0xFFFF
