@@ -289,3 +289,33 @@ TEST(preview_maps_gamut_like_the_file) {
     CHECK_MSG(worst < 2.0, std::to_string(worst));
     CHECK(white[0] > 254.5f && white[1] > 254.5f && white[2] > 254.5f);
 }
+
+// DEV-03 (docs/49): the Lanczos resize in linear light must not ring to black next to a bright edge. Half the image
+// 0.02 (night sky), half 1.0 (lamp); 2:1 reduction and 1:2 enlargement to Rgba8: no pixel darker than the dark half
+// minus the dither (2 steps).
+TEST(resize_does_not_ring_to_black) {
+    const int w = 64, h = 16;
+    std::vector<uint16_t> half(size_t(w) * h * 4);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            const uint16_t v = nlg::preview::float_to_half(x < w / 2 ? 0.02f : 1.0f);
+            uint16_t* p = &half[(size_t(y) * w + x) * 4];
+            p[0] = p[1] = p[2] = v;
+            p[3] = 0x3C00;
+        }
+    const int dark = int(std::lround(encode_srgb(0.02) * 255.0));
+    for (const int target : {w / 2, w * 2}) {
+        OutputOptions opt;
+        opt.frame_long = target;
+        opt.frame_short = target * h / w;
+        std::vector<uint8_t> out;
+        int ow = 0, oh = 0;
+        std::string err;
+        CHECK_MSG(encode_output(half.data(), w, h, 1, opt, out, ow, oh, err), err);
+        CHECK(ow == target && out.size() == size_t(ow) * oh * 4);
+        int lo = 255;
+        for (size_t i = 0; i < out.size(); i += 4) lo = std::min(lo, int(out[i + 1]));
+        std::printf("    %d → %d px: darkest %d (dark half %d)\n", w, ow, lo, dark);
+        CHECK_MSG(lo >= dark - 2, std::to_string(target));
+    }
+}

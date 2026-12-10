@@ -177,10 +177,15 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
                 for (int u = 0; u < r.w; ++u) linear_at(u, y, &line[size_t(u) * 3]);
                 for (int i = 0; i < ow; ++i)
                     for (int c = 0; c < 3; ++c) {
-                        float s = 0;
-                        for (int k = 0; k < th.count[size_t(i)]; ++k)
-                            s += th.w[size_t(i) * th.width + k] * line[size_t(th.start[size_t(i)] + k) * 3 + c];
-                        mid[(size_t(y) * ow + i) * 3 + c] = s;
+                        // Sum clamped to the range of the source samples (docs/49 DEV-03): no ringing to black
+                        // next to bright edges in linear light
+                        float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;
+                        for (int k = 0; k < th.count[size_t(i)]; ++k) {
+                            const float v = line[size_t(th.start[size_t(i)] + k) * 3 + c];
+                            s += th.w[size_t(i) * th.width + k] * v;
+                            if (th.w[size_t(i) * th.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
+                        }
+                        mid[(size_t(y) * ow + i) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
                     }
             }
         });
@@ -189,10 +194,13 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
             for (int j = j0; j < j1; ++j)
                 for (int x = 0; x < ow; ++x)
                     for (int c = 0; c < 3; ++c) {
-                        float s = 0;
-                        for (int k = 0; k < tv.count[size_t(j)]; ++k)
-                            s += tv.w[size_t(j) * tv.width + k] * mid[(size_t(tv.start[size_t(j)] + k) * ow + x) * 3 + c];
-                        res[(size_t(j) * ow + x) * 3 + c] = s;
+                        float s = 0, lo = HUGE_VALF, hi = -HUGE_VALF;  // clamped like the horizontal pass
+                        for (int k = 0; k < tv.count[size_t(j)]; ++k) {
+                            const float v = mid[(size_t(tv.start[size_t(j)] + k) * ow + x) * 3 + c];
+                            s += tv.w[size_t(j) * tv.width + k] * v;
+                            if (tv.w[size_t(j) * tv.width + k] != 0.0f) lo = std::min(lo, v), hi = std::max(hi, v);
+                        }
+                        res[(size_t(j) * ow + x) * 3 + c] = lo <= hi ? std::clamp(s, lo, hi) : s;
                     }
         });
         crop.swap(res);
