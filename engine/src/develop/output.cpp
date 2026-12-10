@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <functional>
 #include <thread>
@@ -151,6 +152,10 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
     const Rect r = output_crop(uw, uh, opt.aspect, opt.zoom);
     int ow, oh;
     output_size(r.w, r.h, opt.megapixels, ow, oh, opt.frame_long, opt.frame_short, opt.aspect);
+    // TIFF offsets and StripByteCounts are 32 bit: above 4 GB the file would wrap silently (DEV-13). Checked before
+    // any buffer is allocated; the margin covers header, tags and ICC profile.
+    if (opt.format == OutputFormat::Tiff16 && size_t(ow) * size_t(oh) * 6 + 65536 > size_t(UINT32_MAX))
+        return error = "TIFF larger than 4 GB (" + std::to_string(ow) + " × " + std::to_string(oh) + ")", false;
     const bool resize = ow != r.w || oh != r.h;
     // Linear pixel (u, v) of the upright crop; source() finds it in the unrotated result of the film pass
     auto linear_at = [&](int u, int v, float* out3) {

@@ -238,3 +238,21 @@ TEST(develop_to_jpeg_file) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// DEV-13: a TIFF above 4 GB (32-bit offsets) is an error before any buffer is allocated, not a wrapped file. 800 MP
+// from a 3 × 2 input (megapixels also enlarges) is 4.8 GB of pixels; 700 MP (4.2 GB > 2^32 − header) too, 600 MP fits.
+TEST(tiff16_over_4gb_is_an_error) {
+    std::vector<uint16_t> half(6 * 4, 0x3800);
+    OutputOptions opt;
+    opt.format = OutputFormat::Tiff16;
+    std::vector<uint8_t> out;
+    int ow = 0, oh = 0;
+    std::string err;
+    for (double mp : {800.0, 716.0}) {
+        opt.megapixels = mp;
+        CHECK_MSG(!encode_output(half.data(), 3, 2, 1, opt, out, ow, oh, err) && err.find("4 GB") != std::string::npos,
+                  std::to_string(mp) + " MP: " + err);
+        CHECK(out.empty());
+    }
+    std::printf("    %s\n", err.c_str());
+}
