@@ -1,5 +1,7 @@
 // Output stage (docs/09 §3, §5): film format, size, color space, ICC profile, JPEG and TIFF.
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <string>
@@ -92,6 +94,7 @@ TEST(encode_output_all_orientations) {
         const double lin = h == 0 ? 0.0 : std::ldexp(1.0, int(h >> 10) - 15);
         return int(std::lround(encode_srgb(lin) * 255.0));
     };
+    int worst = 0;  // largest deviation in 8-bit steps, printed so that a drift inside the bound is visible
     for (int o = 1; o <= 8; ++o) {
         OutputOptions opt;
         std::vector<uint8_t> out;
@@ -101,10 +104,13 @@ TEST(encode_output_all_orientations) {
         const bool swap = o >= 5;
         CHECK_MSG(ow == (swap ? 2 : 3) && oh == (swap ? 3 : 2), "Orientation " + std::to_string(o));
         if (out.size() != 6 * 4) continue;
-        for (int i = 0; i < 6; ++i)
-            CHECK_MSG(std::abs(int(out[size_t(i) * 4]) - red8(val[expected[o][size_t(i)]])) <= 4,
-                      "Orientation " + std::to_string(o) + ", pixel " + std::to_string(i));
+        for (int i = 0; i < 6; ++i) {
+            const int d = std::abs(int(out[size_t(i) * 4]) - red8(val[expected[o][size_t(i)]]));
+            worst = std::max(worst, d);
+            CHECK_MSG(d <= 4, "Orientation " + std::to_string(o) + ", pixel " + std::to_string(i));
+        }
     }
+    std::printf("    Orientations 1-8: largest deviation %d/255\n", worst);
 }
 
 TEST(output_space_and_gamut_mapping) {

@@ -7,6 +7,10 @@ Per case it prints ms_med before and after with the change in percent, peak_mb b
 output hash is the same. The exit code is 1 when a hash differs (pixels changed). With --allow-pixels it is not; then
 prove the change with the golden and parity tests. A case that is only in one file is listed as missing.
 Only the ratio on the same machine counts (the emulator runs Vulkan on the Mac host).
+
+The script also reads the quality lines of the parity, development and golden tests ("<case> ΔE2000 mean <x> …")
+and lists every case whose mean rose by more than --de-rise (default 0.05) between the two files. Such a rise passes
+the test bounds but shows a drift. Run the same test filter for both files.
 """
 
 from __future__ import annotations
@@ -16,6 +20,8 @@ import re
 import sys
 from pathlib import Path
 
+DE = re.compile(r"^(\S+)\s.*?ΔE2000 mean (\S+)")
+RUN = re.compile(r"^\[ RUN  \] (\S+)")
 BENCH = re.compile(r"^BENCH name=(\S+) n=(\d+) ms_min=(\S+) ms_med=(\S+) ms_max=(\S+) peak_mb=(\S+) hash=(\S+)")
 
 
@@ -28,13 +34,45 @@ def read_bench(path: Path) -> dict[str, dict]:
     return out
 
 
+def read_de(path: Path) -> dict[str, float]:
+    """Mean ΔE per "test/case#k" (k counts repeats of a case name in one test, e.g. one per film set)."""
+    out: dict[str, float] = {}
+    test = ""
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if m := RUN.match(line):
+            test = m[1]
+        elif m := DE.match(line.strip()):
+            try:
+                mean = float(m[2])
+            except ValueError:
+                continue
+            k = 0
+            while f"{test}/{m[1]}#{k}" in out:
+                k += 1
+            out[f"{test}/{m[1]}#{k}"] = mean
+    return out
+
+
+def report_de(a: dict[str, float], b: dict[str, float], rise: float) -> None:
+    risen = [(k, a[k], b[k]) for k in sorted(set(a) & set(b)) if b[k] - a[k] > rise]
+    print(f"ΔE2000: {len(set(a) & set(b))} cases in both files, {len(risen)} with the mean up by more than {rise}")
+    for k, x, y in risen:
+        print(f"  {k:<60} mean {x:.3f} -> {y:.3f}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("before", type=Path)
     ap.add_argument("after", type=Path)
     ap.add_argument("--allow-pixels", action="store_true", help="a different hash is not an error")
+    ap.add_argument("--de-rise", type=float, default=0.05, help="list ΔE cases whose mean rose by more than this")
     args = ap.parse_args()
+    da, db = read_de(args.before), read_de(args.after)
+    if da and db:
+        report_de(da, db, args.de_rise)
     a, b = read_bench(args.before), read_bench(args.after)
+    if not a and not b and da and db:
+        return 0
     if not a or not b:
         print("bench_compare: no BENCH lines in", args.before if not a else args.after)
         return 1
