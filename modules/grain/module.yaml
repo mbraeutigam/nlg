@@ -213,6 +213,14 @@ parity:
       when: {manifest: grain}
       compare: stats
       stats: {stat: noise, base: standard, tolerance: 0.04, ac_tolerance: 0.05}
+    # The same at photo scale (docs/49 TST-09): 9 µm per pixel (a 12 MP frame of 36 mm), where clumps and dye clouds
+    # span several pixels and the autocorrelation sees the grain size (lags up to 8 px, STAT_LAGS_FINE in lab.py).
+    - name: grain_fine
+      settings: {grain.strength: 1.0}
+      frame: {um_per_px: 9.0}
+      when: {manifest: grain}
+      compare: stats
+      stats: {stat: noise, base: standard, tolerance: 0.04, ac_tolerance: 0.05}
   # Grain is random: off in the cases of other modules
   off: {grain.strength: 0.0}
   tests: [film_shader_grain_layer_share_reduces_colour_grain]

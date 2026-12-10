@@ -57,7 +57,7 @@ RECIP_LOG_E = (-7.0, 5.0)  # range of the reciprocity table, log10 lx
 # Frame entries of the lab that are not controls (PreviewRenderer.uniforms(**frame)): exposure time, paper times and
 # EV offset of the print, source of the prepasses, viewfinder instead of photo, image crop
 LAB_FRAME_INPUTS = ("frame_w", "frame_h", "shutter_s", "paper_times", "print_ev_offset", "prepass_source", "viewfinder",
-                    "orientation", "scene_white", "depth")
+                    "orientation", "scene_white", "depth", "um_per_px")
 # Controls of the core without lab computation: only the neutral value (tolerance) is allowed, otherwise ValueError (R58).
 # Empty since docs/49 TST-16: core.shadows is computed in _film_out like film_pass.cpp.
 LAB_UNSUPPORTED: dict[str, tuple[float, float]] = {}
@@ -534,7 +534,7 @@ class PreviewRenderer:
         u.update({"frame_w": 1.0, "frame_h": 1.0, "shutter_s": m.get("reciprocity", {}).get("exposureTimeS", 1 / 125),
                   "paper_times": out.get("times", [0.5, 0.5]), "print_ev_offset": 0.0, "prepass_source": "current",
                   "viewfinder": False, "orientation": 1,
-                  "scene_white": (0.95047, 1.0, 1.08883), "depth": None})
+                  "scene_white": (0.95047, 1.0, 1.08883), "depth": None, "um_per_px": None})
         u.update({k: v for k, v in settings.items() if v is not None})
         u.update({k: v for k, v in frame.items() if v is not None})
         for k, (neutral, tol) in LAB_UNSUPPORTED.items():
@@ -554,6 +554,8 @@ class PreviewRenderer:
         h, w, _ = scene_xyz.shape
         um = 1000.0 * 36.0 / max(h, w) if m["geometry"]["format"] == "135" else m["geometry"]["umPerPx"]
         um = m["geometry"]["umPerPx"] if abs(um / m["geometry"]["umPerPx"] - 1) < 0.02 else um
+        if u["um_per_px"]:  # frame entry: pixel size on the film of a larger photo (like s.um_per_px in the engine)
+            um = float(u["um_per_px"])
         # Pixel grid once per image (p = position in the scene image in uv, px = pixel center; pxf = px flat (N, 2))
         p, px = modkit.pixel_grid(h, w)
         pxf = px.reshape(-1, 2)

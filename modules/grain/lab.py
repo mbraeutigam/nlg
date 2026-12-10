@@ -165,11 +165,14 @@ MONO_FACTOR = np.float32(0.57735)
 # and vertical and (2, 2) measure clumps and dye clouds over several pixels. The engine reads them from parity.json
 # ("lags").
 STAT_LAGS = ((1, 0), (0, 1), (2, 2))
+# Case grain_fine (photo scale, docs/49 TST-09): grains and clouds span several pixels, so also 4 and 8 px
+STAT_LAGS_FINE = STAT_LAGS + ((4, 0), (0, 4), (8, 0), (0, 8))
 
 
 def parity_info(case: str, manifest: dict) -> dict:
-    """Further data of the parity case grain (cli._write_parity): offsets of the autocorrelation (lags, STAT_LAGS)."""
-    return {"lags": [list(v) for v in STAT_LAGS]}
+    """Further data of the parity cases grain and grain_fine (cli._write_parity): offsets of the autocorrelation
+    (lags, STAT_LAGS or STAT_LAGS_FINE)."""
+    return {"lags": [list(v) for v in (STAT_LAGS_FINE if case == "grain_fine" else STAT_LAGS)]}
 
 
 def negative_density(dens, ctx: dict, u: dict):

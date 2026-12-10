@@ -316,6 +316,7 @@ static void check_parity(const std::string& dir_name) {
                     if (key == "frame_w") s.frame_w = static_cast<float>(v.num());
                     else if (key == "frame_h") s.frame_h = static_cast<float>(v.num());
                     else if (key == "orientation") set_orientation(static_cast<float>(v.num()));
+                    else if (key == "um_per_px") s.um_per_px = static_cast<float>(v.num());
                     else if (key == "depth") {
                         constexpr int kRows = 24, kCols = 32;
                         std::vector<float> d(size_t(kRows) * kCols);

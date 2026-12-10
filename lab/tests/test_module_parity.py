@@ -304,6 +304,12 @@ def _frozen_parity_sets() -> dict:
         for name, (like, values) in variants.items():
             assert name not in ref["cases"] and like in ref["cases"]
             ref["cases"][name] = dict(ref["cases"][like], settings=ref["cases"][like]["settings"] | values)
+    # Grain at photo scale (docs/49 TST-09): like grain, with the pixel size of a 12 MP frame and lags up to 8 px
+    for ref in frozen.values():
+        if "grain" in ref["cases"]:
+            g = ref["cases"]["grain"]
+            ref["cases"]["grain_fine"] = dict(g, frame={"um_per_px": 9.0},
+                                              lags=g["lags"] + [[4, 0], [0, 4], [8, 0], [0, 8]])
     return frozen
 
 

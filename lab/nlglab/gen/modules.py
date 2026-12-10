@@ -281,6 +281,7 @@ PARITY_CASES: dict[str, dict] = {
     'crossover': {'module': 'crossover', 'settings': {'crossover.shadow': 0.7, 'crossover.high': 0.6}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'adjacency': {'module': 'adjacency', 'settings': {'adjacency.strength': 1.0}, 'frame': {}, 'input': 'chart', 'when': {'manifest': 'adjacency'}, 'compare': 'exact', 'stats': {}},
     'grain': {'module': 'grain', 'settings': {'grain.strength': 1.0}, 'frame': {}, 'input': 'chart', 'when': {'manifest': 'grain'}, 'compare': 'stats', 'stats': {'stat': 'noise', 'base': 'standard', 'tolerance': 0.04, 'ac_tolerance': 0.05}},
+    'grain_fine': {'module': 'grain', 'settings': {'grain.strength': 1.0}, 'frame': {'um_per_px': 9.0}, 'input': 'chart', 'when': {'manifest': 'grain'}, 'compare': 'stats', 'stats': {'stat': 'noise', 'base': 'standard', 'tolerance': 0.04, 'ac_tolerance': 0.05}},
     'reticulation': {'module': 'reticulation', 'settings': {'reticulation.amount': 1.0, 'reticulation.cell_um': 400.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'uneven_dev': {'module': 'uneven_dev', 'settings': {'uneven_dev.mottle': 1.0, 'uneven_dev.surge': 1.0, 'uneven_dev.scale_mm': 3.0}, 'frame': {'frame_w': 1.0, 'frame_h': 0.9}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'highlights': {'module': 'highlights', 'settings': {'highlights.amount': 2.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},

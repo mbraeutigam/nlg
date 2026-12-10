@@ -428,8 +428,9 @@ PARITY_STATS = ("factor", "coverage", "noise")
 PARITY_STATS_KEYS = ("stat", "base", "tolerance", "ac_tolerance")
 # Frame data that check_parity reads from parity.json (part of preview.LAB_FRAME_INPUTS)
 # orientation: every module input of that name; depth: synthetic depth map of the scene (nlglab.depth.parity_depth, value =
-# depth at the bottom edge, top edge 0)
-PARITY_FRAME_KEYS = ("frame_w", "frame_h", "orientation", "depth")
+# depth at the bottom edge, top edge 0); um_per_px: pixel size on the film instead of 36 mm on the long side (grain at
+# photo scale, docs/49 TST-9)
+PARITY_FRAME_KEYS = ("frame_w", "frame_h", "orientation", "depth", "um_per_px")
 # Output kinds (values of preview.OUTPUT_KINDS), for when.output_kind
 OUTPUT_KIND_NAMES = ("scan", "projection", "print", "paper", "neutral")
 _PARITY_CASE_NAME = re.compile(r"[a-z][a-z0-9_.]*")
