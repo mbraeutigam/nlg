@@ -125,8 +125,6 @@ def bracket_merge(frames: list[np.ndarray], exposures: list[float], ref: int, no
                 if glo - loc < SIGNIFICANT * expect:
                     shifts[k, j, i] = (2 * gy, 2 * gx)
     shortest = int(np.argmin(exposures))
-    win1 = 0.5 - 0.5 * np.cos(2 * np.pi * (np.arange(size) + 0.5) / size)
-    window = np.outer(win1, win1)
     acc = np.zeros((h, w))
     wsum = np.zeros((h, w))
     clip_acc = np.zeros((h, w))
@@ -135,28 +133,32 @@ def bracket_merge(frames: list[np.ndarray], exposures: list[float], ref: int, no
     for j in range(ty):
         for i in range(tx):
             y, x = j * step, i * step
-            r = norm[ref][y : y + size, x : x + size]
-            vr = valid[ref][y : y + size, x : x + size]
-            var_r = var[ref][y : y + size, x : x + size]
-            w_r = wts[ref][y : y + size, x : x + size]
+            # The last tile row and column reach to the image border (merge.tile_extent); ghost factor and gain
+            # come from the 2·TILE tile itself
+            hh, ww = merge.tile_extent(j, ty, h, y), merge.tile_extent(i, tx, w, x)
+            r = norm[ref][y : y + hh, x : x + ww]
+            vr = merge._patch(valid[ref].astype(float), y, x, hh, ww) > 0.5
+            var_r = merge._patch(var[ref], y, x, hh, ww)
+            w_r = merge._patch(wts[ref], y, x, hh, ww)
             num = w_r * r
             den = w_r.copy()
             fallback = None
+            core = (slice(0, size), slice(0, size))
             for k in range(n):
                 if k == ref:
                     continue
                 dy, dx = shifts[k, j, i]
-                a = merge._patch(norm[k], y + dy, x + dx, size, cfa=True)
-                va = merge._patch(valid[k].astype(float), y + dy, x + dx, size) > 0.5
-                var_a = merge._patch(var[k], y + dy, x + dx, size)
-                w_a = merge._patch(wts[k], y + dy, x + dx, size)
+                a = merge._patch(norm[k], y + dy, x + dx, hh, ww, cfa=True)
+                va = merge._patch(valid[k].astype(float), y + dy, x + dx, hh, ww) > 0.5
+                var_a = merge._patch(var[k], y + dy, x + dx, hh, ww)
+                w_a = merge._patch(wts[k], y + dy, x + dx, hh, ww)
                 if alpha is not None:
-                    w_a = w_a * alpha[y : y + size, x : x + size]
-                both = vr & va
+                    w_a = w_a * merge._patch(alpha, y, x, hh, ww)
+                both = (vr & va)[core]
                 g = 1.0
                 if both.mean() >= OVERLAP_MIN:
-                    msd = float(np.mean((a - r)[both] ** 2))
-                    var_d = float(np.mean((var_r + var_a)[both]))
+                    msd = float(np.mean((a - r)[core][both] ** 2))
+                    var_d = float(np.mean((var_r + var_a)[core][both]))
                     g = merge.robust_weight(var_d, msd)
                 ghost[k, j, i] = g
                 num = num + g * w_a * a
@@ -167,11 +169,13 @@ def bracket_merge(frames: list[np.ndarray], exposures: list[float], ref: int, no
                 fallback = r
             none = den <= 0.0
             tile = np.where(none, fallback, num / np.where(none, 1.0, den))
-            acc[y : y + size, x : x + size] += window * tile
-            wsum[y : y + size, x : x + size] += window
-            clip_acc[y : y + size, x : x + size] += window * none
-            if vr.any():
-                gains.append(float(np.mean(den[vr] / np.maximum(w_r[vr], 1e-30))))
+            window = np.outer(merge.tile_window(hh), merge.tile_window(ww))
+            acc[y : y + hh, x : x + ww] += window * tile
+            wsum[y : y + hh, x : x + ww] += window
+            clip_acc[y : y + hh, x : x + ww] += window * none
+            vc = vr[core]
+            if vc.any():
+                gains.append(float(np.mean(den[core][vc] / np.maximum(w_r[core][vc], 1e-30))))
     covered = wsum > 1e-12
     out = np.where(covered, acc / np.maximum(wsum, 1e-12), norm[ref])
     clipped = np.where(covered, clip_acc / np.maximum(wsum, 1e-12) > 0.5, ~valid[ref])

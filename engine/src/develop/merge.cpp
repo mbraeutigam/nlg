@@ -383,6 +383,30 @@ bool write_merged(const std::string& path, const std::vector<uint16_t>& cfa, con
     return bool(f) || (error = "DNG not fully written", false);
 }
 
+// Tile grid of the merges (lab merge.tile_extent, tile_window): tiles of 2·kTile raw pixels in steps of kTile with a
+// raised-cosine window. The last tile row and column reach to the image border with weight 1 beyond 2·kTile, otherwise
+// the rows and columns behind the last full tile keep the single reference frame.
+class TileWindow {
+public:
+    TileWindow(int w, int h, int tx, int ty) : w_(w), h_(h), tx_(tx), ty_(ty), win_(size_t(kSize) + kTile, 1.0) {
+        for (int i = 0; i < kSize; ++i) win_[size_t(i)] = 0.5 - 0.5 * std::cos(2 * kPi * (i + 0.5) / kSize);
+    }
+    double operator()(int a) const { return win_[size_t(a)]; }  // a = position in the tile, a < 3·kTile (win_ is 1 beyond 2·kTile)
+    int width(int i) const { return i == tx_ - 1 ? w_ - i * kTile : kSize; }
+    int height(int j) const { return j == ty_ - 1 ? h_ - j * kTile : kSize; }
+    // Calls fn(y, a, j) for every tile row j that covers row y (a = position in the tile), in ascending order
+    template <class Fn> void rows(int y, const Fn& fn) const {
+        for (int j = std::max(0, y / kTile - 1); j <= std::min(ty_ - 1, y / kTile); ++j)
+            if (y - j * kTile < kSize) fn(y, y - j * kTile, j);
+        if (ty_ > 0 && y >= (ty_ - 1) * kTile + kSize) fn(y, y - (ty_ - 1) * kTile, ty_ - 1);
+    }
+
+private:
+    static constexpr int kSize = 2 * kTile;
+    int w_, h_, tx_, ty_;
+    std::vector<double> win_;
+};
+
 // Noise of the single image (lab merge.noise_for_merge): mean from NoiseProfile, otherwise from same-color neighbors;
 // pairs: S, O per color for the result
 void frame_noise(const RawImage& img, double& s, double& o, std::vector<double>* pairs) {
@@ -528,27 +552,22 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
     })) return false;
     std::vector<Plane>().swap(ref_pyr);
     // Pass 2: assemble tiles with a raised-cosine window
-    std::vector<double> win(size);
-    for (int i = 0; i < size; ++i) win[size_t(i)] = 0.5 - 0.5 * std::cos(2 * kPi * (i + 0.5) / size);
+    const TileWindow win(w, h, tx, ty);
     std::vector<float> acc(size_t(w) * h, 0.0f), wsum(size_t(w) * h, 0.0f);
     // Per output row in parallel; per pixel the tiles come in the same order as in serial (tile row, then
     // column ascending), so the result stays the same. fn(y, a, j): row y lies in tile row j at position a.
     auto rows_of_tiles = [&](const std::function<void(int, int, int)>& fn) {
         parallel_rows(h, [&](int y0, int y1) {
-            for (int y = y0; y < y1; ++y)
-                for (int j = std::max(0, y / step - 1); j <= std::min(ty - 1, y / step); ++j) {
-                    const int a = y - j * step;
-                    if (a >= 0 && a < size) fn(y, a, j);
-                }
+            for (int y = y0; y < y1; ++y) win.rows(y, fn);
         });
     };
     rows_of_tiles([&](int y, int a, int j) {
         for (int i = 0; i < tx; ++i) {
             const size_t t = size_t(j) * tx + i;
             const int x = i * step;
-            for (int b = 0; b < size; ++b) {
+            for (int b = 0; b < win.width(i); ++b) {
                 const size_t p = size_t(y) * w + x + b;
-                const double wn = win[size_t(a)] * win[size_t(b)];
+                const double wn = win(a) * win(b);
                 acc[p] = float(acc[p] + wn * ref.cfa[p] / den[t]);
                 wsum[p] = float(wsum[p] + wn);
             }
@@ -561,9 +580,9 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
                 const int x = i * step;
                 const Shift sh = shifts[k][t];
                 const double f = weights[k][t] / den[t];
-                for (int b = 0; b < size; ++b) {
+                for (int b = 0; b < win.width(i); ++b) {
                     const size_t p = size_t(y) * w + x + b;
-                    acc[p] = float(acc[p] + win[size_t(a)] * win[size_t(b)] * f * value(alt, y + sh.dy, x + sh.dx + b));
+                    acc[p] = float(acc[p] + win(a) * win(b) * f * value(alt, y + sh.dy, x + sh.dx + b));
                 }
             }
         });
@@ -749,33 +768,40 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
     int shortest = 0;
     for (int k = 1; k < n; ++k)
         if (exposures[size_t(k)] < exposures[size_t(shortest)]) shortest = k;
-    std::vector<double> win(size);
-    for (int i = 0; i < size; ++i) win[size_t(i)] = 0.5 - 0.5 * std::cos(2 * kPi * (i + 0.5) / size);
+    const TileWindow win(w, h, tx, ty);
     std::vector<float> acc(size_t(w) * h, 0.0f), wsum(size_t(w) * h, 0.0f), clip_acc(size_t(w) * h, 0.0f);
     std::vector<double> gains;
     double min_ghost = 1.0;
     // Tiles in blocks: first the tiles of a block of tile rows in parallel (result per tile into a
     // buffer), then the output rows added up in parallel, per pixel in the same order as in serial
     // (tile row, then column ascending). Gain and ghost value per tile, afterwards collected in tile order.
-    const size_t tsz = size_t(size) * size;
+    // A tile of the last row or column is larger (TileWindow): offsets of the tiles in the block buffer
+    const size_t tmax = size_t(win.height(ty - 1)) * win.width(tx - 1);
     std::vector<double> tile_gain(tiles, -1.0), tile_ghost(tiles, 1.0);
     const int batch = std::max(1, worker_count() * 4);
     std::vector<double> vbuf;
     std::vector<uint8_t> nbuf;
+    std::vector<size_t> toff;
     for (int jb = 0; jb < ty; jb += batch) {
         const int je = std::min(ty, jb + batch);
-        vbuf.assign(size_t(je - jb) * tx * tsz, 0.0);
+        toff.assign(size_t(je - jb) * tx + 1, 0);
+        for (int j = jb; j < je; ++j)
+            for (int i = 0; i < tx; ++i) {
+                const size_t t = size_t(j - jb) * tx + i;
+                toff[t + 1] = toff[t] + size_t(win.height(j)) * win.width(i);
+            }
+        vbuf.assign(toff.back(), 0.0);
         nbuf.assign(vbuf.size(), 0);
         parallel_rows(je - jb, [&](int r0, int r1) {
-            std::vector<double> num(tsz), den(tsz), fallback(tsz);
+            std::vector<double> num(tmax), den(tmax), fallback(tmax);
             for (int j = jb + r0; j < jb + r1; ++j)
                 for (int i = 0; i < tx; ++i) {
                     const size_t t = size_t(j) * tx + i;
-                    const int y = j * step, x = i * step;
+                    const int y = j * step, x = i * step, th = win.height(j), tw = win.width(i);
                     bool any_valid = false;
-                    for (int a = 0; a < size; ++a)
-                        for (int b = 0; b < size; ++b) {
-                            const size_t p = size_t(a) * size + b;
+                    for (int a = 0; a < th; ++a)
+                        for (int b = 0; b < tw; ++b) {
+                            const size_t p = size_t(a) * tw + b;
                             const double wr = quad_at(wts[size_t(ref)], y + a, x + b);
                             num[p] = wr * norm_at(ref, y + a, x + b);
                             den[p] = wr;
@@ -785,7 +811,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                     for (int k = 0; k < n; ++k) {
                         if (k == ref) continue;
                         const Shift sh = shifts[size_t(k)][t];
-                        // Ghosts: on the pixels valid in both
+                        // Ghosts: on the pixels valid in both (of the 2·kTile tile itself)
                         double msd = 0, vsum = 0, both = 0;
                         for (int a = 0; a < size; ++a)
                             for (int b = 0; b < size; ++b) {
@@ -805,9 +831,9 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                             g = robust_weight(var_d, msd);
                         }
                         ghost = std::min(ghost, g);
-                        for (int a = 0; a < size; ++a)
-                            for (int b = 0; b < size; ++b) {
-                                const size_t p = size_t(a) * size + b;
+                        for (int a = 0; a < th; ++a)
+                            for (int b = 0; b < tw; ++b) {
+                                const size_t p = size_t(a) * tw + b;
                                 double wa = quad_at(wts[size_t(k)], y + sh.dy + a, x + sh.dx + b);
                                 if (blend_ref) wa *= quad_at(alpha, y + a, x + b);
                                 const double va = norm_at(k, y + sh.dy + a, x + sh.dx + b);
@@ -818,15 +844,15 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                     }
                     tile_ghost[t] = ghost;
                     double gain = 0, gcnt = 0;
-                    double* vt = &vbuf[(size_t(j - jb) * tx + i) * tsz];
-                    uint8_t* nt = &nbuf[(size_t(j - jb) * tx + i) * tsz];
-                    for (int a = 0; a < size; ++a)
-                        for (int b = 0; b < size; ++b) {
-                            const size_t p = size_t(a) * size + b;
+                    double* vt = &vbuf[toff[size_t(j - jb) * tx + i]];
+                    uint8_t* nt = &nbuf[toff[size_t(j - jb) * tx + i]];
+                    for (int a = 0; a < th; ++a)
+                        for (int b = 0; b < tw; ++b) {
+                            const size_t p = size_t(a) * tw + b;
                             const bool none = den[p] <= 0.0;
                             vt[p] = none ? fallback[p] : num[p] / den[p];
                             nt[p] = none;
-                            if (valid[size_t(ref)][qi(y + a, x + b)]) {
+                            if (a < size && b < size && valid[size_t(ref)][qi(y + a, x + b)]) {
                                 any_valid = true;
                                 gain += den[p] / std::max(quad_at(wts[size_t(ref)], y + a, x + b), 1e-30);
                                 gcnt += 1;
@@ -836,25 +862,25 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
                 }
         }, 1);
         // Output rows of this block: contributions of the tile rows jb … je−1
-        const int ylo = jb * step, yhi = std::min(h, (je - 1) * step + size);
+        const int ylo = jb * step, yhi = je == ty ? h : std::min(h, (je - 1) * step + size);
         parallel_rows(yhi - ylo, [&](int r0, int r1) {
             for (int y = ylo + r0; y < ylo + r1; ++y)
-                for (int j = std::max(jb, y / step - 1); j <= std::min(je - 1, y / step); ++j) {
-                    const int a = y - j * step;
-                    if (a < 0 || a >= size) continue;
+                win.rows(y, [&](int, int a, int j) {
+                    if (j < jb || j >= je) return;
                     for (int i = 0; i < tx; ++i) {
-                        const double* vt = &vbuf[(size_t(j - jb) * tx + i) * tsz + size_t(a) * size];
-                        const uint8_t* nt = &nbuf[(size_t(j - jb) * tx + i) * tsz + size_t(a) * size];
+                        const int tw = win.width(i);
+                        const double* vt = &vbuf[toff[size_t(j - jb) * tx + i] + size_t(a) * tw];
+                        const uint8_t* nt = &nbuf[toff[size_t(j - jb) * tx + i] + size_t(a) * tw];
                         const int x = i * step;
-                        for (int b = 0; b < size; ++b) {
+                        for (int b = 0; b < tw; ++b) {
                             const size_t q = size_t(y) * w + x + b;
-                            const double wn = win[size_t(a)] * win[size_t(b)];
+                            const double wn = win(a) * win(b);
                             acc[q] = float(acc[q] + wn * vt[b]);
                             wsum[q] = float(wsum[q] + wn);
                             if (nt[b]) clip_acc[q] = float(clip_acc[q] + wn);
                         }
                     }
-                }
+                });
         });
     }
     for (size_t t = 0; t < tiles; ++t) {

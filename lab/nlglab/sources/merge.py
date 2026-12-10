@@ -19,7 +19,7 @@ After the HDR+ principle (Hasinoff et al. 2016), in image space instead of frequ
    expected σ_d² = 2 · (S · m + O) at tile mean m. Weight w = c σ_d² / (c σ_d² + max(msd − σ_d², 0)),
    c = ROBUST. Equal tiles → w ≈ 1, motion → w → 0 (no ghost images).
 5. **Assemble:** per tile (reference + Σ w_k · frame_k) / (1 + Σ w_k), overlapping tiles weighted with a
-   raised-cosine window. Edge areas without a full tile take the reference.
+   raised-cosine window. The last tile row and column reach to the image border (window weight 1 beyond 2·TILE).
 6. **Noise afterwards:** N_eff = mean over the tiles of (1 + Σw)² / (1 + Σw²); the NoiseProfile of the result
    is S/N_eff, O/N_eff.
 
@@ -140,6 +140,20 @@ def align(ref_q: np.ndarray, alt_q: np.ndarray, ty: int, tx: int) -> np.ndarray:
     return out
 
 
+def tile_extent(j: int, n: int, length: int, start: int) -> int:
+    """Extent of tile j of n along one axis: 2·TILE, the last tile reaches to the image border (otherwise the rows
+    and columns behind the last full tile keep the single reference frame)."""
+    return length - start if j == n - 1 else 2 * TILE
+
+
+def tile_window(n: int) -> np.ndarray:
+    """Window for a tile of extent n (tile_extent): raised cosine over 2·TILE, weight 1 beyond it (part of the last
+    tile that no other tile covers)."""
+    size = 2 * TILE
+    win = 0.5 - 0.5 * np.cos(2 * np.pi * (np.arange(size) + 0.5) / size)
+    return np.concatenate([win, np.ones(n - size)])
+
+
 def merge(frames: list[np.ndarray], ref: int, noise: tuple[float, float]) -> MergeResult:
     """frames: linearized CFA images (H, W) of equal size and phase; noise: (S, O) of the single image."""
     s, o = noise
@@ -154,29 +168,29 @@ def merge(frames: list[np.ndarray], ref: int, noise: tuple[float, float]) -> Mer
     weights = np.zeros((len(frames), ty, tx))
     for k in others:
         shifts[k] = 2 * align(ref_q, quads(frames[k]), ty, tx)
-    win1 = 0.5 - 0.5 * np.cos(2 * np.pi * (np.arange(size) + 0.5) / size)
-    window = np.outer(win1, win1)
     acc = np.zeros((h, w))
     wsum = np.zeros((h, w))
     neff = []
     for j in range(ty):
         for i in range(tx):
             y, x = j * step, i * step
-            r = base[y : y + size, x : x + size]
+            hh, ww = tile_extent(j, ty, h, y), tile_extent(i, tx, w, x)
+            r = base[y : y + size, x : x + size]  # the weight comes from the tile itself
             m = float(r.mean())
             var_d = 2.0 * (s * max(m, 0.0) + o)
-            num, den, den2 = r.copy(), 1.0, 1.0
+            num, den, den2 = base[y : y + hh, x : x + ww].copy(), 1.0, 1.0
             for k in others:
                 dy, dx = shifts[k, j, i]
-                a = _patch(frames[k], y + dy, x + dx, size, cfa=True)
-                msd = float(np.mean((a - r) ** 2))
+                a = _patch(frames[k], y + dy, x + dx, hh, ww, cfa=True)
+                msd = float(np.mean((a[:size, :size] - r) ** 2))
                 wk = robust_weight(var_d, msd)
                 weights[k, j, i] = wk
                 num += wk * a
                 den += wk
                 den2 += wk * wk
-            acc[y : y + size, x : x + size] += window * (num / den)
-            wsum[y : y + size, x : x + size] += window
+            window = np.outer(tile_window(hh), tile_window(ww))
+            acc[y : y + hh, x : x + ww] += window * (num / den)
+            wsum[y : y + hh, x : x + ww] += window
             neff.append(den * den / den2)
     out = np.where(wsum > 1e-12, acc / np.maximum(wsum, 1e-12), base)
     return MergeResult(cfa=out, n_eff=float(np.mean(neff)) if neff else 1.0, shifts=shifts, weights=weights)

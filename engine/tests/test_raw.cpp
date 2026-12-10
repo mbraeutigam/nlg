@@ -1090,6 +1090,64 @@ TEST(merge_odd_size_and_too_small) {
     CHECK(!st.begin(small, false, true, err) && !err.empty());
 }
 
+// RAW-01 (docs/49): the last tile row and column reach to the image border. 4 frames of a noisy flat field of
+// 72 × 72 pixels (not a multiple of 16): the noise of the last 8 rows and columns must fall like in the interior.
+TEST(merge_reaches_the_image_border) {
+    const int w = 72, h = 72, n = 4;
+    uint64_t state = 12345;
+    auto gauss = [&]() {  // Box-Muller from a 64-bit LCG
+        auto uni = [&]() {
+            state = state * 6364136223846793005ull + 1442695040888963407ull;
+            return (double((state >> 11) & ((1ull << 53) - 1)) + 0.5) / double(1ull << 53);
+        };
+        const double u = uni(), v = uni();
+        return std::sqrt(-2.0 * std::log(u)) * std::cos(2.0 * 3.14159265358979323846 * v);
+    };
+    std::vector<std::string> paths;
+    for (int k = 0; k < n; ++k) {
+        std::vector<uint8_t> image(size_t(w) * h * 2);
+        for (size_t i = 0; i < size_t(w) * h; ++i) {
+            const auto v = uint16_t(std::lround(20000.0 + 500.0 * gauss()));
+            image[2 * i] = uint8_t(v);
+            image[2 * i + 1] = uint8_t(v >> 8);
+        }
+        const auto dng = tiny_dng(w, h, {}, false, image);
+        paths.push_back("/data/local/tmp/nlg_merge_border_" + std::to_string(k) + ".dng");
+        std::ofstream(paths.back(), std::ios::binary).write(reinterpret_cast<const char*>(dng.data()),
+                                                            std::streamsize(dng.size()));
+    }
+    // Variance of the region [y0, y1) × [x0, x1)
+    auto variance = [&](const RawImage& r, int y0, int y1, int x0, int x1) {
+        double s = 0, s2 = 0, c = 0;
+        for (int y = y0; y < y1; ++y)
+            for (int x = x0; x < x1; ++x) {
+                const double v = r.cfa[size_t(y) * w + x];
+                s += v, s2 += v * v, c += 1;
+            }
+        return s2 / c - (s / c) * (s / c);
+    };
+    auto check = [&](const std::string& out, const char* what) {
+        RawImage r, single;
+        std::string err;
+        CHECK_MSG(read_dng(out, r, err), err);
+        CHECK_MSG(read_dng(paths[0], single, err), err);
+        const double inner = variance(r, 16, 56, 16, 56), one = variance(single, 16, 56, 16, 56);
+        const double bottom = variance(r, h - 8, h, 0, w), right = variance(r, 0, h, w - 8, w);
+        std::printf("    %s: variance single %.3g, interior %.3g, last 8 rows %.3g, last 8 columns %.3g\n", what, one,
+                    inner, bottom, right);
+        CHECK_MSG(inner < 0.4 * one, what);
+        CHECK_MSG(bottom < 1.5 * inner && right < 1.5 * inner, what);
+    };
+    std::string err;
+    MergeInfo mi;
+    const std::string out = "/data/local/tmp/nlg_merge_border_out.dng";
+    CHECK_MSG(merge_dngs(paths, 0, out, mi, err), err);
+    check(out, "burst");
+    BracketInfo bi;
+    CHECK_MSG(merge_bracket_dngs(paths, {1.0, 1.0, 1.0, 1.0}, 0, out, false, bi, err), err);
+    check(out, "bracket");
+}
+
 TEST(opcodes_reject_overflowing_gain_map) {
     // GainMap with 2^22 × 2^22 sample points and 2^20 planes: the product overflowed to 0 in size_t, gains stayed empty
     // and value() read from the empty vector
