@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <set>
 #include <string>
 
@@ -17,7 +18,15 @@ int main(int argc, char** argv) {
         const int before = nlg::test::failures();
         nlg::test::current() = c.name;
         std::printf("[ RUN  ] %s\n", c.name);
-        c.fn();
+        try {
+            c.fn();
+        } catch (const std::exception& e) {
+            std::printf("    ERROR exception in %s: %s\n", c.name, e.what());
+            ++nlg::test::failures();
+        } catch (...) {
+            std::printf("    ERROR unknown exception in %s\n", c.name);
+            ++nlg::test::failures();
+        }
         const bool ok = nlg::test::failures() == before;
         if (!ok) ++failed_cases;
         std::printf("[ %s ] %s\n", ok ? " OK " : "FAIL", c.name);
