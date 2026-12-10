@@ -327,13 +327,7 @@ class ViewfinderCamera(
     private val srgbCurve: android.hardware.camera2.params.TonemapCurve? = run {
         val maxPoints = characteristics.get(CameraCharacteristics.TONEMAP_MAX_CURVE_POINTS) ?: 0
         if (CaptureRequest.TONEMAP_MODE_CONTRAST_CURVE !in toneMapModes || maxPoints < 2) return@run null
-        val n = minOf(maxPoints, 64)
-        val pts = FloatArray(n * 2)
-        for (i in 0 until n) {
-            val x = i / (n - 1f)
-            pts[2 * i] = x
-            pts[2 * i + 1] = if (x <= 0.0031308f) 12.92f * x else 1.055f * Math.pow(x.toDouble(), 1 / 2.4).toFloat() - 0.055f
-        }
+        val pts = SrgbCurve.points(minOf(maxPoints, 64))
         android.hardware.camera2.params.TonemapCurve(pts, pts, pts)
     }
 
