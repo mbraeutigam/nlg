@@ -794,9 +794,9 @@ TEST(bokeh_viewfinder_depth_survives_discarded_frame) {
         p.f_number = 1.4f;
         p.generation = 1;
         CHECK_MSG(vb.prepare(320, 240, 20.0f, p, scene.view, out.view, err) && vb.active(), err);  // build
-        CHECK(!vb.depth_pending());  // uploaded with the build
+        CHECK(vb.depth_pending());  // a build stages kernels and depth for the next record() (VF-08)
         vb.invalidate();
-        CHECK(!vb.depth_pending());  // nothing staged
+        CHECK(vb.depth_pending());  // still staged after a discarded frame
         fill(true);  // same range: only the depth is new
         p.generation = 2;
         CHECK_MSG(vb.prepare(320, 240, 20.0f, p, scene.view, out.view, err) && vb.active(), err);

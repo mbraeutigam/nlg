@@ -28,6 +28,23 @@ constexpr int kSideLayers = 4;   // layers per side of the focal plane (9 in tot
 constexpr float kSharpPx = 1.5f;  // smaller blur circles stay sharp (full resolution)
 }  // namespace
 
+// Makes b a host buffer of at least bytes (for a copy in record()); reused while large enough
+static bool ensure_staging(const vk::Context& ctx, vk::Buffer& b, size_t bytes, std::string& error) {
+    if (b.size >= bytes) return true;
+    vk::destroy_buffer(ctx, b);
+    return vk::create_host_buffer(ctx, bytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, b, error);
+}
+
+// Copies a host buffer into the whole image in cmd; the old content is discarded (layout UNDEFINED)
+static void copy_to_image(VkCommandBuffer cmd, const vk::Buffer& src, const vk::Image& dst) {
+    vk::transition(cmd, dst.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    VkBufferImageCopy region{};
+    region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+    region.imageExtent = {dst.width, dst.height, 1};
+    vkCmdCopyBufferToImage(cmd, src.buffer, dst.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
+    vk::transition(cmd, dst.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+}
+
 ViewBokeh::~ViewBokeh() {
     if (!ctx_.device || ctx_.hung) return;  // hung: the GPU may still use the objects, leak (vk::Context::hung)
     destroy_dynamic();
@@ -35,6 +52,7 @@ ViewBokeh::~ViewBokeh() {
     for (VkPipeline p : {layer_, conv_, comp_, norm_, down_, prep_})
         if (p) vkDestroyPipeline(d, p, nullptr);
     vk::destroy_buffer(ctx_, depth_staging_);
+    vk::destroy_buffer(ctx_, kernel_staging_);
     if (layout_) vkDestroyPipelineLayout(d, layout_, nullptr);
     if (set_layout_) vkDestroyDescriptorSetLayout(d, set_layout_, nullptr);
     if (sampler_) vkDestroySampler(d, sampler_, nullptr);
@@ -251,13 +269,9 @@ bool ViewBokeh::prepare_impl(uint32_t width, uint32_t height, float um_per_px, c
                                      p.lca_um != 0.0f ? p.f_number : 0.0f, p.lca_um != 0.0f ? p.focal_mm : 0.0f};
     const bool same_lens = std::equal(lens, lens + kLensValues, lens_);
     if (same_target && range == reach_ && same_lens && depth_.width == uint32_t(dw) && depth_.height == uint32_t(dh)) {
-        // Only the depth anew: into the intermediate buffer; copying happens in record() in the command buffer of the image.
+        // Only the depth anew: into the staging buffer; copying happens in record() in the command buffer of the image.
         // So prepare does not wait for the GPU (upload_image waits for the GPU)
-        const size_t bytes = p.depth.size() * 2;
-        if (depth_staging_.size < bytes) {
-            vk::destroy_buffer(ctx_, depth_staging_);
-            if (!vk::create_host_buffer(ctx_, bytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, depth_staging_, error)) return false;
-        }
+        if (!ensure_staging(ctx_, depth_staging_, p.depth.size() * 2, error)) return false;
         auto* dst = static_cast<uint16_t*>(depth_staging_.mapped);
         for (size_t i = 0; i < p.depth.size(); ++i) dst[i] = float_to_half(p.depth[i]);
         depth_dirty_ = true;
@@ -269,8 +283,8 @@ bool ViewBokeh::prepare_impl(uint32_t width, uint32_t height, float um_per_px, c
     if (!create_static(error)) return false;
     __android_log_print(ANDROID_LOG_INFO, "nlg.bokeh", "Layers renewed: range %.1f px, %ux%u", range, width, height);
     destroy_layers();
-    depth_dirty_ = false;
-    staged_ = false;
+    depth_dirty_ = kernels_dirty_ = false;
+    staged_ = kernels_staged_ = false;
     active_ = false;
     width_ = width;
     height_ = height;
@@ -347,16 +361,20 @@ bool ViewBokeh::prepare_impl(uint32_t width, uint32_t height, float um_per_px, c
                     atlas[(size_t(y + off) * row + size_t(l * cell_ + x + off)) * 4 + size_t(c)] =
                         float_to_half(kernels[size_t(k)][size_t(y) * sz + x]);
         }
-    std::vector<uint16_t> depth(p.depth.size());
-    for (size_t i = 0; i < depth.size(); ++i) depth[i] = float_to_half(p.depth[i]);
+    // Kernels and depth into host buffers; record() copies them in the frame's command buffer, so a rebuild
+    // does not wait for the GPU (VF-08)
     const VkImageUsageFlags upload = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     if (!vk::create_image(ctx_, vk::ImageKind::Tex2D, kFormat, uint32_t(cell_ * n), uint32_t(cell_), 1, upload, kernels_,
                           error) ||
-        !vk::upload_image(ctx_, kernels_, atlas.data(), atlas.size() * 2, error) ||
         !vk::create_image(ctx_, vk::ImageKind::Tex2D, VK_FORMAT_R16_SFLOAT, uint32_t(dw), uint32_t(dh), 1, upload, depth_,
                           error) ||
-        !vk::upload_image(ctx_, depth_, depth.data(), depth.size() * 2, error))
+        !ensure_staging(ctx_, kernel_staging_, atlas.size() * 2, error) ||
+        !ensure_staging(ctx_, depth_staging_, p.depth.size() * 2, error))
         return false;
+    std::memcpy(kernel_staging_.mapped, atlas.data(), atlas.size() * 2);
+    auto* staged_depth = static_cast<uint16_t*>(depth_staging_.mapped);
+    for (size_t i = 0; i < p.depth.size(); ++i) staged_depth[i] = float_to_half(p.depth[i]);
+    kernels_dirty_ = kernels_staged_ = depth_dirty_ = staged_ = true;
 
     uint32_t sets = 3 * uint32_t(n) + 2;
     for (const Layer& l : layers_)
@@ -455,14 +473,13 @@ bool ViewBokeh::record(VkCommandBuffer cmd, const float push[8], std::string& er
     (void)error;
     if (!active_) return true;
     const float last = float(layers_.size() - 1);
-    // New depth from the intermediate buffer (before all passes, outside a render pass)
+    // New kernels and depth from the staging buffers (before all passes, outside a render pass)
+    if (kernels_dirty_) {
+        copy_to_image(cmd, kernel_staging_, kernels_);
+        kernels_dirty_ = false;
+    }
     if (depth_dirty_) {
-        vk::transition(cmd, depth_.image, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-        VkBufferImageCopy region{};
-        region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-        region.imageExtent = {depth_.width, depth_.height, 1};
-        vkCmdCopyBufferToImage(cmd, depth_staging_.buffer, depth_.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
-        vk::transition(cmd, depth_.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        copy_to_image(cmd, depth_staging_, depth_);
         depth_dirty_ = false;
     }
     // Scene light and position in the layers once at ¼
