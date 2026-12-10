@@ -30,8 +30,8 @@ from .output import SRGB_TO_XYZ
 
 __all__ = [
     "bilinear", "blur", "blur_downscaled", "convolve_primaries", "DIFFRACTION_LAMBDA_UM", "disk_kernel", "downsample",
-    "frame_prepass", "from_rgb", "gauss_kernel", "half", "hash12", "lerp1d", "Lut3D", "multi_scale", "pixel_grid",
-    "PREPASS_KEY", "require", "scene_blur", "smoothstep", "to_rgb", "upsample", "vnoise", "XYZ_TO_RGB",
+    "footprint_resize", "frame_prepass", "from_rgb", "gauss_kernel", "half", "hash12", "lerp1d", "Lut3D", "multi_scale",
+    "pixel_grid", "PREPASS_KEY", "require", "scene_blur", "smoothstep", "to_rgb", "upsample", "vnoise", "XYZ_TO_RGB",
 ]
 
 
@@ -67,9 +67,50 @@ def blur_downscaled(img: np.ndarray, sigma_px: float) -> np.ndarray:
     return ndimage.gaussian_filter(img, sigma_px, mode="nearest")
 
 
+def _footprint_matrix(n_src: int, n_dst: int) -> np.ndarray:
+    """Weights (n_dst, n_src) of footprint_resize along one axis."""
+    r = (n_src - 1) / max(n_dst - 1, 1)
+    n = max(1, int(np.floor(r + 0.5)))
+    c = np.arange(n_dst)[:, None] * r
+    lo, hi = np.maximum(c - 0.5 * r, 0.0), np.minimum(c + 0.5 * r, n_src - 1.0)  # footprint inside the image
+    pos = lo + (np.arange(n)[None, :] + 0.5) * ((hi - lo) / n)
+    i0 = np.floor(pos).astype(int)
+    t = pos - i0
+    i1 = np.minimum(i0 + 1, n_src - 1)
+    m = np.zeros((n_dst, n_src))
+    rows = np.broadcast_to(np.arange(n_dst)[:, None], pos.shape)
+    np.add.at(m, (rows, i0), (1.0 - t) / n)
+    np.add.at(m, (rows, i1), t / n)
+    return m
+
+
+def footprint_resize(img: np.ndarray, oh: int, ow: int) -> np.ndarray:
+    """Image (h, w, c) to oh × ow corner to corner (like ndimage.zoom(order=1)), averaged over the footprint.
+
+    Like scene_optics_scale.frag (docs/49 MOD-01): per axis n = round(ratio) linear samples, evenly spread over the
+    footprint of the target pixel, ratio = (n_src − 1) / (n_dst − 1); for ratio < 1.5 one sample, like
+    ndimage.zoom(order=1). Downscaling then sees every source pixel, so a small lamp keeps its energy wherever it sits.
+    """
+    return np.einsum("yh,hwc,xw->yxc", _footprint_matrix(img.shape[0], oh), img,
+                     _footprint_matrix(img.shape[1], ow))
+
+
 def scene_blur(img: np.ndarray, sigma_px: float) -> np.ndarray:
-    """blur_downscaled per channel of an image (h, w, c); σ in pixels. For the light sources on the scene light."""
+    """blur_downscaled per channel of an image (h, w, c); σ in pixels. For the light sources on the scene light.
+
+    Above σ 12 px the image is downscaled with footprint_resize instead of ndimage.zoom (docs/49 MOD-01), like
+    the prepass SceneOptics.
+    """
     # formerly nlglab.plugins.optics_scene._scene_blur
+    if sigma_px > 12:
+        f = int(sigma_px // 6)
+        h, w = img.shape[:2]
+        small = footprint_resize(img, max(1, round(h / f)), max(1, round(w / f)))
+        out = []
+        for i in range(img.shape[-1]):
+            s = ndimage.gaussian_filter(small[..., i], sigma_px / f, mode="nearest")
+            out.append(ndimage.zoom(s, (h / s.shape[0], w / s.shape[1]), order=1)[:h, :w])
+        return np.stack(out, axis=-1)
     return np.stack([blur_downscaled(img[..., i], sigma_px) for i in range(img.shape[-1])], axis=-1)
 
 

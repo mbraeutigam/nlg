@@ -101,3 +101,21 @@ def test_scene_ops_of_film_still_apply():
     op = {"op": "veil", "amount": 0.3, "radiusUm": 200.0}
     out = lab.scene_source(xyz, _ctx(), _u(manifest={"sceneOptics": [op]}))
     np.testing.assert_array_equal(out, lab.scene_op(xyz, op, UM))
+
+
+def test_bloom_of_small_lamp_independent_of_position():
+    # docs/49 MOD-01: a 2 × 2 px lamp at 16 positions on the pixel grid. The downscaled bloom levels average over the
+    # footprint, so the scattered light keeps its sum wherever the lamp sits (before: one sample per small pixel)
+    lab = reg.LAB["scene_optics"]
+    h, w, um = 160, 224, 15.0  # viewfinder scale: shrink factors up to 72
+    sums = []
+    for dy in range(4):
+        for dx in range(4):
+            xyz = np.zeros((h, w, 3))
+            y, x = h // 2 + 3 * dy, w // 2 + 3 * dx
+            xyz[y : y + 2, x : x + 2] = 50.0 * D65
+            out = lab.bloom(xyz, 1.0, 0.0, 0.0, 30.0, 0.0, um)
+            a = lab.bloom_op(1.0, 0.0)[0]
+            sums.append(float((out - (1.0 - a) * xyz)[..., 1].sum()))
+    sums = np.array(sums)
+    assert sums.max() / sums.min() - 1.0 < 0.03, sums

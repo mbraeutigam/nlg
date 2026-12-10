@@ -24,7 +24,21 @@ const mat3 XYZ_TO_SRGB = mat3(3.2406, -0.9689, 0.0557, -1.5372, 1.8758, -0.2040,
 
 void main() {
     vec2 s = (gl_FragCoord.xy - 0.5) * p.map.xy;
-    vec3 c = textureLod(src, (s + 0.5) / p.map.zw, 0.0).rgb;
+    // Downscaling: n = round(ratio) samples per axis, evenly over the footprint of the target pixel inside the image,
+    // so that every source pixel counts (docs/49 MOD-01, lab modkit.footprint_resize); ratio < 1.5: one sample as before
+    const ivec2 n = max(ivec2(1), ivec2(floor(p.map.xy + 0.5)));
+    vec3 c;
+    if (n.x * n.y == 1) {
+        c = textureLod(src, (s + 0.5) / p.map.zw, 0.0).rgb;
+    } else {
+        const vec2 lo = max(s - 0.5 * p.map.xy, vec2(0.0)), hi = min(s + 0.5 * p.map.xy, p.map.zw - 1.0);
+        const vec2 step = (hi - lo) / vec2(n);
+        c = vec3(0.0);
+        for (int j = 0; j < n.y; ++j)
+            for (int i = 0; i < n.x; ++i)
+                c += textureLod(src, (lo + (vec2(i, j) + 0.5) * step + 0.5) / p.map.zw, 0.0).rgb;
+        c /= float(n.x * n.y);
+    }
     float m = 1.0;
     if (p.gain.y > 0.0) {
         float y = max(c.g, 1e-6);  // Y of the scene (XYZ)

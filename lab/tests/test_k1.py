@@ -181,7 +181,10 @@ def test_scene_optics_conserve_energy(cls):
     ctx.set_geometry(SCENE.shape[1], SCENE.shape[0])
     p = cls(validate_values(cls.schema, {}), LAB_ROOT)
     out = p.apply(SCENE, ctx)
-    assert abs(out.sum() / SCENE.sum() - 1.0) < 0.005
+    # Veil (σ 76 px): the blur with edge "nearest" loses light at the dark border of SCENE; the exact blur at full
+    # resolution gives −0.53 %, the downscaled path −0.54 % (docs/49 MOD-01; before, with one sample per small pixel,
+    # −0.24 % only by chance)
+    assert abs(out.sum() / SCENE.sum() - 1.0) < 0.006
 
 
 def test_glow_shrinks_when_stopped_down():

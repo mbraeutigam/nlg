@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import ndimage
 
-from nlglab.modkit import multi_scale, scene_blur
+from nlglab.modkit import footprint_resize, multi_scale, scene_blur
 
 __all__ = ["scene_source", "scene_op", "diffraction_op", "bloom_op", "bloom_tint", "bloom"]
 
@@ -55,10 +55,13 @@ def bloom_tint(amount: float, hue_deg: float) -> np.ndarray:
 
 
 def _resize(img: np.ndarray, oh: int, ow: int) -> np.ndarray:
-    """Resample to oh × ow like scene_optics_scale.frag (corner to corner, linear, edge repeated), per channel."""
+    """Resample to oh × ow like scene_optics_scale.frag (corner to corner, linear, edge repeated), per channel;
+    downscaling averages over the footprint of the target pixel (footprint_resize, docs/49 MOD-01)."""
     h, w = img.shape[:2]
     if (oh, ow) == (h, w):
         return img
+    if oh < h or ow < w:
+        return footprint_resize(img, oh, ow)
     ys = np.arange(oh) * ((h - 1) / max(oh - 1, 1))
     xs = np.arange(ow) * ((w - 1) / max(ow - 1, 1))
     grid = np.meshgrid(ys, xs, indexing="ij")
