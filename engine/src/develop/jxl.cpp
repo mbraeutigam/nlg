@@ -12,7 +12,7 @@
 
 namespace nlg::develop {
 
-bool encode_jxl(const uint8_t* rgb, int w, int h, const JxlOptions& opt, std::vector<uint8_t>& out, std::string& error) {
+bool encode_jxl(const uint16_t* rgb, int w, int h, const JxlOptions& opt, std::vector<uint8_t>& out, std::string& error) {
     out.clear();
     std::unique_ptr<JxlEncoder, decltype(&JxlEncoderDestroy)> enc(JxlEncoderCreate(nullptr), JxlEncoderDestroy);
     if (!enc) return error = "JPEG XL: no encoder", false;
@@ -32,7 +32,7 @@ bool encode_jxl(const uint8_t* rgb, int w, int h, const JxlOptions& opt, std::ve
     JxlEncoderInitBasicInfo(&info);
     info.xsize = uint32_t(w);
     info.ysize = uint32_t(h);
-    info.bits_per_sample = 8;
+    info.bits_per_sample = 16;
     info.num_color_channels = 3;
     info.uses_original_profile = JXL_FALSE;  // lossy in XYB
     if (JxlEncoderSetBasicInfo(enc.get(), &info) != JXL_ENC_SUCCESS) return error = "JPEG XL: BasicInfo", false;
@@ -47,8 +47,8 @@ bool encode_jxl(const uint8_t* rgb, int w, int h, const JxlOptions& opt, std::ve
     JxlEncoderSetFrameDistance(fs, JxlEncoderDistanceFromQuality(float(std::clamp(opt.quality, 0, 100))));
     JxlEncoderFrameSettingsSetOption(fs, JXL_ENC_FRAME_SETTING_EFFORT, std::clamp(opt.effort, 1, 9));
 
-    const JxlPixelFormat fmt{3, JXL_TYPE_UINT8, JXL_NATIVE_ENDIAN, 0};
-    if (JxlEncoderAddImageFrame(fs, &fmt, rgb, size_t(w) * h * 3) != JXL_ENC_SUCCESS)
+    const JxlPixelFormat fmt{3, JXL_TYPE_UINT16, JXL_NATIVE_ENDIAN, 0};
+    if (JxlEncoderAddImageFrame(fs, &fmt, rgb, size_t(w) * h * 3 * sizeof(uint16_t)) != JXL_ENC_SUCCESS)
         return error = "JPEG XL: image", false;
     JxlEncoderCloseInput(enc.get());
 

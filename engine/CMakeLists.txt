@@ -198,7 +198,7 @@ if(NLG_BUILD_TESTS)
     tests/test_reference_photos.cpp
     tests/bench.cpp)
   target_include_directories(nlg_engine_tests PRIVATE src tests ../modules)  # Tests may include all modules
-  target_link_libraries(nlg_engine_tests PRIVATE nlg_core)
+  target_link_libraries(nlg_engine_tests PRIVATE nlg_core jxl)  # jxl: decoder for the JPEG XL output test (DEV-11)
 endif()
 
 if(NLG_SANITIZE)

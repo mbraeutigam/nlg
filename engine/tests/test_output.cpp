@@ -10,6 +10,7 @@
 #include "develop/icc.h"
 #include "develop/jpeg.h"
 #include "develop/output.h"
+#include <jxl/decode.h>
 #include "film/film_pass.h"  // pixel_srgb255
 #include "film/pack.h"  // float_to_half
 #include "util/dither.h"
@@ -318,4 +319,59 @@ TEST(resize_does_not_ring_to_black) {
         std::printf("    %d → %d px: darkest %d (dark half %d)\n", w, ow, lo, dark);
         CHECK_MSG(lo >= dark - 2, std::to_string(target));
     }
+}
+
+// DEV-11 (docs/49): JPEG XL gets 16-bit samples without the JPEG dither. A dark noisy gradient (0 … 0.05 linear) as
+// JPEG XL: the file decodes, declares 16 bits per sample and matches the 16-bit reference closely; prints the size.
+TEST(jxl_output_is_16_bit) {
+    const int w = 256, h = 128;
+    std::vector<uint16_t> half(size_t(w) * h * 4);
+    uint32_t state = 1;
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            state = state * 1664525u + 1013904223u;
+            const float v = 0.05f * float(x) / float(w - 1) * (1.0f + 0.02f * (float(state >> 8) / 16777216.0f - 0.5f));
+            uint16_t* p = &half[(size_t(y) * w + x) * 4];
+            p[0] = p[1] = p[2] = nlg::preview::float_to_half(v);
+            p[3] = 0x3C00;
+        }
+    OutputOptions opt;
+    opt.format = OutputFormat::Jxl;
+    std::vector<uint8_t> file;
+    int ow = 0, oh = 0;
+    std::string err;
+    CHECK_MSG(encode_output(half.data(), w, h, 1, opt, file, ow, oh, err), err);
+    std::printf("    JPEG XL %d×%d: %zu bytes\n", ow, oh, file.size());
+    JxlDecoder* dec = JxlDecoderCreate(nullptr);
+    CHECK(dec && JxlDecoderSubscribeEvents(dec, JXL_DEC_BASIC_INFO | JXL_DEC_FULL_IMAGE) == JXL_DEC_SUCCESS);
+    JxlDecoderSetInput(dec, file.data(), file.size());
+    JxlDecoderCloseInput(dec);
+    const JxlPixelFormat fmt{3, JXL_TYPE_UINT16, JXL_NATIVE_ENDIAN, 0};
+    JxlBasicInfo info{};
+    std::vector<uint16_t> rgb(size_t(w) * h * 3);
+    bool done = false;
+    for (int guard = 0; guard < 16 && !done; ++guard) {
+        const JxlDecoderStatus st = JxlDecoderProcessInput(dec);
+        if (st == JXL_DEC_BASIC_INFO) {
+            CHECK(JxlDecoderGetBasicInfo(dec, &info) == JXL_DEC_SUCCESS);
+        } else if (st == JXL_DEC_NEED_IMAGE_OUT_BUFFER) {
+            CHECK(JxlDecoderSetImageOutBuffer(dec, &fmt, rgb.data(), rgb.size() * 2) == JXL_DEC_SUCCESS);
+        } else if (st == JXL_DEC_FULL_IMAGE || st == JXL_DEC_SUCCESS) {
+            done = true;
+        } else {
+            break;
+        }
+    }
+    JxlDecoderDestroy(dec);
+    CHECK_MSG(done, "JPEG XL does not decode");
+    double worst = 0.0;  // largest difference to the 16-bit reference in 8-bit steps
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            const size_t i = size_t(y) * w + x;
+            const double ref = encode_srgb(nlg::preview::half_to_float(half[i * 4 + 1])) * 255.0;
+            worst = std::max(worst, std::fabs(rgb[i * 3 + 1] / 257.0 - ref));
+        }
+    std::printf("    bits per sample %u, largest difference %.2f steps (8 bit)\n", info.bits_per_sample, worst);
+    CHECK(info.bits_per_sample == 16 && info.xsize == uint32_t(w) && info.ysize == uint32_t(h));
+    CHECK(worst < 3.0);
 }

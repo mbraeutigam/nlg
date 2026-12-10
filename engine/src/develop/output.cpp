@@ -209,7 +209,9 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
     out_h = oh;
     // 3. Target space, tone curve, bit depth
     const size_t n = size_t(ow) * oh;
-    if (opt.format == OutputFormat::Tiff16) {
+    // TIFF 16 and JPEG XL: 16 bit without dither. JPEG XL stores float XYB and needs no 8-bit input; the JPEG dither
+    // would only cost bits there (docs/49 DEV-11)
+    if (opt.format == OutputFormat::Tiff16 || opt.format == OutputFormat::Jxl) {
         std::vector<uint16_t> rgb(n * 3);
         parallel_rows(oh, [&](int y0, int y1) {
             for (int y = y0; y < y1; ++y)
@@ -221,6 +223,13 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
                     for (int c = 0; c < 3; ++c) rgb[i * 3 + c] = uint16_t(std::lround(encode_srgb(o[c]) * 65535.0));
                 }
         });
+        std::vector<float>().swap(crop);
+        if (opt.format == OutputFormat::Jxl) {
+            JxlOptions xo;
+            xo.quality = opt.quality;
+            xo.display_p3 = opt.space == OutputSpace::DisplayP3;
+            return encode_jxl(rgb.data(), ow, oh, xo, out, error);
+        }
         out = encode_tiff16(rgb.data(), ow, oh, icc_profile(opt.space));
         return true;
     }
@@ -257,12 +266,6 @@ bool encode_output(const uint16_t* half, int w, int h, int orientation, const Ou
         return true;
     }
     std::vector<float>().swap(crop);
-    if (opt.format == OutputFormat::Jxl) {
-        JxlOptions xo;
-        xo.quality = opt.quality;
-        xo.display_p3 = opt.space == OutputSpace::DisplayP3;
-        return encode_jxl(px.data(), ow, oh, xo, out, error);
-    }
     JpegOptions jo;
     jo.quality = opt.quality;
     jo.subsampling420 = opt.subsampling420;
