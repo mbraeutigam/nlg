@@ -190,7 +190,8 @@ vec2 film_uv(vec2 uv, vec2 px) { return f.tile.z > 0.5 ? px / vec2(textureSize(s
 // Lens (docs/33 N1): register offset and color fringing are the modules modules/misregister and modules/fringe in the hook
 // scene.light, the vignette is the module modules/vignette in the hook exposure.light, the lateral CA the module
 // modules/lateral_ca in the hook scene.layers; they use lens_aspect and XYZ_TO_SRGB_L. Geometry from the position in the
-// scene image (uv, center 0.5): the same in the viewfinder (rotated) and in the photo.
+// scene image (uv, center 0.5): the same in the viewfinder (rotated) and in the photo. 4 digits like the lab
+// (nlglab.scene_sample.XYZ_TO_SRGB); also used by neutral_color below.
 const mat3 XYZ_TO_SRGB_L = mat3(3.2406, -0.9689, 0.0557, -1.5372, 1.8758, -0.2040, -0.4986, 0.0415, 1.0570);
 
 vec2 lens_aspect() {
@@ -357,10 +358,9 @@ vec3 neutral_color(LensLight L, vec2 uv, vec2 px) {
     // Lens stays (docs/27 §2); lateral CA: red, green, blue from the image of the red, green, blue layer.
     // Light from lens_light (like the exposure of the same pixel, not computed again); the modules in the hook
     // exposure.light (e.g. vignette) act here as in exposure_layers on the light before conversion to sRGB.
-    const mat3 XYZ_TO_SRGB = mat3(3.2406, -0.9689, 0.0557, -1.5372, 1.8758, -0.2040, -0.4986, 0.0415, 1.0570);
-    vec3 lin = XYZ_TO_SRGB * hook_exposure_light(L.xyz, uv, px);
+    vec3 lin = XYZ_TO_SRGB_L * hook_exposure_light(L.xyz, uv, px);
     if (L.ca_w > 0.0)
-        for (int l = 0; l < 3; ++l) lin[l] = (XYZ_TO_SRGB * hook_exposure_light(L.layer[l], uv, px))[l];
+        for (int l = 0; l < 3; ++l) lin[l] = (XYZ_TO_SRGB_L * hook_exposure_light(L.layer[l], uv, px))[l];
     vec3 c = max(lin, 0.0) / 0.18;  // mid-gray = 1
     float a = g / (1.0 - g);                      // f(x) = a·x / (1 + a·x): f(1) = g, roll-off toward 1
     return a * c / (1.0 + a * c);
