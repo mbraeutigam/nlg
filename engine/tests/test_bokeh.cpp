@@ -166,6 +166,24 @@ TEST(bokeh_gpu_bands_with_viewfinder_equal_whole) {
     CHECK_MSG(ok && gpu, err);
     CHECK_MSG(banded == whole, "bands with a running viewfinder yield a different image");
     CHECK_MSG(banded != scene, "no blur at all: the test does not cover the layers");
+    // Viewfinder that starts during the bokeh (docs/49 DEV-09): the bokeh switches to bands, same image
+    for (int i = 0; i < 200 && nlg::activity::viewfinder_active(); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    CHECK(!nlg::activity::viewfinder_active());
+    std::vector<float> late = scene;
+    stop = false;
+    std::thread late_viewfinder([&] {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        while (!stop) {
+            nlg::activity::viewfinder_presented();
+            std::this_thread::sleep_for(std::chrono::milliseconds(33));
+        }
+    });
+    const bool ok_late = apply_bokeh(late, w, h, 1, 4.0f, o, err, &ctx, &gpu);
+    stop = true;
+    late_viewfinder.join();
+    CHECK_MSG(ok_late && gpu, err);
+    CHECK_MSG(late == whole, "a viewfinder that starts during the bokeh yields a different image");
     nlg::vk::destroy_context(ctx);
 }
 

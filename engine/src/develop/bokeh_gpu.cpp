@@ -255,8 +255,8 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
     vk::OneShot shot(ctx);
     vk::JobLabel label("Bokeh");  // diagnostics (docs/38 §13)
     float* prm = static_cast<float*>(gpu.buf[8].mapped);
-    // Viewfinder running: jobs of about kBandTargetMs (see run); otherwise one job per layer
-    const bool split = activity::viewfinder_active();
+    // Viewfinder running: jobs of about kBandTargetMs (see run); otherwise one job per layer. Asked anew per dispatch
+    // and job: the viewfinder may start during the bokeh (docs/49 DEV-09)
     uint64_t seen = activity::viewfinder_presents();
     // GPU time per workgroup and unit of work (see weight in run) for each kernel; 0 = not measured yet
     std::array<double, kKernels> ms_per_group{};
@@ -270,7 +270,7 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
     };
     const auto flush = [&]() {
         if (!pending) return true;
-        if (split) activity::yield_to_viewfinder(kYieldNs, seen);
+        if (activity::viewfinder_active()) activity::yield_to_viewfinder(kYieldNs, seen);
         if (!shot.submit_and_wait(error)) return false;
         pending = false;
         pending_ms = 0.0;
@@ -285,7 +285,7 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
                               : k == kGaussH || k == kGaussV ? double(2 * pc.gr + 1) : 1.0;
         const double gx = std::max(1, (nx + 15) / 16) * weight;
         const int groups = (ny + 15) / 16;
-        if (!split) {
+        if (!activity::viewfinder_active()) {
             gpu.dispatch(cmd, k, pc, nx, ny);
             pending = true;
             return true;
