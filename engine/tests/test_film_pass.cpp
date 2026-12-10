@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 
+#include "develop/output.h"  // encode_srgb
 #include "film/film_pass.h"
 #include "film/film_settings_fields.h"  // NLG_FILM_SETTINGS_FIELDS
 #include "film/module.h"  // set_module_param
@@ -1783,6 +1784,51 @@ TEST(film_prepasses_follow_um_per_px) {
         std::printf("    halo width 36 mm %.2f px, 120 mm %.2f px, ratio %.3f (expected %.3f)\n", w35, w120,
                     w120 / w35, 36.0 / 120.0);
         CHECK_MSG(w35 > 1.0 && std::fabs(w120 / w35 - 36.0 / 120.0) < 0.1, std::to_string(w120 / w35));
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// VF-14 (docs/49): with encode_srgb (viewfinder, 8-bit swapchain) the shader adds an ordered dither of ±0.5/255.
+// A flat grey field: every 4 × 4 block holds 16 different steps around the undithered value, the mean stays.
+TEST(film_shader_dithers_encoded_output) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    const int w = 64, h = 48;
+    std::vector<float> input(size_t(w) * h * 3);
+    for (size_t i = 0; i < size_t(w) * h; ++i) {
+        input[i * 3] = 0.18f * 0.9505f;
+        input[i * 3 + 1] = 0.18f;
+        input[i * 3 + 2] = 0.18f * 1.089f;
+    }
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.grain = s.halation = s.adjacency = s.bloom = 0.0f;
+        auto draw = [&](bool encode) {
+            s.encode_srgb = encode;
+            pass.update(s);
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            std::vector<float> out;
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(out, err), err);
+            return out;
+        };
+        const std::vector<float> lin = draw(false), enc = draw(true);
+        double mean = 0.0, lo = 1e9, hi = -1e9;
+        const size_t c = (size_t(h / 2) * w + w / 2) * 3 + 1;  // G in the middle, undithered reference
+        const double ref = nlg::develop::encode_srgb(lin[c]);
+        for (int y = 16; y < 32; ++y)
+            for (int x = 16; x < 32; ++x) {
+                const double d = (enc[(size_t(y) * w + x) * 3 + 1] - ref) * 255.0;
+                mean += d / 256.0;
+                lo = std::min(lo, d);
+                hi = std::max(hi, d);
+            }
+        std::printf("    dither in code values: min %.3f, max %.3f, mean %.4f\n", lo, hi, mean);
+        CHECK_MSG(lo < -0.4 && hi > 0.4 && hi - lo < 1.0 && std::fabs(mean) < 0.1, "dither");
     }
     nlg::vk::destroy_context(ctx);
 }
