@@ -318,6 +318,11 @@ class ViewfinderCamera(
 
     private val toneMapModes = characteristics.get(CameraCharacteristics.TONEMAP_AVAILABLE_TONE_MAP_MODES)?.toSet().orEmpty()
 
+    private val edgeOff = characteristics.get(CameraCharacteristics.EDGE_AVAILABLE_EDGE_MODES)
+        ?.contains(CaptureRequest.EDGE_MODE_OFF) == true
+    private val noiseMinimal = characteristics.get(CameraCharacteristics.NOISE_REDUCTION_AVAILABLE_NOISE_REDUCTION_MODES)
+        ?.contains(CaptureRequest.NOISE_REDUCTION_MODE_MINIMAL) == true
+
     /** sRGB encoding as a curve (Pixel: no PRESET_CURVE, but CONTRAST_CURVE with up to 81 points). */
     private val srgbCurve: android.hardware.camera2.params.TonemapCurve? = run {
         val maxPoints = characteristics.get(CameraCharacteristics.TONEMAP_MAX_CURVE_POINTS) ?: 0
@@ -360,6 +365,10 @@ class ViewfinderCamera(
         // significantly for it (front camera ≈ 1.6×). The viewfinder then showed less than the raw photo, and faces
         // (coordinates of the whole sensor) were off (measured 2026-11-03). Optical stabilization stays.
         b.set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
+        // No ISP sharpening and minimal ISP noise reduction, if offered (docs/07 §3): the photo is developed from the raw
+        // without either, and the film model adds its own sharpness and adjacency effect. The raw output is not affected.
+        if (edgeOff) b.set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_OFF)
+        if (noiseMinimal) b.set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_MINIMAL)
         if (camera.zoomRatioControl && android.os.Build.VERSION.SDK_INT >= 30) {
             b.set(CaptureRequest.CONTROL_ZOOM_RATIO, zoom)
         } else if (zoom > 1f && activeArray != null) {
