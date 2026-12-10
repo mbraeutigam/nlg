@@ -57,6 +57,7 @@ void read_parallel(size_t n, const std::function<void(size_t)>& read) {
     readers.reserve(size_t(kBracketReaders));
     for (size_t i = 0; i < std::min(n, size_t(kBracketReaders)); ++i)
         readers.push_back(std::async(std::launch::async, [&] {
+            NoSpawnScope helper;  // RAW-15: no thread start per section while the other reader holds the pool
             try {
                 for (size_t k; (k = next++) < n;) read(k);
             } catch (...) {
@@ -497,6 +498,7 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
     };
     auto load = [&](size_t k) {
         return std::async(std::launch::async, [&paths, k] {
+            NoSpawnScope helper;  // read-ahead next to the alignment: the main thread keeps the cores (RAW-15)
             Loaded l;
             read_dng(paths[k], l.img, l.err);
             return l;

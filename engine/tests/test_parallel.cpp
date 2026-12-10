@@ -1,5 +1,6 @@
 #include <atomic>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 #include "nlg_test.h"
@@ -70,4 +71,25 @@ TEST(parallel_rows_nested_fallback_with_viewfinder_reserve) {
     bool once = true;
     for (auto& s : seen) once = once && s.load() == 1;
     CHECK(once);
+}
+
+// NoSpawnScope (docs/49 RAW-15): with the pool busy, a helper thread runs its section alone, every row exactly once
+TEST(parallel_rows_no_spawn_on_helper) {
+    constexpr int outer = 32, inner = 1024;
+    std::vector<std::atomic<int>> seen(size_t(outer) * inner);
+    std::atomic<int> foreign{0};
+    parallel_rows(outer, [&](int a, int b) {  // the pool is busy with this section: nested calls take the fallback
+        nlg::develop::NoSpawnScope helper;
+        const auto self = std::this_thread::get_id();
+        for (int o = a; o < b; ++o)
+            parallel_rows(inner, [&](int i0, int i1) {
+                if (std::this_thread::get_id() != self) foreign.fetch_add(1);
+                for (int i = i0; i < i1; ++i) seen[size_t(o) * inner + size_t(i)].fetch_add(1);
+            });
+    }, 1);
+    bool once = true;
+    for (auto& s : seen) once = once && s.load() == 1;
+    CHECK(once);
+    CHECK(foreign.load() == 0);
+    CHECK(!nlg::develop::detail::no_spawn());  // the scope restores the flag
 }

@@ -174,7 +174,26 @@ private:
     std::exception_ptr error_;  // first exception of a pool thread in the running section
 };
 
+// Set on helper threads (NoSpawnScope): parallel_rows does not start threads of its own there
+inline bool& no_spawn() {
+    static thread_local bool flag = false;
+    return flag;
+}
+
 }  // namespace detail
+
+// Helper threads that run next to a parallel caller (frame readers of the merge, docs/49 RAW-15): while the pool is busy,
+// their parallel_rows sections run on the helper thread alone instead of starting worker_count() − 1 threads each time.
+class NoSpawnScope {
+public:
+    NoSpawnScope() : prev_(detail::no_spawn()) { detail::no_spawn() = true; }
+    ~NoSpawnScope() { detail::no_spawn() = prev_; }
+    NoSpawnScope(const NoSpawnScope&) = delete;
+    NoSpawnScope& operator=(const NoSpawnScope&) = delete;
+
+private:
+    bool prev_;
+};
 
 // fn(a, b) processes rows a … b−1; blocks in any order, each row exactly once.
 inline void parallel_rows(int rows, const std::function<void(int, int)>& fn, int min_rows = 64) {
@@ -186,6 +205,7 @@ inline void parallel_rows(int rows, const std::function<void(int, int)>& fn, int
         for (int a; (a = next.fetch_add(chunk)) < rows;) fn(a, std::min(rows, a + chunk));
     };
     if (detail::RowPool::get().run(work)) return;
+    if (detail::no_spawn()) return work();  // helper thread: alone, the pool caller keeps the cores
     // Fallback path: here too collect the first exception and throw it in the caller only after the join
     std::exception_ptr error;
     std::mutex error_mutex;
