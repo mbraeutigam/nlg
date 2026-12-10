@@ -1,8 +1,10 @@
 package app.nlg.feature.viewfinder
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.view.Surface
 import android.view.SurfaceHolder
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -896,6 +898,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
                 val now = SystemClock.elapsedRealtime()
                 quality.nextFps(now)?.let { fps ->
                     camera?.setFrameRate(fps)
+                    voteFrameRate(fps)
                     quality.updateHintTarget()
                 }
                 updateHdr(now)
@@ -921,7 +924,16 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
             lastError = it.message
             return
         }
+        voteFrameRate(quality.fps)
         startCamera(holder)
+    }
+
+    /** Tells the display the content rate, so that an LTPO panel can run at 30 or 15 Hz (docs/32 §4.1, VF-06). */
+    private fun voteFrameRate(fps: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val surface = holder?.surface ?: return
+        runCatching { surface.setFrameRate(fps.toFloat(), Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE) }
+            .onFailure { Log.w(TAG, "frame rate vote: ${it.message}") }
     }
 
     /** Open the camera and start the stream on the (already connected) surface. */
