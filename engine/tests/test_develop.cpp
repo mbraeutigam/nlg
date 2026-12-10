@@ -710,6 +710,23 @@ TEST(develop_memory_12mp) {
         std::printf("    with viewfinder: %d strips, then adjusted %d strips (Film %.0f / %.0f ms)\n", with_vf.tiles,
                     with_vf2.tiles, with_vf.render_ms, with_vf2.render_ms);
         CHECK_MSG(with_vf2.rgba == res.rgba, "a different image with adjusted strip size");
+        // File output paths of the app (docs/49 DEV-16): JPEG with a size setting (resize) and TIFF 16, bytes per pixel
+        // of the capture
+        auto file_peak = [&](OutputFormat format, double megapixels, const char* label) {
+            Request file_req = req;
+            file_req.file.format = format;
+            file_req.file.megapixels = megapixels;
+            std::ofstream("/proc/self/clear_refs") << "5";
+            const double b = rss_mb();
+            Result r;
+            CHECK_MSG(dev.develop(file_req, r, err), err);
+            const double bpp = (peak_mb() - b) * 1024.0 * 1024.0 / (mp * 1e6);
+            std::printf("    %s: %d×%d, peak %.1f bytes/pixel\n", label, r.width, r.height, bpp);
+            CHECK(!r.encoded.empty());
+            return bpp;
+        };
+        CHECK_MSG(file_peak(OutputFormat::Jpeg, 8.0, "JPEG 8 MP") <= 26.0, "Memory per pixel, JPEG with resize");
+        CHECK_MSG(file_peak(OutputFormat::Tiff16, 0.0, "TIFF 16") <= 26.0, "Memory per pixel, TIFF 16");
     }
     nlg::vk::destroy_context(ctx);
 }
