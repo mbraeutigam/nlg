@@ -8,12 +8,21 @@
 
 // Without arguments all tests; otherwise only those whose name contains one of the arguments (e.g. "develop_memory").
 // NLG_STRICT=1: a skipped test (missing data or hardware) fails the run; optional skips (private data) do not.
+// --list: print "LIST <test> <source file>" for the selected tests and run nothing (run_tests.sh uploads only the
+// test data that these files need).
 int main(int argc, char** argv) {
     int failed_cases = 0, run = 0;
+    const bool list = argc > 1 && std::strcmp(argv[1], "--list") == 0;
+    const int first = list ? 2 : 1;
     for (const auto& c : nlg::test::registry()) {
-        bool wanted = argc <= 1;
-        for (int i = 1; i < argc && !wanted; ++i) wanted = std::strstr(c.name, argv[i]) != nullptr;
+        bool wanted = argc <= first;
+        for (int i = first; i < argc && !wanted; ++i) wanted = std::strstr(c.name, argv[i]) != nullptr;
         if (!wanted) continue;
+        if (list) {
+            const char* slash = std::strrchr(c.file, '/');
+            std::printf("LIST %s %s\n", c.name, slash ? slash + 1 : c.file);
+            continue;
+        }
         ++run;
         const int before = nlg::test::failures();
         nlg::test::current() = c.name;
@@ -31,6 +40,7 @@ int main(int argc, char** argv) {
         if (!ok) ++failed_cases;
         std::printf("[ %s ] %s\n", ok ? " OK " : "FAIL", c.name);
     }
+    if (list) return 0;
     std::set<std::string> skipped, required;
     for (const auto& s : nlg::test::skips()) {
         skipped.insert(s.test);

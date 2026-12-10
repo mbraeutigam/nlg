@@ -10,6 +10,7 @@ namespace nlg::test {
 
 struct Case {
     const char* name;
+    const char* file;  // source file (run_tests.sh maps it to the test data to upload)
     std::function<void()> fn;
 };
 
@@ -46,7 +47,9 @@ inline void skip(const std::string& msg, bool optional = false) {
 }
 
 struct Register {
-    Register(const char* name, std::function<void()> fn) { registry().push_back({name, std::move(fn)}); }
+    Register(const char* name, const char* file, std::function<void()> fn) {
+        registry().push_back({name, file, std::move(fn)});
+    }
 };
 
 }  // namespace nlg::test
@@ -55,7 +58,7 @@ struct Register {
 #define NLG_CAT(a, b) NLG_CAT_(a, b)
 #define TEST(name)                                                                          \
     static void name();                                                                     \
-    static ::nlg::test::Register NLG_CAT(reg_, name)(#name, name);                      \
+    static ::nlg::test::Register NLG_CAT(reg_, name)(#name, __FILE__, name);                      \
     static void name()
 
 #define CHECK(cond)                                                                         \

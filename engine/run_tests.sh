@@ -102,9 +102,50 @@ if [ "${NLG_SANITIZE:-}" = 1 ]; then
   "$ADB" push "$ASAN_RT" /data/local/tmp/ >/dev/null
 fi
 
+# Test data per source file of the selected tests: upload only the groups they need (an unfiltered run needs all,
+# about 3.3 GB, more than the emulator has free). Groups: preview, pack_ref (full, with the lab results), preview_in,
+# pack_ref_in (only tables, inputs and parity.json), packs, look_v1, raw, bokeh, golden, golden_in (the two golden
+# images that tests outside golden_pipeline read). A test file that is not in the
+# list gets all groups; a wrong mapping shows up as a SKIP or a failed test.
+TEST_FILES="$("$ADB" shell "/data/local/tmp/nlg_engine_tests --list $*" | tr -d '\r' | awk '/^LIST /{print $3}' | sort -u)"
+NEED=" "
+for f in $TEST_FILES; do
+  case "$f" in
+    test_film_pass.cpp) NEED+="preview pack_ref packs golden_in " ;;
+    test_golden.cpp) NEED+="preview_in pack_ref_in packs look_v1 golden " ;;
+    test_lens.cpp) NEED+="preview_in pack_ref_in golden_in " ;;
+    test_pack.cpp | test_strength.cpp) NEED+="packs pack_ref_in " ;;
+    test_preview_tables.cpp) NEED+="preview " ;;
+    test_bake_cache.cpp) NEED+="packs " ;;
+    test_develop.cpp | test_output.cpp) NEED+="raw packs " ;;
+    test_raw.cpp | test_stack.cpp) NEED+="raw " ;;
+    test_bokeh.cpp) NEED+="bokeh " ;;
+    bench.cpp) NEED+="raw packs preview_in pack_ref_in bokeh " ;;
+    test_film_settings.cpp | test_crypto.cpp | test_viewfinder.cpp | test_metering.cpp | test_camera_calib.cpp | \
+    test_frame_diag.cpp | test_vulkan.cpp | test_parallel.cpp | test_reference_photos.cpp) ;;
+    *) NEED+="preview pack_ref packs look_v1 raw bokeh golden " ;;
+  esac
+done
+need() { [[ "$NEED" == *" $1 "* ]]; }
+# Upload a lab folder: whole, or for the "_in" groups without the lab results (parity/expected_*, shader_*)
+push_group() {  # folder under lab/out, group name
+  local name="$1" group="$2"
+  if need "$group"; then
+    "$ADB" push "lab/out/$name" /data/local/tmp/nlg_data/ >/dev/null
+  elif need "${group}_in"; then
+    rm -rf "lab/out/.push/$name" && mkdir -p lab/out/.push
+    rsync -a --exclude 'expected_*' --exclude 'shader_*' "lab/out/$name/" "lab/out/.push/$name/"
+    "$ADB" push "lab/out/.push/$name" /data/local/tmp/nlg_data/ >/dev/null
+  fi
+}
+echo "run_tests.sh: test data: $(printf '%s\n' $NEED | sort -u | xargs)"
+# Remove the test data on exit, also after an error: a full emulator no longer lets the app be installed, and Gradle
+# still reports the device tests as successful (0 tests). It is uploaded again on the next run.
+trap '"$ADB" shell "rm -rf /data/local/tmp/nlg_data" || true' EXIT
+
 # Preview tables and parity vectors from the lab (docs/12 M2), re-export if needed:
 # scan (warm400), print copy (cinemanight400), slide (teal100), B&W paper (bwneutral400 on baryta)
-"$ADB" shell "mkdir -p /data/local/tmp/nlg_data"
+"$ADB" shell "rm -rf /data/local/tmp/nlg_data && mkdir -p /data/local/tmp/nlg_data"  # also leftovers of an aborted run
 PREVIEW_STALE=""
 stale preview "$H_LAB" && PREVIEW_STALE=1
 export_set() {  # name, film, output (empty = default), light
@@ -116,7 +157,6 @@ export_set() {  # name, film, output (empty = default), light
     lab_py -m nlglab preview-export --film "$2" ${out_args[@]+"${out_args[@]}"} \
       --illuminant "$4" --parity -o "out/preview/$1" >/dev/null
   fi
-  "$ADB" push "$data" /data/local/tmp/nlg_data/ >/dev/null
 }
 export_set warm400 warm400 "" D55
 export_set cinemanight400 cinemanight400 "" 3200K
@@ -124,6 +164,17 @@ export_set teal100 teal100 "" D55
 export_set bwneutral400_baryt bwneutral400 baryta-glossy D55
 export_set standard standard "" 3200K
 stamp preview "$H_LAB"
+if need preview || need preview_in; then
+  rm -rf lab/out/.push/preview && mkdir -p lab/out/.push/preview
+  for set in warm400 cinemanight400 teal100 bwneutral400_baryt standard; do
+    if need preview; then
+      "$ADB" push "lab/out/preview/$set" /data/local/tmp/nlg_data/ >/dev/null
+    else
+      rsync -a --exclude 'expected_*' --exclude 'shader_*' "lab/out/preview/$set/" "lab/out/.push/preview/$set/"
+      "$ADB" push "lab/out/.push/preview/$set" /data/local/tmp/nlg_data/ >/dev/null
+    fi
+  done
+fi
 # Preset packs and reference of the baking on the device (docs/12 §5)
 # Packs and bake references (pack_ref, mod_ref) form one group: on a new stamp rebuild both
 if ! grep -q farbtreu lab/out/packs/index.json 2>/dev/null || stale packs "$H_LAB"; then  # missing or stale
@@ -201,11 +252,13 @@ stamp packs "$H_LAB"
 lab_py -c "from nlglab.module_bake import write_resolved_cases as w; from nlglab.pack_bake import Pack; \
 from pathlib import Path; w(Pack(Path('out/packs')), 'tests/data/module_values_cases.json', \
 'out/pack_ref/module_values/resolved.json')"
-"$ADB" push lab/out/packs /data/local/tmp/nlg_data/ >/dev/null
-"$ADB" push lab/out/pack_ref /data/local/tmp/nlg_data/ >/dev/null
+need packs && "$ADB" push lab/out/packs /data/local/tmp/nlg_data/ >/dev/null
+push_group pack_ref pack_ref
 # Resolved inputs of the legacy files before recipe format /3 (golden group look_files, Plan 4a task 1)
-"$ADB" shell "mkdir -p /data/local/tmp/nlg_data/look_v1"
-"$ADB" push core/media/src/test/resources/look_v1/expected/*.resolved.json /data/local/tmp/nlg_data/look_v1/ >/dev/null
+if need look_v1; then
+  "$ADB" shell "mkdir -p /data/local/tmp/nlg_data/look_v1"
+  "$ADB" push core/media/src/test/resources/look_v1/expected/*.resolved.json /data/local/tmp/nlg_data/look_v1/ >/dev/null
+fi
 # Raw stage and development (docs/04 §3, 12 M3): synthetic DNGs and lab reference (needs the packs)
 if stale raw "$H_RAW" || [ ! -f lab/out/raw_ref/rggb_d65/develop_warm400_neutral.bin ] || \
    { [ -f lab/data/test/emulator_raw.dng ] && [ ! -f lab/out/raw_ref/emulator/proxy_0.bin ]; } || \
@@ -221,21 +274,26 @@ fi
 if [ ! -f lab/out/raw_ref/large_12mp/input.dng ]; then
   lab_py tools/make_raw_vectors.py -o out/raw_ref --large >/dev/null
 fi
-"$ADB" push lab/out/raw_ref /data/local/tmp/nlg_data/ >/dev/null
+need raw && "$ADB" push lab/out/raw_ref /data/local/tmp/nlg_data/ >/dev/null
 # Bokeh from the depth map (docs/35 K6): scene, depth map and result of the lab model
 if stale bokeh "$H_BOKEH" || [ ! -f lab/out/bokeh_ref/meta.json ]; then
   lab_py tools/make_bokeh_ref.py -o out/bokeh_ref >/dev/null
   stamp bokeh "$H_BOKEH"
 fi
-"$ADB" push lab/out/bokeh_ref /data/local/tmp/nlg_data/ >/dev/null
+need bokeh && "$ADB" push lab/out/bokeh_ref /data/local/tmp/nlg_data/ >/dev/null
 # Golden images of the film chain (test golden_pipeline): NLG_GOLDEN_RECORD=1 records them and fetches them to
 # lab/out/golden, otherwise the local store is uploaded for comparison (if present). NLG_GOLDEN_RECORD=new uploads
 # them likewise, deletes nothing and fetches the folder with newly recorded images back as with =1.
 GOLDEN_RECORD="${NLG_GOLDEN_RECORD:-}"
 if [ "$GOLDEN_RECORD" = 1 ]; then
   "$ADB" shell "rm -rf /data/local/tmp/nlg_data/golden && mkdir -p /data/local/tmp/nlg_data/golden"
-elif [ -d lab/out/golden ]; then
+elif [ -d lab/out/golden ] && need golden; then
   "$ADB" push lab/out/golden /data/local/tmp/nlg_data/ >/dev/null
+elif [ -d lab/out/golden ] && need golden_in; then
+  "$ADB" shell "mkdir -p /data/local/tmp/nlg_data/golden"
+  for f in warm400_defaults.bin warm400_doppel_creative.bin; do
+    if [ -f "lab/out/golden/$f" ]; then "$ADB" push "lab/out/golden/$f" /data/local/tmp/nlg_data/golden/ >/dev/null; fi
+  done
 elif [ "$GOLDEN_RECORD" = new ]; then
   "$ADB" shell "mkdir -p /data/local/tmp/nlg_data/golden"
 fi
@@ -316,7 +374,4 @@ if [ -n "${NLG_REFPHOTOS:-}" ] && [ "$REFPHOTOS_RECORD" = 1 ]; then
     echo "run_tests.sh: run failed, lab/out/refphotos remains unchanged." >&2
   fi
 fi
-# Remove test data (≈ 600 MB) again: a full emulator no longer lets the app be installed, and Gradle
-# still reports the device tests as successful (0 tests). It is uploaded again on the next run.
-"$ADB" shell "rm -rf /data/local/tmp/nlg_data"
-exit $status
+exit $status  # the EXIT trap removes the test data
