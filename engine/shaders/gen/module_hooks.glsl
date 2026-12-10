@@ -590,8 +590,13 @@ vec3 multi_exposure_exposure_sum(vec3 log_h, vec2 px) {
         }
         ivec2 qi = ivec2(floor(q));
         ivec2 size = textureSize(multi_exposure_sum, 0);
-        if (all(greaterThanEqual(qi, ivec2(0))) && all(lessThan(qi, size)))  // outside: unexposed (H = 0)
-            lin += texelFetch(multi_exposure_sum, qi, 0).rgb * f.mod_multi_exposure[1].x;
+        if (all(greaterThanEqual(qi, ivec2(0))) && all(lessThan(qi, size))) {  // outside: unexposed (H = 0)
+            // Position on: bilinear read, so edges have no stair steps under rotation or scale (docs/49 MOD-06).
+            // Off: fetch the exact texel
+            vec3 e = f.mod_multi_exposure[1].y > 0.5 ? textureLod(multi_exposure_sum, q / vec2(size), 0.0).rgb
+                                                    : texelFetch(multi_exposure_sum, qi, 0).rgb;
+            lin += e * f.mod_multi_exposure[1].x;
+        }
     }
     return log(max(lin * f.mod_multi_exposure[0].y, 1e-12)) / LN10;
 }

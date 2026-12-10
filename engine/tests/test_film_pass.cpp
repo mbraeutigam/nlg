@@ -1832,3 +1832,71 @@ TEST(film_shader_dithers_encoded_output) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// MOD-06 (docs/49): with position on, the earlier exposures are read bilinearly. A diagonal edge as the further
+// exposure, rotated by 3° through the module, against the same edge rotated on the CPU (bilinear, the same inverse
+// mapping) with position off. With the old texelFetch the edge pixels differ by up to a whole step.
+TEST(film_multi_position_is_bilinear) {
+    const std::string dir = std::string(kRoot) + "pack_ref/warm400_doppel";
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.grain = s.halation = s.adjacency = s.bloom = 0.0f;
+        pass.update(s);
+        const int w = 96, h = 64;
+        std::vector<float> base(size_t(w) * h * 3), edge(base.size());
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+                for (int c = 0; c < 3; ++c) {
+                    base[(size_t(y) * w + x) * 3 + c] = 0.01f;
+                    edge[(size_t(y) * w + x) * 3 + c] = (x + 0.5f) - 0.5f * (y + 0.5f) > 30.0f ? 0.4f : 0.02f;
+                }
+        // Inverse mapping like stage.glsl: q = M⁻¹ (p − center) + center, texel centres at i + 0.5
+        const float a = 3.0f * 3.14159265f / 180.0f, co = std::cos(a), si = std::sin(a);
+        const float m[4] = {co, -si, si, co}, size[2] = {float(w), float(h)}, cx = 0.5f * w, cy = 0.5f * h;
+        std::vector<float> rotated(base.size(), 0.0f);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                const float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+                const float qx = co * dx + si * dy + cx, qy = -si * dx + co * dy + cy;  // M⁻¹ = Mᵀ
+                if (qx < 0.0f || qy < 0.0f || qx >= w || qy >= h) continue;
+                const float fx = qx - 0.5f, fy = qy - 0.5f;
+                const int x0 = int(std::floor(fx)), y0 = int(std::floor(fy));
+                const float tx = fx - x0, ty = fy - y0;
+                auto at = [&](int xx, int yy, int c) {
+                    xx = std::clamp(xx, 0, w - 1);
+                    yy = std::clamp(yy, 0, h - 1);
+                    return edge[(size_t(yy) * w + xx) * 3 + c];
+                };
+                for (int c = 0; c < 3; ++c)
+                    rotated[(size_t(y) * w + x) * 3 + c] =
+                        (1 - ty) * ((1 - tx) * at(x0, y0, c) + tx * at(x0 + 1, y0, c)) +
+                        ty * ((1 - tx) * at(x0, y0 + 1, c) + tx * at(x0 + 1, y0 + 1, c));
+            }
+        auto render = [&](const std::vector<float>& extra, const float* mat) {
+            CHECK(pass.set_module_inputs("multi_exposure", "matrix", mat, 4));
+            CHECK(pass.set_module_inputs("multi_exposure", "image_px", size, 2));
+            pass.update(s);
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            std::vector<float> out;
+            CHECK_MSG(r.set_input(base, w, h, err) && r.add_exposure(extra, w, h, err) && r.render(out, err), err);
+            return out;
+        };
+        const float ident[4] = {1, 0, 0, 1};
+        const std::vector<float> gpu = render(edge, m), cpu = render(rotated, ident);
+        double worst = 0.0, range = 0.0;
+        for (size_t i = 0; i < gpu.size() && gpu.size() == cpu.size(); ++i) {
+            worst = std::max(worst, double(std::fabs(gpu[i] - cpu[i])));
+            range = std::max(range, double(cpu[i]));
+        }
+        std::printf("    rotation 3°: largest difference to the CPU bilinear reference %.4f of %.4f\n", worst, range);
+        CHECK(gpu.size() == cpu.size() && worst < 0.02 * range);
+    }
+    nlg::vk::destroy_context(ctx);
+}
