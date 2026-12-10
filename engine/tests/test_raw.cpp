@@ -392,11 +392,19 @@ TEST(read_dng_limits_tag_values_and_subifds) {
     for (int i = 0; i < 100; ++i) many.push_back({60000 + i, 1, {0}});
     auto dng = tiny_dng(4, 4, many);
     dng.resize(dng.size() + (1u << 20), 0);
+    std::vector<size_t> entries;
     for (int i = 0; i < 100; ++i) {
         const size_t e = entry_of(dng, 60000 + i);
         put_le32(dng, e + 4, 1u << 20);
         put_le32(dng, e + 8, 0);
+        entries.push_back(e);
     }
+    // Large tags that the engine does not read are skipped (docs/49 RAW-18)
+    CHECK_MSG(read_dng_memory(dng.data(), dng.size(), raw, err), err);
+    CHECK(raw.tags.count(60000) == 0);
+    // As an opcode list (read by the engine) the budget applies
+    for (size_t e : entries) dng[e] = 0x40, dng[e + 1] = 0xC7;  // tag 51008
+    err.clear();
     CHECK(!read_dng_memory(dng.data(), dng.size(), raw, err) && err.find("corrupt") != std::string::npos);
     // SubIFDs: 100 000 times the same offset to an IFD with 30 000 values; formerly read 100 000 times (≈ 3 · 10^9 values)
     dng = tiny_dng(4, 4, {{330, 4, std::vector<int64_t>(100000, 0)}});
@@ -420,6 +428,21 @@ TEST(read_dng_limits_tag_values_and_subifds) {
     dng[8] = dng[9] = 0xFF;
     err.clear();
     CHECK(!read_dng_memory(dng.data(), dng.size(), raw, err) && !err.empty());
+}
+
+// A 1 MB XMP tag (700) is not kept as 8 MB of double values (docs/49 RAW-18); small tags stay
+TEST(read_dng_skips_large_unread_tags) {
+    auto dng = tiny_dng(4, 4, {{700, 1, {0}}, {50000, 4, {1, 2, 3}}});
+    const size_t e = entry_of(dng, 700);
+    const size_t pos = dng.size();
+    dng.resize(pos + (1u << 20), 'x');
+    put_le32(dng, e + 4, 1u << 20);
+    put_le32(dng, e + 8, uint32_t(pos));
+    RawImage raw;
+    std::string err;
+    CHECK_MSG(read_dng_memory(dng.data(), dng.size(), raw, err), err);
+    CHECK(raw.tags.count(700) == 0);
+    CHECK(raw.tags.count(50000) == 1 && raw.tags.at(50000).size() == 3);
 }
 
 TEST(read_dng_skips_single_broken_tag) {

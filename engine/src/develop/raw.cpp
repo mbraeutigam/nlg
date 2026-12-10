@@ -94,6 +94,11 @@ bool read_ifd(Reader& r, uint32_t offset, Tags& tags, uint32_t& next) {
         const uint32_t cnt = r.u(e + 4, 4);
         const int ts = type_size(type);
         if (ts == 0 || cnt > (1u << 24)) continue;
+        // Large tags (XMP, maker notes, profiles) only if the engine reads them: every value costs 8 bytes as double
+        // (docs/49 RAW-18). Strips, tiles, linearization, black level and its deltas, opcode lists.
+        if (cnt > 4096 && tag != 273 && tag != 279 && tag != 324 && tag != 325 && tag != 50712 && tag != 50714 &&
+            tag != 50715 && tag != 50716 && tag != 51008 && tag != 51009 && tag != 51022)
+            continue;
         const size_t bytes = size_t(ts) * cnt;
         const size_t pos = bytes <= 4 ? e + 8 : r.u(e + 8, 4);
         if (pos + bytes > r.n) continue;  // values beyond the end of the file: skip only this entry
