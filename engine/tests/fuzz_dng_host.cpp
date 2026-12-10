@@ -1,5 +1,7 @@
 // Host fuzz loop for the DNG reader (read_dng_memory): flips random bytes in each test DNG/TIFF with a fixed seed and
-// reads the result. Crashes, sanitizer reports and hangs are findings; read errors are expected.
+// reads the result. A file that the reader accepts goes on through the raw stage (develop_scene at 256 px, docs/49
+// RAW-19): hot pixels, demosaic, opcode lists 2 and 3, colour matrices, meter. Crashes, sanitizer reports and hangs
+// are findings; read and develop errors are expected. NaN results are counted, not failed.
 //
 // Build and run on the Mac (from the repo root):
 //
@@ -19,6 +21,7 @@
 //       y, x = np.mgrid[0:64, 0:64]; raw.write_dng('/tmp/black_delta.dng', (1000 + y + x).astype(np.uint16), \
 //       color_matrix1=np.eye(3), white=4095, black_delta_h=[0.5 * i for i in range(64)], \
 //       black_delta_v=[1.0 * i for i in range(64)])"
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -49,7 +52,7 @@ int main(int argc, char** argv) {
             return 2;
         }
         std::mt19937 rng(seed);
-        int ok = 0, rejected = 0;
+        int ok = 0, rejected = 0, developed = 0, dev_rejected = 0, nan_results = 0;
         {
             nlg::develop::RawImage raw;
             std::string err;
@@ -73,10 +76,33 @@ int main(int argc, char** argv) {
             if (rng() % 16 == 0) data.resize(rng() % data.size());  // truncated file
             nlg::develop::RawImage raw;
             std::string err;
-            if (nlg::develop::read_dng_memory(data.data(), data.size(), raw, err)) ++ok;
-            else ++rejected;
+            if (!nlg::develop::read_dng_memory(data.data(), data.size(), raw, err)) {
+                ++rejected;
+                continue;
+            }
+            ++ok;
+            // Raw stage behind the reader, only for small images (the test files are; keeps the loop fast)
+            if (uint64_t(raw.width) * uint64_t(raw.height) > (uint64_t(4) << 20)) continue;
+            nlg::develop::Scene scene;
+            if (!nlg::develop::develop_scene(raw, nlg::develop::Meter::Center, scene, err, 256)) {
+                ++dev_rejected;
+                continue;
+            }
+            ++developed;
+            if (scene.xyz.size() != size_t(scene.width) * size_t(scene.height) * 3) {
+                std::fprintf(stderr, "%s: iteration %d: xyz has %zu values for %d x %d\n", path.c_str(), it,
+                             scene.xyz.size(), scene.width, scene.height);
+                return 1;
+            }
+            for (float v : scene.xyz)
+                if (!std::isfinite(v)) {
+                    ++nan_results;
+                    break;
+                }
         }
-        std::printf("%s: %d iterations, %d read, %d rejected, no crash\n", path.c_str(), iterations, ok, rejected);
+        std::printf("%s: %d iterations, %d read, %d rejected; %d developed, %d develop errors, %d with non-finite "
+                    "values; no crash\n",
+                    path.c_str(), iterations, ok, rejected, developed, dev_rejected, nan_results);
     }
     return 0;
 }
