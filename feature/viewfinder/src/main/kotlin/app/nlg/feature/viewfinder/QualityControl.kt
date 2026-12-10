@@ -29,7 +29,8 @@ internal class QualityControl(private val context: Context) {
             else -> QualityGovernor.Thermal.NONE
         }
     }
-    private var hints: Any? = null  // PerformanceHintManager.Session (API 31+)
+    // PerformanceHintManager.Session (API 31+): set and closed on the main thread, used per frame on the preview thread
+    private val hints = LockedSlot<Any> { if (Build.VERSION.SDK_INT >= 31) (it as? PerformanceHintManager.Session)?.close() }
     /** Thread for which the hint session is or will be created (preview thread of the running camera). */
     val hintThreads = HintThreads()
 
@@ -85,7 +86,7 @@ internal class QualityControl(private val context: Context) {
         if (Build.VERSION.SDK_INT < 31 || threadId == 0) return
         closeHints()
         val manager = context.getSystemService(PerformanceHintManager::class.java) ?: return
-        hints = runCatching { manager.createHintSession(intArrayOf(threadId), 1_000_000_000L / fps) }.getOrNull()
+        hints.set(runCatching { manager.createHintSession(intArrayOf(threadId), 1_000_000_000L / fps) }.getOrNull())
     }
 
     /** Camera ends: close the session, the next camera creates a new one with its thread. */
@@ -94,17 +95,15 @@ internal class QualityControl(private val context: Context) {
         hintThreads.reset()
     }
 
-    private fun closeHints() {
-        if (Build.VERSION.SDK_INT >= 31) (hints as? PerformanceHintManager.Session)?.close()
-        hints = null
-    }
+    private fun closeHints() = hints.set(null)
 
     fun updateHintTarget() {
-        if (Build.VERSION.SDK_INT >= 31) (hints as? PerformanceHintManager.Session)?.updateTargetWorkDuration(1_000_000_000L / fps)
+        if (Build.VERSION.SDK_INT >= 31)
+            hints.use { (it as? PerformanceHintManager.Session)?.updateTargetWorkDuration(1_000_000_000L / fps) }
     }
 
     fun reportWork(durationNs: Long) {
-        if (Build.VERSION.SDK_INT >= 31) (hints as? PerformanceHintManager.Session)?.reportActualWorkDuration(durationNs)
+        if (Build.VERSION.SDK_INT >= 31) hints.use { (it as? PerformanceHintManager.Session)?.reportActualWorkDuration(durationNs) }
     }
 
     /** Unsubscribe from thermal reports and close the hint session (viewfinder ends). */
@@ -142,6 +141,23 @@ internal class HintThreads {
 
     @Synchronized fun reset() {
         wanted = 0
+    }
+}
+
+/**
+ * One object that one thread replaces and closes while another thread uses it: [set] closes the old object and [use]
+ * runs under the same lock, so no thread uses a closed object. Pure logic without Android.
+ */
+internal class LockedSlot<T : Any>(private val close: (T) -> Unit) {
+    private var value: T? = null
+
+    @Synchronized fun set(new: T?) {
+        value?.let(close)
+        value = new
+    }
+
+    @Synchronized fun use(block: (T) -> Unit) {
+        value?.let(block)
     }
 }
 
