@@ -48,8 +48,6 @@ double light_source_cct(int code, double fallback) {
     }
 }
 
-constexpr float kClip = 0.995f;
-
 // --- Reading TIFF ----------------------------------------------------------------------------------------------------
 
 struct Reader {

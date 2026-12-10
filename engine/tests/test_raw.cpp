@@ -1176,6 +1176,55 @@ TEST(merge_reaches_the_image_border) {
     check(out, "bracket");
 }
 
+// RAW-03 (docs/49): two frames with a small clipped disc, the second shifted by 3 raw pixels: one quad (2 pixels) plus
+// a 1-pixel residual that the quad alignment cannot remove. Every pixel clipped in the reference must stay clipped.
+TEST(merge_keeps_clipped_reference) {
+    const int w = 64, h = 64;
+    uint64_t state = 777;
+    auto gauss = [&]() {  // Box-Muller from a 64-bit LCG
+        auto uni = [&]() {
+            state = state * 6364136223846793005ull + 1442695040888963407ull;
+            return (double((state >> 11) & ((1ull << 53) - 1)) + 0.5) / double(1ull << 53);
+        };
+        const double u = uni(), v = uni();
+        return std::sqrt(-2.0 * std::log(u)) * std::cos(2.0 * 3.14159265358979323846 * v);
+    };
+    auto frame = [&](double cx) {  // background 0.2 with noise, disc of radius 3 at (cx, 30) clipped
+        std::vector<float> f(size_t(w) * h);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+                f[size_t(y) * w + x] = (x - cx) * (x - cx) + (y - 30.0) * (y - 30.0) <= 9.0
+                                           ? 1.0f
+                                           : float(std::clamp(0.2 + 0.01 * gauss(), 0.0, 1.0));
+        return f;
+    };
+    const std::vector<float> ref = frame(30.0), alt = frame(33.0);
+    std::vector<std::string> paths;
+    for (const auto* f : {&ref, &alt}) {
+        std::vector<uint8_t> image(size_t(w) * h * 2);
+        for (size_t i = 0; i < f->size(); ++i) {
+            const auto v = uint16_t(std::lround((*f)[i] * 65535.0));
+            image[2 * i] = uint8_t(v);
+            image[2 * i + 1] = uint8_t(v >> 8);
+        }
+        const auto dng = tiny_dng(w, h, {}, false, image);
+        paths.push_back("/data/local/tmp/nlg_merge_clip_" + std::to_string(paths.size()) + ".dng");
+        std::ofstream(paths.back(), std::ios::binary).write(reinterpret_cast<const char*>(dng.data()),
+                                                            std::streamsize(dng.size()));
+    }
+    std::string err;
+    MergeInfo mi;
+    const std::string out = "/data/local/tmp/nlg_merge_clip_out.dng";
+    CHECK_MSG(merge_dngs(paths, 0, out, mi, err), err);
+    RawImage r;
+    CHECK_MSG(read_dng(out, r, err), err);
+    float lowest = 1.0f;
+    for (size_t i = 0; i < ref.size(); ++i)
+        if (ref[i] >= kClip) lowest = std::min(lowest, r.cfa[i]);
+    std::printf("    weight %.2f, lowest merged value where the reference is clipped: %.4f\n", mi.mean_weight, lowest);
+    CHECK_MSG(lowest >= kClip, std::to_string(lowest));
+}
+
 TEST(opcodes_reject_overflowing_gain_map) {
     // GainMap with 2^22 × 2^22 sample points and 2^20 planes: the product overflowed to 0 in size_t, gains stayed empty
     // and value() read from the empty vector

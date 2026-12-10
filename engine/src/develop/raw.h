@@ -35,6 +35,9 @@ struct Scene {
     int orientation = 1;
 };
 
+// A raw value at or above this share of the white level counts as clipped (highlight reconstruction, burst merge)
+inline constexpr float kClip = 0.995f;
+
 // Largest DNG file that read_dng loads; larger files and files without a TIFF header are refused before allocating
 inline constexpr long long kMaxDngFileBytes = 512ll << 20;
 

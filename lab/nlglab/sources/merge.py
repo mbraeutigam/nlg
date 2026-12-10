@@ -20,6 +20,7 @@ After the HDR+ principle (Hasinoff et al. 2016), in image space instead of frequ
    c = ROBUST. Equal tiles → w ≈ 1, motion → w → 0 (no ghost images).
 5. **Assemble:** per tile (reference + Σ w_k · frame_k) / (1 + Σ w_k), overlapping tiles weighted with a
    raised-cosine window. The last tile row and column reach to the image border (window weight 1 beyond 2·TILE).
+   Pixels clipped in the reference (≥ CLIP) keep the reference.
 6. **Noise afterwards:** N_eff = mean over the tiles of (1 + Σw)² / (1 + Σw²); the NoiseProfile of the result
    is S/N_eff, O/N_eff.
 
@@ -38,6 +39,7 @@ SEARCH_COARSE = 4  # global, coarsest level (×8 quads)
 SEARCH_FINE = 1
 SEARCH_LOCAL = 2  # per tile at level 1 (×2 quads): local ±5 quads = ±10 raw pixels around the global shift
 ROBUST = 8.0
+CLIP = 0.995  # like raw.CLIP: a reference value at or above it stays unmerged (clipped)
 
 
 @dataclass
@@ -192,7 +194,9 @@ def merge(frames: list[np.ndarray], ref: int, noise: tuple[float, float]) -> Mer
             acc[y : y + hh, x : x + ww] += window * (num / den)
             wsum[y : y + hh, x : x + ww] += window
             neff.append(den * den / den2)
-    out = np.where(wsum > 1e-12, acc / np.maximum(wsum, 1e-12), base)
+    # Where the reference is clipped the true value is unknown: keep it, so that the highlight reconstruction still
+    # sees the pixel as clipped (raw.CLIP; the mean with unclipped frames gave colour fringes around lights)
+    out = np.where((wsum > 1e-12) & (base < CLIP), acc / np.maximum(wsum, 1e-12), base)
     return MergeResult(cfa=out, n_eff=float(np.mean(neff)) if neff else 1.0, shifts=shifts, weights=weights)
 
 

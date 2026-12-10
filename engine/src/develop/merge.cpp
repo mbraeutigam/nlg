@@ -592,7 +592,9 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
     std::vector<uint16_t> out(size_t(w) * h);
     parallel_rows(h, [&](int y0, int y1) {
         for (size_t p = size_t(y0) * w; p < size_t(y1) * w; ++p) {
-            const double v = wsum[p] > 1e-12f ? double(acc[p]) / wsum[p] : double(ref.cfa[p]);
+            // Where the reference is clipped the true value is unknown: the mean with unclipped frames would fall
+            // below kClip and escape the highlight reconstruction (colour fringes around lights, RAW-03)
+            const double v = wsum[p] > 1e-12f && ref.cfa[p] < kClip ? double(acc[p]) / wsum[p] : double(ref.cfa[p]);
             out[p] = encode_merged(v);
         }
     });
