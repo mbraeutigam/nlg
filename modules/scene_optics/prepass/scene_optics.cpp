@@ -8,6 +8,7 @@
 #include "adj_blur_frag.h"
 #include "scene_optics_scale_frag.h"
 #include "scene_optics_src_frag.h"
+#include "scene_optics_sum_frag.h"
 #include "film/hue.h"
 #include "film/passes.h"
 #include "viewfinder_vert.h"
@@ -25,6 +26,7 @@ constexpr VkShaderStageFlags kStages = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_ST
 constexpr float kBloomStrength = 0.45f, kBloomStrengthHighlights = 0.35f, kBloomRadiusUm = 40.0f, kBloomTail = 2.1f;
 constexpr float kBloomThreshold = 1.0f;
 constexpr int kBloomLevels = 5;
+constexpr uint32_t kSumLevels = 5;  // levels of scene_optics_sum.frag (binding 1, array)
 
 PreviewTables::SceneOp bloom_op(float bloom, float k) {
     PreviewTables::SceneOp op{"diffusion", std::min(1.0f, (kBloomStrength + kBloomStrengthHighlights * k) * bloom), {}, {}};
@@ -63,15 +65,17 @@ SceneOptics::~SceneOptics() {
         vkDestroyPipeline(d, sp.pipeline, nullptr);
         vkDestroyPipelineLayout(d, sp.layout, nullptr);
     }
-    for (VkPipeline p : {scale_, scale_add_, blur_, blur_add_})
+    for (VkPipeline p : {scale_, scale_add_, blur_, blur_add_, sum_})
         if (p) vkDestroyPipeline(d, p, nullptr);
     if (layout_) vkDestroyPipelineLayout(d, layout_, nullptr);
+    if (sum_layout_) vkDestroyPipelineLayout(d, sum_layout_, nullptr);
+    if (sum_set_layout_) vkDestroyDescriptorSetLayout(d, sum_set_layout_, nullptr);
     if (pool_) vkDestroyDescriptorPool(d, pool_, nullptr);
     if (set_layout_) vkDestroyDescriptorSetLayout(d, set_layout_, nullptr);
     if (sampler_) vkDestroySampler(d, sampler_, nullptr);
     for (VkRenderPass rp : {rp_, rp_load_})
         if (rp) vkDestroyRenderPass(d, rp, nullptr);
-    for (VkShaderModule m : {vert_, src_frag_, scale_frag_, blur_frag_})
+    for (VkShaderModule m : {vert_, src_frag_, scale_frag_, blur_frag_, sum_frag_})
         if (m) vkDestroyShaderModule(d, m, nullptr);
 }
 
@@ -84,6 +88,8 @@ bool SceneOptics::create_static(std::string& error) {
         !(scale_frag_ ||
           make_module(ctx_, shader_scene_optics_scale_frag, shader_scene_optics_scale_frag_size, scale_frag_, error)) ||
         !(blur_frag_ || make_module(ctx_, shader_adj_blur_frag, shader_adj_blur_frag_size, blur_frag_, error)) ||
+        !(sum_frag_ ||
+          make_module(ctx_, shader_scene_optics_sum_frag, shader_scene_optics_sum_frag_size, sum_frag_, error)) ||
         !(rp_ || make_color_pass(ctx_, kFormat, rp_, error)) || !(rp_load_ || make_color_pass(ctx_, kFormat, rp_load_, error, true)))
         return false;
     VkSamplerCreateInfo sci{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
@@ -104,10 +110,24 @@ bool SceneOptics::create_static(std::string& error) {
     plci.pPushConstantRanges = &pcr;
     if (!layout_ && vkCreatePipelineLayout(ctx_.device, &plci, nullptr, &layout_) != VK_SUCCESS)
         return error = "optics layout", false;
+    // scene_optics_sum: block input (binding 0) and the levels (binding 1, array); 80 bytes of push constants
+    const VkDescriptorSetLayoutBinding sb[2] = {
+        {0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, nullptr},
+        {1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, kSumLevels, VK_SHADER_STAGE_FRAGMENT_BIT, nullptr}};
+    dslci.bindingCount = 2;
+    dslci.pBindings = sb;
+    if (!sum_set_layout_ && vkCreateDescriptorSetLayout(ctx_.device, &dslci, nullptr, &sum_set_layout_) != VK_SUCCESS)
+        return error = "optics sum set layout", false;
+    VkPushConstantRange spcr{kStages, 0, 80};
+    plci.pSetLayouts = &sum_set_layout_;
+    plci.pPushConstantRanges = &spcr;
+    if (!sum_layout_ && vkCreatePipelineLayout(ctx_.device, &plci, nullptr, &sum_layout_) != VK_SUCCESS)
+        return error = "optics sum layout", false;
     static_ok_ = (scale_ || make_fullscreen_pipeline(ctx_, vert_, scale_frag_, rp_, layout_, scale_, error)) &&
                  (scale_add_ || make_fullscreen_pipeline(ctx_, vert_, scale_frag_, rp_, layout_, scale_add_, error, true)) &&
                  (blur_ || make_fullscreen_pipeline(ctx_, vert_, blur_frag_, rp_, layout_, blur_, error)) &&
-                 (blur_add_ || make_fullscreen_pipeline(ctx_, vert_, blur_frag_, rp_, layout_, blur_add_, error, true));
+                 (blur_add_ || make_fullscreen_pipeline(ctx_, vert_, blur_frag_, rp_, layout_, blur_add_, error, true)) &&
+                 (sum_ || make_fullscreen_pipeline(ctx_, vert_, sum_frag_, rp_, sum_layout_, sum_, error));
     return static_ok_;
 }
 
@@ -127,6 +147,33 @@ bool SceneOptics::make_target(Target& t, uint32_t w, uint32_t h, std::string& er
     w2.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     w2.pImageInfo = &info;
     vkUpdateDescriptorSets(ctx_.device, 1, &w2, 0, nullptr);
+    return true;
+}
+
+// Sets of scene_optics_sum for both block inputs (s0, s1); unused levels repeat the last one (weight 0)
+bool SceneOptics::make_sum_sets(Op& op, std::string& error) {
+    const VkDescriptorSetLayout layouts[2] = {sum_set_layout_, sum_set_layout_};
+    VkDescriptorSetAllocateInfo dsai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
+    dsai.descriptorPool = pool_;
+    dsai.descriptorSetCount = 2;
+    dsai.pSetLayouts = layouts;
+    if (vkAllocateDescriptorSets(ctx_.device, &dsai, op.sum) != VK_SUCCESS) return error = "optics sum set", false;
+    VkDescriptorImageInfo levels[kSumLevels];
+    for (uint32_t k = 0; k < kSumLevels; ++k)
+        levels[k] = {sampler_, op.comps[std::min<size_t>(k, op.comps.size() - 1)].a.image.view,
+                     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+    for (int i = 0; i < 2; ++i) {
+        const VkDescriptorImageInfo in{sampler_, (i ? s1_ : s0_).image.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+        VkWriteDescriptorSet w[2] = {{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET}, {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET}};
+        w[0].dstSet = w[1].dstSet = op.sum[i];
+        w[0].descriptorType = w[1].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        w[0].descriptorCount = 1;
+        w[0].pImageInfo = &in;
+        w[1].dstBinding = 1;
+        w[1].descriptorCount = kSumLevels;
+        w[1].pImageInfo = levels;
+        vkUpdateDescriptorSets(ctx_.device, 2, w, 0, nullptr);
+    }
     return true;
 }
 
@@ -225,7 +272,7 @@ bool SceneOptics::prepare(uint32_t width, uint32_t height, float um_per_px, std:
     bloom_ = bloom > 0.0f;
     built_ops_on_ = ops_on_;
     bool need_tmp = false;
-    uint32_t small = 0;
+    uint32_t small = 0, sums = 0;
     for (const auto& so : scene_ops) {
         if (so.amount <= 0.0f) continue;
         // Bloom (always last) downscaled from σ > 4 px: soft enough, and the full levels cost the most in the viewfinder;
@@ -258,11 +305,14 @@ bool SceneOptics::prepare(uint32_t width, uint32_t height, float um_per_px, std:
             }
             op.comps.push_back(c);
         }
+        op.summed = !op.comps.empty() && op.comps.size() <= kSumLevels &&
+                    std::all_of(op.comps.begin(), op.comps.end(), [](const Comp& c) { return c.small; });
+        if (op.summed) sums += 2;
         ops_.push_back(std::move(op));
     }
-    VkDescriptorPoolSize ps{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 3 + small};
+    VkDescriptorPoolSize ps{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 3 + small + sums * (1 + kSumLevels)};
     VkDescriptorPoolCreateInfo dpci{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
-    dpci.maxSets = 3 + small;
+    dpci.maxSets = 3 + small + sums;
     dpci.poolSizeCount = 1;
     dpci.pPoolSizes = &ps;
     if (vkCreateDescriptorPool(ctx_.device, &dpci, nullptr, &pool_) != VK_SUCCESS) return error = "optics pool", false;
@@ -271,6 +321,8 @@ bool SceneOptics::prepare(uint32_t width, uint32_t height, float um_per_px, std:
     for (auto& op : ops_)
         for (auto& c : op.comps)
             if (c.small && (!make_target(c.a, c.w, c.h, error) || !make_target(c.b, c.w, c.h, error))) return false;
+    for (auto& op : ops_)
+        if (op.summed && !make_sum_sets(op, error)) return false;
     active_ = true;
     return finish();
 }
@@ -353,7 +405,7 @@ bool SceneOptics::record(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout,
         const float copy_plain[8] = {1, 1, W, H, 1.0f - op.amount, 0, 0, 0};
         const float copy_masked[8] = {1, 1, W, H, op.amount, op.highlights, threshold, 1};
         const float* copy = op.highlights > 0.0f ? copy_masked : copy_plain;
-        draw(cmd, "Optics: copy", rp_, out, width_, height_, scale_, layout_, in.set, copy);
+        if (!op.summed) draw(cmd, "Optics: copy", rp_, out, width_, height_, scale_, layout_, in.set, copy);
         for (const Comp& c : op.comps) {
             if (!c.small && c.sigma < 0.15f) {  // without blur
                 const float add[8] = {1, 1, W, H, c.gain, 0, 0, 0};
@@ -373,11 +425,28 @@ bool SceneOptics::record(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout,
                 draw(cmd, "Optics: downscale", rp_, c.a, c.w, c.h, scale_, layout_, in.set, down);
                 draw(cmd, "Optics: horizontal small", rp_, c.b, c.w, c.h, blur_, layout_, c.a.set, ph);
                 draw(cmd, "Optics: vertical small", rp_, c.a, c.w, c.h, blur_, layout_, c.b.set, pv);
+                if (op.summed) continue;
                 const bool tinted = op.tint[0] != 1.0f || op.tint[1] != 1.0f || op.tint[2] != 1.0f;
                 draw(cmd, "Optics: upscale", rp_load_, out, width_, height_, scale_add_, layout_, c.a.set, up,
                      tinted ? op.tint.data() : nullptr,
                      op.neutral[3] > 0.0f ? op.neutral.data() : nullptr);
             }
+        }
+        if (op.summed) {  // remainder of the light and all upscaled levels in one pass
+            float sp[20] = {copy[4], copy[5], copy[6], copy[7]};
+            for (size_t i = 0; i < op.comps.size(); ++i) sp[4 + i] = op.comps[i].gain;
+            sp[9] = float(op.comps.size());
+            const bool tinted = op.tint[0] != 1.0f || op.tint[1] != 1.0f || op.tint[2] != 1.0f;
+            for (int i = 0; i < 3; ++i) sp[12 + i] = op.tint[size_t(i)];
+            sp[15] = tinted ? 1.0f : 0.0f;
+            for (int i = 0; i < 4; ++i) sp[16 + i] = op.neutral[size_t(i)];
+            begin_pass(cmd, rp_, out.fb, width_, height_);
+            vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, sum_);
+            vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, sum_layout_, 0, 1, &op.sum[&in == &s1_ ? 1 : 0],
+                                    0, nullptr);
+            vkCmdPushConstants(cmd, sum_layout_, kStages, 0, sizeof sp, sp);
+            vkCmdDraw(cmd, 3, 1, 0, 0);
+            end_pass(cmd, "Optics: sum");
         }
     }
     return true;

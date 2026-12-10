@@ -83,9 +83,14 @@ private:
         std::array<float, 3> tint{1.0f, 1.0f, 1.0f};  // bloom: tint of the scattered light (linear sRGB, Y = 1)
         std::array<float, 4> neutral{0.0f, 1.0f, 0.0f, 0.0f};  // bloom: white of the scene light (XYZ, Y = 1), w share
         std::vector<Comp> comps;
+        // All kernels downscaled and at most kSumLevels (bloom): one pass scene_optics_sum instead of copy and
+        // additive upscales; sum[i] reads s0 (i = 0) or s1 (i = 1) as the block input (MOD-10)
+        bool summed = false;
+        VkDescriptorSet sum[2] = {VK_NULL_HANDLE, VK_NULL_HANDLE};
     };
     bool create_static(std::string& error);
     bool make_target(Target& t, uint32_t w, uint32_t h, std::string& error);
+    bool make_sum_sets(Op& op, std::string& error);
     void destroy_target(Target& t);
     void destroy_targets();
     // Bind the result as the module texture scene_optics_light; VK_NULL_HANDLE releases it (placeholder, the film
@@ -114,7 +119,10 @@ private:
     VkRenderPass rp_ = VK_NULL_HANDLE, rp_load_ = VK_NULL_HANDLE;
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkShaderModule vert_ = VK_NULL_HANDLE, src_frag_ = VK_NULL_HANDLE, scale_frag_ = VK_NULL_HANDLE,
-                   blur_frag_ = VK_NULL_HANDLE;
+                   blur_frag_ = VK_NULL_HANDLE, sum_frag_ = VK_NULL_HANDLE;
+    VkDescriptorSetLayout sum_set_layout_ = VK_NULL_HANDLE;  // block input + kSumLevels levels
+    VkPipelineLayout sum_layout_ = VK_NULL_HANDLE;
+    VkPipeline sum_ = VK_NULL_HANDLE;
     VkDescriptorSetLayout set_layout_ = VK_NULL_HANDLE;
     VkDescriptorPool pool_ = VK_NULL_HANDLE;
     VkPipelineLayout layout_ = VK_NULL_HANDLE;
