@@ -145,10 +145,10 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | VF-01 | A new surface size probably never reaches the swapchain (quality levels L2/L3) (284ecaf) | bug | must | likely |
 | [x] | TST-04 | Mean and p95 cannot see local errors (d15b210) | missing test | should | verified |
 | [x] | TST-05 | `check_parity` skips a case when the size is wrong (0ae05f6) | bug | should | verified |
-| [ ] | TST-06 | The real viewfinder path has no pixel test | missing test | should | verified |
-| [ ] | TST-07 | Viewfinder bokeh is smoke-tested only | missing test | should | verified |
-| [ ] | TST-08 | Encoders are checked for structure, not for pixels | missing test | should | verified |
-| [ ] | TST-09 | Grain is never checked at photo size | missing test | should | verified |
+| open | TST-06 | The real viewfinder path has no pixel test — open: needs AImageReader window and real camera buffer in native test | missing test | should | verified |
+| open | TST-07 | Viewfinder bokeh is smoke-tested only — open: viewfinder bokeh pixels need an own harness | missing test | should | verified |
+| [x] | TST-08 | Encoders are checked for structure, not for pixels (7e90a80) | missing test | should | verified |
+| [x] | TST-09 | Grain is never checked at photo size (d756f6a) | missing test | should | verified |
 | [x] | TST-10 | Negative and non-finite output is invisible to the ΔE tests (048e677) | missing test | should | verified |
 | [x] | TST-11 | Every filtered run uploads about 3 GB (d2fe7ff) | speed | should | likely |
 | [x] | VF-02 | A lost Vulkan device is never detected; the viewfinder stays black until the app restarts (a42d6e8) | bug | should | verified |
@@ -158,24 +158,24 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | VF-06 | The display rate is not tied to the 30 or 15 fps content (bf1c209) | speed | should | needs measurement |
 | [x] | VF-07 | During a photo development the whole viewfinder image updates only every third frame when scene optics are on (c77008e) | quality | should | likely |
 | [x] | VF-08 | Bokeh layers are rebuilt on the frame thread with two blocking uploads (d31e8a3) | speed | should | needs measurement |
-| [ ] | VF-16 | The frame path, the meter and the viewfinder bokeh have almost no native tests | missing test | should | verified |
+| [x] | VF-16 | The frame path, the meter and the viewfinder bokeh have almost no native tests (b628e80) | missing test | should | verified |
 | [x] | FILM-01 | Photo development keeps two full-size fp16 copies of the image (c4302ea (partial: strip readback impossible, encode_output needs whole image)) | memory | should | verified |
 | closed | FILM-02 | Reciprocity costs six extra dependent fetches per pixel — closed: no measurable gain (upper bound 117.55 vs 117.8 ms) | speed | should | verified |
-| [ ] | FILM-03 | The exposure chain runs again for every prepass, and the film pass recomputes it | speed | should | verified |
-| [ ] | FILM-04 | Blur passes compute `exp()` per tap and take one texel per tap | speed | should | verified |
+| closed | FILM-03 | The exposure chain runs again for every prepass, and the film pass recomputes it — closed: gain too small (upper bound 116.2 -> 114.1 ms), costs an extra fp16 image and precision | speed | should | verified |
+| [x] | FILM-04 | Blur passes compute `exp()` per tap and take one texel per tap (b2c8f26 (step 1: linear-paired taps; 116.2 -> 111.3 ms)) | speed | should | verified |
 | [x] | FILM-05 | The shader hard-codes table sizes that the pack check leaves open (b9cdfe7) | bug | should | verified |
 | [x] | FILM-06 | A NaN or Inf pixel spreads over the whole halo radius (e8f6994) | bug | should | likely |
 | closed | FILM-10 | Every bake reads, hashes and converts the pack parts again — closed: no measurable gain (2.5 % of bake) | speed | should | verified |
 | [x] | FILM-16 | No test for the failure cases above (e8f6994, 048e677 (NaN test); FILM-05/09 tests in b9cdfe7, 944928c) | missing test | should | likely |
 | [x] | MOD-01 | Bloom downscale takes one sample per small pixel (cf7c79d) | quality | should | verified |
-| [ ] | MOD-02 | Light-source prepass keeps two or three full-size fp16 images | memory | should | verified |
-| [ ] | MOD-03 | Prepass sources run the whole film chain again | speed | should | needs measurement |
+| open | MOD-02 | Light-source prepass keeps two or three full-size fp16 images — open: real fix (no stored s0, scene read directly, scatter added in film shader) is a larger redesign | memory | should | verified |
+| closed | MOD-03 | Prepass sources run the whole film chain again — closed: same as FILM-03 | speed | should | needs measurement |
 | open | MOD-04 | New lens modules always run in the viewfinder, each tap decodes sRGB — open: needs per-module Pixel frame time; without_hq set is a look decision | speed | should | needs measurement |
 | [x] | MOD-05 | Grey reference of the preset strength runs position-dependent print modules (4c4b94e) | bug | should | likely |
 | [x] | MOD-06 | Multi-exposure position uses nearest-neighbour sampling (a8af47b) | quality | should | verified |
 | closed | MOD-08 | Grain computes uniform-only values for every pixel — closed: no measurable gain (grain upper bound 155.86 vs 156.16 ms) | speed | should | verified |
 | [x] | MOD-10 | Bloom needs about 22 render passes per frame (6d02858) | speed | should | needs measurement |
-| [ ] | MOD-16 | No test for four cases found above | missing test | should | verified |
+| closed | MOD-16 | No test for four cases found above — closed: covered by cf7c79d, a8af47b, 960bb49 | missing test | should | verified |
 | [x] | RAW-01 | Burst merge leaves the bottom rows (and right columns) of the reference device unmerged (03d15b1) | quality | should | verified |
 | [x] | RAW-02 | Highlight reconstruction makes the fully clipped core darker than the ring around it (1741ce8) | quality | should | verified |
 | [x] | RAW-03 | Burst merge mixes clipped and unclipped values, the result is no longer seen as clipped (8f805ad) | quality | should | likely |
@@ -185,7 +185,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | RAW-07 | Bracket merge needs about 2.2 GB at 50 MP and has no size check (8f34260) | memory | should | verified |
 | [x] | RAW-08 | Burst merge: redundant `wsum` plane and slow inner loops (a28a1d7 (clamp-free fast path only)) | speed | should | needs measurement |
 | open | RAW-12 | The darkroom preview runs the whole raw stage at full resolution and shrinks afterwards — open: user decides: bin mosaic in lab+engine or keep full scene in darkroom | speed | should | needs measurement |
-| [ ] | RAW-19 | The fuzz loop stops after `read_dng_memory` | missing test | should | verified |
+| [x] | RAW-19 | The fuzz loop stops after `read_dng_memory` (931003b) | missing test | should | verified |
 | [x] | DEV-01 | Halation, adjacency, bloom and Mackie lines ignore the film format and the crop; grain uses them (09dab42) | quality | should | verified |
 | [x] | DEV-02 | Darkroom preview uses a different film scale than the exported photo (2a5d9d7) | quality | should | verified |
 | [x] | DEV-03 | Lanczos resize in linear light can ring to black next to bright edges (55e174b) | quality | should | likely |
@@ -193,7 +193,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | DEV-05 | The resize keeps a full-height intermediate image (2be3fc0) | memory | should | verified |
 | [x] | DEV-06 | GPU bokeh: each pixel is put into the box of two layers, but belongs to one (92490c1) | speed | should | verified for the code |
 | [x] | DEV-07 | GPU bokeh: the fill passes run in full even when nothing is filled (d01f9b3 (needs Pixel measurement)) | speed | should | verified for the code |
-| [ ] | DEV-15 | No on-device test decodes what the JPEG encoder writes | missing test | should | verified |
+| [x] | DEV-15 | No on-device test decodes what the JPEG encoder writes (7e90a80) | missing test | should | verified |
 | [x] | DEV-16 | No memory test for the file output paths (56fe0bd) | missing test | should | verified |
 | closed | KT-01 | Darkroom session is closed without the engine lock — closed: already thread-safe (session owns its pools; device wait under queue_mutex) | bug | should | likely |
 | [x] | KT-02 | Fixed sRGB tone curve has too few points near black (fcc54f0) | quality | should | likely |
@@ -207,8 +207,8 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | TST-13 | `golden_pipeline` is one test for 197 cases (9b78ebd) | lean | nice | likely |
 | [x] | TST-14 | One thrown exception ends the whole run (4e184c9) | bug | nice | verified |
 | [x] | TST-15 | Viewfinder timing has no p95 and no way out of logcat (61ffa20) | missing test | nice | verified |
-| [ ] | TST-16 | Two controls have a reference on one side only | missing test | nice | likely |
-| [ ] | TST-17 | Test messages in German | lean | nice | verified |
+| [x] | TST-16 | Two controls have a reference on one side only (acf4b27) | missing test | nice | likely |
+| [x] | TST-17 | Test messages in German (c837c32) | lean | nice | verified |
 | [x] | VF-09 | Final bokeh pass reads the ¼ sums with the wrong scale when the size is not a multiple of 4 (34d5505) | bug | nice | verified |
 | [x] | VF-10 | A new bokeh depth is lost when the frame is recorded but not submitted (14ad0fa) | bug | nice | verified |
 | [x] | VF-11 | Destroying the viewfinder while the GPU hangs frees objects the GPU still uses (1d80ede, c88a5c5) | bug | nice | verified |
@@ -216,7 +216,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | closed | VF-13 | `FilmPass::update` runs twice per frame, and one module input is looked up by name per frame — closed: no measurable gain (<0.005 ms per call) | speed | nice | needs measurement |
 | [x] | VF-14 | Viewfinder output is written to 8 bit without dither (d86ed48) | quality | nice | likely |
 | open | VF-15 | Viewfinder shows sRGB only; a Display P3 photo can hold colours the viewfinder cannot show — open: needs user decision (P3 swapchain colour space, JNI wiring, P3 output matrix in film pass and lab) | quality | nice | verified |
-| [ ] | VF-17 | Small leftovers in `viewfinder.cpp` | lean | nice | verified |
+| [x] | VF-17 | Small leftovers in `viewfinder.cpp` (088327b) | lean | nice | verified |
 | [x] | FILM-07 | `draw()` does not reset the tile origin after a failed strip (b69c80e) | bug | nice | verified |
 | [x] | FILM-08 | `load_from_memory` checks the byte count but not the shape (94c1c75) | bug | nice | verified |
 | [x] | FILM-09 | A pack with a missing array fails with an unreadable error (944928c) | bug | nice | likely |
@@ -224,12 +224,12 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | closed | FILM-12 | Per-pixel terms that depend only on uniforms — closed: same as MOD-08 | speed | nice | verified |
 | open | FILM-13 | No relaxed precision anywhere in the film shaders — open: MoltenVK ignores mediump, needs Pixel | speed | nice | needs measurement |
 | closed | FILM-14 | Each film change compiles the shader module again — closed: no measurable gain (create 4.6 ms) | speed | nice | verified |
-| [ ] | FILM-15 | Two copies of the XYZ → sRGB matrix with different digits | lean | nice | verified |
+| [x] | FILM-15 | Two copies of the XYZ → sRGB matrix with different digits (cd74467) | lean | nice | verified |
 | [x] | MOD-07 | Dust scratches are thinner than one viewfinder pixel (960bb49) | quality | nice | verified |
-| [ ] | MOD-09 | Gaussian blurs compute exp per tap and halation reads its source twice | speed | nice | needs measurement |
+| [x] | MOD-09 | Gaussian blurs compute exp per tap and halation reads its source twice (b2c8f26) | speed | nice | needs measurement |
 | [x] | MOD-11 | Scene modules fetch where the result is known (32695ac) | speed | nice | verified |
 | closed | MOD-12 | Three exposure modules each convert log to linear and back — closed: no measurable gain | speed | nice | verified |
-| [ ] | MOD-13 | The same helper functions are copied into several modules | lean | nice | verified |
+| [x] | MOD-13 | The same helper functions are copied into several modules (961d8f6) | lean | nice | verified |
 | open | MOD-14 | Every film shader carries all modules behind 41 uniform branches — open: needs Pixel measurement, design change | speed | nice | needs measurement |
 | [x] | MOD-15 | Two pack functions let NaN switch a module on (5f87b43) | bug | nice | likely |
 | closed | RAW-09 | Reading a DNG: per-pixel double division and modulo, plus a full 16-bit copy — closed: no measurable gain (19-20 vs 19-21 ms) | speed | nice | needs measurement |
@@ -241,16 +241,16 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | RAW-16 | The alignment search range is fixed in raw pixels (8fce6e0) | quality | nice | likely |
 | [x] | RAW-17 | Noise estimate without NoiseProfile copies the image into `double` on one thread (27416fd) | memory | nice | verified |
 | [x] | RAW-18 | Tag values are stored as `double`: a large byte tag costs eight times its size (4a7facb) | memory | nice | verified |
-| [ ] | RAW-20 | No engine test for highlight reconstruction, merge borders, denoise bias or warp quality | missing test | nice | likely |
+| closed | RAW-20 | No engine test for highlight reconstruction, merge borders, denoise bias or warp quality — closed: covered by phase 2 RAW commits | missing test | nice | likely |
 | [x] | DEV-08 | GPU bokeh: 44 B/px at the peak, 8 of them avoidable; no size limit on the GPU path (316e602 (partial: pos removed, coc kept for CPU fallback)) | memory | nice | verified |
 | [x] | DEV-09 | GPU bokeh decides once whether the viewfinder runs (b34793d) | speed | nice | verified |
 | [x] | DEV-10 | Preview and viewfinder clip per channel; the saved file maps the gamut differently (a080f1c) | quality | nice | likely |
 | [x] | DEV-11 | JPEG XL is fed 8-bit data with the JPEG dither baked in (3651a40) | quality | nice | verified for the code |
 | [x] | DEV-12 | TIFF 16: two full copies of the pixels and one `pow` per sample (e143557 (sRGB table part not done)) | memory | nice | verified for the code |
 | [x] | DEV-13 | TIFF writer wraps silently above 4 GB of pixels (2c86a62) | bug | nice | verified |
-| [ ] | DEV-14 | JPEG encoder uses the standard Huffman tables | lean | nice | likely |
+| closed | DEV-14 | JPEG encoder uses the standard Huffman tables — closed: gain 1.6-4 % for a second encode pass | lean | nice | likely |
 | [x] | DEV-17 | Float sums in the resize are not vectorised; release has no LTO and `-O2` (8e98b6d) | speed | nice | needs measurement |
-| [ ] | DEV-18 | The debug build compiles the engine for x86_64 as well | lean | nice | likely |
+| [x] | DEV-18 | The debug build compiles the engine for x86_64 as well (2f5f64e) | lean | nice | likely |
 | [x] | KT-07 | Hint session can be closed while the preview thread still reports to it (890c7ab) | bug | nice | likely |
 | [x] | KT-10 | ADPF target equals the whole frame interval (103ccb6; needs Pixel measurement) | speed | nice | needs measurement |
 | [x] | KT-11 | Raw calibration allocates many small arrays every second (99093d0 (array reuse; lambda cost negligible)) | speed | nice | needs measurement |
