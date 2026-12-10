@@ -141,6 +141,25 @@ Viewfinder::Viewfinder(const vk::Context& ctx) : ctx_(ctx) {
 Viewfinder::~Viewfinder() {
     detach();
     std::lock_guard<std::mutex> lock(mutex_);
+    if (!gpu_idle_locked()) {
+        // The GPU is hung (detach abandoned the last frame): its command buffer may still use imports, pipelines, film
+        // tables and prepass images. Leak them like detach_locked does (VF-11); destroy_context then leaks the device.
+        diag::gpu_note("Viewfinder: GPU not finished when destroyed; GPU objects are abandoned");
+        ctx_.hung = true;
+        { std::lock_guard<std::mutex> warm(warm_mutex_); }  // a running set_film is done with the pipelines
+        for (FormatPipeline* fp : pipelines_)  // compile jobs capture this: let them finish, keep their results
+            if (fp->film_build.valid()) fp->film_build.wait();
+        (void)film_.release();
+        (void)extras_.release();
+        (void)view_bokeh_.release();
+        (void)multi_.release();
+        (void)meter_.release();
+        if (fading_) {
+            (void)fading_->film.release();
+            (void)fading_->extras.release();
+        }
+        return;
+    }
     clear_imports();
     // own reference from set_ghost (not yet loaded or not released after an aborted image)
     if (ghost_buffer_) AHardwareBuffer_release(ghost_buffer_);
