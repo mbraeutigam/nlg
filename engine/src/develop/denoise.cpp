@@ -370,7 +370,9 @@ void denoise(std::vector<float>& rgb, int w, int h, const std::optional<NoiseMod
                 double x;
                 if (s > 0) {
                     const double a = s * std::max(z[c], 0.0) / 2.0;
-                    x = (a * a - 0.375 * s * s - o) / s;
+                    // Asymptotically unbiased inverse (Anscombe 1948, lab denoise.py): 1/8 instead of 3/8; the
+                    // algebraic inverse of a smoothed z is too dark by about S/4 (docs/49 RAW-05)
+                    x = (a * a - 0.125 * s * s - o) / s;
                 } else {
                     x = z[c] * std::sqrt(o);
                 }

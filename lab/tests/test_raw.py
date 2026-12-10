@@ -268,6 +268,18 @@ def _noisy(shape, level, s, o, rng):
     return clean, np.maximum(clean + rng.normal(0, 1, shape) * np.sqrt(s * clean + o), 0.0)
 
 
+
+def test_denoise_keeps_mean_of_dark_flat_field():
+    """RAW-05 (docs/49): Poisson-Gauss flat field at S = 2e-3, O = 1e-6 (2 and 10 photons per pixel). The mean after
+    the denoiser stays within 5 %; with the algebraic inverse of the stabilization it was about S/4 too dark (-13 %
+    at 4e-3). Below about 1 photon per pixel the asymptotic inverse overshoots (+14 % at 1e-3)."""
+    rng = np.random.default_rng(5)
+    s, o = 2e-3, 1e-6
+    for level in (4e-3, 2e-2):
+        noisy = rng.poisson(level / s, (256, 256, 3)) * s + rng.normal(0.0, np.sqrt(o), (256, 256, 3))
+        out = dn.denoise(noisy, [(s, o)] * 3)
+        assert out.mean() == pytest.approx(noisy.mean(), rel=0.05)
+
 def test_denoise_reduces_noise_and_keeps_level():
     rng = np.random.default_rng(3)
     s, o = 4e-4, 1e-6

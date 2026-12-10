@@ -45,7 +45,8 @@ to the unamplified signal):
    q = max(1, isqrt(H·W // 262144)), i.e. so large that at least 262,144 values remain; below about 1 MP q = 1.
    The color levels take max(2, q), so at least the previous step size. The median deviates from that over all
    values only by fractions of a percent (12 MP noise image: 0.003 %). The engine takes the same sample.
-6. Back: coarse part + Σ d', inverse opponent colors, inverse stabilization x = ((S z / 2)² − 3/8 S² − O) / S (z < 0 → 0)
+6. Back: coarse part + Σ d', inverse opponent colors, inverse stabilization x = ((S z / 2)² − 1/8 S² − O) / S (z < 0 → 0;
+   asymptotically unbiased inverse after Anscombe 1948)
    or x = z · √O; negative values → 0.
 """
 
@@ -196,7 +197,9 @@ def _denoise_core(rgb: np.ndarray, model: list[tuple[float, float]], w: float) -
     for c, (s, o) in enumerate(model):
         zz = z[..., c]
         if s > 0:
-            out[..., c] = ((s * np.maximum(zz, 0.0) / 2.0) ** 2 - 0.375 * s * s - o) / s
+            # Asymptotically unbiased inverse (Anscombe 1948): 1/8 instead of the 3/8 of the forward transform.
+            # The algebraic inverse of a smoothed z is too dark by about S/4 (docs/49 RAW-05).
+            out[..., c] = ((s * np.maximum(zz, 0.0) / 2.0) ** 2 - 0.125 * s * s - o) / s
         else:
             out[..., c] = zz * np.sqrt(o)
     return np.maximum(out, 0.0)
