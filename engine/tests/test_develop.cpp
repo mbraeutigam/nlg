@@ -55,6 +55,7 @@ void check_develop_case(Developer& dev, const std::string& name) {
         }
         Result res;
         CHECK_MSG(dev.develop(req, res, err), name + " " + fo + ": " + err);
+        CHECK_MSG(!res.linear.empty(), name + " " + fo + ": no linear output");
         if (res.linear.empty()) continue;
         std::vector<float> ref;
         CHECK(nlg::test::read_floats(dir + "/develop_" + film + "_" + output + ".bin", ref));

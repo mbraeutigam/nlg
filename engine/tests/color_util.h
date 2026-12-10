@@ -16,10 +16,12 @@ inline bool read_floats(const std::string& path, std::vector<float>& out) {
     std::ifstream f(path, std::ios::binary);
     if (!f) return false;
     f.seekg(0, std::ios::end);
-    out.resize(static_cast<size_t>(f.tellg()) / sizeof(float));
+    const auto bytes = static_cast<size_t>(f.tellg());
+    if (bytes % sizeof(float) != 0) return false;  // truncated file
+    out.resize(bytes / sizeof(float));
     f.seekg(0);
     f.read(reinterpret_cast<char*>(out.data()), static_cast<std::streamsize>(out.size() * sizeof(float)));
-    return true;
+    return static_cast<bool>(f);
 }
 
 // Reads and parses a JSON file; for a missing file or invalid JSON returns false with a message in error

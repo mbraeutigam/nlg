@@ -326,7 +326,10 @@ static void check_parity(const std::string& dir_name) {
                 expecteds[name] = expected;
             }
             if (const auto* cmp = c.find("compare"); cmp && cmp->str() == "stats") continue;
-            if (out.size() != expected.size()) continue;
+            const bool sizes_ok = out.size() == size_t(w) * h * 3 && expected.size() == out.size();
+            CHECK_MSG(sizes_ok, name + ": size (render " + std::to_string(out.size()) + ", reference " +
+                                    std::to_string(expected.size()) + ")");
+            if (!sizes_ok) continue;
             std::vector<double> de(size_t(w) * h);
             for (size_t i = 0; i < de.size(); ++i) {
                 double la[3], lb[3];
