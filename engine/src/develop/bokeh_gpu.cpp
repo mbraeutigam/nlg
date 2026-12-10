@@ -182,18 +182,20 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
     const int count = hi > lo ? std::max(2, o.layers) : 1;
     const size_t n = size_t(w) * h;
 
+    // Position of a pixel in the layers 0 … count−1
+    const auto pos_at = [&](size_t i) {
+        return count == 1 ? 0.0f
+                          : std::clamp((coc[i] - lo) / (hi - lo) * float(count - 1), 0.0f, float(count - 1));
+    };
     // Content of a layer l: all pixels with |pos − l| < 1, i.e. l = ⌊pos⌋ or ⌈pos⌉; per row and layer the
-    // horizontal range is remembered
-    std::vector<float> pos(n);
+    // horizontal range is remembered. pos itself is written only into the GPU buffer below (docs/49 DEV-08: no
+    // second full-size copy)
     std::vector<int> row_x0(size_t(count) * h, w), row_x1(size_t(count) * h, -1);
     parallel_rows(h, [&](int ya, int yb) {
         for (int y = ya; y < yb; ++y)
             for (int x = 0; x < w; ++x) {
                 const size_t i = size_t(y) * w + x;
-                const float p = count == 1 ? 0.0f
-                                           : std::clamp((coc[i] - lo) / (hi - lo) * float(count - 1), 0.0f,
-                                                        float(count - 1));
-                pos[i] = p;
+                const float p = pos_at(i);
                 const int a = int(std::floor(p)), b = int(std::ceil(p));
                 for (int l : {a, b}) {
                     if (l < 0 || l >= count || std::fabs(p - float(l)) >= 1.0f) continue;
@@ -248,7 +250,10 @@ bool render_bokeh_gpu(const vk::Context& ctx, std::vector<float>& xyz, int w, in
                 im[2 * i + 1] = uint32_t(preview::float_to_half(xyz[3 * i + 2]));
             }
         });
-        std::memcpy(gpu.buf[1].mapped, pos.data(), n * 4);
+        auto* pos = static_cast<float*>(gpu.buf[1].mapped);
+        parallel_rows(h, [&](int ya, int yb) {
+            for (size_t i = size_t(ya) * w; i < size_t(yb) * w; ++i) pos[i] = pos_at(i);
+        });
     }
     vk::OneShot shot(ctx);
     vk::JobLabel label("Bokeh");  // diagnostics (docs/38 §13)
