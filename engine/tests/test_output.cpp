@@ -9,6 +9,7 @@
 #include "develop/develop.h"
 #include "develop/icc.h"
 #include "develop/jpeg.h"
+#include "develop/jpegdec.h"
 #include "develop/output.h"
 #include <jxl/decode.h>
 #include "film/film_pass.h"  // pixel_srgb255
@@ -176,23 +177,6 @@ TEST(jpeg_and_tiff_structure) {
         CHECK(j.size() > 600 && j[0] == 0xFF && j[1] == 0xD8 && j[j.size() - 2] == 0xFF && j[j.size() - 1] == 0xD9);
         CHECK(contains(j, "ICC_PROFILE") && contains(j, "Exif") && contains(j, "JFIF"));
     }
-    {  // test pattern for the quality check in the lab (tests: decode and measure PSNR)
-        const int gw = 256, gh = 160;
-        std::vector<uint8_t> g(size_t(gw) * gh * 3);
-        for (int y = 0; y < gh; ++y)
-            for (int x = 0; x < gw; ++x) {
-                g[(size_t(y) * gw + x) * 3 + 0] = uint8_t(x);
-                g[(size_t(y) * gw + x) * 3 + 1] = uint8_t((y * 255) / (gh - 1));
-                g[(size_t(y) * gw + x) * 3 + 2] = uint8_t(((x / 16 + y / 16) % 2) ? 220 : 30);
-            }
-        JpegOptions o;
-        for (bool sub : {false, true}) {
-            o.subsampling420 = sub;
-            const auto j = encode_jpeg(g.data(), gw, gh, o);
-            std::ofstream(std::string("/data/local/tmp/nlg_jpeg_pattern") + (sub ? "_420" : "_444") + ".jpg",
-                          std::ios::binary).write(reinterpret_cast<const char*>(j.data()), std::streamsize(j.size()));
-        }
-    }
     std::vector<uint16_t> rgb16(size_t(w) * h * 3, 1000);
     const auto t = encode_tiff16(rgb16.data(), w, h, icc_profile(OutputSpace::Srgb));
     CHECK(t[0] == 'I' && t[1] == 'I' && t[2] == 42 && t.size() > size_t(w) * h * 6);
@@ -207,6 +191,58 @@ TEST(jpeg_and_tiff_structure) {
         CHECK(count == 4 && e[8] == 'N' && e[9] == 'L' && e[10] == 'G' && e[11] == 0);
     }
     CHECK(software);
+}
+
+// The JPEG encoder writes what it was given (docs/49 DEV-15, TST-08): decoded with the baseline decoder of the engine,
+// sizes that are not a multiple of 8 or 16, both subsamplings, smooth pattern with a checker in blue
+TEST(jpeg_decodes_to_the_input) {
+    for (auto [w, h] : {std::pair{37, 21}, {16, 16}, {1, 1}, {255, 257}}) {
+        std::vector<uint8_t> rgb(size_t(w) * h * 3);
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x) {
+                uint8_t* p = &rgb[(size_t(y) * w + x) * 3];
+                p[0] = uint8_t(40 + (170 * x) / std::max(w - 1, 1));
+                p[1] = uint8_t(40 + (170 * y) / std::max(h - 1, 1));
+                p[2] = ((x / 16 + y / 16) % 2) ? 200 : 60;
+            }
+        for (bool sub : {false, true}) {
+            JpegOptions o;
+            o.subsampling420 = sub;
+            const auto j = encode_jpeg(rgb.data(), w, h, o);
+            std::vector<uint8_t> dec;
+            int dw = 0, dh = 0, dc = 0;
+            std::string err;
+            CHECK_MSG(decode_jpeg_baseline(j.data(), j.size(), dec, dw, dh, dc, err), err);
+            CHECK(dw == w && dh == h && dc == 3);
+            if (dw != w || dh != h || dc != 3) continue;
+            double se = 0.0;
+            for (size_t i = 0; i < rgb.size(); ++i) se += (double(dec[i]) - rgb[i]) * (double(dec[i]) - rgb[i]);
+            const double psnr = se > 0.0 ? 10.0 * std::log10(255.0 * 255.0 * double(rgb.size()) / se) : 99.0;
+            std::printf("    %d x %d %s: PSNR %.1f dB\n", w, h, sub ? "4:2:0" : "4:4:4", psnr);
+            // Quality 95. In 4:2:0 the edges of the blue checker cost most: libjpeg (PIL, quality 95) gives the same
+            // pattern 29.0 to 29.7 dB, 4:4:4 about 50 dB
+            CHECK_MSG(psnr > (sub ? 27.0 : 45.0), std::to_string(w) + " x " + std::to_string(h));
+        }
+    }
+}
+
+// TIFF 16 holds the samples unchanged (docs/49 TST-08): one strip, little endian, behind StripOffsets
+TEST(tiff16_holds_the_samples) {
+    const int w = 37, h = 21;
+    std::vector<uint16_t> rgb16(size_t(w) * h * 3);
+    for (size_t i = 0; i < rgb16.size(); ++i) rgb16[i] = uint16_t((i * 2654435761u) >> 16);
+    const auto t = encode_tiff16(rgb16.data(), w, h, icc_profile(OutputSpace::Srgb));
+    uint32_t offset = 0;
+    const size_t entries = size_t(t[8] | (t[9] << 8));
+    for (size_t k = 0; k < entries; ++k) {
+        const uint8_t* e = &t[10 + 12 * k];
+        if ((e[0] | (e[1] << 8)) == 273) offset = uint32_t(e[8] | (e[9] << 8) | (e[10] << 16) | (e[11] << 24));
+    }
+    CHECK(offset > 0 && offset + rgb16.size() * 2 <= t.size());
+    if (offset == 0 || offset + rgb16.size() * 2 > t.size()) return;
+    bool same = true;
+    for (size_t i = 0; i < rgb16.size(); ++i) same &= uint16_t(t[offset + 2 * i] | (t[offset + 2 * i + 1] << 8)) == rgb16[i];
+    CHECK(same);
 }
 
 // Development as a file: JPEG in format 1:1 (6×6), downscaled to 0.5 MP, Display P3
