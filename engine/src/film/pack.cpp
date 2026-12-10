@@ -475,11 +475,12 @@ bool read_film_defaults(const json::Value& film_info, const std::string& film,
 }
 
 bool check_array_shape(const std::string& name, const std::vector<int>& shape, std::string& error) {
-    // Expected shapes (-1: any, but > 0), as the lab exports them (lab/nlglab/pack.py)
+    // Expected shapes (-1: any, but > 0), as the lab exports them (lab/nlglab/pack.py). a_reach and recip are fixed:
+    // film_common.glsl samples them with the texel centres of 64 and 512 entries (FILM-05).
     static const std::map<std::string, std::vector<int>> kShapes = {
-        {"a_coeffs", {3, 33, 33, 33, 3}}, {"a_scale", {3, 33, 33, 33}}, {"a_reach", {3, -1, -1}},
+        {"a_coeffs", {3, 33, 33, 33, 3}}, {"a_scale", {3, 33, 33, 33}}, {"a_reach", {3, 64, 64}},
         {"cmfs", {kNW, 3}}, {"d_series", {3, kNW}},
-        {"layer_response", {kNW, 3}}, {"d_curves", {3, kND}}, {"dyes", {3, kNW}}, {"base", {kNW}}, {"recip", {3, -1}},
+        {"layer_response", {kNW, 3}}, {"d_curves", {3, kND}}, {"dyes", {3, kNW}}, {"base", {kNW}}, {"recip", {3, 512}},
         {"response", {3, kNW}}, {"kernels", {kNW, 4}}, {"paper_dyes", {3, kNW}}, {"paper_base", {kNW}},
         {"view_weights", {kNW, 3}}, {"print_w", {kNW, 3}}, {"print_curves", {3, kND}}, {"print_dyes", {3, kNW}},
         {"print_base", {kNW}},

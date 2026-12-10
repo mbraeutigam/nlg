@@ -524,6 +524,10 @@ TEST(pack_rejects_wrong_format_and_shapes) {
     CHECK(!check_array_shape("d_curves", {3, 512}, err));
     CHECK(!check_array_shape("a_reach", {3, 64}, err));
     CHECK(!check_array_shape("recip", {3, 0}, err));
+    // Sizes the shader samples with fixed texel centres (FILM-05): other sizes are rejected
+    CHECK_MSG(check_array_shape("recip", {3, 512}, err), err);
+    CHECK(!check_array_shape("recip", {3, 256}, err) && err.find("recip") != std::string::npos);
+    CHECK(!check_array_shape("a_reach", {3, 96, 96}, err) && err.find("a_reach") != std::string::npos);
 }
 
 // Signed packs (docs/01 §9): loadable unchanged, rejected if modified or without signature
