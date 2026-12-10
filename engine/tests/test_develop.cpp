@@ -22,11 +22,13 @@ namespace {
 
 const std::string kRawDir = "/data/local/tmp/nlg_data/raw_ref";
 const std::string kPackDir = "/data/local/tmp/nlg_data/packs";
+// The capture of the emulator camera (CaptureEndToEndTest) is optional local data
+constexpr const char* kNoEmulatorCapture = "emulator capture is missing (lab/data/test/emulator_raw.dng, not in git)";
 
 void check_develop_case(Developer& dev, const std::string& name) {
     const std::string dir = kRawDir + "/" + name;
     if (!std::ifstream(dir + "/info.json")) {
-        ::nlg::test::skip(dir + " is missing");
+        ::nlg::test::skip(dir + " is missing", name == "emulator");  // the emulator capture is optional
         return;
     }
     nlg::json::Value info;
@@ -109,10 +111,8 @@ TEST(develop_matches_lab) {
 
 TEST(darkroom_proxy_matches_lab) {
     const std::string dir = kRawDir + "/emulator";
-    if (!std::ifstream(dir + "/info.json") || !std::ifstream(kPackDir + "/index.json")) {
-        ::nlg::test::skip("emulator capture or pack is missing");
-        return;
-    }
+    if (!std::ifstream(kPackDir + "/index.json")) SKIP("pack is missing");
+    if (!std::ifstream(dir + "/info.json")) SKIP_OPTIONAL(kNoEmulatorCapture);
     nlg::json::Value info;
     std::string err;
     CHECK_MSG(nlg::test::read_json(dir + "/info.json", info, err), err);
@@ -270,10 +270,8 @@ TEST(darkroom_crops_like_output) {
 // acted only in the viewfinder). Per control: the result must change relative to the defaults.
 TEST(develop_applies_all_settings) {
     const std::string dir = kRawDir + "/emulator";
-    if (!std::ifstream(dir + "/input.dng") || !std::ifstream(kPackDir + "/index.json")) {
-        ::nlg::test::skip("emulator capture or pack is missing");
-        return;
-    }
+    if (!std::ifstream(kPackDir + "/index.json")) SKIP("pack is missing");
+    if (!std::ifstream(dir + "/input.dng")) SKIP_OPTIONAL(kNoEmulatorCapture);
     nlg::vk::Context ctx;
     std::string err;
     CHECK_MSG(nlg::vk::create_context(ctx, err), err);
@@ -346,10 +344,8 @@ TEST(develop_applies_all_settings) {
 // ones (audit 2026-11-26)
 TEST(darkroom_add_exposures_replaces) {
     const std::string dng = kRawDir + "/emulator/input.dng";
-    if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        ::nlg::test::skip("emulator capture or pack is missing");
-        return;
-    }
+    if (!std::ifstream(kPackDir + "/index.json")) SKIP("pack is missing");
+    if (!std::ifstream(dng)) SKIP_OPTIONAL(kNoEmulatorCapture);
     nlg::vk::Context ctx;
     std::string err;
     CHECK_MSG(nlg::vk::create_context(ctx, err), err);
@@ -378,10 +374,8 @@ TEST(darkroom_add_exposures_replaces) {
 // A failed add_exposures keeps the previous partial exposures (formerly a partial list and an emptied renderer)
 TEST(darkroom_add_exposures_keeps_on_error) {
     const std::string dng = kRawDir + "/emulator/input.dng";
-    if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
-        ::nlg::test::skip("emulator capture or pack is missing");
-        return;
-    }
+    if (!std::ifstream(kPackDir + "/index.json")) SKIP("pack is missing");
+    if (!std::ifstream(dng)) SKIP_OPTIONAL(kNoEmulatorCapture);
     nlg::vk::Context ctx;
     std::string err;
     CHECK_MSG(nlg::vk::create_context(ctx, err), err);

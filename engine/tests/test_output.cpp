@@ -203,10 +203,8 @@ TEST(jpeg_and_tiff_structure) {
 // Development as a file: JPEG in format 1:1 (6×6), downscaled to 0.5 MP, Display P3
 TEST(develop_to_jpeg_file) {
     const std::string dng = "/data/local/tmp/nlg_data/raw_ref/emulator/input.dng";
-    if (!std::ifstream(dng) || !std::ifstream("/data/local/tmp/nlg_data/packs/index.json")) {
-        ::nlg::test::skip("capture or pack is missing");
-        return;
-    }
+    if (!std::ifstream("/data/local/tmp/nlg_data/packs/index.json")) SKIP("pack is missing");
+    if (!std::ifstream(dng)) SKIP_OPTIONAL("emulator capture is missing (not in git)");
     nlg::vk::Context ctx;
     std::string err;
     CHECK_MSG(nlg::vk::create_context(ctx, err), err);
