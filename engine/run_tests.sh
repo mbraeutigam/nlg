@@ -2,7 +2,7 @@
 # Build the native engine tests and run them on a device or emulator (macOS: arm64-v8a, Windows: x86_64; NLG_ABI changes that).
 # Several devices: set ANDROID_SERIAL.
 # Arguments filter by test name, e.g. `bash engine/run_tests.sh develop_memory`. NLG_THREADS=n limits the threads of the CPU development.
-# NLG_GOLDEN_RECORD=1 re-records the golden images (test golden_pipeline) and stores them under lab/out/golden.
+# NLG_GOLDEN_RECORD=1 re-records the golden images (filter golden_pipeline) and stores them under lab/out/golden.
 # NLG_GOLDEN_RECORD=new records only missing golden images, compares the existing ones and leaves them unchanged.
 # NLG_REFPHOTOS=<lab/private/realworld> uploads the reference photos for the test reference_photos (private, not
 # checked in); NLG_REFPHOTOS_RECORD=1 records them and stores them under lab/out/refphotos.
@@ -36,6 +36,11 @@ esac
 if { [ "${NLG_GOLDEN_RECORD:-}" = 1 ] || [ "${NLG_REFPHOTOS_RECORD:-}" = 1 ]; } && \
    [ -n "$(git status --porcelain)" ] && [ "${NLG_GOLDEN_FORCE:-}" != 1 ]; then
   echo "run_tests.sh: recording needs a clean git tree (commit first, or set NLG_GOLDEN_FORCE=1)." >&2
+  exit 1
+fi
+# A full recording replaces lab/out/golden: it must run all golden groups (filter golden_pipeline), not one of them
+if [ "${NLG_GOLDEN_RECORD:-}" = 1 ] && [ "$*" != golden_pipeline ]; then
+  echo "run_tests.sh: NLG_GOLDEN_RECORD=1 needs exactly the filter golden_pipeline (all golden groups)." >&2
   exit 1
 fi
 # Provenance line of a recording: commit, dirty flag, device, date, mode

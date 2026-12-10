@@ -304,155 +304,192 @@ std::vector<std::string> list_look_files(const std::string& dir) {
     return names;
 }
 
-}  // namespace
-
-TEST(golden_pipeline) {
-    const char* rec_env = std::getenv("NLG_GOLDEN_RECORD");
+// Setup shared by the golden tests: mode from NLG_GOLDEN_RECORD, storage on the device, provenance, Vulkan context.
+// The tests are split per group (docs/49 TST-13) so that a failure names the group and a single group can run alone;
+// the filter golden_pipeline still selects all of them.
+struct GoldenRun {
     RecordMode mode = RecordMode::compare;
-    if (rec_env && std::strcmp(rec_env, "1") == 0) mode = RecordMode::all;
-    if (rec_env && std::strcmp(rec_env, "new") == 0) mode = RecordMode::missing;
-    const std::string golden_dir = std::string(kRoot) + "golden/";
-    if (mode == RecordMode::compare && !std::ifstream(golden_dir + "warm400_defaults.bin")) {
-        CHECK_MSG(false, "Golden images are missing on the device (" + golden_dir +
-                             "): first record with NLG_GOLDEN_RECORD=1, locally under lab/out/golden");
+    std::string dir = std::string(kRoot) + "golden/";
+    nlg::vk::Context ctx;
+    bool ok = false;
+
+    GoldenRun() {
+        const char* rec_env = std::getenv("NLG_GOLDEN_RECORD");
+        if (rec_env && std::strcmp(rec_env, "1") == 0) mode = RecordMode::all;
+        if (rec_env && std::strcmp(rec_env, "new") == 0) mode = RecordMode::missing;
+        if (mode == RecordMode::compare && !std::ifstream(dir + "warm400_defaults.bin")) {
+            CHECK_MSG(false, "Golden images are missing on the device (" + dir +
+                                 "): first record with NLG_GOLDEN_RECORD=1, locally under lab/out/golden");
+            return;
+        }
+        if (mode != RecordMode::all) nlg::test::print_baseline(dir + "BASELINE.txt");
+        std::printf("    %s\n", mode == RecordMode::all       ? "Recording the golden images"
+                               : mode == RecordMode::missing ? "Recording missing golden images, comparing the rest"
+                                                             : "Comparison with the golden images");
+        std::string err;
+        ok = nlg::vk::create_context(ctx, err, {true});
+        CHECK_MSG(ok, err);
+    }
+    ~GoldenRun() {
+        if (ok) nlg::vk::destroy_context(ctx);
+    }
+    GoldenRun(const GoldenRun&) = delete;
+    GoldenRun& operator=(const GoldenRun&) = delete;
+};
+
+// The 18 cases of the film chain for one set from kSets
+void golden_core(const char* set) {
+    GoldenRun g;
+    if (!g.ok) return;
+    std::string err;
+    const std::string dir = std::string(kRoot) + set;
+    nlg::json::Value info;
+    if (!nlg::test::read_json(dir + "/parity/parity.json", info, err)) {
+        CHECK_MSG(false, std::string(set) + ": " + err);
         return;
     }
-    if (mode != RecordMode::all) nlg::test::print_baseline(golden_dir + "BASELINE.txt");
-    std::printf("    %s\n", mode == RecordMode::all       ? "Recording the golden images"
-                           : mode == RecordMode::missing ? "Recording missing golden images, comparing the rest"
-                                                         : "Comparison with the golden images");
-    nlg::vk::Context ctx;
-    std::string err;
-    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
-    for (const char* set : kSets) {
-        const std::string dir = std::string(kRoot) + set;
-        nlg::json::Value info;
-        if (!nlg::test::read_json(dir + "/parity/parity.json", info, err)) {
-            CHECK_MSG(false, std::string(set) + ": " + err);
-            continue;
-        }
-        const int h = static_cast<int>(info["shape"][0].num()), w = static_cast<int>(info["shape"][1].num());
-        std::vector<float> input, lamp;
-        CHECK(read_floats(dir + "/parity/input.bin", input));
-        CHECK(input.size() == size_t(w) * h * 3);
-        // The halation explicitly gets the lamp as input (if present), otherwise the color chart
-        const std::vector<float>* halo_input = &input;
-        if (read_floats(dir + "/parity/input_lamp.bin", lamp)) {
-            CHECK(lamp.size() == size_t(w) * h * 3);
-            halo_input = &lamp;
-        }
-        nlg::preview::PreviewTables tables;
-        CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
-        nlg::preview::FilmPass pass(ctx);
-        CHECK_MSG(pass.create(tables, err), err);
-
-        const nlg::preview::FilmSettings base = [&] {
-            nlg::preview::FilmSettings s = pass.defaults();
-            s.grain = 0.0f;  // grain is random
-            return s;
-        }();
-        auto vignette = [](nlg::preview::FilmSettings& s) {
-            s.vignette_ev = -1.5f;
-            s.vignette_shape = 0.7f;
-            s.frame_w = 0.8f;
-            s.frame_h = 1.0f;
-        };
-        nlg::preview::FilmSettings all_on = base;
-        vignette(all_on);
-        all_on.halation = 1.0f;
-        all_on.adjacency = 1.0f;
-        all_on.lateral_ca = 20.0f;  // like the parity case lateral_ca (clearly visible)
-        all_on.bloom = 0.5f;
-        // Split toning like the parity case split_toning (lab preview-export --parity)
-        all_on.split_shadow_hue = 220.0f;
-        all_on.split_shadow = 0.8f;
-        all_on.split_high_hue = 45.0f;
-        all_on.split_high = 0.6f;
-        all_on.split_balance = 0.5f;
-
-        // Cases from Plan 2a, task 1: one per moving effect, all based on base
-        auto lens_fx = [](nlg::preview::FilmSettings& s) {  // color fringing on highlights and register offset
-            s.fringe = 0.8f;
-            s.fringe_width_um = 30.0f;
-            s.fringe_threshold_ev = 2.0f;
-            s.misreg_r_x_um = 8.0f;
-            s.misreg_b_y_um = -6.0f;
-        };
-        auto crossover = [](nlg::preview::FilmSettings& s) {  // Farbkippung
-            s.cross_shadow = 0.7f;
-            s.cross_shadow_hue = 120.0f;
-            s.cross_high = 0.6f;
-            s.cross_high_hue = 300.0f;
-        };
-        auto aging = [](nlg::preview::FilmSettings& s) {  // fading in light, yellowing, paper texture
-            s.fade = 0.6f;
-            s.fade_light = 1.0f;
-            s.yellowing = 0.5f;
-            s.paper_texture = 0.8f;
-            s.texture_um = 80.0f;
-        };
-        auto dust = [](nlg::preview::FilmSettings& s) {  // dust and scratches
-            s.dust = 0.8f;
-            s.dust_um = 40.0f;
-            s.scratches = 0.7f;
-        };
-        auto print = [](nlg::preview::FilmSettings& s) {  // highlights and matte
-            s.highlights = 2.0f;
-            s.matte = 0.5f;
-        };
-        nlg::preview::FilmSettings vig = base, halo = base;
-        vignette(vig);
-        halo.halation = 1.0f;
-        nlg::preview::FilmSettings s_lens = base, s_fringe = base, s_cross = base, s_aging = base, s_dust = base,
-                                   s_print = base, s_grain = base, s_half = base, s_boost = base, s_vf = base,
-                                   s_bloom = base, s_all = all_on;
-        lens_fx(s_lens);
-        s_fringe.fringe = 1.0f;
-        s_fringe.fringe_mode = 1.0f;  // at all hard edges
-        crossover(s_cross);
-        aging(s_aging);
-        dust(s_dust);
-        print(s_print);
-        s_grain.grain = 1.0f;
-        s_grain.frame = 0;  // fixed grain pattern
-        s_half.strength = 0.5f;  // strength < 1: neutral_color with hooks
-        vignette(s_half);
-        s_half.lateral_ca = 20.0f;
-        s_boost.strength = 1.6f;
-        s_vf.camera_input = true;  // viewfinder path: camera input with approximation of the lateral CA
-        s_vf.lateral_ca = 20.0f;
-        s_bloom.bloom = 0.8f;
-        s_bloom.bloom_highlights = 0.3f;
-        s_bloom.bloom_tint = 0.6f;
-        s_bloom.bloom_tint_hue = 30.0f;
-        s_bloom.bloom_neutral = 0.4f;
-        lens_fx(s_all);  // everything: all_on with all new effects except grain
-        crossover(s_all);
-        aging(s_all);
-        dust(s_all);
-        print(s_all);
-        const GoldenCase cases[] = {
-            {"defaults", base, &input, 0, nullptr},
-            {"vignette", vig, &input, 0, "defaults"},
-            {"halation", halo, halo_input, 0, nullptr},  // own input: no reference
-            {"all_on", all_on, &input, 0, "defaults"},
-            {"tiled", all_on, &input, 40, "all_on"},  // strip height like film_shader_tiles_equal_whole
-            {"lens_fx", s_lens, &input, 0, "defaults"},
-            {"fringe_edges", s_fringe, &input, 0, "defaults"},
-            {"crossover", s_cross, &input, 0, "defaults"},
-            {"aging", s_aging, &input, 0, "defaults"},
-            {"dust", s_dust, &input, 0, "defaults"},
-            {"print", s_print, &input, 0, "defaults"},
-            {"grain", s_grain, &input, 0, "defaults"},
-            {"strength_half", s_half, &input, 0, "defaults"},
-            {"strength_boost", s_boost, &input, 0, "defaults"},
-            {"viewfinder_ca", s_vf, &input, 0, "defaults"},
-            {"bloom_tint", s_bloom, &input, 0, "defaults"},
-            {"everything", s_all, &input, 0, "defaults"},
-            {"everything_tiled", s_all, &input, 40, "everything"},
-        };
-        run_cases(ctx, pass, set, cases, std::size(cases), {}, w, h, mode, golden_dir);
+    const int h = static_cast<int>(info["shape"][0].num()), w = static_cast<int>(info["shape"][1].num());
+    std::vector<float> input, lamp;
+    CHECK(read_floats(dir + "/parity/input.bin", input));
+    CHECK(input.size() == size_t(w) * h * 3);
+    // The halation explicitly gets the lamp as input (if present), otherwise the color chart
+    const std::vector<float>* halo_input = &input;
+    if (read_floats(dir + "/parity/input_lamp.bin", lamp)) {
+        CHECK(lamp.size() == size_t(w) * h * 3);
+        halo_input = &lamp;
     }
+    nlg::preview::PreviewTables tables;
+    CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
+    nlg::preview::FilmPass pass(g.ctx);
+    CHECK_MSG(pass.create(tables, err), err);
+
+    const nlg::preview::FilmSettings base = [&] {
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.grain = 0.0f;  // grain is random
+        return s;
+    }();
+    auto vignette = [](nlg::preview::FilmSettings& s) {
+        s.vignette_ev = -1.5f;
+        s.vignette_shape = 0.7f;
+        s.frame_w = 0.8f;
+        s.frame_h = 1.0f;
+    };
+    nlg::preview::FilmSettings all_on = base;
+    vignette(all_on);
+    all_on.halation = 1.0f;
+    all_on.adjacency = 1.0f;
+    all_on.lateral_ca = 20.0f;  // like the parity case lateral_ca (clearly visible)
+    all_on.bloom = 0.5f;
+    // Split toning like the parity case split_toning (lab preview-export --parity)
+    all_on.split_shadow_hue = 220.0f;
+    all_on.split_shadow = 0.8f;
+    all_on.split_high_hue = 45.0f;
+    all_on.split_high = 0.6f;
+    all_on.split_balance = 0.5f;
+
+    // Cases from Plan 2a, task 1: one per moving effect, all based on base
+    auto lens_fx = [](nlg::preview::FilmSettings& s) {  // color fringing on highlights and register offset
+        s.fringe = 0.8f;
+        s.fringe_width_um = 30.0f;
+        s.fringe_threshold_ev = 2.0f;
+        s.misreg_r_x_um = 8.0f;
+        s.misreg_b_y_um = -6.0f;
+    };
+    auto crossover = [](nlg::preview::FilmSettings& s) {  // Farbkippung
+        s.cross_shadow = 0.7f;
+        s.cross_shadow_hue = 120.0f;
+        s.cross_high = 0.6f;
+        s.cross_high_hue = 300.0f;
+    };
+    auto aging = [](nlg::preview::FilmSettings& s) {  // fading in light, yellowing, paper texture
+        s.fade = 0.6f;
+        s.fade_light = 1.0f;
+        s.yellowing = 0.5f;
+        s.paper_texture = 0.8f;
+        s.texture_um = 80.0f;
+    };
+    auto dust = [](nlg::preview::FilmSettings& s) {  // dust and scratches
+        s.dust = 0.8f;
+        s.dust_um = 40.0f;
+        s.scratches = 0.7f;
+    };
+    auto print = [](nlg::preview::FilmSettings& s) {  // highlights and matte
+        s.highlights = 2.0f;
+        s.matte = 0.5f;
+    };
+    nlg::preview::FilmSettings vig = base, halo = base;
+    vignette(vig);
+    halo.halation = 1.0f;
+    nlg::preview::FilmSettings s_lens = base, s_fringe = base, s_cross = base, s_aging = base, s_dust = base,
+                               s_print = base, s_grain = base, s_half = base, s_boost = base, s_vf = base,
+                               s_bloom = base, s_all = all_on;
+    lens_fx(s_lens);
+    s_fringe.fringe = 1.0f;
+    s_fringe.fringe_mode = 1.0f;  // at all hard edges
+    crossover(s_cross);
+    aging(s_aging);
+    dust(s_dust);
+    print(s_print);
+    s_grain.grain = 1.0f;
+    s_grain.frame = 0;  // fixed grain pattern
+    s_half.strength = 0.5f;  // strength < 1: neutral_color with hooks
+    vignette(s_half);
+    s_half.lateral_ca = 20.0f;
+    s_boost.strength = 1.6f;
+    s_vf.camera_input = true;  // viewfinder path: camera input with approximation of the lateral CA
+    s_vf.lateral_ca = 20.0f;
+    s_bloom.bloom = 0.8f;
+    s_bloom.bloom_highlights = 0.3f;
+    s_bloom.bloom_tint = 0.6f;
+    s_bloom.bloom_tint_hue = 30.0f;
+    s_bloom.bloom_neutral = 0.4f;
+    lens_fx(s_all);  // everything: all_on with all new effects except grain
+    crossover(s_all);
+    aging(s_all);
+    dust(s_all);
+    print(s_all);
+    const GoldenCase cases[] = {
+        {"defaults", base, &input, 0, nullptr},
+        {"vignette", vig, &input, 0, "defaults"},
+        {"halation", halo, halo_input, 0, nullptr},  // own input: no reference
+        {"all_on", all_on, &input, 0, "defaults"},
+        {"tiled", all_on, &input, 40, "all_on"},  // strip height like film_shader_tiles_equal_whole
+        {"lens_fx", s_lens, &input, 0, "defaults"},
+        {"fringe_edges", s_fringe, &input, 0, "defaults"},
+        {"crossover", s_cross, &input, 0, "defaults"},
+        {"aging", s_aging, &input, 0, "defaults"},
+        {"dust", s_dust, &input, 0, "defaults"},
+        {"print", s_print, &input, 0, "defaults"},
+        {"grain", s_grain, &input, 0, "defaults"},
+        {"strength_half", s_half, &input, 0, "defaults"},
+        {"strength_boost", s_boost, &input, 0, "defaults"},
+        {"viewfinder_ca", s_vf, &input, 0, "defaults"},
+        {"bloom_tint", s_bloom, &input, 0, "defaults"},
+        {"everything", s_all, &input, 0, "defaults"},
+        {"everything_tiled", s_all, &input, 40, "everything"},
+    };
+    run_cases(g.ctx, pass, set, cases, std::size(cases), {}, w, h, g.mode, g.dir);
+}
+
+}  // namespace
+
+TEST(golden_pipeline_core_warm400) { golden_core("warm400"); }
+TEST(golden_pipeline_core_cinemanight400) { golden_core("cinemanight400"); }
+TEST(golden_pipeline_core_teal100) { golden_core("teal100"); }
+TEST(golden_pipeline_core_bwneutral400_baryt) { golden_core("bwneutral400_baryt"); }
+TEST(golden_pipeline_core_standard) { golden_core("standard"); }
+
+TEST(golden_pipeline_core_covers_sets) {  // a set added to kSets needs its own test above
+    const char* covered[] = {"warm400", "cinemanight400", "teal100", "bwneutral400_baryt", "standard"};
+    CHECK(std::size(kSets) == std::size(covered));
+    for (size_t i = 0; i < std::min(std::size(kSets), std::size(covered)); ++i)
+        CHECK_MSG(std::strcmp(kSets[i], covered[i]) == 0, std::string(kSets[i]) + " has no golden_pipeline_core test");
+}
+
+TEST(golden_pipeline_creative) {
+    GoldenRun g;
+    if (!g.ok) return;
+    std::string err;
     // Creative blocks from the pack (Plan 2a, task 1): factory settings with block, whole and in strips
     for (const char* name : kCreativeSets) {
         const std::string dir = std::string(kRoot) + "pack_ref/" + name;
@@ -473,7 +510,7 @@ TEST(golden_pipeline) {
             }
         nlg::preview::PreviewTables tables;
         CHECK_MSG(nlg::preview::load_from_directory(dir, tables, err), err);
-        nlg::preview::FilmPass pass(ctx);
+        nlg::preview::FilmPass pass(g.ctx);
         CHECK_MSG(pass.create(tables, err), err);
         nlg::preview::FilmSettings s = pass.defaults();
         s.grain = 0.0f;  // grain is random
@@ -481,8 +518,14 @@ TEST(golden_pipeline) {
             {"creative", s, &input, 0, nullptr},  // without a block there is no reference
             {"creative_tiled", s, &input, 40, "creative"},
         };
-        run_cases(ctx, pass, name, cases, std::size(cases), extra, w, h, mode, golden_dir);
+        run_cases(g.ctx, pass, name, cases, std::size(cases), extra, w, h, g.mode, g.dir);
     }
+}
+
+TEST(golden_pipeline_recipe2) {
+    GoldenRun g;
+    if (!g.ok) return;
+    std::string err;
     // Recipes /2 via the app's C++ baking (Plan 3, task 1): Pack::bake from the lab packs instead of the tables baked by
     // the lab. For the 22 creative sets the deviation from the image of the group creative is also
     // printed (for information only). It comes from the factory control defaults (setting_defaults, e.g. lateralCa,
@@ -513,18 +556,18 @@ TEST(golden_pipeline) {
             CHECK_MSG(false, label + ": " + err);
             continue;
         }
-        nlg::preview::FilmPass pass(ctx);
+        nlg::preview::FilmPass pass(g.ctx);
         CHECK_MSG(pass.create(tables, err), err);
         nlg::preview::FilmSettings s = pass.defaults();
         s.grain = 0.0f;  // grain is random
         const GoldenCase cases[] = {{"recipe2", s, &input, 0, nullptr}};
         CaseResults results;
-        run_cases(ctx, pass, rc.name, cases, std::size(cases), extra, w, h, mode, golden_dir, &results);
+        run_cases(g.ctx, pass, rc.name, cases, std::size(cases), extra, w, h, g.mode, g.dir, &results);
         const bool creative = std::find_if(std::begin(kCreativeSets), std::end(kCreativeSets), [&](const char* n) {
                                   return std::strcmp(n, rc.name) == 0;
                               }) != std::end(kCreativeSets);
         std::vector<float> lab_baked;
-        if (creative && !results.empty() && read_floats(golden_dir + rc.name + "_creative.bin", lab_baked) &&
+        if (creative && !results.empty() && read_floats(g.dir + rc.name + "_creative.bin", lab_baked) &&
             lab_baked.size() == results.front().second.size()) {
             double mean = 0, p95 = 0, max = 0;
             golden_delta(lab_baked, results.front().second, mean, p95, max);
@@ -532,6 +575,15 @@ TEST(golden_pipeline) {
                         label.c_str(), rc.name, mean, p95, max);
         }
     }
+}
+
+TEST(golden_pipeline_look_files) {
+    GoldenRun g;
+    if (!g.ok) return;
+    std::string err;
+    nlg::preview::Pack pack;
+    const bool pack_ok = pack.open(std::string(kRoot) + "packs", err);
+    CHECK_MSG(pack_ok, err);
     // Legacy files before recipe format /3 (Plan 4a, task 1): per snapshot of the resolved inputs one image via
     // Pack::bake, all on the input of warm400_verlauf. recipe_future_minor has the same inputs as
     // recipe_modules_two and no image of its own. For recipe_optics_order the reverse order of the blocks must
@@ -560,7 +612,7 @@ TEST(golden_pipeline) {
                 CHECK_MSG(false, label + ": " + err);
                 continue;
             }
-            nlg::preview::FilmPass pass(ctx);
+            nlg::preview::FilmPass pass(g.ctx);
             CHECK_MSG(pass.create(tables, err), err);
             nlg::preview::FilmSettings s = pass.defaults();
             if (lf.settings && !apply_look_settings(*lf.settings, s, err)) {
@@ -570,7 +622,7 @@ TEST(golden_pipeline) {
             s.grain = 0.0f;  // grain is random
             const GoldenCase cases[] = {{"look_files", s, &input, 0, nullptr}};
             CaseResults results;
-            run_cases(ctx, pass, name, cases, std::size(cases), extra, w, h, mode, golden_dir, &results);
+            run_cases(g.ctx, pass, name, cases, std::size(cases), extra, w, h, g.mode, g.dir, &results);
             // Reverse order of the blocks: required for recipe_optics_order, only reported for recipe_modules_two
             // (graduated filter and light leak)
             const bool order_required = name == "recipe_optics_order";
@@ -579,10 +631,10 @@ TEST(golden_pipeline) {
                 std::reverse(reversed.modules.begin(), reversed.modules.end());
                 nlg::preview::PreviewTables rt;
                 CHECK_MSG(pack.bake(lf.film, lf.output, lf.cct, rt, err, reversed), err);
-                nlg::preview::FilmPass rpass(ctx);
+                nlg::preview::FilmPass rpass(g.ctx);
                 CHECK_MSG(rpass.create(rt, err), err);
                 std::vector<float> out;
-                CHECK_MSG(render_once(ctx, rpass, s, input, extra, w, h, out, err), err);
+                CHECK_MSG(render_once(g.ctx, rpass, s, input, extra, w, h, out, err), err);
                 const double effect = max_abs_diff(out, results.front().second);
                 std::printf("    %-46s reverse order: effect %.3e%s\n", label.c_str(), effect,
                             effect > 1e-3 ? "" : " (no effect)");
@@ -590,5 +642,4 @@ TEST(golden_pipeline) {
             }
         }
     }
-    nlg::vk::destroy_context(ctx);
 }
