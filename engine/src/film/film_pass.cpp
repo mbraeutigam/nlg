@@ -1018,7 +1018,7 @@ bool OffscreenRenderer::draw(std::string& error) {
     pass.set_pixel_uv(true);
     struct ResetPixelUv {  // also on abort: the viewfinder computes with the interpolated uv again
         FilmPass& p;
-        ~ResetPixelUv() { p.set_pixel_uv(false); }
+        ~ResetPixelUv() { p.set_pixel_uv(false); p.set_tile_origin(0.0f, 0.0f); }  // also the origin after a failed strip (FILM-07)
     } reset_pixel_uv{pass};
     vk::OneShot shot(ctx);  // one command buffer for all jobs; begin() resets it each time
     // Viewfinder images at the last job: wait only if none has been displayed since (docs/38 §13)
