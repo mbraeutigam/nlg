@@ -170,3 +170,24 @@ def test_add_schema_failure_leaves_pack_untouched(monkeypatch, tmp_path):
         pack_adjust.add_schema(PresetLibrary(LAB_ROOT), pack, log=lambda *_: None)
     assert json.loads(film.read_text()) == {"id": "nlg.film.warm400"}
     assert not (pack / "schema.json").exists()
+
+
+def test_no_pack_output_balances_to_gray():
+    """The scan output grayBalance integrate-to-gray (lab automation from the image statistics) has no shader step
+    (docs/49 TST-16): no output that a film can get in a pack may use it."""
+    import yaml
+
+    from nlglab import LAB_ROOT, pack
+
+    auto = set()
+    for f in (LAB_ROOT / "presets" / "output").glob("*.yaml"):
+        doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+        if "integrate-to-gray" in f.read_text(encoding="utf-8"):
+            auto.add(doc["preset"])
+    assert auto, "no output with integrate-to-gray found: test out of date"
+    used = {o for outs in pack.OUTPUTS_BY_TYPE.values() for o in outs}
+    for f in (LAB_ROOT / "presets" / "film").glob("*.yaml"):
+        doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+        used.update(doc.get("outputs") or [])
+        used.add((doc.get("defaults") or {}).get("output"))
+    assert not auto & used, f"pack output with integrate-to-gray: {sorted(auto & used)}"

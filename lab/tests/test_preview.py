@@ -450,15 +450,19 @@ def test_core_defaults_from_manifest(small_tables):
     assert not {"ev", "push", "contrast", "filtration", "printer_points", "brightness_ev"} & set(u)
 
 
-def test_shadows_not_in_lab_rejected(small_tables):
-    """R58: core.shadows has no lab calculation; a value ≠ 0 is an error instead of silently ignored. core.strength
-    is computed by the lab since Plan 5a, task 5 (film_with_strength)."""
-    _scene, tables = small_tables
+def test_shadows_lift_the_black_point(small_tables):
+    """core.shadows (docs/49 TST-16, like film_pass.cpp): on the light table the stray light 0.004 per step lifts the
+    black point, (x + f) / (1 + f): the darkest patch gets brighter, the brightest hardly moves. Parity case "shadows" compares with the engine."""
+    scene, tables = small_tables
     r = PreviewRenderer(tables)
-    with pytest.raises(ValueError, match="core.shadows: not implemented in the lab"):
-        r.uniforms({"core.shadows": 0.3})
-    u = r.uniforms({"core.shadows": 0.0, "core.strength": 0.5})
-    assert u["core.shadows"] == 0.0 and u["core.strength"] == 0.5
+    base = r.render(scene, settings={"core.shadows": 0.0}).reshape(-1, 3)
+    lift = r.render(scene, settings={"core.shadows": 2.0}).reshape(-1, 3)
+    dark = int(np.argmin(base.sum(axis=1)))
+    bright = int(np.argmax(base.sum(axis=1)))
+    assert (lift[dark] > base[dark] + 1e-4).all()
+    assert np.allclose(lift[bright], base[bright], rtol=0.02)
+    with pytest.raises(ValueError):
+        r.uniforms({"shadows": 1.0})  # only under its qualified name core.shadows
 
 
 def test_extra_exposure_hooks_see_own_shutter(monkeypatch):

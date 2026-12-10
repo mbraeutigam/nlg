@@ -298,7 +298,8 @@ def _frozen_parity_sets() -> dict:
     # Further cases of old modules (audit 2026-12): like the case `like` of the same set, with other values
     variants = {"lateral_ca_singlet": ("lateral_ca", {"lateral_ca.type": 0.0}),
                 "lateral_ca_apochromat": ("lateral_ca", {"lateral_ca.type": 2.0}),
-                "aging_dark": ("aging", {"aging.fade_light": 0.0})}
+                "aging_dark": ("aging", {"aging.fade_light": 0.0}),
+                "shadows": ("standard", {"core.shadows": 2.0})}  # core case of docs/49 TST-16
     for ref in frozen.values():
         for name, (like, values) in variants.items():
             assert name not in ref["cases"] and like in ref["cases"]

@@ -270,6 +270,8 @@ CORE_PARITY_CASES = {
     "strength_zero": {"settings": {"core.strength": 0.0}},
     "strength_boost": {"settings": {"core.strength": 1.6}},
     "warmth": {"settings": _warmth_settings, "when": {"output_kind": ["scan", "projection", "neutral"]}},
+    # Shadows (docs/49 TST-16): black density of the scanner, paper D-max, stray light of projection and slide
+    "shadows": {"settings": {"core.shadows": 2.0}},
     # Film "Standard" (docs/45): gray ramp must stay gray (check_parity checks R = G = B)
     "gray_ramp": {"settings": {}, "input": "gray_ramp", "when": {"output_kind": ["neutral"]}},
 }

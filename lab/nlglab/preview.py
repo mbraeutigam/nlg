@@ -59,8 +59,8 @@ RECIP_LOG_E = (-7.0, 5.0)  # range of the reciprocity table, log10 lx
 LAB_FRAME_INPUTS = ("frame_w", "frame_h", "shutter_s", "paper_times", "print_ev_offset", "prepass_source", "viewfinder",
                     "orientation", "scene_white", "depth")
 # Controls of the core without lab computation: only the neutral value (tolerance) is allowed, otherwise ValueError (R58).
-# core.shadows is computed only by the engine (film_pass.cpp)
-LAB_UNSUPPORTED = {"core.shadows": (0.0, 0.0)}
+# Empty since docs/49 TST-16: core.shadows is computed in _film_out like film_pass.cpp.
+LAB_UNSUPPORTED: dict[str, tuple[float, float]] = {}
 # Strength of the preset (docs/27, film_with_strength in film_common.glsl): D65 gray 0.18 as gray reference, XYZ → linear
 # sRGB (columns of the mat3 in the shader as rows), luminance weights
 STRENGTH_GREY = np.array([0.9505, 1.0, 1.089], np.float32) * np.float32(0.18)
@@ -728,6 +728,10 @@ class PreviewRenderer:
         # B and output; filtration as a vector from core.filtration_cc_0 … _2
         om = m["output"]
         filtration = np.asarray([u[f"core.filtration_cc_{i}"] for i in range(3)], np.float32)
+        # Shadows (09 §4.4, like film_pass.cpp): black density of the scanner, paper D-max, stray light of the projection
+        sh = float(u.get("core.shadows", 0.0))
+        black = om.get("blackDensity", 0.0) * (1.0 - 0.15 * sh)
+        flare = max(0.0, om.get("flare", 0.0) + 0.004 * sh)
         amax = np.asarray(om["amountMax"], np.float32)
         q = (dens.reshape(-1, 3) / amax).astype(np.float32)
         val4 = self.lut_b(q[:, 2], q[:, 1], q[:, 0])
@@ -741,10 +745,10 @@ class PreviewRenderer:
             if image_stats and om["grayBalance"] == "integrate-to-gray":
                 e = _gray_balance(e.reshape(h, w, 3)).reshape(-1, 3)
             e = e - ev * np.float32(np.log10(2.0))
-            d = om["blackDensity"] / (1.0 + np.exp((LN10 * om["k"]) * (e - om["e0"])))  # exp schneller als 10 ** x
+            d = black / (1.0 + np.exp((LN10 * om["k"]) * (e - om["e0"])))  # exp faster than 10 ** x
             out = np.exp(-LN10 * d)
-            out = keep_hue_log(out, e, lambda x: np.exp(-LN10 * om["blackDensity"] / (1.0 + np.exp(LN10 * om["k"] * (x - om["e0"])))),
-                               scan_gamma(om["blackDensity"], om["k"], om["e0"]), om.get("hueKeep", 1.0),
+            out = keep_hue_log(out, e, lambda x: np.exp(-LN10 * black / (1.0 + np.exp(LN10 * om["k"] * (x - om["e0"])))),
+                               scan_gamma(black, om["k"], om["e0"]), om.get("hueKeep", 1.0),
                                om.get("hueSpread", 1.0))
         elif om["kind"] == "paper":
             ex = 10.0 ** val4
@@ -752,7 +756,7 @@ class PreviewRenderer:
             t00, t5 = (np.float32(x * k) for x in u["paper_times"])
             f = 2.0 ** ev[:, 0]
             t00, t5 = t00 * f, t5 * f
-            dm = om["dmax"]
+            dm = om["dmax"] * (1.0 - 0.1 * sh)
             h_hard = ex[:, 0] * t00 + ex[:, 2] * t5
             h_soft = ex[:, 1] * t00 + ex[:, 3] * t5
             d_h = dm / (1.0 + np.maximum(h_hard, 1e-12) ** -om["gammaHard"])
@@ -769,14 +773,14 @@ class PreviewRenderer:
             pam = np.stack([lerp1d(a["print_curves"][i], (log_e[:, i] - rng[i, 0]) / (rng[i, 1] - rng[i, 0]))
                             for i in range(3)], axis=1) / np.asarray(om["printAmountMax"], np.float32)
             lin = self.lut_c(pam[:, 2], pam[:, 1], pam[:, 0])[:, :3]
-            f = om["flare"]
+            f = flare
             out = (lin * 2.0 ** u["core.brightness_ev"] + f) / (1.0 + f)
         elif om["kind"] == "neutral":  # film "Standard": warmth and brightness before the neutral tone curve
             light = (10.0 ** (0.01 * filtration)).astype(np.float32)
             nc = a["neutral_curves"]
             rel = np.stack([lerp1d(nc[i], q[:, i]) for i in range(3)], axis=1)
             lin = rel @ np.asarray(om["toRgb"], np.float32).T
-            f = om.get("flare", 0.0)  # control "Schatten" (shadows) in the engine as with projection
+            f = flare  # control shadows as with projection
             lin = lin * light * 2.0 ** u["core.brightness_ev"]
             g = om["midGrey"]
             gc = om.get("toneContrast", 1.0)
@@ -784,7 +788,7 @@ class PreviewRenderer:
                                 om.get("hueKeep", 1.0))
             out = (tone + f) / (1.0 + f)
         else:  # slide: color filter in the light of the light table or projector, 10^(0.01·CC) per channel (warmth)
-            f = om["flare"]
+            f = flare
             light = (10.0 ** (0.01 * filtration)).astype(np.float32)
             out = (val * light * 2.0 ** u["core.brightness_ev"] + f) / (1.0 + f)
         # Hook print.color: output (linear), like film_out
