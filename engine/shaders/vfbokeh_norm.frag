@@ -20,7 +20,9 @@ void main() {
     vec2 size = vec2(textureSize(scene, 0));
     vec2 px = gl_FragCoord.xy;
     vec3 s = texelFetch(scene, ivec2(px), 0).rgb;
-    vec2 q = px / size;  // the same location in the downscaled sums (corners on corners)
+    // The same location in the ¼ sums: p.lens.z output pixels per texel, as the passes that fill them (VF-09; with
+    // px / size, a size that is not a multiple of 4 stretched the sums by up to 2 px at the right and bottom edge)
+    vec2 q = px / (p.lens.z * vec2(textureSize(back_c, 0)));
     vec3 c = vec3(0.0), a = vec3(0.0);
     if (p.layer.z > 0.5) {
         c = textureLod(back_c, q, 0.0).rgb;

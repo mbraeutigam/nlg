@@ -817,3 +817,76 @@ TEST(bokeh_viewfinder_depth_survives_discarded_frame) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// VF-09: vfbokeh_norm reads the ¼ sums with 4 output pixels per texel, as the passes that fill them. Scene: ramp
+// 0.01 · x (linear, so the blur keeps it), sharp strip on the left, the rest blurred. Bias (output − scene) in the
+// middle of the blurred part, at 808 × 1080 (multiple of 4) and 810 × 1082 (sums 203 texels for 810 px): before, the
+// 810 run read the sums up to 2 px too far right, a bias of ≈ 0.01 per px.
+TEST(bokeh_viewfinder_sums_scale_odd_size) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err), err);
+    if (!ctx.device) return;
+    auto bias = [&](uint32_t w, uint32_t h) {
+        double sum = 0.0;
+        int n = 0;
+        const VkImageUsageFlags usage =
+            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+        nlg::vk::Image scene, out;
+        nlg::vk::Buffer rb;
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1, usage,
+                                        scene, err), err);
+        CHECK_MSG(nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1, usage,
+                                        out, err), err);
+        std::vector<uint16_t> px(size_t(w) * h * 4);
+        for (uint32_t y = 0; y < h; ++y)
+            for (uint32_t x = 0; x < w; ++x)
+                for (int c = 0; c < 4; ++c)
+                    px[(size_t(y) * w + x) * 4 + c] = nlg::preview::float_to_half(c < 3 ? 0.01f * (float(x) + 0.5f) : 1.0f);
+        CHECK_MSG(nlg::vk::upload_image(ctx, scene, px.data(), px.size() * 2, err), err);
+        CHECK_MSG(nlg::vk::create_host_buffer(ctx, px.size() * 2, VK_BUFFER_USAGE_TRANSFER_DST_BIT, rb, err, true), err);
+        {
+            nlg::preview::ViewBokeh vb(ctx);
+            nlg::preview::ViewBokehParams p;
+            p.on = true;
+            p.depth_w = 64;
+            p.depth_h = 64;
+            p.depth.resize(size_t(p.depth_w) * p.depth_h);
+            for (int y = 0; y < p.depth_h; ++y)
+                for (int x = 0; x < p.depth_w; ++x) p.depth[size_t(y) * p.depth_w + x] = x < 16 ? 0.9f : 0.1f;
+            p.focus_u = 0.1f;  // sharp: the near strip on the left
+            p.f_number = 2.8f;
+            p.generation = 1;
+            CHECK_MSG(vb.prepare(w, h, 20.0f, p, scene.view, out.view, err) && vb.active(), err);
+            const float push[8] = {1, 0, 0, 0, 0, 1, 0, 0};  // output → camera buffer: identity
+            nlg::vk::OneShot job(ctx);
+            VkCommandBuffer cmd = job.begin(err);
+            CHECK_MSG(cmd != VK_NULL_HANDLE, err);
+            CHECK_MSG(vb.record(cmd, push, err), err);
+            nlg::vk::transition(cmd, out.image, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                                VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+            VkBufferImageCopy region{};
+            region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+            region.imageExtent = {w, h, 1};
+            vkCmdCopyImageToBuffer(cmd, out.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, rb.buffer, 1, &region);
+            CHECK_MSG(job.submit_and_wait(err), err);
+            nlg::vk::invalidate_for_host(ctx, rb);
+            const auto* o = static_cast<const uint16_t*>(rb.mapped);
+            for (uint32_t y = h * 3 / 8; y < h * 5 / 8; ++y)
+                for (uint32_t x = w * 55 / 100; x < w * 80 / 100; ++x) {
+                    const size_t i = (size_t(y) * w + x) * 4;
+                    sum += nlg::preview::half_to_float(o[i + 1]) - 0.01 * (double(x) + 0.5);
+                    ++n;
+                }
+        }
+        nlg::vk::destroy_buffer(ctx, rb);
+        nlg::vk::destroy_image(ctx, scene);
+        nlg::vk::destroy_image(ctx, out);
+        return n ? sum / n : 1e9;
+    };
+    const double b808 = bias(808, 1080), b810 = bias(810, 1082);
+    std::printf("    bias of the blurred ramp: 808 × 1080 %.5f, 810 × 1082 %.5f\n", b808, b810);
+    CHECK_MSG(std::fabs(b808) < 0.006, "blurred ramp shifted at 808 px");
+    CHECK_MSG(std::fabs(b810 - b808) < 0.003, "sums read with the wrong scale at 810 px");
+    nlg::vk::destroy_context(ctx);
+}
