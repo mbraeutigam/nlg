@@ -737,7 +737,10 @@ bool OffscreenRenderer::setup(uint32_t w, uint32_t h, std::string& error) {
                           VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, o.input, error)) return false;
     // Strips (12 M3): margin from adjacency effects and Mackie lines, target only at strip height
     st.extras = std::make_unique<FilmExtras>(ctx, pass);
-    const float um = 36000.0f / float(std::max(w, h));
+    // Pixel size of the settings (format and crop of the photo, docs/49 DEV-01) like the grain; without it 36 mm on the
+    // long side of the input
+    const float um = pass.last_settings().um_per_px > 0.0f ? pass.last_settings().um_per_px
+                                                            : 36000.0f / float(std::max(w, h));
     st.margin = st.extras->tile_margin(um);
     st.tile_rows = tile_rows_;
     st.tile_w = w;

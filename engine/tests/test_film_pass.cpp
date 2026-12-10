@@ -1731,3 +1731,58 @@ TEST(film_shader_non_finite_pixel_stays_local) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// DEV-01 (docs/49): the prepasses (halation, adjacency effects, bloom) use the pixel size of the settings like the grain,
+// not 36 mm on the long side of the input. A 120 mm format at the same pixel count gives a halo 36/120 as wide in pixels.
+TEST(film_prepasses_follow_um_per_px) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    const int w = 400, h = 300, half = 30;
+    std::vector<float> input(size_t(w) * h * 3);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {  // dark field with a bright square in the middle
+            const float Y = std::abs(x - w / 2) < half && std::abs(y - h / 2) < half ? 40.0f : 0.02f;
+            float* px = &input[(size_t(y) * w + x) * 3];
+            px[0] = Y * 0.9505f;
+            px[1] = Y;
+            px[2] = Y * 1.089f;
+        }
+    {
+        nlg::preview::PreviewTables tables;
+        CHECK_MSG(nlg::preview::load_from_directory(std::string(kRoot) + "warm400", tables, err), err);
+        CHECK_MSG(has_halation(tables), "warm400 without halation");
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        // Mean distance of the halo from the edge of the square, weighted by the added light (G)
+        auto halo_width = [&](float um) {
+            nlg::preview::FilmSettings s = pass.defaults();
+            s.grain = s.adjacency = s.bloom = 0.0f;
+            s.um_per_px = um;
+            std::vector<float> off, on;
+            for (float hal : {0.0f, 1.0f}) {
+                s.halation = hal;
+                pass.update(s);
+                nlg::preview::OffscreenRenderer r(ctx, pass);
+                CHECK_MSG(r.set_input(input, w, h, err) && r.render(hal > 0.0f ? on : off, err), err);
+            }
+            const double floor = double(on[1]) - double(off[1]);  // small constant offset far from the square
+            double sum = 0.0, sum_d = 0.0;
+            for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x) {
+                    const int d = std::max(std::abs(x - w / 2), std::abs(y - h / 2)) - half;
+                    if (d <= 0 || d > 60) continue;
+                    const size_t i = (size_t(y) * w + x) * 3 + 1;
+                    const double e = std::max(0.0, double(on[i]) - double(off[i]) - floor);
+                    sum += e;
+                    sum_d += e * d;
+                }
+            return sum > 0.0 ? sum_d / sum : 0.0;
+        };
+        const double w35 = halo_width(8.8f), w120 = halo_width(8.8f * 120.0f / 36.0f);
+        std::printf("    halo width 36 mm %.2f px, 120 mm %.2f px, ratio %.3f (expected %.3f)\n", w35, w120,
+                    w120 / w35, 36.0 / 120.0);
+        CHECK_MSG(w35 > 1.0 && std::fabs(w120 / w35 - 36.0 / 120.0) < 0.1, std::to_string(w120 / w35));
+    }
+    nlg::vk::destroy_context(ctx);
+}
