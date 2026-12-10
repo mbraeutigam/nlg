@@ -1,6 +1,5 @@
 package app.nlg.core.media
 
-import java.io.ByteArrayOutputStream
 import java.util.Locale
 
 /**
@@ -116,21 +115,20 @@ object Xmp {
         return HEADER.toByteArray(Charsets.US_ASCII) + byteArrayOf(0) + xml
     }
 
-    /** Put an XMP segment into a JPEG: replaces an existing one, otherwise directly after EXIF (or JFIF). */
+    /**
+     * Put an XMP segment into a JPEG: replaces an existing one, otherwise directly after EXIF (or JFIF). The result is
+     * one presized array; the parts are copied once (docs/49 KT-08).
+     */
     fun insertIntoJpeg(jpeg: ByteArray, app1: ByteArray): ByteArray {
         require(jpeg.size > 4 && jpeg[0] == 0xFF.toByte() && jpeg[1] == 0xD8.toByte()) { "no JPEG" }
-        val out = ByteArrayOutputStream(jpeg.size + app1.size + 4)
-        out.write(jpeg, 0, 2)
+        // Plan: ranges of jpeg to copy, -1 marks the place of the XMP segment
+        val starts = ArrayList<Int>()
+        val lengths = ArrayList<Int>()
+        fun keep(from: Int, len: Int) { starts += from; lengths += len }
+        keep(0, 2)
         var pos = 2
         var written = false
-        fun segment() {
-            out.write(0xFF)
-            out.write(0xE1)
-            out.write((app1.size + 2) shr 8)
-            out.write((app1.size + 2) and 0xFF)
-            out.write(app1)
-            written = true
-        }
+        fun segment() { keep(-1, app1.size + 4); written = true }
         while (pos + 4 <= jpeg.size && jpeg[pos] == 0xFF.toByte()) {
             val marker = jpeg[pos + 1].toInt() and 0xFF
             if (marker == 0xDA || marker == 0xD9) break
@@ -140,17 +138,32 @@ object Xmp {
             val isExifOrJfif = marker == 0xE0 || (marker == 0xE1 && String(jpeg, pos + 4, 4, Charsets.US_ASCII) == "Exif")
             when {
                 isXmp -> if (!written) segment()
-                isExifOrJfif -> out.write(jpeg, pos, len + 2)
+                isExifOrJfif -> keep(pos, len + 2)
                 else -> {
                     if (!written) segment()
-                    out.write(jpeg, pos, len + 2)
+                    keep(pos, len + 2)
                 }
             }
             pos += len + 2
         }
         if (!written) segment()
-        out.write(jpeg, pos, jpeg.size - pos)
-        return out.toByteArray()
+        keep(pos, jpeg.size - pos)
+        val out = ByteArray(lengths.sum())
+        var at = 0
+        for (i in starts.indices) {
+            val from = starts[i]
+            if (from < 0) {
+                out[at] = 0xFF.toByte()
+                out[at + 1] = 0xE1.toByte()
+                out[at + 2] = ((app1.size + 2) shr 8).toByte()
+                out[at + 3] = ((app1.size + 2) and 0xFF).toByte()
+                app1.copyInto(out, at + 4)
+            } else {
+                jpeg.copyInto(out, at, from, from + lengths[i])
+            }
+            at += lengths[i]
+        }
+        return out
     }
 
     private fun esc(s: String) = xmlChars(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")

@@ -2,6 +2,7 @@ package app.nlg.core.media
 
 import app.nlg.core.presets.Adjustments
 import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,6 +56,19 @@ class XmpTest {
         assertEquals(0xE1, once[2 + exif.size + 1].toInt() and 0xFF)  // directly after EXIF
         val twice = Xmp.insertIntoJpeg(once, app1)
         assertEquals(once.size, twice.size)  // replaced, not doubled
+    }
+
+    /** Exact layout: XMP after JFIF, before the other segments; the rest is copied unchanged (docs/49 KT-08). */
+    @Test
+    fun insertIntoJpegKeepsTheOtherBytes() {
+        fun b(vararg v: Int) = ByteArray(v.size) { v[it].toByte() }
+        val soi = b(0xFF, 0xD8)
+        val app0 = b(0xFF, 0xE0, 0, 4, 1, 2)
+        val app2 = b(0xFF, 0xE2, 0, 4, 3, 4)
+        val rest = b(0xFF, 0xDA, 0, 2, 9, 9, 0xFF, 0xD9)
+        val app1 = b(5, 6, 7)
+        val expected = soi + app0 + b(0xFF, 0xE1, 0, 5) + app1 + app2 + rest
+        assertArrayEquals(expected, Xmp.insertIntoJpeg(soi + app0 + app2 + rest, app1))
     }
 
     /** A control character in a name made the packet invalid XML (audit 2026-12-01). */
