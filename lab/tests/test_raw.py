@@ -159,7 +159,7 @@ def test_rejects_compressed(tmp_path):
 
 def test_highlight_reconstruction_keeps_color():
     """Rule 5: only red blown out → red at least at the level of green/blue (white-balanced), color stays;
-    all three blown out → neutral."""
+    all three blown out → neutral at level 1 / min(n)."""
     n = np.array([0.5, 1.0, 0.7])
     rgb = np.array([[[1.0, 0.9, 0.2], [1.0, 0.4, 0.2], [1.0, 1.0, 1.0], [0.3, 0.3, 0.3]]])
     mask = raw.reconstruct_highlights(rgb, n.copy())
@@ -167,7 +167,7 @@ def test_highlight_reconstruction_keeps_color():
     assert rgb[0, 0, 0] == pytest.approx(max(1.0, 0.9 / 1.0 * 0.5))  # L = max(0.9/1, 0.2/0.7) = 0.9
     assert rgb[0, 0, 1:].tolist() == [0.9, 0.2]
     assert rgb[0, 1, 0] == 1.0  # green/blue darker: red stays at the limit, color orange instead of white
-    assert np.allclose(rgb[0, 2], n / n.max())
+    assert np.allclose(rgb[0, 2], n / n.min())  # level 1 / min(n): not darker than the ring (RAW-02)
     assert rgb[0, 3].tolist() == [0.3, 0.3, 0.3]
     # green blown out with bright blue: green is raised above 1 (HDR)
     rgb2 = np.array([[[0.2, 1.0, 0.98]]])

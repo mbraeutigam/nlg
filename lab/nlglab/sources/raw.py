@@ -21,7 +21,8 @@ the lab:
    the pattern phase is preserved); result ≥ 0.
 4. **Crop** to DefaultCropOrigin/-Size (relative to the ActiveArea, integer), after steps 5 and 5a.
 5. **Highlight reconstruction:** a channel with value ≥ 0.995 counts as blown out. If all three are blown out →
-   neutral color of the capture (AsShotNeutral / maximum). Otherwise each blown-out channel k gets at least the
+   neutral color of the capture at level 1 / min(n) (AsShotNeutral / minimum), the upper end of the partly blown-out
+   range, so the core of a light is not darker than its ring. Otherwise each blown-out channel k gets at least the
    white-balanced level of the brightest non-blown-out channel: c_k' = max(c_k, L · n_k), L = max_j c_j / n_j
    (n = AsShotNeutral). This keeps the color of bright areas and does not run hard to white; values above 1
    are allowed (scene light is HDR).
@@ -613,7 +614,7 @@ def reconstruct_highlights(rgb: np.ndarray, neutral: np.ndarray) -> np.ndarray:
     part = any_clip & ~all_clip
     rec = np.where(over, np.maximum(rgb, level * neutral), rgb)
     rgb[part] = rec[part]
-    rgb[all_clip] = neutral / neutral.max()
+    rgb[all_clip] = neutral / neutral.min()
     return any_clip
 
 

@@ -1197,7 +1197,8 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
         std::vector<float>().swap(raw.cfa);  // mosaic is no longer needed
     }
     tm.demosaic = ms_from(t);
-    const double nmax = std::max({neutral[0], neutral[1], neutral[2]});
+    // A fully blown-out pixel gets level 1 / min(neutral), the upper end of the partly blown-out range (RAW-02)
+    const double nmin = std::min({neutral[0], neutral[1], neutral[2]});
     // Highlight reconstruction (lab sources/raw.py, rule 5) on the whole ActiveArea, before the gains of the opcodes
     std::vector<size_t> clipped_rows(size_t(raw.height), 0);
     parallel_rows(raw.height, [&](int y0, int y1) {
@@ -1209,7 +1210,7 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
                 if (!(over[0] || over[1] || over[2])) continue;
                 if (in_crop_row && x >= raw.crop_x && x < raw.crop_x + raw.crop_w) ++clipped_rows[size_t(y)];
                 if (over[0] && over[1] && over[2]) {
-                    for (int i = 0; i < 3; ++i) px[i] = float(neutral[i] / nmax);
+                    for (int i = 0; i < 3; ++i) px[i] = float(neutral[i] / nmin);
                 } else {
                     double level = -1e300;  // brightest channel that is not blown out, white-balanced
                     for (int i = 0; i < 3; ++i)

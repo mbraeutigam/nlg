@@ -488,6 +488,34 @@ TEST(develop_scene_rejects_too_narrow_crop) {
     CHECK(!develop_scene(raw, Meter::Center, scene, err, 16) && !err.empty());
 }
 
+// RAW-02 (docs/49): a gray ramp that clips G first, then B, then R. The white-balanced level must not fall where the
+// last channel clips (formerly the fully clipped core was neutral / max(neutral), one stop below the ring).
+TEST(highlight_reconstruction_is_monotone) {
+    const int w = 256, h = 8;
+    const double neutral[3] = {0.5, 1.0, 0.65};
+    RawImage raw;
+    raw.width = raw.crop_w = w;
+    raw.height = raw.crop_h = h;
+    raw.tags = {{50721, {0.9, -0.25, -0.15, -0.45, 1.35, 0.1, -0.05, 0.2, 0.6}}, {50778, {21}},
+                {50728, {neutral[0], neutral[1], neutral[2]}}};
+    raw.rgb.resize(size_t(w) * h * 3);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            for (int c = 0; c < 3; ++c)  // level 0.5 … 3 (R clips at 2)
+                raw.rgb[(size_t(y) * w + x) * 3 + c] = float(std::min(1.0, (0.5 + 2.5 * x / (w - 1)) * neutral[c]));
+    Scene sc;
+    std::string err;
+    CHECK_MSG(develop_scene(raw, Meter::Average, sc, err), err);
+    const int y = sc.height / 2;
+    double worst = 0.0;  // largest relative fall of Y from one pixel to the next
+    for (int x = 1; x < sc.width; ++x) {
+        const double a = sc.xyz[(size_t(y) * sc.width + x - 1) * 3 + 1], b = sc.xyz[(size_t(y) * sc.width + x) * 3 + 1];
+        worst = std::max(worst, (a - b) / a);
+    }
+    std::printf("    largest fall of Y along the ramp: %.4f\n", worst);
+    CHECK_MSG(worst < 1e-3, std::to_string(worst));
+}
+
 TEST(jpeg_baseline_rejects_short_sos) {
     // SOS with one byte of payload, but 4 components: formerly read up to 510 bytes behind the segment
     const std::vector<uint8_t> j = {0xFF, 0xD8, 0xFF, 0xC0, 0x00, 0x0B, 8, 0, 8, 0, 8, 1, 1, 0x11, 0,
