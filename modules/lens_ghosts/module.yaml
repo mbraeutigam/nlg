@@ -34,6 +34,8 @@ params:
     label: {de: Unschärfe, en: Blur}
     help: {de: "Defokus der Flecke; 1 = Radius bis 3 % der langen Bildseite.", en: "Defocus of the ghosts; 1 = radius up to 3 % of the long image side."}
 viewfinder: approx
+# Viewfinder without the HQ preview: off (docs/49 MOD-04, Pixel cost per frame)
+without_hq: {amount: 0}
 textures: []
 reads: [scene.xyz]
 selectable: false

@@ -1102,6 +1102,18 @@ def test_halation_without_hq_in_registry():
     assert "s.halation = 0.0f;  // halation.strength" in hq[:hq.index("\n}\n")]
 
 
+def test_lens_modules_without_hq_in_registry():
+    """MOD-04: without the HQ preview the viewfinder switches off anamorphic, lens_ghosts and coma (the most expensive
+    lens modules on the Pixel); motion_blur, zoom_burst and prism stay on."""
+    reg = (REPO / "engine/src/film/gen/module_registry.cpp").read_text(encoding="utf-8")
+    hq = reg[reg.index("void apply_module_without_hq("):]
+    hq = hq[:hq.index("\n}\n")]
+    for mid in ("anamorphic", "lens_ghosts", "coma"):
+        assert f"s.{mid}_amount = 0.0f;  // {mid}.amount" in hq
+    for mid in ("motion_blur", "zoom_burst", "prism"):
+        assert f"// {mid}." not in hq
+
+
 def test_no_aliases_emitted():
     """Plan 5a, task 4: The lab registry no longer translates old names; controls are named only <module>.<control>."""
     from nlglab.gen import modules as reg

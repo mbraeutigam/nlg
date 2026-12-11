@@ -470,6 +470,9 @@ const ListSchema* list_schema_table(int* count) {
 void apply_module_without_hq(FilmSettings& s) {
     s.bloom = 0.0f;  // scene_optics.bloom
     s.fringe = 0.0f;  // fringe.strength
+    s.lens_ghosts_amount = 0.0f;  // lens_ghosts.amount
+    s.coma_amount = 0.0f;  // coma.amount
+    s.anamorphic_amount = 0.0f;  // anamorphic.amount
     s.lateral_ca = 0.0f;  // lateral_ca.strength
     s.halation = 0.0f;  // halation.strength
     s.adjacency = 0.0f;  // adjacency.strength
@@ -486,6 +489,9 @@ namespace {
 constexpr ModuleViewfinderValue kViewfinderValues[] = {
     {"scene_optics.bloom", 0.0f, true},
     {"fringe.strength", 0.0f, true},
+    {"lens_ghosts.amount", 0.0f, true},
+    {"coma.amount", 0.0f, true},
+    {"anamorphic.amount", 0.0f, true},
     {"lateral_ca.strength", 0.0f, true},
     {"halation.strength", 0.0f, true},
     {"adjacency.strength", 0.0f, true},

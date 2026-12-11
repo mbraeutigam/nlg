@@ -26,6 +26,8 @@ params:
     label: {de: Schweiflänge, en: Tail length}
     help: {de: "Länge des Kometen in der Bildecke bei voller Stärke, als Anteil der halben Bilddiagonale.", en: "Length of the comet in the image corner at full strength, as a fraction of the half image diagonal."}
 viewfinder: approx
+# Viewfinder without the HQ preview: off (docs/49 MOD-04, Pixel cost per frame)
+without_hq: {amount: 0}
 textures: []
 reads: [scene.xyz]
 selectable: false

@@ -42,6 +42,8 @@ params:
     label: {de: Sättigung, en: Saturation}
     help: {de: "0 = weißer Streifen, 1 = volle Farbe.", en: "0 = white streak, 1 = full colour."}
 viewfinder: approx
+# Viewfinder without the HQ preview: off (docs/49 MOD-04, Pixel cost per frame)
+without_hq: {amount: 0}
 textures: []
 reads: [scene.xyz]
 selectable: false
