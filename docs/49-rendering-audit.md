@@ -170,7 +170,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | MOD-01 | Bloom downscale takes one sample per small pixel (cf7c79d) | quality | should | verified |
 | open | MOD-02 | Light-source prepass keeps two or three full-size fp16 images — open: real fix (no stored s0, scene read directly, scatter added in film shader) is a larger redesign | memory | should | verified |
 | closed | MOD-03 | Prepass sources run the whole film chain again — closed: same as FILM-03 | speed | should | needs measurement |
-| open | MOD-04 | New lens modules always run in the viewfinder, each tap decodes sRGB — open: needs per-module Pixel frame time; without_hq set is a look decision | speed | should | needs measurement |
+| open | MOD-04 | New lens modules always run in the viewfinder, each tap decodes sRGB — open: user decides the without_hq set; Pixel extra ms/frame: anamorphic +19.0, lens_ghosts +15.2, coma +10.7, motion_blur +5.0, zoom_burst +2.2, prism +1.7 | speed | should | needs measurement |
 | [x] | MOD-05 | Grey reference of the preset strength runs position-dependent print modules (4c4b94e) | bug | should | likely |
 | [x] | MOD-06 | Multi-exposure position uses nearest-neighbour sampling (a8af47b) | quality | should | verified |
 | closed | MOD-08 | Grain computes uniform-only values for every pixel — closed: no measurable gain (grain upper bound 155.86 vs 156.16 ms) | speed | should | verified |
@@ -184,7 +184,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | RAW-06 | WarpRectilinear resamples with bilinear interpolation (be5dc59) | quality | should | verified |
 | [x] | RAW-07 | Bracket merge needs about 2.2 GB at 50 MP and has no size check (8f34260) | memory | should | verified |
 | [x] | RAW-08 | Burst merge: redundant `wsum` plane and slow inner loops (a28a1d7 (clamp-free fast path only)) | speed | should | needs measurement |
-| open | RAW-12 | The darkroom preview runs the whole raw stage at full resolution and shrinks afterwards — open: user decides: bin mosaic in lab+engine or keep full scene in darkroom | speed | should | needs measurement |
+| done | RAW-12 | The darkroom preview runs the whole raw stage at full resolution and shrinks afterwards — done: 45073fa — kept RawStage in the darkroom session (user choice 11.12.); open_detail 271 → 87 ms | speed | should | needs measurement |
 | [x] | RAW-19 | The fuzz loop stops after `read_dng_memory` (931003b) | missing test | should | verified |
 | [x] | DEV-01 | Halation, adjacency, bloom and Mackie lines ignore the film format and the crop; grain uses them (09dab42) | quality | should | verified |
 | [x] | DEV-02 | Darkroom preview uses a different film scale than the exported photo (2a5d9d7) | quality | should | verified |
@@ -198,8 +198,8 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | closed | KT-01 | Darkroom session is closed without the engine lock — closed: already thread-safe (session owns its pools; device wait under queue_mutex) | bug | should | likely |
 | [x] | KT-02 | Fixed sRGB tone curve has too few points near black (fcc54f0) | quality | should | likely |
 | [x] | KT-03 | Camera edge sharpening is not switched off for the viewfinder stream (7ec71a8) | quality | should | likely |
-| open | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times — open | speed | should | verified |
-| open | KT-05 | Darkroom allocates new bitmaps for every render — open | memory | should | needs measurement |
+| open | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times — open: user decides; Pixel detail tile 2.5/side 1138 ms, 1.58/side 747 ms; proposal: size from visible area +25 %, max 2.5 | speed | should | verified |
+| open | KT-05 | Darkroom allocates new bitmaps for every render — open: needs a drag measurement on the unlocked Pixel; medium UI change | memory | should | needs measurement |
 | [x] | KT-06 | Closing the camera blocks the main thread for up to 4 s (cbca939; needs Pixel measurement) | speed | should | needs measurement |
 | partial | KT-08 | Large outputs go through Java-heap buffers several times — partial: 0f6a017 (WebP copy once) | memory | should | likely |
 | [x] | KT-09 | Photo viewer never shows more than 2400 px, but zooms to 5 times (4feb122) | quality | should | verified |
@@ -212,7 +212,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | VF-09 | Final bokeh pass reads the ¼ sums with the wrong scale when the size is not a multiple of 4 (34d5505) | bug | nice | verified |
 | [x] | VF-10 | A new bokeh depth is lost when the frame is recorded but not submitted (14ad0fa) | bug | nice | verified |
 | [x] | VF-11 | Destroying the viewfinder while the GPU hangs frees objects the GPU still uses (1d80ede, c88a5c5) | bug | nice | verified |
-| open | VF-12 | Meter grid is drawn and read back on every frame — open: metering every 2nd frame halves calibration matches; user decides, Pixel measurement | speed | nice | needs measurement |
+| closed | VF-12 | Meter grid is drawn and read back on every frame — closed: Pixel: meter grid 0.5 of 51 ms per frame; halving saves 0.5 % but halves calibration matches | speed | nice | needs measurement |
 | closed | VF-13 | `FilmPass::update` runs twice per frame, and one module input is looked up by name per frame — closed: no measurable gain (<0.005 ms per call) | speed | nice | needs measurement |
 | [x] | VF-14 | Viewfinder output is written to 8 bit without dither (d86ed48) | quality | nice | likely |
 | closed | VF-15 | Viewfinder shows sRGB only; a Display P3 photo can hold colours the viewfinder cannot show — closed: user decided 11.12.: viewfinder stays sRGB | quality | nice | verified |
@@ -222,7 +222,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | FILM-09 | A pack with a missing array fails with an unreadable error (944928c) | bug | nice | likely |
 | closed | FILM-11 | The bake cache can serve tables of a replaced pack — closed: not reachable (packs change only with an APK update, new pack_dir) | bug | nice | likely |
 | closed | FILM-12 | Per-pixel terms that depend only on uniforms — closed: same as MOD-08 | speed | nice | verified |
-| open | FILM-13 | No relaxed precision anywhere in the film shaders — open: MoltenVK ignores mediump, needs Pixel | speed | nice | needs measurement |
+| closed | FILM-13 | No relaxed precision anywhere in the film shaders — closed: Pixel: mediump 40.35 → 40.08 ms, changes pixels | speed | nice | needs measurement |
 | closed | FILM-14 | Each film change compiles the shader module again — closed: no measurable gain (create 4.6 ms) | speed | nice | verified |
 | [x] | FILM-15 | Two copies of the XYZ → sRGB matrix with different digits (cd74467) | lean | nice | verified |
 | [x] | MOD-07 | Dust scratches are thinner than one viewfinder pixel (960bb49) | quality | nice | verified |
@@ -230,7 +230,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | MOD-11 | Scene modules fetch where the result is known (32695ac) | speed | nice | verified |
 | closed | MOD-12 | Three exposure modules each convert log to linear and back — closed: no measurable gain | speed | nice | verified |
 | [x] | MOD-13 | The same helper functions are copied into several modules (961d8f6) | lean | nice | verified |
-| open | MOD-14 | Every film shader carries all modules behind 41 uniform branches — open: needs Pixel measurement, design change | speed | nice | needs measurement |
+| open | MOD-14 | Every film shader carries all modules behind 41 uniform branches — open: needs a specialization-constant prototype; Pixel film_create 22 ms | speed | nice | needs measurement |
 | [x] | MOD-15 | Two pack functions let NaN switch a module on (5f87b43) | bug | nice | likely |
 | closed | RAW-09 | Reading a DNG: per-pixel double division and modulo, plus a full 16-bit copy — closed: no measurable gain (19-20 vs 19-21 ms) | speed | nice | needs measurement |
 | closed | RAW-10 | Demosaic: zero fill of the output and a clip map that is always built — closed: no measurable gain (166.3 vs 164.0 ms) | speed | nice | needs measurement |
