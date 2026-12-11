@@ -145,8 +145,8 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | VF-01 | A new surface size probably never reaches the swapchain (quality levels L2/L3) (284ecaf) | bug | must | likely |
 | [x] | TST-04 | Mean and p95 cannot see local errors (d15b210) | missing test | should | verified |
 | [x] | TST-05 | `check_parity` skips a case when the size is wrong (0ae05f6) | bug | should | verified |
-| open | TST-06 | The real viewfinder path has no pixel test — open: needs AImageReader window and real camera buffer in native test | missing test | should | verified |
-| open | TST-07 | Viewfinder bokeh is smoke-tested only — open: viewfinder bokeh pixels need an own harness | missing test | should | verified |
+| done | TST-06 | The real viewfinder path has no pixel test — done: 4a419f9 — AImageReader harness, viewfinder_frame_pixels / film_matches_offscreen / crossfade | missing test | should | verified |
+| done | TST-07 | Viewfinder bokeh is smoke-tested only — done: b5e9518 — viewfinder_bokeh_matches_photo_bokeh (limits 0.25 / 0.06 from measurement) | missing test | should | verified |
 | [x] | TST-08 | Encoders are checked for structure, not for pixels (7e90a80) | missing test | should | verified |
 | [x] | TST-09 | Grain is never checked at photo size (d756f6a) | missing test | should | verified |
 | [x] | TST-10 | Negative and non-finite output is invisible to the ΔE tests (048e677) | missing test | should | verified |
@@ -168,7 +168,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | closed | FILM-10 | Every bake reads, hashes and converts the pack parts again — closed: no measurable gain (2.5 % of bake) | speed | should | verified |
 | [x] | FILM-16 | No test for the failure cases above (e8f6994, 048e677 (NaN test); FILM-05/09 tests in b9cdfe7, 944928c) | missing test | should | likely |
 | [x] | MOD-01 | Bloom downscale takes one sample per small pixel (cf7c79d) | quality | should | verified |
-| open | MOD-02 | Light-source prepass keeps two or three full-size fp16 images — open: real fix (no stored s0, scene read directly, scatter added in film shader) is a larger redesign | memory | should | verified |
+| done | MOD-02 | Light-source prepass keeps two or three full-size fp16 images — done: 15bcaad — single-block bloom reads the scene directly, s0 dropped; 12 MP prepass targets 253 → 157 MB, pixels unchanged (sabattier R16F part not done) | memory | should | verified |
 | closed | MOD-03 | Prepass sources run the whole film chain again — closed: same as FILM-03 | speed | should | needs measurement |
 | done | MOD-04 | New lens modules always run in the viewfinder, each tap decodes sRGB — done: 8905dae — without_hq drops anamorphic, lens_ghosts, coma (user choice 11.12.) | speed | should | needs measurement |
 | [x] | MOD-05 | Grey reference of the preset strength runs position-dependent print modules (4c4b94e) | bug | should | likely |
