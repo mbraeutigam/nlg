@@ -63,6 +63,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - `kind` enum: platinum, palladium, salt, vandyke
   - `contrast` 0.5…2, default 1
 - The paper white per kind is slightly warm (natural paper, no optical brightener).
+- Built: alt_print, this commit. Kinds as the live number `kind` 0 … 5 (platinum, palladium, salt, vandyke, kallitype, chrysotype; live controls cannot be enums, a fractional value mixes two neighbours); curve slope k = contrast / Dmax of the kind.
 
 **P2 `gum_print` – gum bichromate.**
 - Physics: pigment in gum arabic, hardened by light. Each coat holds only a short tonal range. Unhardened gum washes off unevenly, with coarse, painterly edges and brush marks.
@@ -295,8 +296,8 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 
 | # | German label | What it simulates | Where | Size |
 |---|---|---|---|---|
-| 20 | Kallitypie | Iron-silver print, brown-black, like platinum but with silver | `alt_print`, new kind | S |
-| 21 | Chrysotypie | Gold print from iron salts: purple to magenta | `alt_print`, new kind | S |
+| 20 | Kallitypie | Iron-silver print, brown-black, like platinum but with silver | `alt_print`, new kind | S. Built: alt_print (`kind` 4), this commit. |
+| 21 | Chrysotypie | Gold print from iron salts: purple to magenta | `alt_print`, new kind | S. Built: alt_print (`kind` 5), this commit. |
 | 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S |
 | 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S |
 | 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M |

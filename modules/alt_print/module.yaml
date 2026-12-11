@@ -1,0 +1,48 @@
+# Alternative (noble-metal and iron-silver) prints: platinum, palladium, salt print, Van Dyke brown, kallitype and
+# chrysotype. The image is metal in the paper fibres: long tonal scale with a soft shoulder, low Dmax, matte surface.
+# Monochrome output from the luminance of the output, color by Beer-Lambert between paper white and the metal at Dmax.
+id: alt_print
+version: 1
+stage: print
+ui: standard
+title: {de: Edeldruck, en: Alternative print}
+hooks:
+  print.color: 440
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Edeldrucks (0 = aus, 1 = voller Edeldruck).", en: "Share of the alternative print (0 = off, 1 = full print)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 5]
+    level: basic
+    label: {de: Verfahren, en: Process}
+    help:
+      de: "0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur); Zwischenwerte mischen zwei Verfahren."
+      en: "0 platinum (neutral cool), 1 palladium (warm brown-black), 2 salt print (red-brown), 3 Van Dyke (dark brown), 4 kallitype (brown-black), 5 chrysotype (purple); values in between mix two processes."
+  contrast:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.5, 2]
+    level: basic
+    label: {de: Kontrast, en: Contrast}
+    help: {de: "Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und erreicht Dmax früher.", en: "Slope of the print curve: higher gives denser midtones and reaches Dmax sooner."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: alt_print
+      settings: {alt_print.amount: 1.0, alt_print.kind: 0.0, alt_print.contrast: 1.0}
+    - name: alt_print_chrysotype
+      settings: {alt_print.amount: 0.8, alt_print.kind: 5.0, alt_print.contrast: 1.5}

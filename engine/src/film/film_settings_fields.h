@@ -120,6 +120,9 @@
     X("lith.amount", "lith.amount", lith_amount, lith_amount, 0.0f, false)                                             \
     X("lith.contrast", "lith.contrast", lith_contrast, lith_contrast, 1.0f, false)                                     \
     X("lith.warmth", "lith.warmth", lith_warmth, lith_warmth, 0.7f, false)                                             \
+    X("alt_print.amount", "alt_print.amount", alt_print_amount, alt_print_amount, 0.0f, false)                         \
+    X("alt_print.kind", "alt_print.kind", alt_print_kind, alt_print_kind, 0.0f, false)                                 \
+    X("alt_print.contrast", "alt_print.contrast", alt_print_contrast, alt_print_contrast, 1.0f, false)                 \
     X("cyanotype.amount", "cyanotype.amount", cyanotype_amount, cyanotype_amount, 0.0f, false)                         \
     X("cyanotype.contrast", "cyanotype.contrast", cyanotype_contrast, cyanotype_contrast, 1.0f, false)                 \
     X("cyanotype.tea", "cyanotype.tea", cyanotype_tea, cyanotype_tea, 0.0f, false)                                     \

@@ -43,6 +43,7 @@ void pack_highlights(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_split_tone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_matte(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lith(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -90,14 +91,15 @@ constexpr ModuleInfo kModules[] = {
     {"split_tone", 169, 3, &pack_split_tone, false, nullptr},
     {"matte", 172, 1, &pack_matte, false, nullptr},
     {"lith", 173, 1, &pack_lith, false, nullptr},
-    {"cyanotype", 174, 3, &pack_cyanotype, false, nullptr},
-    {"autochrome", 177, 1, &pack_autochrome, false, nullptr},
-    {"aging", 178, 2, &pack_aging, false, nullptr},
-    {"paper_texture", 180, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 181, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 183, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 186, 2, &pack_scanner, false, nullptr},
-    {"projector", 188, 3, &pack_projector, false, nullptr},
+    {"alt_print", 174, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 177, 3, &pack_cyanotype, false, nullptr},
+    {"autochrome", 180, 1, &pack_autochrome, false, nullptr},
+    {"aging", 181, 2, &pack_aging, false, nullptr},
+    {"paper_texture", 183, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 184, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 186, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 189, 2, &pack_scanner, false, nullptr},
+    {"projector", 191, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -145,6 +147,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_split_tone(s, frame, u.split_tone);
     pack_matte(s, frame, u.matte);
     pack_lith(s, frame, u.lith);
+    pack_alt_print(s, frame, u.alt_print);
     pack_cyanotype(s, frame, u.cyanotype);
     pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
@@ -840,6 +843,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.lith_warmth = v;
         return true;
     }
+    if (name == "alt_print.amount") {
+        s.alt_print_amount = v;
+        return true;
+    }
+    if (name == "alt_print.kind") {
+        s.alt_print_kind = v;
+        return true;
+    }
+    if (name == "alt_print.contrast") {
+        s.alt_print_contrast = v;
+        return true;
+    }
     if (name == "cyanotype.amount") {
         s.cyanotype_amount = v;
         return true;
@@ -1026,6 +1041,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"lith.amount", 0.0f, 1.0f, 0.0f},
     {"lith.contrast", 0.0f, 2.0f, 1.0f},
     {"lith.warmth", 0.0f, 1.0f, 0.7f},
+    {"alt_print.amount", 0.0f, 1.0f, 0.0f},
+    {"alt_print.kind", 0.0f, 5.0f, 0.0f},
+    {"alt_print.contrast", 0.5f, 2.0f, 1.0f},
     {"cyanotype.amount", 0.0f, 1.0f, 0.0f},
     {"cyanotype.contrast", 0.5f, 2.0f, 1.0f},
     {"cyanotype.tea", 0.0f, 1.0f, 0.0f},

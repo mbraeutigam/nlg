@@ -110,6 +110,13 @@
     <string name="module_lith_contrast_help">Härte der Schatten und Weichheit der Lichter (0 = Tonwerte unverändert).</string>
     <string name="module_lith_warmth_label">Wärme</string>
     <string name="module_lith_warmth_help">Lachsfarbener Ton der Lichter und brauner Ton der Schatten (0 = neutral).</string>
+    <string name="module_alt_print_title">Edeldruck</string>
+    <string name="module_alt_print_amount_label">Stärke</string>
+    <string name="module_alt_print_amount_help">Anteil des Edeldrucks (0 = aus, 1 = voller Edeldruck).</string>
+    <string name="module_alt_print_kind_label">Verfahren</string>
+    <string name="module_alt_print_kind_help">0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur); Zwischenwerte mischen zwei Verfahren.</string>
+    <string name="module_alt_print_contrast_label">Kontrast</string>
+    <string name="module_alt_print_contrast_help">Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und erreicht Dmax früher.</string>
     <string name="module_cyanotype_title">Cyanotypie</string>
     <string name="module_cyanotype_amount_label">Stärke</string>
     <string name="module_cyanotype_amount_help">Anteil der Cyanotypie (0 = aus, 1 = voller Blaudruck).</string>

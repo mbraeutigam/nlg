@@ -1019,6 +1019,20 @@ vec3 lith_print_color(vec3 c, vec2 px) {
     return mix(c, exp2(-d2 * 3.32192809489) * tint, f.mod_lith[0].y);
 }
 
+// Source: modules/alt_print/stage.glsl
+// Alternative print (platinum, palladium, salt, Van Dyke, kallitype, chrysotype): Y = luminance of the output (linear
+// sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print curve with a soft shoulder: s = 1 − exp(−k · x),
+// k = contrast / Dmax (slope 1 in the highlights at contrast 1, shoulder toward the Dmax of the process). Color by
+// Beer-Lambert per channel: paper · (metal / paper)^s. Result mixed with amount.
+// mod_alt_print[0] = (on, amount, k, 0), [1] = (paper r, g, b, 0), [2] = (log2(metal / paper) r, g, b, 0)
+vec3 alt_print_print_color(vec3 c, vec2 px) {
+    float y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    float x = max(-log2(y) * 0.30102999566, 0.0);
+    float s = 1.0 - exp(-f.mod_alt_print[0].z * x);
+    vec3 pr = f.mod_alt_print[1].xyz * exp2(s * f.mod_alt_print[2].xyz);
+    return mix(c, pr, f.mod_alt_print[0].y);
+}
+
 // Source: modules/cyanotype/stage.glsl
 // Cyanotype: Y = luminance of the output (linear sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print
 // curve with shoulder: s = 1 − exp(−k · x), k = contrast / 1.4 (s = fraction of the Prussian blue at Dmax). Color by
@@ -1379,6 +1393,7 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (NLG_ON_split_tone && f.mod_split_tone[0].x > 0.5) v = split_tone_print_color(v, px);
     if (NLG_ON_matte && f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
     if (NLG_ON_lith && f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
+    if (NLG_ON_alt_print && f.mod_alt_print[0].x > 0.5) v = alt_print_print_color(v, px);
     if (NLG_ON_cyanotype && f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);
     if (NLG_ON_autochrome && f.mod_autochrome[0].x > 0.5) v = NLG_VIEWFINDER ? autochrome_print_color_viewfinder(v, px) : autochrome_print_color(v, px);
     return v;

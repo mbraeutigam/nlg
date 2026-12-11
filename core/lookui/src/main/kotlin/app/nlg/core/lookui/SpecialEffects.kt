@@ -41,6 +41,7 @@ object SpecialEffects {
         SpecialEffect("solarization", mapOf("solarization.amount" to 1f)),
         SpecialEffect("autochrome", mapOf("autochrome.amount" to 1f)),
         SpecialEffect("lith", mapOf("lith.amount" to 1f)),
+        SpecialEffect("alt_print", mapOf("alt_print.amount" to 1f)),
         SpecialEffect("cyanotype", mapOf("cyanotype.amount" to 1f)),
         SpecialEffect("reticulation", mapOf("reticulation.amount" to 0.5f)),
         SpecialEffect("uneven_dev", mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f)),
