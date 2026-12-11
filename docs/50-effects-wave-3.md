@@ -1,6 +1,6 @@
 # 50 – Effects Wave 3 (Plan)
 
-State of 11.12.2026. Plan only, nothing is built yet. The user approves the list (§7) before the work starts.
+State of 11.12.2026. Plan only, nothing is built yet. The user approved wave 3a (§3) and asked for 50 further effects (§11, wave 3b).
 
 **Basis:**
 - docs/46: modules (structure, hooks, generator, texture limit §8, depth `scene.depth` §5.3).
@@ -188,6 +188,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - Combination: per pixel, the red layer exposure comes from frame 1, green from frame 2, blue from frame 3.
   - The path is like the multiple exposure: the caller supplies the per-layer scene light as an external texture (`multi_exposure.sum` already has the slot). Check whether this slot can be reused or whether the two modes share it; they cannot run at the same time.
 - Bigger work than a shader module: capture in `core/camera`, a mode chip in the viewfinder, merge in the engine. The viewfinder shows only a hint ("3 Aufnahmen"), not the effect live.
+- Built in this wave (user, 11.12.2026). The capture part is written so that the burst modes of wave 3b (§11.4) can use it: a common "burst capture" with N frames, interval and global alignment, and a per-mode combination step.
 - This is the second capture mode next to "Lang". With the separation (§8) both can become a part of the look.
 
 ## 4. Look card
@@ -250,9 +251,106 @@ For each module:
 
 Tuning of the defaults (card values) is done together with the user on the reference photos (branch and night, memory).
 
-## 10. Questions for the user
+## 10. Decisions (user, 11.12.2026)
 
-1. Is the list in §3 right? Remove or add effects before the start.
-2. P7 and F1: mirror reversal is off by default. OK?
-3. C1 `trichrome`: build it in this wave or move it to after the separation?
-4. Look card: sub-headings as the interim solution (§4) OK?
+1. List §3: approved; in addition 50 further effects (§11).
+2. Mirror reversal (P7, F1): off by default.
+3. C1 `trichrome`: built in this wave.
+4. Look card: sub-headings as the interim solution (§4).
+
+## 11. Wave 3b: 50 further effects (candidates)
+
+Same selection rules as §1. Each entry is a candidate with one line of physics. Before a batch is built, it gets a detailed section like §3 (controls, method, card value), and the user approves it. **Size**: S = shader only, a few hours; M = own method or several kinds; L = capture or larger engine work. **Where**: new module, or a new `kind`/control of an existing one (this keeps the look card short). Entries marked ⚖ need a patent check first (§5).
+
+### 11.1 Lens, filters, atmosphere
+
+| # | German label | What it simulates | Where | Size |
+|---|---|---|---|---|
+| 1 | Vaselinerand | Grease smeared on a filter, centre clear: the edge smears in the direction of the strokes; optional colour (spot filter) | new `edge_smear`, `scene.light` | M |
+| 2 | Didymium-Filter | Rare-earth glass with a notch near 580 nm: reds and oranges get cleaner ("autumn filter") | `filter`, new kind `didymium` (transmission from the absorption bands, own curve) | S |
+| 3 | Infrarot S/W | Black-and-white infrared film: foliage white (Wood effect), sky black, glow without anti-halation layer | `infrared`, new kind `bw`; glow via `halation` with `anti_halation` off | M |
+| 4 | Lichtstrahlen | Crepuscular rays: light scattered in haze along rays from a bright source; radial streaks of the highlights only | new `light_rays`, `scene.light`, reads `scene.depth` for the haze | M |
+| 5 | Fischauge | Fisheye projection (equisolid), circular image with a black outside or full-frame crop | `distortion`, new kind `fisheye` | S |
+| 6 | Schwenkobjektiv-Panorama | Swing-lens panorama camera: cylindrical projection, straight horizontals bend | `distortion`, new kind `cylinder` | S |
+| 7 | Shift | View-camera shift: verticals made parallel (manual keystone, no automatic line detection) | `distortion`, new controls `shift_v`, `shift_h` | S |
+| 8 | Stereo / Anaglyphe | Stereo pair from the depth map, printed as red-cyan anaglyph or as a stereo card | new `stereo`, `scene.light` + presentation | M ⚖ (depth-based view synthesis) |
+
+### 11.2 Film, development, darkroom
+
+| # | German label | What it simulates | Where | Size |
+|---|---|---|---|---|
+| 9 | Tontrennung | Tone separation with line film: 2 to 4 flat tones (isohelie), with 2 tones pure line film | new `posterize`, `print.color` | S |
+| 10 | Tonlinie | Tone-line process: positive and negative in register, exposed under oblique light, gives an outline drawing | new `tone_line`, `scene.light` (needs neighbour samples) | M |
+| 11 | Bas-Relief | Negative and positive slightly shifted against each other: relief look with light and dark edges | new `bas_relief`, `scene.light` | S |
+| 12 | Strukturraster | Texture screen in contact with the paper during printing: canvas, linen or etching structure in the exposure | new `texture_screen`, `print.ev` | S |
+| 13 | Gefeilter Negativhalter | Filed-out negative carrier: irregular black border around the print | new `carrier_border`, `aging.color` | S |
+| 14 | Mordançage | Bleaching that lifts the dark gelatin into veils; the veils shift and leave light, ragged lines | new `mordancage`, `print.color` | M |
+| 15 | Unscharfe Maske (Labor) | Unsharp mask on film in the darkroom: blurred positive mask in register raises local contrast | later, needs a texture slot (§6) | M |
+| 16 | Goldtonung | Gold toner: blue-black on neutral paper | `toning`, new toner `gold` | S |
+| 17 | Gold über Sepia | Sepia followed by gold: red-orange tones | `toning`, new toner `gold_sepia` | S |
+| 18 | Kupfertonung | Copper toner: red-brown to pink | `toning`, new toner `kupfer` | S |
+| 19 | Grüntonung | Two-step toning (iron blue on sepia): green | `toning`, new toner `gruen` | S |
+
+### 11.3 Historic prints and photomechanical processes
+
+| # | German label | What it simulates | Where | Size |
+|---|---|---|---|---|
+| 20 | Kallitypie | Iron-silver print, brown-black, like platinum but with silver | `alt_print`, new kind | S |
+| 21 | Chrysotypie | Gold print from iron salts: purple to magenta | `alt_print`, new kind | S |
+| 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S |
+| 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S |
+| 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M |
+| 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S |
+| 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S |
+| 27 | Lichtpause | Diazo copy: positive, blue-violet lines on a light ground | new `diazo`, `print.color` | S |
+| 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M |
+| 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M |
+| 30 | Farblichtdruck | Coloured lithographic print from a black-and-white negative (1890s): saturated, slightly unreal colours from few stones | new `chromo_litho`, `print.color` | M |
+| 31 | Farbstoff-Umdruck | Dye-transfer print: three separations, very saturated, deep shadows | new `dye_transfer`, `print.color` | M |
+| 32 | Linienraster-Farbplatte | Regular colour screen plate (line or grid réseau) instead of the random grains of autochrome | `autochrome`, new kind `reseau` | S |
+| 33 | Opalotypie | Photo on milk glass: creamy, translucent whites, soft | new `opalotype`, `print.color` | S |
+| 34 | Duplexdruck | Duotone offset print: black plus a grey or brown ink, as in photo books | `halftone`, new kind `duotone` | S |
+| 35 | Mezzotinto-Raster | Mezzotint screen: random worm-shaped grain instead of dots | `halftone`, new kind `mezzotint` | S |
+| 36 | Linienraster | Line screen: parallel lines of varying width | `halftone`, new kind `lines` | S |
+| 37 | Comicdruck | Uniform dots in flat colour areas, as in printed comics | `halftone`, new kind `comic` | S |
+| 38 | Fotokopie | Electrostatic copy: hard contrast, toner grain, grey streaks of the drum | new `photocopy`, `aging.color` | S |
+| 39 | Spiritusumdruck | Spirit duplicator copy: violet ink, fading towards the end of the sheet | new `spirit_copy`, `aging.color` | S |
+| 40 | Sofortbild-Transfer | Instant film image transferred onto watercolour paper: colours bleed, patches stay empty | new `image_transfer`, `aging.color` | M |
+
+### 11.4 Capture with a burst (uses the burst capture of C1)
+
+| # | German label | What it simulates | Where | Size |
+|---|---|---|---|---|
+| 41 | Schlitzverschluss | Slow focal-plane shutter: each band of rows is exposed at another time, moving subjects lean | burst mode, row band i from frame i | L |
+| 42 | Spaltkamera | Slit-scan (photo finish): one axis is time; moving subjects are stretched, the still background turns into stripes | burst mode, column i from frame i | L |
+| 43 | Chronofotografie | Several phases of a movement on one plate, still background exposed once | burst mode, sum of the frames with background weighting | L |
+| 44 | Mehrlinsenkamera | 4 or 8 lenses fire one after another: a grid of small frames of one moment | burst mode + presentation | L |
+| 45 | Fotoautomat | Strip of 4 frames on direct-positive paper, as from a photo booth | burst mode + presentation, direct-positive paper | L |
+
+### 11.5 Presentation and substrate
+
+| # | German label | What it simulates | Where | Size |
+|---|---|---|---|---|
+| 46 | Bild über Perforation | Image exposed across the sprocket holes (special back), perforation in the image | film border (docs/31), new kind | M |
+| 47 | Laternbild | Glass lantern slide: paper mask, binding tape at the edge, often hand-tinted | presentation, combines with `hand_color` | M |
+| 48 | Aquarellpapier | Print on watercolour paper: coarse grain, ink sinks into the hollows | `paper_texture`, new kind | S |
+| 49 | Japanpapier | Thin fibre paper: visible long fibres, slightly translucent | `paper_texture`, new kind | S |
+| 50 | Leinwand | Photo emulsion on canvas: weave structure, slight relief | `paper_texture`, new kind | S |
+
+### 11.6 Checked and dropped
+
+Considered during the search and not included:
+- **Already covered:** mirror lens (`defocus` with `ring`), soft-focus monocle (`glow`), equidensity film, orthochromatic film (`collodion` `ortho`), sandwich (`sandwich`), stroboscope (`multi_exposure` `intermittency`).
+- **Damage without a look:** foxing, cracked gelatin, backing-paper numbers, X-ray fog.
+- **No analog cause or no still image:** heat shimmer, film gate weave.
+- **A recipe of existing modules, not a module (docs/51):** stand development, super 8.
+
+### 11.7 Order
+
+Wave 3b starts after wave 3a (§9). Suggested batches:
+1. New kinds of existing modules (2, 5, 6, 7, 16 to 21, 32, 34 to 37, 48 to 50). Cheap, and the look card gets no new checkbox.
+2. Small new print modules (9, 11, 12, 13, 22, 23, 25, 26, 27, 33, 38, 39).
+3. Medium modules (1, 3, 4, 10, 14, 24, 28 to 31, 40).
+4. Burst modes (41 to 45) on top of the burst capture of C1.
+5. Presentation (46, 47) together with docs/51.
+6. ⚖ and texture items (8, 15) only after the check or once a texture slot is free.
