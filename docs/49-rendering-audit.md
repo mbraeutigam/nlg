@@ -170,7 +170,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | MOD-01 | Bloom downscale takes one sample per small pixel (cf7c79d) | quality | should | verified |
 | open | MOD-02 | Light-source prepass keeps two or three full-size fp16 images — open: real fix (no stored s0, scene read directly, scatter added in film shader) is a larger redesign | memory | should | verified |
 | closed | MOD-03 | Prepass sources run the whole film chain again — closed: same as FILM-03 | speed | should | needs measurement |
-| open | MOD-04 | New lens modules always run in the viewfinder, each tap decodes sRGB — open: user decides the without_hq set; Pixel extra ms/frame: anamorphic +19.0, lens_ghosts +15.2, coma +10.7, motion_blur +5.0, zoom_burst +2.2, prism +1.7 | speed | should | needs measurement |
+| done | MOD-04 | New lens modules always run in the viewfinder, each tap decodes sRGB — done: 8905dae — without_hq drops anamorphic, lens_ghosts, coma (user choice 11.12.) | speed | should | needs measurement |
 | [x] | MOD-05 | Grey reference of the preset strength runs position-dependent print modules (4c4b94e) | bug | should | likely |
 | [x] | MOD-06 | Multi-exposure position uses nearest-neighbour sampling (a8af47b) | quality | should | verified |
 | closed | MOD-08 | Grain computes uniform-only values for every pixel — closed: no measurable gain (grain upper bound 155.86 vs 156.16 ms) | speed | should | verified |
@@ -198,8 +198,8 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | closed | KT-01 | Darkroom session is closed without the engine lock — closed: already thread-safe (session owns its pools; device wait under queue_mutex) | bug | should | likely |
 | [x] | KT-02 | Fixed sRGB tone curve has too few points near black (fcc54f0) | quality | should | likely |
 | [x] | KT-03 | Camera edge sharpening is not switched off for the viewfinder stream (7ec71a8) | quality | should | likely |
-| open | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times — open: user decides; Pixel detail tile 2.5/side 1138 ms, 1.58/side 747 ms; proposal: size from visible area +25 %, max 2.5 | speed | should | verified |
-| open | KT-05 | Darkroom allocates new bitmaps for every render — open: needs a drag measurement on the unlocked Pixel; medium UI change | memory | should | needs measurement |
+| done | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times — done: 240c44d — tile from visible area +25 %, max 2.5/side (user choice 11.12.) | speed | should | verified |
+| done | KT-05 | Darkroom allocates new bitmaps for every render — done: 10c79e5 — emulator RSS during drag 440-450 → 377 MB flat; Pixel drag measurement by the user pending | memory | should | needs measurement |
 | [x] | KT-06 | Closing the camera blocks the main thread for up to 4 s (cbca939; needs Pixel measurement) | speed | should | needs measurement |
 | partial | KT-08 | Large outputs go through Java-heap buffers several times — partial: 0f6a017 (WebP copy once) | memory | should | likely |
 | [x] | KT-09 | Photo viewer never shows more than 2400 px, but zooms to 5 times (4feb122) | quality | should | verified |
@@ -230,7 +230,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | MOD-11 | Scene modules fetch where the result is known (32695ac) | speed | nice | verified |
 | closed | MOD-12 | Three exposure modules each convert log to linear and back — closed: no measurable gain | speed | nice | verified |
 | [x] | MOD-13 | The same helper functions are copied into several modules (961d8f6) | lean | nice | verified |
-| open | MOD-14 | Every film shader carries all modules behind 41 uniform branches — open: needs a specialization-constant prototype; Pixel film_create 22 ms | speed | nice | needs measurement |
+| done | MOD-14 | Every film shader carries all modules behind 41 uniform branches — done: 1e2a58c — spec constants; Pixel vf_typical 36.4 → 20-23 ms, vf_many 94.4 → 79-82 ms | speed | nice | needs measurement |
 | [x] | MOD-15 | Two pack functions let NaN switch a module on (5f87b43) | bug | nice | likely |
 | closed | RAW-09 | Reading a DNG: per-pixel double division and modulo, plus a full 16-bit copy — closed: no measurable gain (19-20 vs 19-21 ms) | speed | nice | needs measurement |
 | closed | RAW-10 | Demosaic: zero fill of the output and a clip map that is always built — closed: no measurable gain (166.3 vs 164.0 ms) | speed | nice | needs measurement |
