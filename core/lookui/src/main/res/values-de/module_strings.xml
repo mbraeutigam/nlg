@@ -122,6 +122,11 @@
     <string name="module_lith_contrast_help">Härte der Schatten und Weichheit der Lichter (0 = Tonwerte unverändert).</string>
     <string name="module_lith_warmth_label">Wärme</string>
     <string name="module_lith_warmth_help">Lachsfarbener Ton der Lichter und brauner Ton der Schatten (0 = neutral).</string>
+    <string name="module_two_color_title">Zweifarbenfilm</string>
+    <string name="module_two_color_amount_label">Stärke</string>
+    <string name="module_two_color_amount_help">Anteil des Zweifarbenfilms (0 = aus, 1 = nur zwei Farbstoffe).</string>
+    <string name="module_two_color_balance_label">Balance</string>
+    <string name="module_two_color_balance_help">Welcher Farbstoff dichter druckt: positiv = mehr Rotorange (wärmer), negativ = mehr Blaugrün (kühler).</string>
     <string name="module_alt_print_title">Edeldruck</string>
     <string name="module_alt_print_amount_label">Stärke</string>
     <string name="module_alt_print_amount_help">Anteil des Edeldrucks (0 = aus, 1 = voller Edeldruck).</string>

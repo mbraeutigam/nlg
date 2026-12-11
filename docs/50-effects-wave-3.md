@@ -155,7 +155,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - `ev` 0…+3 (photographers expose 1 to 3 stops more to reach the green layer)
   - `mirror` bool, default off
 - Note: before building, read the physics of `exposure.light` and `scene.layers` (lateral CA fills per-layer light). `redscale` must work on the per-layer light, not on the colour.
-- Built: redscale, this commit. Per band (linear sRGB R, G, B as proxy for the bands of the three layers) the light is scaled by k = 2^(amount · (log2 T + ev)), T = transmission in front of the layer reversed / normal (README: red −0.63, green −1.66, blue −9.5 EV); linear in the light, so it acts the same on each layer light of the lateral CA. `ev` default 1. `mirror` not built (open): a mirror in `scene.light` misplaces the bloom of `scene_optics` and the later remapping and depth modules; it belongs to the output orientation (mirrored EXIF orientation in the development, mirrored viewfinder), outside the module.
+- Built: redscale, 54b35b4. Per band (linear sRGB R, G, B as proxy for the bands of the three layers) the light is scaled by k = 2^(amount · (log2 T + ev)), T = transmission in front of the layer reversed / normal (README: red −0.63, green −1.66, blue −9.5 EV); linear in the light, so it acts the same on each layer light of the lateral CA. `ev` default 1. `mirror` not built (open): a mirror in `scene.light` misplaces the bloom of `scene_optics` and the later remapping and depth modules; it belongs to the output orientation (mirrored EXIF orientation in the development, mirrored viewfinder), outside the module.
 
 **F2 `preflash` – pre-exposure (flashing).**
 - Physics: a short, even exposure before or after the picture adds a constant H to every point. Shadows get above the toe of the curve and show detail; contrast in the shadows falls. A classic technique for high-contrast scenes.
@@ -172,6 +172,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - Dye spectra as three-channel absorption constants with derivation in the README. No data sheets.
 - Controls: `amount`, `balance` −1…1 (which record is denser).
 - No brand name in label or texts ("Zweifarbenfilm", "two-colour film").
+- Built: two_color, this commit. Records from the output instead of the exposure: red record = c.r, blue-green record = 0.7 · c.g + 0.3 · c.b (each output channel is the positive of one layer record). A per-pixel `expose()` of grey as the record reference would contain the user EV, so EV would cancel out of the print. D = −log10(record) ± 0.15 · balance; dyes K_RO = (0.05, 0.80, 0.90), K_BG = (0.95, 0.20, 0.10), K_RO + K_BG = 1 (grays stay neutral).
 
 **F4 `silvering` (new control in `aging`) – silver mirroring.**
 - Physics: old black-and-white prints oxidise. Silver ions migrate to the surface and form a metallic, bluish sheen in the dense areas, strongest at the edge of the print (docs/33 L4).

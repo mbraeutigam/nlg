@@ -122,6 +122,11 @@
     <string name="module_lith_contrast_help">Hardness of the shadows and softness of the highlights (0 = tones unchanged).</string>
     <string name="module_lith_warmth_label">Warmth</string>
     <string name="module_lith_warmth_help">Salmon tone of the highlights and brown tone of the shadows (0 = neutral).</string>
+    <string name="module_two_color_title">Two-colour film</string>
+    <string name="module_two_color_amount_label">Strength</string>
+    <string name="module_two_color_amount_help">Share of the two-colour film (0 = off, 1 = only two dyes).</string>
+    <string name="module_two_color_balance_label">Balance</string>
+    <string name="module_two_color_balance_help">Which dye prints denser: positive = more red-orange (warmer), negative = more blue-green (cooler).</string>
     <string name="module_alt_print_title">Alternative print</string>
     <string name="module_alt_print_amount_label">Strength</string>
     <string name="module_alt_print_amount_help">Share of the alternative print (0 = off, 1 = full print).</string>

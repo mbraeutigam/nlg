@@ -62,15 +62,16 @@ layout(constant_id = 31) const bool NLG_ON_highlights = true;
 layout(constant_id = 32) const bool NLG_ON_split_tone = true;
 layout(constant_id = 33) const bool NLG_ON_matte = true;
 layout(constant_id = 34) const bool NLG_ON_lith = true;
-layout(constant_id = 35) const bool NLG_ON_alt_print = true;
-layout(constant_id = 36) const bool NLG_ON_cyanotype = true;
-layout(constant_id = 37) const bool NLG_ON_autochrome = true;
-layout(constant_id = 38) const bool NLG_ON_aging = true;
-layout(constant_id = 39) const bool NLG_ON_paper_texture = true;
-layout(constant_id = 40) const bool NLG_ON_dust = true;
-layout(constant_id = 41) const bool NLG_ON_instant_chem = true;
-layout(constant_id = 42) const bool NLG_ON_scanner = true;
-layout(constant_id = 43) const bool NLG_ON_projector = true;
+layout(constant_id = 35) const bool NLG_ON_two_color = true;
+layout(constant_id = 36) const bool NLG_ON_alt_print = true;
+layout(constant_id = 37) const bool NLG_ON_cyanotype = true;
+layout(constant_id = 38) const bool NLG_ON_autochrome = true;
+layout(constant_id = 39) const bool NLG_ON_aging = true;
+layout(constant_id = 40) const bool NLG_ON_paper_texture = true;
+layout(constant_id = 41) const bool NLG_ON_dust = true;
+layout(constant_id = 42) const bool NLG_ON_instant_chem = true;
+layout(constant_id = 43) const bool NLG_ON_scanner = true;
+layout(constant_id = 44) const bool NLG_ON_projector = true;
 
 // Dispatcher per hook (call order)
 vec3 hook_scene_source(vec2 p, vec2 px);

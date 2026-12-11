@@ -59,7 +59,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 22 rows now, with `alt_print` and `redscale` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Order: lens and filters, then capture, process, darkroom and lab.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 23 rows now, with `alt_print`, `redscale` and `two_color` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Order: lens and filters, then capture, process, darkroom and lab.
 
 1. `haze`
 2. `ground_fog`
@@ -75,14 +75,15 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 12. `redscale` (docs/50 F1)
 13. `solarization`
 14. `autochrome`
-15. `lith`
-16. `alt_print` (docs/50 P1)
-17. `cyanotype`
-18. `reticulation`
-19. `uneven_dev`
-20. `instant_chem`
-21. `scanner`
-22. `projector`
+15. `two_color` (docs/50 F3)
+16. `lith`
+17. `alt_print` (docs/50 P1)
+18. `cyanotype`
+19. `reticulation`
+20. `uneven_dev`
+21. `instant_chem`
+22. `scanner`
+23. `projector`
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
 - **Not in the card:** `zoom_burst.dolly` and `zoom_burst.protect` (reachable in Pro), and all other controls in §2.1. They keep their values.
