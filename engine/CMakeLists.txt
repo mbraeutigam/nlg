@@ -165,7 +165,7 @@ set_target_properties(nlg_core PROPERTIES POSITION_INDEPENDENT_CODE ON
 
 # --- Library for the app (JNI) ------------------------------------------------------------
 add_library(nlg_engine SHARED src/jni/jni.cpp)
-target_link_libraries(nlg_engine PRIVATE nlg_core android)
+target_link_libraries(nlg_engine PRIVATE nlg_core android jnigraphics)
 target_compile_options(nlg_engine PRIVATE -Wall -Wextra)
 # Only the JNI entry points (JNIEXPORT) are exported; symbols of static libraries (libjxl) stay hidden too
 set_target_properties(nlg_engine PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)

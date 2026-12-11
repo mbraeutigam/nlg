@@ -86,10 +86,10 @@ class DevelopService private constructor(context: Context) {
                 val names = lookNames(recipe)
                 val xmp = Xmp.app1(recipe, names, Xmp.summary(recipe, names, labels()))
                 val req = request(dng, recipe, pack, file)
-                // WebP: the raw pixels go into the bitmap straight from the direct buffer (no Java copy of up to 50 MB).
+                // WebP: the engine writes the raw pixels straight into the bitmap (no buffer of up to 50 MB beside it, KT-08).
                 // JPEG and JXL stay on ByteArray: XMP and the container are inserted on arrays.
                 val (result, bytes) = if (st.fileFormat == FileFormat.WEBP) {
-                    withDev { it.developEncoded(req) }.let { it.result to webp(it.result, it.encoded, file, xmp) }
+                    withDev { it.developBitmap(req, webpColorSpace(file)) }.let { it.result to webp(it.result, it.bitmap, file, xmp) }
                 } else {
                     withDev { it.develop(req) }.let { it to finish(it, st, file, xmp, dng) }
                 }
@@ -379,25 +379,28 @@ class DevelopService private constructor(context: Context) {
         return when (st.fileFormat) {
             FileFormat.JPEG -> withDepth(Xmp.insertIntoJpeg(encoded, xmp), dng)
             FileFormat.JXL -> ImageContainers.jxl(encoded, file.exif, xmp)
-            FileFormat.WEBP -> webp(result, java.nio.ByteBuffer.wrap(encoded), file, xmp)
+            FileFormat.WEBP -> webp(result, Bitmap.createBitmap(result.width, result.height, Bitmap.Config.ARGB_8888, false,
+                webpColorSpace(file)).apply { copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(encoded)) }, file, xmp)
         }
     }
 
-    /** WebP with EXIF and XMP from the raw RGBA pixels [rgba] of [result]. */
-    private fun webp(result: Developer.Result, rgba: java.nio.ByteBuffer, file: Developer.Output, xmp: ByteArray): ByteArray {
-        val bmp = android.graphics.Bitmap.createBitmap(result.width, result.height,
-            android.graphics.Bitmap.Config.ARGB_8888, false,
-            android.graphics.ColorSpace.get(if (file.displayP3) android.graphics.ColorSpace.Named.DISPLAY_P3
-            else android.graphics.ColorSpace.Named.SRGB))
-        val out = java.io.ByteArrayOutputStream(rgba.remaining() / 8)
-        bmp.copyPixelsFromBuffer(rgba)
-        @Suppress("DEPRECATION")
-        val format = if (android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Bitmap.CompressFormat.WEBP_LOSSY
-            else android.graphics.Bitmap.CompressFormat.WEBP
-        check(bmp.compress(format, file.quality, out)) { "WebP encoding failed" }
-        bmp.recycle()
-        return ImageContainers.webp(out.toByteArray(), result.width, result.height, Developer.iccProfile(file.displayP3),
-            file.exif, xmp)
+    private fun webpColorSpace(file: Developer.Output): android.graphics.ColorSpace =
+        android.graphics.ColorSpace.get(if (file.displayP3) android.graphics.ColorSpace.Named.DISPLAY_P3
+        else android.graphics.ColorSpace.Named.SRGB)
+
+    /** WebP with EXIF and XMP from the RGBA pixels in [bmp] of [result]; recycles [bmp]. */
+    private fun webp(result: Developer.Result, bmp: Bitmap, file: Developer.Output, xmp: ByteArray): ByteArray {
+        val encoded = try {
+            val out = java.io.ByteArrayOutputStream(bmp.byteCount / 8)
+            @Suppress("DEPRECATION")
+            val format = if (android.os.Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY
+                else Bitmap.CompressFormat.WEBP
+            check(bmp.compress(format, file.quality, out)) { "WebP encoding failed" }
+            out.toByteArray()
+        } finally {
+            bmp.recycle()
+        }
+        return ImageContainers.webp(encoded, result.width, result.height, Developer.iccProfile(file.displayP3), file.exif, xmp)
     }
 
     /** EXIF data from the recipe; [location] = false omits the location (sharing, 09 §3.5). */

@@ -1,5 +1,7 @@
 package app.nlg.core.engine
 
+import android.graphics.Bitmap
+import android.graphics.ColorSpace
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -131,6 +133,30 @@ class Developer private constructor(private var handle: Long) : AutoCloseable {
         val result = Result(v[0].toInt(), v[1].toInt(), v[2].toInt(), v[3], v[4], v[5], v[6], v[7], text[0].orEmpty(),
             ByteBuffer.allocate(0))
         return EncodedResult(result, encoded)
+    }
+
+    /** Result of [developBitmap]: the RGBA8 output in an ARGB_8888 bitmap, [Result.encoded] stays null. */
+    class BitmapResult(val result: Result, val bitmap: Bitmap)
+
+    /**
+     * As [develop] with [Request.file] in [Output.Format.RGBA8], but the engine writes the pixels straight into a
+     * bitmap in [colorSpace] (pixel memory outside the Java heap). No direct buffer of up to 50 MB in between (KT-08).
+     */
+    @Synchronized
+    fun developBitmap(r: Request, colorSpace: ColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)): BitmapResult {
+        require(r.file?.format == Output.Format.RGBA8) { "developBitmap needs Request.file in RGBA8" }
+        val h = checkOpen()
+        val text = arrayOfNulls<String>(1)
+        val v = runDevelop(h, r, text)
+        val w = v[0].toInt()
+        val hgt = v[1].toInt()
+        val bitmap = Bitmap.createBitmap(w, hgt, Bitmap.Config.ARGB_8888, false, colorSpace)
+        if (!nativeCopyEncodedBitmap(h, bitmap)) {
+            bitmap.recycle()
+            throw IllegalStateException("develop: encoded result missing")
+        }
+        val result = Result(w, hgt, v[2].toInt(), v[3], v[4], v[5], v[6], v[7], text[0].orEmpty(), ByteBuffer.allocate(0))
+        return BitmapResult(result, bitmap)
     }
 
     private fun runDevelop(h: Long, r: Request, text: Array<String?>): DoubleArray {
@@ -280,6 +306,7 @@ class Developer private constructor(private var handle: Long) : AutoCloseable {
         @JvmStatic private external fun nativeCopyRgba(handle: Long, buffer: ByteBuffer): Boolean
         @JvmStatic private external fun nativeCopyEncoded(handle: Long, dst: ByteArray): Boolean
         @JvmStatic private external fun nativeCopyEncodedDirect(handle: Long, buffer: ByteBuffer): Boolean
+        @JvmStatic private external fun nativeCopyEncodedBitmap(handle: Long, bitmap: Bitmap): Boolean
         @JvmStatic private external fun nativeMerge(paths: Array<String>, ref: Int, out: String, error: Array<String?>): DoubleArray?
         @JvmStatic private external fun nativeMergeBracket(paths: Array<String>, exposures: DoubleArray, ref: Int, blendRef: Boolean,
                                                            out: String, error: Array<String?>): DoubleArray?

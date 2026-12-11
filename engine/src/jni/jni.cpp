@@ -1,4 +1,5 @@
 // JNI bridge for app.nlg.core.engine (NlgEngine, Viewfinder).
+#include <android/bitmap.h>
 #include <android/hardware_buffer_jni.h>
 #include <android/native_window_jni.h>
 #include <jni.h>
@@ -535,6 +536,35 @@ extern "C" JNIEXPORT jboolean JNICALL Java_app_nlg_core_engine_Developer_nativeC
     std::memcpy(dst, data, size);
     nlg_developer_release_encoded(dev_handle(h));
     return JNI_TRUE;
+}
+
+// RGBA8 output straight into the pixels of an ARGB_8888 bitmap (KT-08): no direct buffer on the Java heap in between
+extern "C" JNIEXPORT jboolean JNICALL Java_app_nlg_core_engine_Developer_nativeCopyEncodedBitmap(JNIEnv* env, jclass,
+                                                                                                jlong h, jobject bitmap) {
+    AndroidBitmapInfo info{};
+    if (AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        info.format != ANDROID_BITMAP_FORMAT_RGBA_8888)
+        return JNI_FALSE;
+    const size_t row = size_t(info.width) * 4;
+    const uint8_t* data = nullptr;
+    size_t size = 0;
+    if (info.stride < row || nlg_developer_encoded(dev_handle(h), &data, &size) != NLG_OK || size < row * info.height)
+        return JNI_FALSE;
+    void* pixels = nullptr;
+    if (AndroidBitmap_lockPixels(env, bitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS) return JNI_FALSE;
+    if (!pixels) {
+        AndroidBitmap_unlockPixels(env, bitmap);
+        return JNI_FALSE;
+    }
+    auto* dst = static_cast<uint8_t*>(pixels);
+    if (info.stride == row) {
+        std::memcpy(dst, data, row * info.height);
+    } else {
+        for (uint32_t y = 0; y < info.height; ++y) std::memcpy(dst + size_t(y) * info.stride, data + y * row, row);
+    }
+    const bool unlocked = AndroidBitmap_unlockPixels(env, bitmap) == ANDROID_BITMAP_RESULT_SUCCESS;
+    nlg_developer_release_encoded(dev_handle(h));
+    return unlocked ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_app_nlg_core_engine_Developer_nativeCopyRgba(JNIEnv* env, jclass, jlong h,
