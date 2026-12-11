@@ -86,6 +86,13 @@
     <string name="module_infrared_amount_help">Share of the false colors (0 = off, 1 = full infrared film).</string>
     <string name="module_infrared_foliage_label">Foliage</string>
     <string name="module_infrared_foliage_help">Estimated infrared of green foliage: higher = foliage redder.</string>
+    <string name="module_preflash_title">Pre-exposure</string>
+    <string name="module_preflash_amount_label">Strength</string>
+    <string name="module_preflash_amount_help">Share of the pre-exposure (0 = off, 1 = full exposure as set by EV).</string>
+    <string name="module_preflash_ev_label">Exposure</string>
+    <string name="module_preflash_ev_help">Exposure of the flash relative to middle grey (−3 EV = ⅛ of the middle grey exposure).</string>
+    <string name="module_preflash_light_cct_k_label">Light color</string>
+    <string name="module_preflash_light_cct_k_help">Color temperature of the pre-exposure light (black body).</string>
     <string name="module_solarization_title">Solarization</string>
     <string name="module_solarization_amount_label">Strength</string>
     <string name="module_solarization_amount_help">Reversal of the density above the turnover (0 = off, 0.5 = plateau, 1 = full reversal).</string>

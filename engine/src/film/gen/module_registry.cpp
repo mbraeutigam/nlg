@@ -28,6 +28,7 @@ void pack_collodion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_infrared(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_graduated(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_multi_exposure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_preflash(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_light_leak(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halation(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_solarization(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -76,30 +77,31 @@ constexpr ModuleInfo kModules[] = {
     {"infrared", 135, 1, &pack_infrared, false, nullptr},
     {"graduated", 136, 2, &pack_graduated, true, "graduated"},
     {"multi_exposure", 138, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"light_leak", 142, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 143, 3, &pack_halation, false, "halation"},
-    {"solarization", 146, 1, &pack_solarization, false, nullptr},
-    {"sabattier_film", 147, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 150, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 152, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 153, 8, &pack_grain, false, "grain"},
-    {"reticulation", 161, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 162, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 164, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 165, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 168, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 169, 3, &pack_split_tone, false, nullptr},
-    {"matte", 172, 1, &pack_matte, false, nullptr},
-    {"lith", 173, 1, &pack_lith, false, nullptr},
-    {"alt_print", 174, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 177, 3, &pack_cyanotype, false, nullptr},
-    {"autochrome", 180, 1, &pack_autochrome, false, nullptr},
-    {"aging", 181, 2, &pack_aging, false, nullptr},
-    {"paper_texture", 183, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 184, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 186, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 189, 2, &pack_scanner, false, nullptr},
-    {"projector", 191, 3, &pack_projector, false, nullptr},
+    {"preflash", 142, 2, &pack_preflash, false, nullptr},
+    {"light_leak", 144, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 145, 3, &pack_halation, false, "halation"},
+    {"solarization", 148, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 149, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 152, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 154, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 155, 8, &pack_grain, false, "grain"},
+    {"reticulation", 163, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 164, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 166, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 167, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 170, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 171, 3, &pack_split_tone, false, nullptr},
+    {"matte", 174, 1, &pack_matte, false, nullptr},
+    {"lith", 175, 1, &pack_lith, false, nullptr},
+    {"alt_print", 176, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 179, 3, &pack_cyanotype, false, nullptr},
+    {"autochrome", 182, 1, &pack_autochrome, false, nullptr},
+    {"aging", 183, 2, &pack_aging, false, nullptr},
+    {"paper_texture", 185, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 186, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 188, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 191, 2, &pack_scanner, false, nullptr},
+    {"projector", 193, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -132,6 +134,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_infrared(s, frame, u.infrared);
     pack_graduated(s, frame, u.graduated);
     pack_multi_exposure(s, frame, u.multi_exposure);
+    pack_preflash(s, frame, u.preflash);
     pack_light_leak(s, frame, u.light_leak);
     pack_halation(s, frame, u.halation);
     pack_solarization(s, frame, u.solarization);
@@ -747,6 +750,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.infrared_foliage = v;
         return true;
     }
+    if (name == "preflash.amount") {
+        s.preflash_amount = v;
+        return true;
+    }
+    if (name == "preflash.ev") {
+        s.preflash_ev = v;
+        return true;
+    }
+    if (name == "preflash.light_cct_k") {
+        s.preflash_light_cct_k = v;
+        return true;
+    }
     if (name == "halation.strength") {
         s.halation = v;
         return true;
@@ -1031,6 +1046,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"collodion.edge", 0.0f, 1.0f, 0.5f},
     {"infrared.amount", 0.0f, 1.0f, 0.0f},
     {"infrared.foliage", 0.0f, 2.0f, 1.0f},
+    {"preflash.amount", 0.0f, 1.0f, 0.0f},
+    {"preflash.ev", -6.0f, 0.0f, -3.0f},
+    {"preflash.light_cct_k", 2500.0f, 6500.0f, 5500.0f},
     {"solarization.amount", 0.0f, 1.0f, 0.0f},
     {"solarization.threshold", 1.0f, 10.0f, 4.0f},
     {"reticulation.amount", 0.0f, 1.0f, 0.0f},

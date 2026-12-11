@@ -597,6 +597,16 @@ vec3 multi_exposure_exposure_sum(vec3 log_h, vec2 px) {
     return log(max(lin * f.mod_multi_exposure[0].y, 1e-12)) / LN10;
 }
 
+// Source: modules/preflash/stage.glsl
+// Pre-exposure (flashing): H' = H + H_flash per layer. H_flash = exposure of the even flash light (XYZ, constant over the
+// image) through the film like the scene: expose() with A-LUT, exposure.model and reciprocity. px = pixel center in the
+// whole output image (exposure.model, e.g. the graduated filter, also acts on the flash).
+// mod_preflash[0] = (on, 0, 0, 0), [1] = (flash XYZ, 0)
+vec3 preflash_exposure_sum(vec3 log_h, vec2 px) {
+    vec3 h_flash = pow(vec3(10.0), expose(f.mod_preflash[1].xyz, px));
+    return log(max(pow(vec3(10.0), log_h) + h_flash, 1e-12)) / LN10;
+}
+
 // Source: modules/light_leak/stage.glsl
 // Light leak (docs/13 §5.4): texture light_leak_leak at ¼ resolution (baked from the table leak), relative to
 // h_white; H' = H + leak · h_white, independent of the exposure compensation. px = pixel center in the whole output
@@ -1348,6 +1358,7 @@ vec3 hook_exposure_model(vec3 v, vec3 lut, vec2 px) {
 // Hook exposure.sum: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_sum(vec3 v, vec2 px) {
     if (NLG_ON_multi_exposure && f.mod_multi_exposure[0].x > 0.5) v = multi_exposure_exposure_sum(v, px);
+    if (NLG_ON_preflash && f.mod_preflash[0].x > 0.5) v = preflash_exposure_sum(v, px);
     if (NLG_ON_light_leak && f.mod_light_leak[0].x > 0.5) v = light_leak_exposure_sum(v, px);
     return v;
 }

@@ -86,6 +86,13 @@
     <string name="module_infrared_amount_help">Anteil der Falschfarben (0 = aus, 1 = voller Infrarotfilm).</string>
     <string name="module_infrared_foliage_label">Laub</string>
     <string name="module_infrared_foliage_help">Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot.</string>
+    <string name="module_preflash_title">Vorbelichtung</string>
+    <string name="module_preflash_amount_label">Stärke</string>
+    <string name="module_preflash_amount_help">Anteil der Vorbelichtung (0 = aus, 1 = volle Belichtung nach EV).</string>
+    <string name="module_preflash_ev_label">Belichtung</string>
+    <string name="module_preflash_ev_help">Belichtung des Vorblitzes relativ zu Mittelgrau (−3 EV = ⅛ der Mittelgrau-Belichtung).</string>
+    <string name="module_preflash_light_cct_k_label">Lichtfarbe</string>
+    <string name="module_preflash_light_cct_k_help">Farbtemperatur des Lichts der Vorbelichtung (Schwarzer Strahler).</string>
     <string name="module_solarization_title">Solarisation</string>
     <string name="module_solarization_amount_label">Stärke</string>
     <string name="module_solarization_amount_help">Umkehr der Dichte oberhalb des Umkehrpunkts (0 = aus, 0,5 = Plateau, 1 = volle Umkehr).</string>

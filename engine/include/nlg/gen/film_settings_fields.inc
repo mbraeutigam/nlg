@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 119
+#define NLG_FILM_SETTING_COUNT 122
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -71,6 +71,9 @@ float collodion_ortho;  // collodion.ortho: Orthochromatisch
 float collodion_edge;  // collodion.edge: Plattenrand
 float infrared_amount;  // infrared.amount: Stärke
 float infrared_foliage;  // infrared.foliage: Laub
+float preflash_amount;  // preflash.amount: Stärke
+float preflash_ev;  // preflash.ev: Belichtung
+float preflash_light_cct_k;  // preflash.light_cct_k: Lichtfarbe
 float halation;  // halation.strength: Halation
 float solarization_amount;  // solarization.amount: Stärke
 float solarization_threshold;  // solarization.threshold: Umkehrpunkt

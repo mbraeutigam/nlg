@@ -1,0 +1,49 @@
+# Pre-exposure (flashing): a short, even exposure before or after the picture adds a constant exposure H to every point
+# of the film. Shadows rise above the toe of the curve and show detail, contrast in the shadows falls. Hook exposure.sum:
+# H' = H + H_flash per layer, H_flash = exposure of an even light of luminance amount · 0.18 · 2^ev (middle grey times
+# 2^ev) with the color of a black body at light_cct_k, exposed through the film like the scene (core function expose).
+id: preflash
+version: 1
+stage: exposure
+ui: standard
+title: {de: Vorbelichtung, en: Pre-exposure}
+hooks:
+  exposure.sum: 150
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Vorbelichtung (0 = aus, 1 = volle Belichtung nach EV).", en: "Share of the pre-exposure (0 = off, 1 = full exposure as set by EV)."}
+  ev:
+    kind: number
+    art: live
+    default: -3.0
+    range: [-6, 0]
+    unit: EV
+    level: basic
+    label: {de: Belichtung, en: Exposure}
+    help: {de: "Belichtung des Vorblitzes relativ zu Mittelgrau (−3 EV = ⅛ der Mittelgrau-Belichtung).", en: "Exposure of the flash relative to middle grey (−3 EV = ⅛ of the middle grey exposure)."}
+  light_cct_k:
+    kind: number
+    art: live
+    default: 5500.0
+    range: [2500, 6500]
+    unit: K
+    level: expert
+    label: {de: Lichtfarbe, en: Light color}
+    help: {de: "Farbtemperatur des Lichts der Vorbelichtung (Schwarzer Strahler).", en: "Color temperature of the pre-exposure light (black body)."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: preflash
+      settings: {preflash.amount: 1.0, preflash.ev: -3.0}
+    - name: preflash_tungsten
+      settings: {preflash.amount: 1.0, preflash.ev: -1.5, preflash.light_cct_k: 2800.0}

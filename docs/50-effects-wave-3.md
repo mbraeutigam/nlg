@@ -160,6 +160,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
 - Physics: a short, even exposure before or after the picture adds a constant H to every point. Shadows get above the toe of the curve and show detail; contrast in the shadows falls. A classic technique for high-contrast scenes.
 - Method: in `exposure.sum`, H += H_mid · 2^ev per layer, with an optional colour of the flash light (`light_cct_k`, as in `light_leak`).
 - Controls: `ev` −6…0 relative to middle grey (off = module off), `light_cct_k` 2500…6500.
+- Built: preflash, this commit. On switch `amount` 0…1 (default 0 = off; `ev` default −3), H_flash = exposure of the flash light through `expose()`; `light_cct_k` default 5500, expert. Not yet on the look card: the slider in the exposure section needs more than a small change outside the module folder (own row in LookCardUi, LookSteps, strings, tests); until then the generated standard card in Pro.
 
 **F3 `two_color` – two-colour process.**
 - Physics: early colour film processes of the 1910s to 1930s used two records, red-orange and blue-green, and printed them in two complementary dyes. Blue and yellow are missing, which gives skin tones and reds in orange-pink, and the sky in cyan-green. The patents of these processes ran out long ago; the plan uses only the physical principle.

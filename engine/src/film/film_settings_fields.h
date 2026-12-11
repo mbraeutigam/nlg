@@ -96,6 +96,9 @@
     X("collodion.edge", "collodion.edge", collodion_edge, collodion_edge, 0.5f, false)                                 \
     X("infrared.amount", "infrared.amount", infrared_amount, infrared_amount, 0.0f, false)                             \
     X("infrared.foliage", "infrared.foliage", infrared_foliage, infrared_foliage, 1.0f, false)                         \
+    X("preflash.amount", "preflash.amount", preflash_amount, preflash_amount, 0.0f, false)                             \
+    X("preflash.ev", "preflash.ev", preflash_ev, preflash_ev, -3.0f, false)                                            \
+    X("preflash.light_cct_k", "preflash.light_cct_k", preflash_light_cct_k, preflash_light_cct_k, 5500.0f, false)      \
     X("halation", "halation.strength", halation, halation, 1.0f, false)                                                \
     X("solarization.amount", "solarization.amount", solarization_amount, solarization_amount, 0.0f, false)             \
     X("solarization.threshold", "solarization.threshold", solarization_threshold, solarization_threshold, 4.0f, false) \
