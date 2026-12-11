@@ -154,12 +154,15 @@ private:
     void release_import(Imported* im);
     void clear_pipelines();
     bool create_pipeline(VkPipelineLayout layout, VkShaderModule frag, VkPipeline& out, std::string& error,
-                         bool blend = false);
+                         bool blend = false, const VkSpecializationInfo* spec = nullptr);
     void clear_fading();
     // Film pipeline of the format ready? Otherwise it is compiled in the background (several seconds without a cache, the
     // viewfinder shows the camera image without film in the meantime). error only for a real error; after one the
     // format stays without film pipeline until the next set_film.
     bool film_pipeline_ready(FormatPipeline& fp, std::string& error);
+    // Film pipeline for the modules that are on (docs/49 MOD-14): the one specialized to on once it is built, otherwise
+    // the generic film pipeline; starts the build for on in the background (about 1 s for a new set on the Pixel).
+    VkPipeline film_pipeline_for(FormatPipeline& fp, const std::array<VkBool32, preview::kModuleHookCount>& on);
     // Create the prepasses of a new film outside mutex_ (rebake without stutter, docs/38 §13)
     void prepare_extras(preview::FilmExtras& extras);
     // Set layout of the most recently drawn camera format (belongs to pipelines_); generation counts clear_pipelines.

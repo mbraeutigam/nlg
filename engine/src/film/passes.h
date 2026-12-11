@@ -23,7 +23,7 @@ enum class Blend { None, Add, Constant };
 // attachments: number of color targets (1 … 4, all with the same blending; must match the render pass).
 bool make_fullscreen_pipeline(const vk::Context& ctx, VkShaderModule vert, VkShaderModule frag, VkRenderPass rp,
                               VkPipelineLayout layout, VkPipeline& out, std::string& error, Blend blend,
-                              uint32_t attachments = 1);
+                              uint32_t attachments = 1, const VkSpecializationInfo* frag_spec = nullptr);
 // Render pass with count (1 … 4) color targets of the same format for several outputs in one pass (bokeh in the
 // viewfinder: color and share). Content beforehand irrelevant (DONT_CARE), ready for reading afterwards.
 bool make_color_pass_mrt(const vk::Context& ctx, VkFormat format, uint32_t count, VkRenderPass& out, std::string& error);

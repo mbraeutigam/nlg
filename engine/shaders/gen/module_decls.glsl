@@ -25,6 +25,50 @@ layout(set = 1, binding = 17) uniform texture2D sabattier_paper_mackie_t;  // mo
 // Viewfinder: camera image as input (same value as ModuleFrame::camera_input)
 #define NLG_VIEWFINDER (f.expo.z > 0.5)
 
+// Per module with hooks a specialization constant (constant_id = kModule_<id>, default true): false removes the
+// module from the pipeline (docs/49 MOD-14); true leaves the switch to the uniform mod_<id>[0].x
+layout(constant_id = 0) const bool NLG_ON_scene_optics = true;
+layout(constant_id = 1) const bool NLG_ON_haze = true;
+layout(constant_id = 2) const bool NLG_ON_ground_fog = true;
+layout(constant_id = 3) const bool NLG_ON_motion_blur = true;
+layout(constant_id = 4) const bool NLG_ON_zoom_burst = true;
+layout(constant_id = 5) const bool NLG_ON_prism = true;
+layout(constant_id = 6) const bool NLG_ON_misregister = true;
+layout(constant_id = 7) const bool NLG_ON_fringe = true;
+layout(constant_id = 8) const bool NLG_ON_lens_ghosts = true;
+layout(constant_id = 9) const bool NLG_ON_coma = true;
+layout(constant_id = 10) const bool NLG_ON_anamorphic = true;
+layout(constant_id = 11) const bool NLG_ON_distortion = true;
+layout(constant_id = 12) const bool NLG_ON_lateral_ca = true;
+layout(constant_id = 13) const bool NLG_ON_vignette = true;
+layout(constant_id = 14) const bool NLG_ON_collodion = true;
+layout(constant_id = 15) const bool NLG_ON_infrared = true;
+layout(constant_id = 16) const bool NLG_ON_graduated = true;
+layout(constant_id = 17) const bool NLG_ON_multi_exposure = true;
+layout(constant_id = 18) const bool NLG_ON_light_leak = true;
+layout(constant_id = 19) const bool NLG_ON_halation = true;
+layout(constant_id = 20) const bool NLG_ON_solarization = true;
+layout(constant_id = 21) const bool NLG_ON_sabattier_film = true;
+layout(constant_id = 22) const bool NLG_ON_crossover = true;
+layout(constant_id = 23) const bool NLG_ON_adjacency = true;
+layout(constant_id = 24) const bool NLG_ON_grain = true;
+layout(constant_id = 25) const bool NLG_ON_reticulation = true;
+layout(constant_id = 26) const bool NLG_ON_uneven_dev = true;
+layout(constant_id = 27) const bool NLG_ON_dodge = true;
+layout(constant_id = 28) const bool NLG_ON_sabattier_paper = true;
+layout(constant_id = 29) const bool NLG_ON_highlights = true;
+layout(constant_id = 30) const bool NLG_ON_split_tone = true;
+layout(constant_id = 31) const bool NLG_ON_matte = true;
+layout(constant_id = 32) const bool NLG_ON_lith = true;
+layout(constant_id = 33) const bool NLG_ON_cyanotype = true;
+layout(constant_id = 34) const bool NLG_ON_autochrome = true;
+layout(constant_id = 35) const bool NLG_ON_aging = true;
+layout(constant_id = 36) const bool NLG_ON_paper_texture = true;
+layout(constant_id = 37) const bool NLG_ON_dust = true;
+layout(constant_id = 38) const bool NLG_ON_instant_chem = true;
+layout(constant_id = 39) const bool NLG_ON_scanner = true;
+layout(constant_id = 40) const bool NLG_ON_projector = true;
+
 // Dispatcher per hook (call order)
 vec3 hook_scene_source(vec2 p, vec2 px);
 vec3 hook_scene_light(vec3 v, vec2 p, vec2 px);

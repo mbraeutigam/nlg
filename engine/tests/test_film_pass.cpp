@@ -1998,3 +1998,58 @@ TEST(scene_only_extras_still_record_scene_optics) {
     }
     nlg::vk::destroy_context(ctx);
 }
+
+// docs/49 MOD-14: a pipeline specialized to the modules that are on (constants NLG_ON_<id>) draws the same image as the
+// generic pipeline with all modules, also when the prepasses switch modules on at draw time (light sources, halation,
+// adjacency effects). The compiler may reorder arithmetic: allow a few fp16 steps.
+TEST(film_specialized_pipeline_matches_generic) {
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    const std::string dir = std::string(kRoot) + "pack_ref/warm400_aura";
+    std::vector<float> input;
+    nlg::preview::PreviewTables tables;
+    if (!read_floats(dir + "/parity/input.bin", input) || !nlg::preview::load_from_directory(dir, tables, err)) {
+        ::nlg::test::skip("warm400_aura is missing");
+        nlg::vk::destroy_context(ctx);
+        return;
+    }
+    const int w = 454, h = 306;
+    for (int c = 0; c < 2; ++c) {
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.um_per_px = 5.0f;
+        s.frame = 0;
+        if (c == 1) {  // many modules on
+            s.vignette_ev = -1.5f;
+            s.lateral_ca = 20.0f;
+            s.bloom = 0.5f;
+            s.split_shadow = 0.8f;
+            s.split_high = 0.6f;
+            s.fringe = 0.8f;
+            s.misreg_r_x_um = 8.0f;
+            s.fade = 0.6f;
+            s.dust = 0.8f;
+            s.highlights = 2.0f;
+            s.matte = 0.5f;
+            s.grain = 1.0f;
+        }
+        pass.update(s);
+        std::vector<float> out[2];
+        for (int k = 0; k < 2; ++k) {
+            nlg::preview::OffscreenRenderer r(ctx, pass);
+            r.set_specialize(k == 1);
+            CHECK_MSG(r.set_input(input, w, h, err) && r.render(out[k], err), err);
+        }
+        int on = 0;
+        for (VkBool32 b : pass.modules_on()) on += b ? 1 : 0;
+        double mx = 0.0;
+        for (size_t i = 0; i < out[0].size(); ++i) mx = std::max(mx, double(std::abs(out[0][i] - out[1][i])));
+        std::printf("    case %d: %d modules on, largest difference %.3g\n", c, on, mx);
+        CHECK(out[0].size() == out[1].size() && !out[0].empty());
+        CHECK_MSG(on >= (c == 1 ? 10 : 2), "too few modules on: the case does not test the specialization");
+        CHECK_MSG(mx <= 2e-3, "specialized pipeline differs from the generic one");
+    }
+    nlg::vk::destroy_context(ctx);
+}

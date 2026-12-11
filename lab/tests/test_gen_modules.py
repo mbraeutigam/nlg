@@ -335,12 +335,12 @@ def test_hooks_call_modules_in_order(tmp_path):
     light = _hook_body(text, "vec3 hook_exposure_light(vec3 v, vec2 p, vec2 px) {")
     calls = [ln.strip() for ln in light.splitlines() if "if (" in ln]
     assert calls == [
-        "if (f.mod_beta[0].x > 0.5) v = beta_exposure_light(v, p, px);",
-        "if (f.mod_alpha[0].x > 0.5) v = alpha_exposure_light(v, p, px);",
+        "if (NLG_ON_beta && f.mod_beta[0].x > 0.5) v = beta_exposure_light(v, p, px);",
+        "if (NLG_ON_alpha && f.mod_alpha[0].x > 0.5) v = alpha_exposure_light(v, p, px);",
     ]
     logh = _hook_body(text, "vec3 hook_exposure_logh(vec3 v, vec2 px) {")
     assert [ln.strip() for ln in logh.splitlines() if "if (" in ln] == [
-        "if (f.mod_alpha[0].x > 0.5) v = alpha_exposure_logh(v, px);",
+        "if (NLG_ON_alpha && f.mod_alpha[0].x > 0.5) v = alpha_exposure_logh(v, px);",
     ]
     # Module functions verbatim, with a source line, before the dispatchers
     assert "// Source: modules/alpha/stage.glsl\n// Toy module alpha\nvec3 alpha_exposure_light(" in text
@@ -779,7 +779,7 @@ def test_source_hook_allows_one_module(tmp_path):
     _stage_module(tmp_path, "alpha", "scene", {"scene.source": 10})
     text = _gen().write_module_hooks_glsl(load_modules(tmp_path))
     body = _hook_body(text, "vec3 hook_scene_source(vec2 p, vec2 px) {")
-    assert "if (f.mod_alpha[0].x > 0.5) return alpha_scene_source(p, px);" in body
+    assert "if (NLG_ON_alpha && f.mod_alpha[0].x > 0.5) return alpha_scene_source(p, px);" in body
     assert body.rstrip().endswith("return scene_xyz(p);")
     _stage_module(tmp_path, "beta", "scene", {"scene.source": 20})
     with pytest.raises(ModuleError, match="scene.source"):
@@ -798,7 +798,7 @@ def test_viewfinder_variant_is_dispatched(tmp_path):
     gen = _gen()
     mods = load_modules(tmp_path)
     text = gen.write_module_hooks_glsl(mods)
-    assert ("if (f.mod_alpha[0].x > 0.5) v = NLG_VIEWFINDER ? alpha_exposure_light_viewfinder(v, p, px) "
+    assert ("if (NLG_ON_alpha && f.mod_alpha[0].x > 0.5) v = NLG_VIEWFINDER ? alpha_exposure_light_viewfinder(v, p, px) "
             ": alpha_exposure_light(v, p, px);") in text
     assert "#define NLG_VIEWFINDER (f.expo.z > 0.5)" in gen.write_module_decls_glsl(mods)
 
@@ -1034,8 +1034,8 @@ def test_module_with_two_hooks(tmp_path):
     mods = load_modules(tmp_path)
     text = gen.write_module_hooks_glsl(mods)
     assert text.count("vec3 alpha_exposure_light(") == 1 and text.count("vec3 alpha_print_color(") == 1
-    assert "if (f.mod_alpha[0].x > 0.5) v = alpha_exposure_light(v, p, px);" in text
-    assert "if (f.mod_alpha[0].x > 0.5) v = alpha_print_color(v, px);" in text
+    assert "if (NLG_ON_alpha && f.mod_alpha[0].x > 0.5) v = alpha_exposure_light(v, p, px);" in text
+    assert "if (NLG_ON_alpha && f.mod_alpha[0].x > 0.5) v = alpha_print_color(v, px);" in text
     assert gen.write_module_uniforms_glsl(mods).count("vec4 mod_alpha[") == 1
     lab = gen.write_lab_registry(mods)
     assert '"exposure.light": [("alpha", LAB["alpha"].exposure_light)]' in lab
@@ -1100,6 +1100,22 @@ def test_halation_without_hq_in_registry():
     reg = (REPO / "engine/src/film/gen/module_registry.cpp").read_text(encoding="utf-8")
     hq = reg[reg.index("void apply_module_without_hq("):]
     assert "s.halation = 0.0f;  // halation.strength" in hq[:hq.index("\n}\n")]
+
+
+def test_specialization_constants_follow_module_ids():
+    """MOD-14: one constant NLG_ON_<id> per module with hooks, constant_id = kModule_<id>; kModuleOnVec4 holds the
+    offset of mod_<id>[0] in the same order (the engine reads the on switch there)."""
+    decls = (REPO / "engine/shaders/gen/module_decls.glsl").read_text(encoding="utf-8")
+    ids = (REPO / "engine/src/film/gen/module_ids.h").read_text(encoding="utf-8")
+    uni = (REPO / "engine/src/film/gen/module_uniforms.h").read_text(encoding="utf-8")
+    consts = re.findall(r"layout\(constant_id = (\d+)\) const bool NLG_ON_(\w+) = true;", decls)
+    index = {m: int(i) for m, i in re.findall(r"kModule_(\w+) = (\d+);", ids)}
+    assert consts and all(index[m] == int(i) for i, m in consts)
+    assert [int(i) for i, _ in consts] == list(range(len(consts)))
+    offs = [int(x) for x in re.search(r"kModuleOnVec4\[\] = \{([^}]*)\}", uni).group(1).split(",")]
+    assert len(offs) == len(consts) and f"kModuleHookCount = {len(consts)};" in uni
+    for (_, m), off in zip(consts, offs):
+        assert f"modules/{m}, from vec4 {off}" in uni
 
 
 def test_lens_modules_without_hq_in_registry():

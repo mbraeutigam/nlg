@@ -92,6 +92,14 @@ struct Viewfinder::FormatPipeline {
     std::future<Build> film_build;
     VkShaderModule film_frag = VK_NULL_HANDLE;
     bool film_failed = false;  // build failed: no new attempt per frame (3–4 s each) until the next set_film
+    // Film pipeline specialized to the modules that are on (docs/49 MOD-14, constants NLG_ON_<id>): modules that are off
+    // are not compiled in. Built in the background like film_build; until it fits the current set, film_pipeline draws.
+    VkPipeline spec_pipeline = VK_NULL_HANDLE;
+    std::array<VkBool32, preview::kModuleHookCount> spec_on{};  // set of spec_pipeline
+    std::future<Build> spec_build;
+    std::array<VkBool32, preview::kModuleHookCount> spec_build_on{};  // set of the running build
+    VkShaderModule spec_frag = VK_NULL_HANDLE;
+    bool spec_failed = false;  // build failed: stay with the generic pipeline for this format
 };
 
 // Timing per frame (docs/32 §3, docs/38 §3). GPU: four timestamps in the command buffer (start, after the
@@ -151,8 +159,10 @@ Viewfinder::~Viewfinder() {
         diag::gpu_note("Viewfinder: GPU not finished when destroyed; GPU objects are abandoned");
         ctx_.hung = true;
         { std::lock_guard<std::mutex> warm(warm_mutex_); }  // a running set_film is done with the pipelines
-        for (FormatPipeline* fp : pipelines_)  // compile jobs capture this: let them finish, keep their results
+        for (FormatPipeline* fp : pipelines_) {  // compile jobs capture this: let them finish, keep their results
             if (fp->film_build.valid()) fp->film_build.wait();
+            if (fp->spec_build.valid()) fp->spec_build.wait();
+        }
         (void)film_.release();
         (void)extras_.release();
 #if NLG_BOKEH
@@ -593,6 +603,12 @@ void Viewfinder::clear_pipelines() {
             const FormatPipeline::Build b = fp->film_build.get();
             if (b.pipeline) vkDestroyPipeline(ctx_.device, b.pipeline, nullptr);
         }
+        if (fp->spec_build.valid()) {
+            const FormatPipeline::Build b = fp->spec_build.get();
+            if (b.pipeline) vkDestroyPipeline(ctx_.device, b.pipeline, nullptr);
+        }
+        if (fp->spec_frag) vkDestroyShaderModule(ctx_.device, fp->spec_frag, nullptr);
+        if (fp->spec_pipeline) vkDestroyPipeline(ctx_.device, fp->spec_pipeline, nullptr);
         if (fp->film_frag) vkDestroyShaderModule(ctx_.device, fp->film_frag, nullptr);
         if (fp->film_pipeline) vkDestroyPipeline(ctx_.device, fp->film_pipeline, nullptr);
         if (fp->film_layout) vkDestroyPipelineLayout(ctx_.device, fp->film_layout, nullptr);
@@ -744,14 +760,52 @@ bool Viewfinder::film_pipeline_ready(FormatPipeline& fp, std::string& error) {
     return false;
 }
 
+VkPipeline Viewfinder::film_pipeline_for(FormatPipeline& fp, const std::array<VkBool32, preview::kModuleHookCount>& on) {
+    if (fp.spec_build.valid() && fp.spec_build.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        const FormatPipeline::Build b = fp.spec_build.get();
+        vkDestroyShaderModule(ctx_.device, fp.spec_frag, nullptr);
+        fp.spec_frag = VK_NULL_HANDLE;
+        if (b.pipeline) {
+            // frame() waited for the previous image: no command buffer uses the old pipeline any more
+            if (fp.spec_pipeline) vkDestroyPipeline(ctx_.device, fp.spec_pipeline, nullptr);
+            fp.spec_pipeline = b.pipeline;
+            fp.spec_on = fp.spec_build_on;
+        } else {
+            fp.spec_failed = true;
+            __android_log_print(ANDROID_LOG_WARN, LOG_TAG, "Specialized film pipeline: %s", b.error.c_str());
+        }
+    }
+    if (fp.spec_pipeline && fp.spec_on == on) return fp.spec_pipeline;
+    if (!fp.spec_build.valid() && !fp.spec_failed) {
+        const uint32_t* code = nullptr;
+        size_t size = 0;
+        preview::FilmPass::fragment_code(code, size);
+        std::string error;
+        if (preview::make_module(ctx_, reinterpret_cast<const unsigned char*>(code), size, fp.spec_frag, error)) {
+            fp.spec_build_on = on;
+            fp.spec_build = std::async(std::launch::async, [this, layout = fp.film_layout, frag = fp.spec_frag, on] {
+                FormatPipeline::Build b;
+                const preview::ModuleSpecialization spec(on);
+                VkPipeline p = VK_NULL_HANDLE;
+                if (create_pipeline(layout, frag, p, b.error, true, &spec.info)) b.pipeline = p;
+                return b;
+            });
+        } else {
+            fp.spec_frag = VK_NULL_HANDLE;
+            fp.spec_failed = true;
+        }
+    }
+    return fp.film_pipeline;
+}
+
 void Viewfinder::clear_fading() { fading_.reset(); }
 
 bool Viewfinder::create_pipeline(VkPipelineLayout layout, VkShaderModule frag, VkPipeline& out, std::string& error,
-                                 bool blend_constant) {
+                                 bool blend_constant, const VkSpecializationInfo* spec) {
     // Full-screen triangle like the prepasses; with blend constant for the crossfade on a film change
     const auto tp = std::chrono::steady_clock::now();
     if (!preview::make_fullscreen_pipeline(ctx_, vert_, frag, render_pass_, layout, out, error,
-                                           blend_constant ? preview::Blend::Constant : preview::Blend::None))
+                                           blend_constant ? preview::Blend::Constant : preview::Blend::None, 1, spec))
         return false;
     const double pms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tp).count();
     if (pms > 2.0) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, "Pipeline: %.1f ms", pms);
@@ -1224,7 +1278,9 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         film_->set_module_inputs("multi_exposure", "image_px", extent_size, 2);  // reference of the position of the ghost image
         film_->update(shown);
         VkDescriptorSet sets[2] = {im->set, film_->set()};
-        vkCmdBindPipeline(cmd_, VK_PIPELINE_BIND_POINT_GRAPHICS, fp->film_pipeline);
+        // Crossfade: the previous film draws with the same pipeline, so the generic one (all modules)
+        vkCmdBindPipeline(cmd_, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                          fade ? fp->film_pipeline : film_pipeline_for(*fp, film_->modules_on()));
         vkCmdBindDescriptorSets(cmd_, VK_PIPELINE_BIND_POINT_GRAPHICS, fp->film_layout, 0, 2, sets, 0, nullptr);
         vkCmdPushConstants(cmd_, fp->film_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(push), push);
         const float opaque[4] = {1.0f, 1.0f, 1.0f, 1.0f};  // pipeline with blend constant: fully opaque here

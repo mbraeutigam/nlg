@@ -723,6 +723,12 @@ def write_module_uniforms_h(mods: list[ModuleSpec]) -> str:
             "// (film_pass.cpp) exactly these entries are nullptr",
             f"inline constexpr uint32_t kModuleTextureSlots[] = {{{', '.join(map(str, slots))}}};",
             f"inline constexpr int kModuleTextureSlotCount = {len(slots)};", ""]
+    hooked = _hook_modules(mods)
+    offs = dict((m.id, off) for m, off in ubo)
+    out += ["// Per module with hooks (index = module index of module_ids.h = constant_id of NLG_ON_<id>): offset in vec4 of",
+            "// mod_<id>[0], whose x is the on switch",
+            f"inline constexpr int kModuleHookCount = {len(hooked)};",
+            f"inline constexpr int kModuleOnVec4[] = {{{', '.join(str(offs[m.id]) for m in hooked) or '0'}}};", ""]
     out += [f"inline constexpr int kModuleUboVec4 = {max(total, 1)};",
             f"static_assert(sizeof(ModuleUbo) == 16 * {max(total, 1)}, \"ModuleUbo does not match the modules\");"]
     for m, off in ubo:
@@ -1501,6 +1507,14 @@ def _module_call(m: ModuleSpec, hook: str, args: str) -> str:
     return f"{fn}({args})"
 
 
+def _hook_modules(mods: list[ModuleSpec]) -> list[ModuleSpec]:
+    """Modules with hooks in registry order: index = kModule_<id> = constant_id of NLG_ON_<id> (they come first)."""
+    allm = _all_modules(mods)
+    out = [m for m in allm if m.hooks]
+    assert allm[:len(out)] == out, "modules with hooks must come first (kModule_<id>)"
+    return out
+
+
 def write_module_decls_glsl(mods: list[ModuleSpec]) -> str:
     """Module textures, NLG_VIEWFINDER and prototypes of all dispatchers and chains (early in film_common.glsl)."""
     _ubo_modules(mods)  # checks uniforms and functions
@@ -1517,6 +1531,10 @@ def write_module_decls_glsl(mods: list[ModuleSpec]) -> str:
         out.append("")
     out += ["// Viewfinder: camera image as input (same value as ModuleFrame::camera_input)",
             "#define NLG_VIEWFINDER (f.expo.z > 0.5)", "",
+            "// Per module with hooks a specialization constant (constant_id = kModule_<id>, default true): false removes the",
+            "// module from the pipeline (docs/49 MOD-14); true leaves the switch to the uniform mod_<id>[0].x"]
+    out += [f"layout(constant_id = {i}) const bool NLG_ON_{m.id} = true;" for i, m in enumerate(_hook_modules(mods))]
+    out += ["",
             "// Dispatcher per hook (call order)"]
     out += [_hook_heads(h)[0] + ";" for h in HOOKS]
     out += ["", "// Chains"]
@@ -1545,13 +1563,13 @@ def write_module_hooks_glsl(mods: list[ModuleSpec]) -> str:
             out.append(f"// Hook {hook} (source): at most one module replaces {sig.default}; switched off: {sig.default}")
             out.append(head + " {")
             for m in users:
-                out.append(f"    if (f.mod_{m.id}[0].x > 0.5) return {_module_call(m, hook, args)};")
+                out.append(f"    if (NLG_ON_{m.id} && f.mod_{m.id}[0].x > 0.5) return {_module_call(m, hook, args)};")
             out += [f"    return {sig.default};", "}", ""]
         else:
             out.append(f"// Hook {hook}: modules in the order of order; a switched-off module is skipped")
             out.append(head + " {")
             for m in users:
-                out.append(f"    if (f.mod_{m.id}[0].x > 0.5) v = {_module_call(m, hook, 'v, ' + args)};")
+                out.append(f"    if (NLG_ON_{m.id} && f.mod_{m.id}[0].x > 0.5) v = {_module_call(m, hook, 'v, ' + args)};")
             out += ["    return v;", "}", ""]
     out.append(_CHAINS.rstrip("\n"))
     return "\n".join(out) + "\n"

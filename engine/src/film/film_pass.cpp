@@ -127,6 +127,11 @@ FilmSetLayout::~FilmSetLayout() {
     if (linear_) vkDestroySampler(device_, linear_, nullptr);
 }
 
+void FilmPass::vertex_code(const unsigned char*& code, size_t& size) {
+    code = shader_viewfinder_vert;
+    size = shader_viewfinder_vert_size;
+}
+
 void FilmPass::fragment_code(const uint32_t*& code, size_t& size) {
     code = reinterpret_cast<const uint32_t*>(shader_film_frag);
     size = shader_film_frag_size;
@@ -633,7 +638,15 @@ void FilmPass::update(const FilmSettings& s) {
     const ModuleFrame frame{s.frame_w, s.frame_h, s.camera_input, s.um_per_px > 0 ? s.um_per_px : t.um_per_px, &t,
                             module_tex_.data(), module_in_.data(), module_cache_.data()};
     pack_modules(s, frame, u.mod);
+    const auto* mod = reinterpret_cast<const float*>(&u.mod);
+    for (int k = 0; k < kModuleHookCount; ++k) on_[size_t(k)] = mod[kModuleOnVec4[k] * 4] > 0.5f ? VK_TRUE : VK_FALSE;
     std::memcpy(ubo_.mapped, &u, sizeof u);
+}
+
+ModuleSpecialization::ModuleSpecialization(const std::array<VkBool32, kModuleHookCount>& v) : on(v) {
+    for (uint32_t k = 0; k < uint32_t(kModuleHookCount); ++k)
+        entries[k] = {k, uint32_t(k * sizeof(VkBool32)), sizeof(VkBool32)};
+    info = {uint32_t(kModuleHookCount), entries.data(), sizeof on, on.data()};
 }
 
 // Camera calibration: lut = kCamCorrBins rows (log2 R, G, B), from log2 Y = lo at spacing step; nullptr = off.
@@ -708,6 +721,8 @@ struct OffscreenRenderer::State {
     int margin = 0, tile_rows = 0;
     float um = 0.0f;  // µm per pixel of the additional passes
     bool released = false;  // release_gpu_inputs: only the readback buffer is left
+    std::array<VkBool32, kModuleHookCount> spec_on{};  // set_specialize: module set of the pipeline
+    bool spec_valid = false;
 };
 
 OffscreenRenderer::OffscreenRenderer(const vk::Context& ctx, FilmPass& pass) : ctx_(ctx), pass_(pass) {}
@@ -1031,6 +1046,25 @@ void OffscreenRenderer::release_gpu_inputs() {
 int OffscreenRenderer::tile_height() const { return st_ ? int(st_->tile_h) : 0; }
 int OffscreenRenderer::tile_margin() const { return st_ ? st_->margin : 0; }
 
+// set_specialize: the prepasses switch modules on by binding their textures, so the set is known only here. No job of
+// this renderer is running (each one is waited for), so the old pipeline can go.
+bool OffscreenRenderer::specialize(std::string& error) {
+    if (!specialize_) return true;
+    State& st = *st_;
+    pass_.update(pass_.last_settings());
+    if (st.spec_valid && pass_.modules_on() == st.spec_on) return true;
+    const ModuleSpecialization spec(pass_.modules_on());
+    VkPipeline p = VK_NULL_HANDLE;
+    if (!make_fullscreen_pipeline(ctx_, st.o.vert, pass_.fragment_shader(), st.o.render_pass, st.o.layout, p, error,
+                                  Blend::None, 1, &spec.info))
+        return false;
+    vkDestroyPipeline(ctx_.device, st.o.pipeline, nullptr);
+    st.o.pipeline = p;
+    st.spec_on = pass_.modules_on();
+    st.spec_valid = true;
+    return true;
+}
+
 bool OffscreenRenderer::draw(std::string& error) {
     if (!st_ || st_->released) return error = "no input image", false;
     if (st_->rw > 0) return error = "Region: use render_region", false;
@@ -1052,6 +1086,7 @@ bool OffscreenRenderer::draw(std::string& error) {
     pass.update(settings);
     if (!st.extras->prepare_global(w, h, st.um, error) || !st.extras->prepare_tile(st.tile_w, th, st.um, error))
         return false;
+    if (!specialize(error)) return false;
     pass.set_pixel_uv(true);
     struct ResetPixelUv {  // also on abort: the viewfinder computes with the interpolated uv again
         FilmPass& p;
@@ -1165,6 +1200,7 @@ bool OffscreenRenderer::render_region_rgba8(int x, int y, uint8_t* rgba, size_t 
     pass.update(settings);
     if (!st.extras->prepare_global(w, h, st.um, error) || !st.extras->prepare_tile(tw, th, st.um, error))
         return false;  // controls changed since creation (see draw)
+    if (!specialize(error)) return false;
     pass.set_pixel_uv(true);
     struct ResetPixelUv {
         FilmPass& p;

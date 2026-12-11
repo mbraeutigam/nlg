@@ -76,6 +76,11 @@ inline constexpr uint32_t kFilmTextureCount = 19;  // 10 + 9
 inline constexpr uint32_t kModuleTextureSlots[] = {6, 7, 11, 12, 13, 14, 15, 16, 17};
 inline constexpr int kModuleTextureSlotCount = 9;
 
+// Per module with hooks (index = module index of module_ids.h = constant_id of NLG_ON_<id>): offset in vec4 of
+// mod_<id>[0], whose x is the on switch
+inline constexpr int kModuleHookCount = 41;
+inline constexpr int kModuleOnVec4[] = {0, 1, 5, 8, 10, 12, 14, 16, 19, 25, 26, 28, 29, 131, 133, 135, 136, 138, 142, 143, 146, 147, 150, 152, 153, 161, 162, 164, 165, 168, 169, 172, 173, 174, 177, 178, 180, 181, 183, 186, 188};
+
 inline constexpr int kModuleUboVec4 = 191;
 static_assert(sizeof(ModuleUbo) == 16 * 191, "ModuleUbo does not match the modules");
 static_assert(offsetof(ModuleUbo, scene_optics) == 16 * 0, "Offset of scene_optics is wrong");

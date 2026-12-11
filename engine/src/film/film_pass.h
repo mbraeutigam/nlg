@@ -107,8 +107,12 @@ public:
     const std::shared_ptr<const FilmSetLayout>& shared_layout() const { return shared_; }
     VkDescriptorSet set() const { return set_; }
     VkShaderModule fragment_shader() const { return frag_; }
+    // Modules with hooks that the last update() switched on (index kModule_<id>): basis of a pipeline specialized to
+    // them (docs/49 MOD-14, constants NLG_ON_<id> in gen/module_decls.glsl)
+    const std::array<VkBool32, kModuleHookCount>& modules_on() const { return on_; }
     // SPIR-V of the film shader, for pipelines on another thread (with its own shader module)
     static void fragment_code(const uint32_t*& code, size_t& size);
+    static void vertex_code(const unsigned char*& code, size_t& size);  // MOD-14 prototype (bench)
     const PreviewTables& tables() const { return tables_; }
 
 private:
@@ -128,6 +132,7 @@ private:
     VkDescriptorSet set_ = VK_NULL_HANDLE;
     VkShaderModule frag_ = VK_NULL_HANDLE;
     FilmSettings last_{};
+    std::array<VkBool32, kModuleHookCount> on_{};
     std::array<ModuleTextureState, kModuleTextureCount> module_tex_{};  // Index kModuleTex_<id>_<name>
     std::array<ModuleInputs, kModuleCount> module_in_{};    // Index kModule_<id>
     std::array<ModuleCache, kModuleCount> module_cache_{};  // Index kModule_<id>
@@ -139,6 +144,17 @@ private:
     float cam_corr_[kCamCorrBins][3]{};
     float cam_corr_lo_ = 0.0f, cam_corr_step_ = 1.0f;
     void bind(uint32_t binding, VkImageView view);
+};
+
+// Specialization of the film shader to a set of modules (docs/49 MOD-14): NLG_ON_<id> = on[kModule_<id>].
+// info points into this object; keep it alive until the pipeline is created.
+struct ModuleSpecialization {
+    explicit ModuleSpecialization(const std::array<VkBool32, kModuleHookCount>& v);
+    ModuleSpecialization(const ModuleSpecialization&) = delete;
+    ModuleSpecialization& operator=(const ModuleSpecialization&) = delete;
+    std::array<VkBool32, kModuleHookCount> on;
+    std::array<VkSpecializationMapEntry, kModuleHookCount> entries{};
+    VkSpecializationInfo info{};
 };
 
 // Inputs of the modules set by the caller (FilmPass::set_module_inputs by name), remembered for a new
@@ -173,6 +189,9 @@ public:
     // Region (development space, zoom): w × h > 0 creates target and readback buffer only at region size (plus margin
     // for adjacency effects); drawing is done with render_region. Set before set_input.
     void set_region(int w, int h) { region_w_ = w; region_h_ = h; }
+    // Build the pipeline specialized to the modules that are on when drawing (docs/49 MOD-14), rebuilt when the set
+    // changes. Off (default): one generic pipeline with all modules. Tests and benchmarks.
+    void set_specialize(bool on) { specialize_ = on; }
     int tile_count() const { return tiles_; }
     // After drawing in strips: height of the target (strip with margin), margin and GPU time per strip
     // (docs/38 §13, round 7)
@@ -211,6 +230,7 @@ private:
     struct State;
     bool setup(uint32_t w, uint32_t h, std::string& error);
     bool draw(std::string& error);  // result in the readback buffer (RGBA, fp16)
+    bool specialize(std::string& error);  // set_specialize: pipeline for the current module set
     void encode_into(uint8_t* rgba) const;  // readback buffer sRGB-encoded into rgba (rgba8_size() bytes)
     const vk::Context& ctx_;
     FilmPass& pass_;
@@ -218,6 +238,7 @@ private:
     int tile_rows_ = 0, tiles_ = 1;
     int region_w_ = 0, region_h_ = 0;
     double setup_ms_ = 0.0;
+    bool specialize_ = false;
     std::vector<double> stripe_ms_;
 };
 

@@ -1291,107 +1291,107 @@ vec3 projector_aging_color(vec3 c, vec2 px) {
 
 // Hook scene.source (source): at most one module replaces scene_xyz(p); switched off: scene_xyz(p)
 vec3 hook_scene_source(vec2 p, vec2 px) {
-    if (f.mod_scene_optics[0].x > 0.5) return scene_optics_scene_source(p, px);
+    if (NLG_ON_scene_optics && f.mod_scene_optics[0].x > 0.5) return scene_optics_scene_source(p, px);
     return scene_xyz(p);
 }
 
 // Hook scene.light: modules in the order of order; a switched-off module is skipped
 vec3 hook_scene_light(vec3 v, vec2 p, vec2 px) {
-    if (f.mod_haze[0].x > 0.5) v = haze_scene_light(v, p, px);
-    if (f.mod_ground_fog[0].x > 0.5) v = ground_fog_scene_light(v, p, px);
-    if (f.mod_motion_blur[0].x > 0.5) v = NLG_VIEWFINDER ? motion_blur_scene_light_viewfinder(v, p, px) : motion_blur_scene_light(v, p, px);
-    if (f.mod_zoom_burst[0].x > 0.5) v = NLG_VIEWFINDER ? zoom_burst_scene_light_viewfinder(v, p, px) : zoom_burst_scene_light(v, p, px);
-    if (f.mod_prism[0].x > 0.5) v = prism_scene_light(v, p, px);
-    if (f.mod_misregister[0].x > 0.5) v = misregister_scene_light(v, p, px);
-    if (f.mod_fringe[0].x > 0.5) v = fringe_scene_light(v, p, px);
-    if (f.mod_lens_ghosts[0].x > 0.5) v = NLG_VIEWFINDER ? lens_ghosts_scene_light_viewfinder(v, p, px) : lens_ghosts_scene_light(v, p, px);
-    if (f.mod_coma[0].x > 0.5) v = NLG_VIEWFINDER ? coma_scene_light_viewfinder(v, p, px) : coma_scene_light(v, p, px);
-    if (f.mod_anamorphic[0].x > 0.5) v = NLG_VIEWFINDER ? anamorphic_scene_light_viewfinder(v, p, px) : anamorphic_scene_light(v, p, px);
-    if (f.mod_distortion[0].x > 0.5) v = distortion_scene_light(v, p, px);
+    if (NLG_ON_haze && f.mod_haze[0].x > 0.5) v = haze_scene_light(v, p, px);
+    if (NLG_ON_ground_fog && f.mod_ground_fog[0].x > 0.5) v = ground_fog_scene_light(v, p, px);
+    if (NLG_ON_motion_blur && f.mod_motion_blur[0].x > 0.5) v = NLG_VIEWFINDER ? motion_blur_scene_light_viewfinder(v, p, px) : motion_blur_scene_light(v, p, px);
+    if (NLG_ON_zoom_burst && f.mod_zoom_burst[0].x > 0.5) v = NLG_VIEWFINDER ? zoom_burst_scene_light_viewfinder(v, p, px) : zoom_burst_scene_light(v, p, px);
+    if (NLG_ON_prism && f.mod_prism[0].x > 0.5) v = prism_scene_light(v, p, px);
+    if (NLG_ON_misregister && f.mod_misregister[0].x > 0.5) v = misregister_scene_light(v, p, px);
+    if (NLG_ON_fringe && f.mod_fringe[0].x > 0.5) v = fringe_scene_light(v, p, px);
+    if (NLG_ON_lens_ghosts && f.mod_lens_ghosts[0].x > 0.5) v = NLG_VIEWFINDER ? lens_ghosts_scene_light_viewfinder(v, p, px) : lens_ghosts_scene_light(v, p, px);
+    if (NLG_ON_coma && f.mod_coma[0].x > 0.5) v = NLG_VIEWFINDER ? coma_scene_light_viewfinder(v, p, px) : coma_scene_light(v, p, px);
+    if (NLG_ON_anamorphic && f.mod_anamorphic[0].x > 0.5) v = NLG_VIEWFINDER ? anamorphic_scene_light_viewfinder(v, p, px) : anamorphic_scene_light(v, p, px);
+    if (NLG_ON_distortion && f.mod_distortion[0].x > 0.5) v = distortion_scene_light(v, p, px);
     return v;
 }
 
 // Hook scene.layers: modules in the order of order; a switched-off module is skipped
 LensLight hook_scene_layers(LensLight v, vec2 p, vec2 px, int layers) {
-    if (f.mod_lateral_ca[0].x > 0.5) v = NLG_VIEWFINDER ? lateral_ca_scene_layers_viewfinder(v, p, px, layers) : lateral_ca_scene_layers(v, p, px, layers);
+    if (NLG_ON_lateral_ca && f.mod_lateral_ca[0].x > 0.5) v = NLG_VIEWFINDER ? lateral_ca_scene_layers_viewfinder(v, p, px, layers) : lateral_ca_scene_layers(v, p, px, layers);
     return v;
 }
 
 // Hook exposure.light: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_light(vec3 v, vec2 p, vec2 px) {
-    if (f.mod_vignette[0].x > 0.5) v = vignette_exposure_light(v, p, px);
-    if (f.mod_collodion[0].x > 0.5) v = collodion_exposure_light(v, p, px);
-    if (f.mod_infrared[0].x > 0.5) v = infrared_exposure_light(v, p, px);
+    if (NLG_ON_vignette && f.mod_vignette[0].x > 0.5) v = vignette_exposure_light(v, p, px);
+    if (NLG_ON_collodion && f.mod_collodion[0].x > 0.5) v = collodion_exposure_light(v, p, px);
+    if (NLG_ON_infrared && f.mod_infrared[0].x > 0.5) v = infrared_exposure_light(v, p, px);
     return v;
 }
 
 // Hook exposure.model: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_model(vec3 v, vec3 lut, vec2 px) {
-    if (f.mod_graduated[0].x > 0.5) v = graduated_exposure_model(v, lut, px);
+    if (NLG_ON_graduated && f.mod_graduated[0].x > 0.5) v = graduated_exposure_model(v, lut, px);
     return v;
 }
 
 // Hook exposure.sum: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_sum(vec3 v, vec2 px) {
-    if (f.mod_multi_exposure[0].x > 0.5) v = multi_exposure_exposure_sum(v, px);
-    if (f.mod_light_leak[0].x > 0.5) v = light_leak_exposure_sum(v, px);
+    if (NLG_ON_multi_exposure && f.mod_multi_exposure[0].x > 0.5) v = multi_exposure_exposure_sum(v, px);
+    if (NLG_ON_light_leak && f.mod_light_leak[0].x > 0.5) v = light_leak_exposure_sum(v, px);
     return v;
 }
 
 // Hook exposure.logh: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_logh(vec3 v, vec2 px) {
-    if (f.mod_halation[0].x > 0.5) v = halation_exposure_logh(v, px);
-    if (f.mod_solarization[0].x > 0.5) v = solarization_exposure_logh(v, px);
+    if (NLG_ON_halation && f.mod_halation[0].x > 0.5) v = halation_exposure_logh(v, px);
+    if (NLG_ON_solarization && f.mod_solarization[0].x > 0.5) v = solarization_exposure_logh(v, px);
     return v;
 }
 
 // Hook negative.develop: modules in the order of order; a switched-off module is skipped
 vec3 hook_negative_develop(vec3 v, vec3 log_h, vec2 px) {
-    if (f.mod_sabattier_film[0].x > 0.5) v = sabattier_film_negative_develop(v, log_h, px);
+    if (NLG_ON_sabattier_film && f.mod_sabattier_film[0].x > 0.5) v = sabattier_film_negative_develop(v, log_h, px);
     return v;
 }
 
 // Hook negative.density: modules in the order of order; a switched-off module is skipped
 vec3 hook_negative_density(vec3 v, vec3 log_h, vec2 px) {
-    if (f.mod_crossover[0].x > 0.5) v = crossover_negative_density(v, log_h, px);
-    if (f.mod_adjacency[0].x > 0.5) v = adjacency_negative_density(v, log_h, px);
-    if (f.mod_grain[0].x > 0.5) v = grain_negative_density(v, log_h, px);
-    if (f.mod_reticulation[0].x > 0.5) v = reticulation_negative_density(v, log_h, px);
-    if (f.mod_uneven_dev[0].x > 0.5) v = uneven_dev_negative_density(v, log_h, px);
+    if (NLG_ON_crossover && f.mod_crossover[0].x > 0.5) v = crossover_negative_density(v, log_h, px);
+    if (NLG_ON_adjacency && f.mod_adjacency[0].x > 0.5) v = adjacency_negative_density(v, log_h, px);
+    if (NLG_ON_grain && f.mod_grain[0].x > 0.5) v = grain_negative_density(v, log_h, px);
+    if (NLG_ON_reticulation && f.mod_reticulation[0].x > 0.5) v = reticulation_negative_density(v, log_h, px);
+    if (NLG_ON_uneven_dev && f.mod_uneven_dev[0].x > 0.5) v = uneven_dev_negative_density(v, log_h, px);
     return v;
 }
 
 // Hook print.ev: modules in the order of order; a switched-off module is skipped
 float hook_print_ev(float v, vec2 px) {
-    if (f.mod_dodge[0].x > 0.5) v = dodge_print_ev(v, px);
+    if (NLG_ON_dodge && f.mod_dodge[0].x > 0.5) v = dodge_print_ev(v, px);
     return v;
 }
 
 // Hook print.paper: modules in the order of order; a switched-off module is skipped
 float hook_print_paper(float v, vec2 px) {
-    if (f.mod_sabattier_paper[0].x > 0.5) v = sabattier_paper_print_paper(v, px);
+    if (NLG_ON_sabattier_paper && f.mod_sabattier_paper[0].x > 0.5) v = sabattier_paper_print_paper(v, px);
     return v;
 }
 
 // Hook print.color: modules in the order of order; a switched-off module is skipped
 vec3 hook_print_color(vec3 v, vec2 px) {
-    if (f.mod_highlights[0].x > 0.5) v = highlights_print_color(v, px);
-    if (f.mod_split_tone[0].x > 0.5) v = split_tone_print_color(v, px);
-    if (f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
-    if (f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
-    if (f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);
-    if (f.mod_autochrome[0].x > 0.5) v = NLG_VIEWFINDER ? autochrome_print_color_viewfinder(v, px) : autochrome_print_color(v, px);
+    if (NLG_ON_highlights && f.mod_highlights[0].x > 0.5) v = highlights_print_color(v, px);
+    if (NLG_ON_split_tone && f.mod_split_tone[0].x > 0.5) v = split_tone_print_color(v, px);
+    if (NLG_ON_matte && f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
+    if (NLG_ON_lith && f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
+    if (NLG_ON_cyanotype && f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);
+    if (NLG_ON_autochrome && f.mod_autochrome[0].x > 0.5) v = NLG_VIEWFINDER ? autochrome_print_color_viewfinder(v, px) : autochrome_print_color(v, px);
     return v;
 }
 
 // Hook aging.color: modules in the order of order; a switched-off module is skipped
 vec3 hook_aging_color(vec3 v, vec2 px) {
-    if (f.mod_aging[0].x > 0.5) v = aging_aging_color(v, px);
-    if (f.mod_paper_texture[0].x > 0.5) v = paper_texture_aging_color(v, px);
-    if (f.mod_dust[0].x > 0.5) v = dust_aging_color(v, px);
-    if (f.mod_instant_chem[0].x > 0.5) v = instant_chem_aging_color(v, px);
-    if (f.mod_scanner[0].x > 0.5) v = scanner_aging_color(v, px);
-    if (f.mod_projector[0].x > 0.5) v = projector_aging_color(v, px);
+    if (NLG_ON_aging && f.mod_aging[0].x > 0.5) v = aging_aging_color(v, px);
+    if (NLG_ON_paper_texture && f.mod_paper_texture[0].x > 0.5) v = paper_texture_aging_color(v, px);
+    if (NLG_ON_dust && f.mod_dust[0].x > 0.5) v = dust_aging_color(v, px);
+    if (NLG_ON_instant_chem && f.mod_instant_chem[0].x > 0.5) v = instant_chem_aging_color(v, px);
+    if (NLG_ON_scanner && f.mod_scanner[0].x > 0.5) v = scanner_aging_color(v, px);
+    if (NLG_ON_projector && f.mod_projector[0].x > 0.5) v = projector_aging_color(v, px);
     return v;
 }
 

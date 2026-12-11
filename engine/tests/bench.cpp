@@ -11,6 +11,7 @@
 //   repeats of one run disagree, the line says hash=nondet: compare that case by ΔE (parity, golden) instead.
 // - ms of the viewfinder cases (bench_film_vf_*) is per frame (mean over kVfFrames frames per repeat).
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -30,6 +31,7 @@
 #include "develop/output.h"
 #include "develop/raw.h"
 #include "film/film_pass.h"
+#include "film/passes.h"
 #include "film/pack.h"
 #include "film/view_bokeh.h"
 #include "nlg_test.h"
@@ -143,7 +145,7 @@ std::vector<float> checker(int w, int h, float bright, float dark) {
 }
 
 // Viewfinder film chain without swapchain: 1440 × 1080 camera image (sRGB-encoded), read back as fp16
-void bench_film_vf(const char* name, const std::function<void(nlg::preview::FilmSettings&)>& set) {
+void bench_film_vf(const char* name, const std::function<void(nlg::preview::FilmSettings&)>& set, bool spec = false) {
     constexpr int w = 1440, h = 1080;
     if (!std::ifstream(kTables + "/manifest.json")) SKIP(kTables + " is missing");
     nlg::vk::Context ctx;
@@ -160,6 +162,7 @@ void bench_film_vf(const char* name, const std::function<void(nlg::preview::Film
         set(s);
         pass.update(s);
         nlg::preview::OffscreenRenderer r(ctx, pass);
+        r.set_specialize(spec);
         // camera input: values 0 … 1 (sRGB-encoded), not scene light
         std::vector<float> cam = checker(w, h, 0.95f, 0.2f);
         CHECK_MSG(r.set_input(cam, w, h, err), err);
@@ -323,9 +326,17 @@ TEST(bench_film_grain_12mp) {
 // Viewfinder frame with the factory settings of the film (grain on, fixed frame)
 TEST(bench_film_vf_typical) { bench_film_vf("film_vf_typical", [](nlg::preview::FilmSettings&) {}); }
 
+// MOD-14: the same frames with the film shader specialized to the modules that are on
+TEST(bench_film_vf_typical_spec) { bench_film_vf("film_vf_typical_spec", [](nlg::preview::FilmSettings&) {}, true); }
+
+static void set_many(nlg::preview::FilmSettings& s);
+
 // Viewfinder frame with many modules on (as the golden case "everything", plus grain)
-TEST(bench_film_vf_many) {
-    bench_film_vf("film_vf_many", [](nlg::preview::FilmSettings& s) {
+TEST(bench_film_vf_many) { bench_film_vf("film_vf_many", set_many); }
+TEST(bench_film_vf_many_spec) { bench_film_vf("film_vf_many_spec", set_many, true); }
+
+static void set_many(nlg::preview::FilmSettings& s) {
+    [](nlg::preview::FilmSettings& s) {
         s.vignette_ev = -1.5f;
         s.vignette_shape = 0.7f;
         s.halation = 1.0f;
@@ -350,7 +361,7 @@ TEST(bench_film_vf_many) {
         s.highlights = 2.0f;
         s.matte = 0.5f;
         s.grain = 1.0f;
-    });
+    }(s);
 }
 
 // Viewfinder frame with one lens module of docs/47 and docs/48 on (MOD-04: cost per module in the viewfinder)
@@ -541,4 +552,76 @@ TEST(bench_bokeh_gpu_12mp) {
     });
     nlg::vk::destroy_context(ctx);
     std::remove(depth.c_str());
+}
+
+// MOD-14: cold compile of the film pipeline for module sets the driver has not seen yet (random extra
+// modules on, seed from the clock), and for the generic pipeline (all constants true; mostly cached by the driver)
+TEST(bench_film_pipeline_new_set) {
+    if (!std::ifstream(kTables + "/manifest.json")) SKIP(kTables + " is missing");
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    nlg::preview::PreviewTables tables;
+    CHECK_MSG(nlg::preview::load_from_directory(kTables, tables, err), err);
+    {
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        VkShaderModule vert = VK_NULL_HANDLE;
+        VkRenderPass rp = VK_NULL_HANDLE;
+        VkDescriptorSetLayout set0 = VK_NULL_HANDLE;
+        VkPipelineLayout layout = VK_NULL_HANDLE;
+        const unsigned char* vcode = nullptr;
+        size_t vsize = 0;
+        nlg::preview::FilmPass::vertex_code(vcode, vsize);
+        CHECK_MSG(nlg::preview::make_module(ctx, vcode, vsize, vert, err), err);
+        CHECK_MSG(nlg::preview::make_color_pass(ctx, VK_FORMAT_R16G16B16A16_SFLOAT, rp, err), err);
+        VkDescriptorSetLayoutBinding b0{0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, nullptr};
+        VkDescriptorSetLayoutCreateInfo dslci{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
+        dslci.bindingCount = 1;
+        dslci.pBindings = &b0;
+        CHECK(vkCreateDescriptorSetLayout(ctx.device, &dslci, nullptr, &set0) == VK_SUCCESS);
+        VkDescriptorSetLayout layouts[2] = {set0, pass.set_layout()};
+        VkPushConstantRange pcr{VK_SHADER_STAGE_VERTEX_BIT, 0, 32};
+        VkPipelineLayoutCreateInfo plci{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
+        plci.setLayoutCount = 2;
+        plci.pSetLayouts = layouts;
+        plci.pushConstantRangeCount = 1;
+        plci.pPushConstantRanges = &pcr;
+        CHECK(vkCreatePipelineLayout(ctx.device, &plci, nullptr, &layout) == VK_SUCCESS);
+        uint64_t seed = uint64_t(std::chrono::steady_clock::now().time_since_epoch().count());
+        auto build = [&](const char* name, bool generic, int extra) {
+            std::vector<double> ms;
+            for (int i = 0; i < 5; ++i) {
+                std::array<VkBool32, nlg::preview::kModuleHookCount> on{};
+                on[size_t(nlg::preview::kModule_grain)] = on[size_t(nlg::preview::kModule_halation)] =
+                    on[size_t(nlg::preview::kModule_adjacency)] = VK_TRUE;
+                for (int e = 0; e < extra; ++e) {
+                    seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+                    on[size_t((seed >> 33) % nlg::preview::kModuleHookCount)] = VK_TRUE;
+                }
+                const nlg::preview::ModuleSpecialization spec(on);
+                VkPipeline p = VK_NULL_HANDLE;
+                const auto t0 = std::chrono::steady_clock::now();
+                CHECK_MSG(nlg::preview::make_fullscreen_pipeline(ctx, vert, pass.fragment_shader(), rp, layout, p, err,
+                                                                 nlg::preview::Blend::None, 1,
+                                                                 generic ? nullptr : &spec.info), err);
+                ms.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+                vkDestroyPipeline(ctx.device, p, nullptr);
+            }
+            std::sort(ms.begin(), ms.end());
+            std::printf("BENCH name=%s n=5 ms_min=%.2f ms_med=%.2f ms_max=%.2f peak_mb=0 hash=0000000000000000\n", name,
+                        ms.front(), ms[2], ms.back());
+        };
+        const VkPipelineCache cache = ctx.pipeline_cache;
+        ctx.pipeline_cache = VK_NULL_HANDLE;
+        build("film_pipeline_cold_generic", true, 0);
+        build("film_pipeline_cold_new_set3", false, 3);
+        build("film_pipeline_cold_new_set12", false, 12);
+        ctx.pipeline_cache = cache;
+        vkDestroyPipelineLayout(ctx.device, layout, nullptr);
+        vkDestroyDescriptorSetLayout(ctx.device, set0, nullptr);
+        vkDestroyRenderPass(ctx.device, rp, nullptr);
+        vkDestroyShaderModule(ctx.device, vert, nullptr);
+    }
+    nlg::vk::destroy_context(ctx);
 }
