@@ -106,6 +106,7 @@ float autochrome_grain_um = 12.0f;  // autochrome.grain_um: Korngröße
 float fade = 0.0f;  // aging.fade: Ausbleichen
 float fade_light = 0.0f;  // aging.fade_light: Im Licht gelagert
 float yellowing = 0.0f;  // aging.yellowing: Vergilbung
+float aging_silvering = 0.0f;  // aging.silvering: Silberspiegel
 float paper_texture = 0.0f;  // paper_texture.amount: Papierstruktur
 float texture_um = 80.0f;  // paper_texture.size_um: Strukturgröße
 float dust = 0.0f;  // dust.amount: Staub

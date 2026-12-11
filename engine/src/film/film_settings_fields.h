@@ -134,6 +134,7 @@
     X("fade", "aging.fade", fade, fade, 0.0f, false)                                                                   \
     X("fadeLight", "aging.fade_light", fade_light, fade_light, 0.0f, false)                                            \
     X("yellowing", "aging.yellowing", yellowing, yellowing, 0.0f, false)                                               \
+    X("aging.silvering", "aging.silvering", aging_silvering, aging_silvering, 0.0f, false)                             \
     X("paperTexture", "paper_texture.amount", paper_texture, paper_texture, 0.0f, false)                               \
     X("textureUm", "paper_texture.size_um", texture_um, texture_um, 80.0f, false)                                      \
     X("dust", "dust.amount", dust, dust, 0.0f, false)                                                                  \

@@ -38,9 +38,9 @@
     vec4 mod_alt_print[3];  // modules/alt_print, from vec4 176
     vec4 mod_cyanotype[3];  // modules/cyanotype, from vec4 179
     vec4 mod_autochrome[1];  // modules/autochrome, from vec4 182
-    vec4 mod_aging[2];  // modules/aging, from vec4 183
-    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 185
-    vec4 mod_dust[2];  // modules/dust, from vec4 186
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 188
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 191
-    vec4 mod_projector[3];  // modules/projector, from vec4 193
+    vec4 mod_aging[3];  // modules/aging, from vec4 183
+    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 186
+    vec4 mod_dust[2];  // modules/dust, from vec4 187
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 189
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 192
+    vec4 mod_projector[3];  // modules/projector, from vec4 194

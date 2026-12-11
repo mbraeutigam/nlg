@@ -96,12 +96,12 @@ constexpr ModuleInfo kModules[] = {
     {"alt_print", 176, 3, &pack_alt_print, false, nullptr},
     {"cyanotype", 179, 3, &pack_cyanotype, false, nullptr},
     {"autochrome", 182, 1, &pack_autochrome, false, nullptr},
-    {"aging", 183, 2, &pack_aging, false, nullptr},
-    {"paper_texture", 185, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 186, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 188, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 191, 2, &pack_scanner, false, nullptr},
-    {"projector", 193, 3, &pack_projector, false, nullptr},
+    {"aging", 183, 3, &pack_aging, false, nullptr},
+    {"paper_texture", 186, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 187, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 189, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 192, 2, &pack_scanner, false, nullptr},
+    {"projector", 194, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -900,6 +900,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "aging.yellowing") {
         s.yellowing = v;
+        return true;
+    }
+    if (name == "aging.silvering") {
+        s.aging_silvering = v;
         return true;
     }
     if (name == "paper_texture.amount") {

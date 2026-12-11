@@ -43,11 +43,19 @@ params:
       name: yellowing
       c_field: yellowing
       p_field: yellowing
+  silvering:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Silberspiegel, en: Silvering}
+    help: {de: "Bläulich-metallischer Silberglanz in den dichten Stellen, am stärksten am Bildrand; 0 = aus.", en: "Bluish metallic silver sheen in the dense areas, strongest at the edge of the print; 0 = off."}
 viewfinder: same
 textures: []
-reads: []
+reads: [frame.geo]
 selectable: false
-uniforms: 2
+uniforms: 3
 # Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
 parity:
   cases:

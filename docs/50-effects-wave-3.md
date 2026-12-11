@@ -176,6 +176,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
 - Physics: old black-and-white prints oxidise. Silver ions migrate to the surface and form a metallic, bluish sheen in the dense areas, strongest at the edge of the print (docs/33 L4).
 - Method: in the hook of `aging`, mix the output in dense areas (low Y) towards a cool grey-blue sheen colour, weighted by the distance to the edge and by `silvering`.
 - Control: `silvering` 0…1, default 0. It needs no own module, so the look card does not get a new checkbox.
+- Built: aging (`silvering`), this commit. Sheen share m = 0.85 · silvering · smoothstep(0.5, 1.5, D) · (0.3 + 0.7 · exp(−e / 0.15)), e = distance to the frame edge over the short half side; lab output digest unchanged at silvering 0. No permanent parity case: `lab/tests/test_module_parity.py` rejects new cases of existing modules (frozen copy); a temporary case matched on the emulator. The Pro card of `aging` (hand-written, `LookModules.kt`) does not show the control yet.
 
 ### 3.3 Capture
 
