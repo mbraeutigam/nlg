@@ -146,6 +146,17 @@
     <string name="module_autochrome_amount_help">Share of the Autochrome plate (0 = off).</string>
     <string name="module_autochrome_grain_um_label">Grain size</string>
     <string name="module_autochrome_grain_um_help">Size of the starch grains on the film in µm (real plates 10–15 µm; larger = clumps of grains of one color).</string>
+    <string name="module_halftone_title">Halftone print</string>
+    <string name="module_halftone_amount_label">Strength</string>
+    <string name="module_halftone_amount_help">Share of the halftone print (0 = off, 1 = full print).</string>
+    <string name="module_halftone_kind_label">Print kind</string>
+    <string name="module_halftone_kind_help">0 magazine (CMYK, 150 lpi), 1 newspaper (black, 85 lpi, newsprint), 2 duotone (black and warm grey, 133 lpi), 3 mezzotint (random grain, 120), 4 line screen (65 lpi), 5 comic (flat tints, 50 lpi).</string>
+    <string name="module_halftone_lpi_label">Screen ruling</string>
+    <string name="module_halftone_lpi_help">Lines per inch on the print (40 … 200; 0 = typical of the print kind). The print is 7 times the film frame; finer screens have more dot gain.</string>
+    <string name="module_halftone_dot_gain_label">Dot gain</string>
+    <string name="module_halftone_dot_gain_help" formatted="false">The ink spreads into the paper: growth of the dot area at 50 % and the typical ruling.</string>
+    <string name="module_halftone_register_um_label">Register error</string>
+    <string name="module_halftone_register_um_help">Offset of the ink screens against each other in µm on the print.</string>
     <string name="module_instant_chem_title">Instant film chemistry</string>
     <string name="module_instant_chem_amount_label">Strength</string>
     <string name="module_instant_chem_amount_help">Undeveloped patches at the far edge and roller marks (0 = off).</string>

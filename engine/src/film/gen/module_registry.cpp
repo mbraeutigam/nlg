@@ -50,6 +50,7 @@ void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_halftone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dust(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_instant_chem(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -101,11 +102,12 @@ constexpr ModuleInfo kModules[] = {
     {"cyanotype", 182, 3, &pack_cyanotype, false, nullptr},
     {"autochrome", 185, 1, &pack_autochrome, false, nullptr},
     {"aging", 186, 3, &pack_aging, false, nullptr},
-    {"paper_texture", 189, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 190, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 192, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 195, 2, &pack_scanner, false, nullptr},
-    {"projector", 197, 3, &pack_projector, false, nullptr},
+    {"halftone", 189, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 197, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 198, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 200, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 203, 2, &pack_scanner, false, nullptr},
+    {"projector", 205, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -160,6 +162,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_cyanotype(s, frame, u.cyanotype);
     pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
+    pack_halftone(s, frame, u.halftone);
     pack_paper_texture(s, frame, u.paper_texture);
     pack_dust(s, frame, u.dust);
     pack_instant_chem(s, frame, u.instant_chem);
@@ -928,6 +931,26 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.aging_silvering = v;
         return true;
     }
+    if (name == "halftone.amount") {
+        s.halftone_amount = v;
+        return true;
+    }
+    if (name == "halftone.kind") {
+        s.halftone_kind = v;
+        return true;
+    }
+    if (name == "halftone.lpi") {
+        s.halftone_lpi = v;
+        return true;
+    }
+    if (name == "halftone.dot_gain") {
+        s.halftone_dot_gain = v;
+        return true;
+    }
+    if (name == "halftone.register_um") {
+        s.halftone_register_um = v;
+        return true;
+    }
     if (name == "paper_texture.amount") {
         s.paper_texture = v;
         return true;
@@ -1097,6 +1120,11 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"cyanotype.tea", 0.0f, 1.0f, 0.0f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
+    {"halftone.amount", 0.0f, 1.0f, 0.0f},
+    {"halftone.kind", 0.0f, 5.0f, 0.0f},
+    {"halftone.lpi", 0.0f, 200.0f, 0.0f},
+    {"halftone.dot_gain", 0.0f, 0.3f, 0.15f},
+    {"halftone.register_um", 0.0f, 200.0f, 40.0f},
     {"instant_chem.amount", 0.0f, 1.0f, 0.0f},
     {"instant_chem.cast", -1.0f, 1.0f, 0.0f},
     {"scanner.amount", 0.0f, 1.0f, 0.0f},

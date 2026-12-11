@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 127
+#define NLG_FILM_SETTING_COUNT 132
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -114,6 +114,11 @@ float fade;  // aging.fade: Ausbleichen
 float fade_light;  // aging.fade_light: Im Licht gelagert
 float yellowing;  // aging.yellowing: Vergilbung
 float aging_silvering;  // aging.silvering: Silberspiegel
+float halftone_amount;  // halftone.amount: Stärke
+float halftone_kind;  // halftone.kind: Druckart
+float halftone_lpi;  // halftone.lpi: Rasterweite
+float halftone_dot_gain;  // halftone.dot_gain: Punktzuwachs
+float halftone_register_um;  // halftone.register_um: Passerfehler
 float paper_texture;  // paper_texture.amount: Papierstruktur
 float texture_um;  // paper_texture.size_um: Strukturgröße
 float dust;  // dust.amount: Staub

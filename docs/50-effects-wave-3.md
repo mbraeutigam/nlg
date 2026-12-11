@@ -100,6 +100,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - `dot_gain` 0…0.3
   - `register_um` 0…200
 - VF: `approx`, because the viewfinder resolution is lower than the screen. The viewfinder scales the screen up to at least 3 px per cell.
+- Built: halftone, this commit. `kind` 0 … 5 as a live number (0 magazine, 1 newspaper, 2 duotone, 3 mezzotint, 4 lines, 5 comic; rounded), so the card value `halftone.amount` 1 alone gives the magazine kind. The print is 7 × the film frame (cell on the film = 25.4 mm / lpi / 7); `lpi` 0 = typical ruling of the kind (150, 85, 133, 120, 65, 50), otherwise 40 … 200. Round dot (hole above 50 %, blended over 0.4 … 0.6), line band or mezzotint threshold of the core value noise, 1.5 px ramp; inks overprint multiplicatively; dot gain scales with lpi / lpi of the kind. `register_um` shifts the screens only (a hook sees one image point, no colour fringes at edges). A screen below 3 px per cell is enlarged to 3 px in the photo as well (otherwise `lpi` and `register_um` would do nothing in small images), so the viewfinder runs the same computation: `viewfinder: same` instead of `approx`.
 
 **P5 `screen_print` – screen print.**
 - Physics:
@@ -314,10 +315,10 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 31 | Farbstoff-Umdruck | Dye-transfer print: three separations, very saturated, deep shadows | new `dye_transfer`, `print.color` | M |
 | 32 | Linienraster-Farbplatte | Regular colour screen plate (line or grid réseau) instead of the random grains of autochrome | `autochrome`, new kind `reseau` | S |
 | 33 | Opalotypie | Photo on milk glass: creamy, translucent whites, soft | new `opalotype`, `print.color` | S |
-| 34 | Duplexdruck | Duotone offset print: black plus a grey or brown ink, as in photo books | `halftone`, new kind `duotone` | S |
-| 35 | Mezzotinto-Raster | Mezzotint screen: random worm-shaped grain instead of dots | `halftone`, new kind `mezzotint` | S |
-| 36 | Linienraster | Line screen: parallel lines of varying width | `halftone`, new kind `lines` | S |
-| 37 | Comicdruck | Uniform dots in flat colour areas, as in printed comics | `halftone`, new kind `comic` | S |
+| 34 | Duplexdruck | Duotone offset print: black plus a grey or brown ink, as in photo books | `halftone`, new kind `duotone` | S. Built: halftone (`kind` 2), this commit. |
+| 35 | Mezzotinto-Raster | Mezzotint screen: random worm-shaped grain instead of dots | `halftone`, new kind `mezzotint` | S. Built: halftone (`kind` 3), this commit. |
+| 36 | Linienraster | Line screen: parallel lines of varying width | `halftone`, new kind `lines` | S. Built: halftone (`kind` 4), this commit. |
+| 37 | Comicdruck | Uniform dots in flat colour areas, as in printed comics | `halftone`, new kind `comic` | S. Built: halftone (`kind` 5), this commit. |
 | 38 | Fotokopie | Electrostatic copy: hard contrast, toner grain, grey streaks of the drum | new `photocopy`, `aging.color` | S |
 | 39 | Spiritusumdruck | Spirit duplicator copy: violet ink, fading towards the end of the sheet | new `spirit_copy`, `aging.color` | S |
 | 40 | Sofortbild-Transfer | Instant film image transferred onto watercolour paper: colours bleed, patches stay empty | new `image_transfer`, `aging.color` | M |

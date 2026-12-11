@@ -146,6 +146,17 @@
     <string name="module_autochrome_amount_help">Anteil der Autochrom-Platte (0 = aus).</string>
     <string name="module_autochrome_grain_um_label">Korngröße</string>
     <string name="module_autochrome_grain_um_help">Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner).</string>
+    <string name="module_halftone_title">Rasterdruck</string>
+    <string name="module_halftone_amount_label">Stärke</string>
+    <string name="module_halftone_amount_help">Anteil des Rasterdrucks (0 = aus, 1 = voller Druck).</string>
+    <string name="module_halftone_kind_label">Druckart</string>
+    <string name="module_halftone_kind_help">0 Illustrierte (CMYK, 150 lpi), 1 Zeitung (Schwarz, 85 lpi, Zeitungspapier), 2 Duplex (Schwarz und Warmgrau, 133 lpi), 3 Mezzotinto (Zufallskorn, 120), 4 Linienraster (65 lpi), 5 Comic (flache Rastertöne, 50 lpi).</string>
+    <string name="module_halftone_lpi_label">Rasterweite</string>
+    <string name="module_halftone_lpi_help">Linien pro Zoll auf dem Druck (40 … 200; 0 = typisch für die Druckart). Der Druck ist 7-mal größer als das Filmbild; feinere Raster haben mehr Punktzuwachs.</string>
+    <string name="module_halftone_dot_gain_label">Punktzuwachs</string>
+    <string name="module_halftone_dot_gain_help" formatted="false">Die Farbe läuft ins Papier: Zuwachs der Punktfläche bei 50 % und der typischen Rasterweite.</string>
+    <string name="module_halftone_register_um_label">Passerfehler</string>
+    <string name="module_halftone_register_um_help">Versatz der Farbraster gegeneinander in µm auf dem Druck.</string>
     <string name="module_instant_chem_title">Sofortbild-Chemie</string>
     <string name="module_instant_chem_amount_label">Stärke</string>
     <string name="module_instant_chem_amount_help">Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).</string>

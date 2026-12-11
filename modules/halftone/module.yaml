@@ -1,0 +1,76 @@
+# Halftone print (Rasterdruck): the finished image printed with a classic clustered-dot screen. Amplitude-modulated
+# round dots on rotated screens (CMYK at 15°, 75°, 0°, 45°; black and white one screen at 45°), dot gain and a small
+# register error of the screens. Kinds: magazine, newspaper, duotone, mezzotint (random grain), line screen, comic
+# (flat tints). Hook aging.color after aging (100), before paper_texture (200) and dust (300): ink first, then the paper
+# surface, then dust. Deterministic (integer hash for the mezzotint grain), parity exact.
+id: halftone
+version: 1
+stage: aging
+ui: standard
+title: {de: Rasterdruck, en: Halftone print}
+hooks:
+  aging.color: 150
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Rasterdrucks (0 = aus, 1 = voller Druck).", en: "Share of the halftone print (0 = off, 1 = full print)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 5]
+    level: basic
+    label: {de: Druckart, en: Print kind}
+    help:
+      de: "0 Illustrierte (CMYK, 150 lpi), 1 Zeitung (Schwarz, 85 lpi, Zeitungspapier), 2 Duplex (Schwarz und Warmgrau, 133 lpi), 3 Mezzotinto (Zufallskorn, 120), 4 Linienraster (65 lpi), 5 Comic (flache Rastertöne, 50 lpi)."
+      en: "0 magazine (CMYK, 150 lpi), 1 newspaper (black, 85 lpi, newsprint), 2 duotone (black and warm grey, 133 lpi), 3 mezzotint (random grain, 120), 4 line screen (65 lpi), 5 comic (flat tints, 50 lpi)."
+  lpi:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 200]
+    unit: lpi
+    level: expert
+    label: {de: Rasterweite, en: Screen ruling}
+    help: {de: "Linien pro Zoll auf dem Druck (40 … 200; 0 = typisch für die Druckart). Der Druck ist 7-mal größer als das Filmbild; feinere Raster haben mehr Punktzuwachs.", en: "Lines per inch on the print (40 … 200; 0 = typical of the print kind). The print is 7 times the film frame; finer screens have more dot gain."}
+  dot_gain:
+    kind: number
+    art: live
+    default: 0.15
+    range: [0, 0.3]
+    level: expert
+    label: {de: Punktzuwachs, en: Dot gain}
+    help: {de: "Die Farbe läuft ins Papier: Zuwachs der Punktfläche bei 50 % und der typischen Rasterweite.", en: "The ink spreads into the paper: growth of the dot area at 50 % and the typical ruling."}
+  register_um:
+    kind: number
+    art: live
+    default: 40.0
+    range: [0, 200]
+    unit: µm
+    level: expert
+    label: {de: Passerfehler, en: Register error}
+    help: {de: "Versatz der Farbraster gegeneinander in µm auf dem Druck.", en: "Offset of the ink screens against each other in µm on the print."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 8
+parity:
+  cases:
+    # Parity chart: 454 px on 36 mm (79 µm per pixel), so every screen is enlarged to the minimum of 3 px per cell. At
+    # 3 px the 1.5 px edge ramp amplifies the small differences of the input (GPU against lab) least; finer pixels
+    # (um_per_px 5 … 9) gave local errors up to ΔE 10 at dot edges. The tint steps of the comic and the thin lines
+    # are the steepest, so those cases mix at amount 0.6
+    - name: halftone
+      settings: {halftone.amount: 1.0}
+    - name: halftone_comic
+      settings: {halftone.amount: 0.6, halftone.kind: 5.0, halftone.register_um: 150.0}
+    - name: halftone_mezzotint
+      settings: {halftone.amount: 1.0, halftone.kind: 3.0, halftone.lpi: 60.0, halftone.dot_gain: 0.0}
+    - name: halftone_lines
+      settings: {halftone.amount: 0.6, halftone.kind: 4.0, halftone.dot_gain: 0.3}
