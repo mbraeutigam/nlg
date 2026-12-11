@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import app.nlg.core.engine.DarkroomSession
 import app.nlg.core.engine.ModuleInputs
@@ -105,7 +106,6 @@ internal class DarkroomController(private val context: Context) {
         private set
     private var detailOffFor by mutableStateOf<Look?>(null)  // look for which there is no crop (bokeh ...)
     private var box by mutableStateOf(IntSize.Zero)
-    @Volatile private var detailFor = IntSize.Zero  // image area size the native crop (detailInfo) was opened for
     /** Size of the image area; a new size (fold, window resize) drops the crop placed for the old size. */
     var detailBox: IntSize
         get() = box
@@ -238,6 +238,7 @@ internal class DarkroomController(private val context: Context) {
             val l = look
             if (!detailWanted(zoomState.zoom, box, img) || l == null || detailOffFor == l) return@collectLatest
             val fit = fitRect(box, img.width, img.height)
+            val zoom = zoomState.zoom
             val center = zoomState.toContent(Offset(box.width / 2f, box.height / 2f), box)
             val current = settings
             runCatching {
@@ -245,15 +246,16 @@ internal class DarkroomController(private val context: Context) {
                     // In the A/B comparison B is baked: no crop, it would be rendered with B but labeled with A
                     if (baked != l) return@withSession null
                     val orientation = s.info().orientation
-                    val d = detailInfo?.takeIf { detailFor == box } ?: run {
-                        // Crop: 2.5 times the area (before rotating), also covers a lot just above the threshold
-                        val upright = orientation in 5..8  // axes swapped
-                        val rw = (box.width * DETAIL_COVER).roundToInt()
-                        val rh = (box.height * DETAIL_COVER).roundToInt()
-                        s.openDetail(if (upright) rh else rw, if (upright) rw else rh)
-                    }
+                    val upright = orientation in 5..8  // axes swapped
+                    // The first openDetail develops the full image and returns its size; the region size is set below
+                    // (open_detail only fixes the size, the region pass is built at the first renderDetail)
+                    val known = detailInfo ?: s.openDetail(1, 1)
+                    val full = OrientedFrame(known.fullWidth, known.fullHeight, orientation)
+                    val want = detailSize(box, zoom, fit, full.width.roundToInt(), full.height.roundToInt())
+                    val open = detailInfo?.let { if (upright) IntSize(it.height, it.width) else IntSize(it.width, it.height) }
+                    val d = if (open != null && detailKeep(open, want)) detailInfo!!
+                        else s.openDetail(if (upright) want.height else want.width, if (upright) want.width else want.height)
                     detailInfo = d
-                    detailFor = box
                     val frame = OrientedFrame(d.fullWidth, d.fullHeight, orientation)
                     val (sx, sy) = frame.toSensor((center.x - fit.left) / fit.width * frame.width,
                         (center.y - fit.top) / fit.height * frame.height)
@@ -349,8 +351,30 @@ internal fun detailWanted(zoom: Float, box: IntSize, img: Bitmap?): Boolean {
     return zoom > 1.01f && fit.width > 0f && zoom * fit.width / img.width > 1.05f
 }
 
+/**
+ * Upright size of the sharp crop in full-resolution pixels (docs/49 KT-04): the visible part of the image plus 25 % per
+ * side, at most [DETAIL_COVER] times the image area [box] per side and at most the image [fullW] × [fullH]. [fit] is
+ * the fitted preview in the area at zoom 1.
+ */
+internal fun detailSize(box: IntSize, zoom: Float, fit: Rect, fullW: Int, fullH: Int): IntSize {
+    fun side(b: Int, f: Float, full: Int): Int {
+        val visible = if (f > 0f && zoom > 0f) b / (zoom * f) * full else full.toFloat()
+        return minOf(visible * DETAIL_MARGIN, b * DETAIL_COVER, full.toFloat()).roundToInt().coerceAtLeast(1)
+    }
+    return IntSize(side(box.width, fit.width, fullW), side(box.height, fit.height, fullH))
+}
+
+/**
+ * Keep the open crop of size [open] for the wanted size [want] (both upright): it still covers the visible part and is
+ * at most twice the wanted area. A new size rebuilds the region pass (about 225 ms on the Pixel).
+ */
+internal fun detailKeep(open: IntSize, want: IntSize): Boolean =
+    open.width * DETAIL_MARGIN >= want.width && open.height * DETAIL_MARGIN >= want.height &&
+        open.width.toLong() * open.height <= 2L * want.width * want.height
+
 private const val DETAIL_DELAY_MS = 200L
-private const val DETAIL_COVER = 2.5f
+private const val DETAIL_COVER = 2.5f  // at most 2.5 times the image area per side
+private const val DETAIL_MARGIN = 1.25f  // visible part plus 25 % per side
 
 /**
  * Engine calls of the darkroom one after another, shared by all controllers: after a rotation the new
