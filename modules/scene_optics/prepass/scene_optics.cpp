@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 
 #include "adj_blur_frag.h"
 #include "scene_optics_scale_frag.h"
@@ -334,12 +333,6 @@ bool SceneOptics::prepare(uint32_t width, uint32_t height, float um_per_px, std:
     for (auto& op : ops_)
         if (op.summed && !make_sum_sets(op, error)) return false;
     active_ = true;
-    {  // TEMP MOD02
-        size_t bytes = 0;
-        for (const Target* t : {&s0_, &s1_, &tmp_}) if (t->image.image) bytes += size_t(width) * height * 8;
-        for (auto& op : ops_) for (auto& c : op.comps) if (c.small) bytes += size_t(c.w) * c.h * 16;
-        std::printf("MOD02 %ux%u direct=%d bytes=%zu\n", width, height, int(direct_), bytes);
-    }
     return finish();
 }
 

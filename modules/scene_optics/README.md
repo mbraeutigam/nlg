@@ -25,7 +25,9 @@ light is mixed toward the scene white by the neutral share (same brightness) and
 - Prepass `SceneOptics` (`prepass/scene_optics.{h,cpp}`, until Plan 5b engine/src/film/optics.cpp; interface
   `Prepass`, scope global): scene_optics_src
   (scene light at output size) → bokeh (viewfinder only) → per block copy and blurs (adj_blur,
-  scene_optics_scale). It binds the result as the module texture `scene_optics_light` (rgba16f, binding assigned by the
+  scene_optics_scale). For photos with bloom only (one block, all kernels downscaled, no bokeh, no camera image), the
+  downscale and sum passes read the scene light directly through `scene_optics_scale_scene.frag` and
+  `scene_optics_sum_scene.frag`, so the full-size copy s0 is not created (docs/49 MOD-02). It binds the result as the module texture `scene_optics_light` (rgba16f, binding assigned by the
   generator, currently 6), but only as long as it draws something; otherwise it unbinds the texture without releasing
   its targets. It binds only on change; only `destroy_targets` releases the targets (after unbinding). The viewfinder
   calls `update()` once more after `prepare()`, so off → on takes effect in the same frame.
