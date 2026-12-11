@@ -18,6 +18,7 @@
 #include <cstring>
 #include <fstream>
 #include <functional>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -440,6 +441,56 @@ TEST(bench_vf_bokeh_rebuild) {
         }, 10);
         nlg::vk::destroy_image(ctx, scene);
         nlg::vk::destroy_image(ctx, out);
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Darkroom (RAW-12, KT-04): 12 MP capture, preview 1360 px. darkroom_open: open (raw stage, preview image);
+// darkroom_open_detail: first open_detail of a fresh session; darkroom_detail_<f>: render_detail of a region of
+// f × (1344 × 1000) per side (box of the darkroom screen), the first render (pass, upload) is the warm-up.
+TEST(bench_darkroom) {
+    const std::string dng = kRaw + "/large_12mp/input.dng";
+    if (!std::ifstream(dng) || !std::ifstream(kPacks + "/index.json")) SKIP(dng + " or the pack is missing");
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err), err);
+    {
+        Developer dev;
+        dev.use_context(&ctx);
+        std::unique_ptr<DarkroomSession> s;
+        auto open = [&] {
+            s = std::make_unique<DarkroomSession>(dev);
+            CHECK_MSG(s->open(dng, 1360, Meter::Center, err), err);
+        };
+        bench("darkroom_open", 3, [&] { s.reset(); }, [&] {
+            open();
+            return fnv(s->scene().xyz);
+        });
+        bench("darkroom_open_detail", 3, open, [&] {
+            CHECK_MSG(s->open_detail(3360, 2500, err), err);
+            return uint64_t(0);
+        });
+        CHECK_MSG(s->set_look(kPacks, "warm400", "neutral", 0.0, {}, err), err);
+        for (const auto& [name, f] : {std::pair{"darkroom_detail_2.5", 2.5}, std::pair{"darkroom_detail_1.58", 1.58}}) {
+            CHECK_MSG(s->open_detail(int(1344 * f), int(1000 * f), err), err);
+            std::vector<uint8_t> rgba;
+            int ox = 0, oy = 0;
+            bench(name, 7, [] {}, [&] {
+                CHECK_MSG(s->render_detail(nullptr, 200, 200, rgba, ox, oy, err), err);
+                return fnv(rgba);
+            });
+        }
+        // New region size (e.g. sized from the zoom): new pass and upload of the full image, then one render
+        int k = 0;
+        bench("darkroom_detail_resize", 5, [] {}, [&] {
+            const double f = (k++ % 2) ? 1.58 : 1.6;
+            CHECK_MSG(s->open_detail(int(1344 * f), int(1000 * f), err), err);
+            std::vector<uint8_t> rgba;
+            int ox = 0, oy = 0;
+            CHECK_MSG(s->render_detail(nullptr, 200, 200, rgba, ox, oy, err), err);
+            return uint64_t(0);
+        });
+        s.reset();
     }
     nlg::vk::destroy_context(ctx);
 }
