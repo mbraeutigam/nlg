@@ -215,7 +215,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | open | VF-12 | Meter grid is drawn and read back on every frame — open: metering every 2nd frame halves calibration matches; user decides, Pixel measurement | speed | nice | needs measurement |
 | closed | VF-13 | `FilmPass::update` runs twice per frame, and one module input is looked up by name per frame — closed: no measurable gain (<0.005 ms per call) | speed | nice | needs measurement |
 | [x] | VF-14 | Viewfinder output is written to 8 bit without dither (d86ed48) | quality | nice | likely |
-| open | VF-15 | Viewfinder shows sRGB only; a Display P3 photo can hold colours the viewfinder cannot show — open: needs user decision (P3 swapchain colour space, JNI wiring, P3 output matrix in film pass and lab) | quality | nice | verified |
+| closed | VF-15 | Viewfinder shows sRGB only; a Display P3 photo can hold colours the viewfinder cannot show — closed: user decided 11.12.: viewfinder stays sRGB | quality | nice | verified |
 | [x] | VF-17 | Small leftovers in `viewfinder.cpp` (088327b) | lean | nice | verified |
 | [x] | FILM-07 | `draw()` does not reset the tile origin after a failed strip (b69c80e) | bug | nice | verified |
 | [x] | FILM-08 | `load_from_memory` checks the byte count but not the shape (94c1c75) | bug | nice | verified |
