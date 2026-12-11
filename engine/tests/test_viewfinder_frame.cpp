@@ -18,6 +18,9 @@
 #include <vector>
 
 #include "color_util.h"
+#include "develop/bokeh.h"
+#include "film/pack.h"  // float_to_half
+#include "film/view_bokeh.h"
 #include "film/film_extras.h"
 #include "film/film_pass.h"
 #include "film/tables.h"
@@ -25,6 +28,7 @@
 #include "test_sets.h"
 #include "viewfinder/viewfinder.h"
 #include "vk/context.h"
+#include "vk/resources.h"
 
 namespace {
 
@@ -366,3 +370,147 @@ TEST(viewfinder_frame_crossfade_between_films) {
     CHECK_MSG(mixed, "no crossfade frame lies strictly between the two films");
 }
 
+namespace {
+
+// Box mean over f × f pixels (RGB floats); w and h multiples of f
+std::vector<float> box_down(const std::vector<float>& rgb, int w, int h, int f) {
+    const int ow = w / f, oh = h / f;
+    std::vector<float> out(size_t(ow) * oh * 3, 0.0f);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            for (int c = 0; c < 3; ++c)
+                out[(size_t(y / f) * ow + x / f) * 3 + c] += rgb[(size_t(y) * w + x) * 3 + c] / float(f * f);
+    return out;
+}
+
+// ViewBokeh (viewfinder bokeh prepass, vfbokeh_*.frag) on a scene image of w × h into an offscreen target, read back
+bool view_bokeh(const nlg::vk::Context& ctx, const std::vector<float>& rgb, uint32_t w, uint32_t h, float um,
+                const nlg::preview::ViewBokehParams& p, std::vector<float>& out, std::string& err) {
+    const VkImageUsageFlags usage =
+        VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+    nlg::vk::Image scene, target;
+    nlg::vk::Buffer rb;
+    std::vector<uint16_t> px(size_t(w) * h * 4);
+    for (size_t i = 0; i < size_t(w) * h; ++i)
+        for (int c = 0; c < 4; ++c) px[i * 4 + c] = nlg::preview::float_to_half(c < 3 ? rgb[i * 3 + c] : 1.0f);
+    bool ok = nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1, usage, scene, err) &&
+              nlg::vk::create_image(ctx, nlg::vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, w, h, 1, usage, target, err) &&
+              nlg::vk::upload_image(ctx, scene, px.data(), px.size() * 2, err) &&
+              nlg::vk::create_host_buffer(ctx, px.size() * 2, VK_BUFFER_USAGE_TRANSFER_DST_BIT, rb, err, true);
+    if (ok) {
+        nlg::preview::ViewBokeh vb(ctx);
+        ok = vb.prepare(w, h, um, p, scene.view, target.view, err);
+        if (ok && !vb.active()) ok = (err = "viewfinder bokeh not active", false);
+        nlg::vk::OneShot job(ctx);
+        VkCommandBuffer cmd = ok ? job.begin(err) : VK_NULL_HANDLE;
+        const float push[8] = {1, 0, 0, 0, 0, 1, 0, 0};  // output → camera buffer: identity
+        ok = cmd && vb.record(cmd, push, err);
+        if (ok) {
+            nlg::vk::transition(cmd, target.image, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+            VkBufferImageCopy region{};
+            region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+            region.imageExtent = {w, h, 1};
+            vkCmdCopyImageToBuffer(cmd, target.image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, rb.buffer, 1, &region);
+            ok = job.submit_and_wait(err);
+        }
+        if (ok) {
+            nlg::vk::invalidate_for_host(ctx, rb);
+            const auto* o = static_cast<const uint16_t*>(rb.mapped);
+            out.resize(size_t(w) * h * 3);
+            for (size_t i = 0; i < size_t(w) * h; ++i)
+                for (int c = 0; c < 3; ++c) out[i * 3 + c] = nlg::preview::half_to_float(o[i * 4 + c]);
+        }
+    }
+    nlg::vk::destroy_buffer(ctx, rb);
+    nlg::vk::destroy_image(ctx, scene);
+    nlg::vk::destroy_image(ctx, target);
+    return ok;
+}
+
+}  // namespace
+
+// TST-07: the viewfinder bokeh (ViewBokeh, layers at reduced resolution) matches the photo bokeh (CPU) of the same
+// scene and depth, downscaled to the viewfinder size: grid of highlights, near at the left, far at the right, focus at
+// three quarters of the width. The viewfinder bokeh is an approximation; the tolerances come from one measurement on the emulator.
+TEST(viewfinder_bokeh_matches_photo_bokeh) {
+    constexpr int w = 1200, h = 900, f = 4, vw = w / f, vh = h / f;
+    constexpr int dw = 64, dh = 48;
+    constexpr float um = 4.0f;
+    std::vector<float> scene(size_t(w) * h * 3);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            for (int c = 0; c < 3; ++c)  // highlights on a grid, so the discs are visible
+                scene[(size_t(y) * w + x) * 3 + c] = ((x / 37 + y / 29) % 7 == 0 ? 4.0f : 0.1f) + 0.05f * float(c);
+    std::vector<float> depth(size_t(dw) * dh);  // 1 = near (left) … 0 = far (right)
+    for (int y = 0; y < dh; ++y)
+        for (int x = 0; x < dw; ++x) depth[size_t(y) * dw + x] = 1.0f - float(x) / float(dw - 1);
+    const std::string path = std::string(kRoot) + "vf_bokeh_grid.depth";
+    {
+        std::ofstream file(path, std::ios::binary);
+        const uint16_t w16 = dw, h16 = dh, version = 1;
+        const uint8_t kind = 1;
+        file.write("NLGD", 4);
+        file.write(reinterpret_cast<const char*>(&version), 2);
+        file.write(reinterpret_cast<const char*>(&w16), 2);
+        file.write(reinterpret_cast<const char*>(&h16), 2);
+        file.write(reinterpret_cast<const char*>(&kind), 1);
+        for (float d : depth) {
+            const uint16_t half = nlg::preview::float_to_half(d);
+            file.write(reinterpret_cast<const char*>(&half), 2);
+        }
+    }
+    nlg::develop::BokehOptions o;
+    o.on = true;
+    o.depth_path = path;
+    o.f_number = 2.8f;
+    o.focal_mm = 50.0f;
+    o.focus_x = 0.75f;
+    o.focus_y = 0.5f;
+    o.blades = 6;
+    o.roundness = 0.6f;
+    std::string err;
+    std::vector<float> photo = scene;
+    CHECK_MSG(nlg::develop::apply_bokeh(photo, w, h, 1, um, o, err), err);  // CPU
+    nlg::vk::Context ctx;
+    CHECK_MSG(nlg::vk::create_context(ctx, err), err);
+    nlg::preview::ViewBokehParams p;
+    p.on = true;
+    p.depth = depth;
+    p.depth_w = dw;
+    p.depth_h = dh;
+    p.focus_u = o.focus_x;
+    p.focus_v = o.focus_y;
+    p.f_number = o.f_number;
+    p.focal_mm = o.focal_mm;
+    p.near_m = o.near_m;
+    p.blades = o.blades;
+    p.roundness = o.roundness;
+    p.generation = 1;
+    std::vector<float> view;
+    CHECK_MSG(view_bokeh(ctx, box_down(scene, w, h, f), vw, vh, um * f, p, view, err), err);
+    nlg::vk::destroy_context(ctx);
+    const std::vector<float> want = box_down(photo, w, h, f), sharp = box_down(scene, w, h, f);
+    if (view.size() != want.size()) return;
+    // Relative deviation per value (highlights are bright, background dark), over the image and in the band in focus
+    double sum = 0.0, band = 0.0, blur = 0.0;
+    size_t n = 0, nb = 0;
+    for (int y = 0; y < vh; ++y)
+        for (int x = 0; x < vw; ++x)
+            for (int c = 0; c < 3; ++c) {
+                const size_t i = (size_t(y) * vw + x) * 3 + c;
+                const double d = std::fabs(double(view[i]) - want[i]) / (std::fabs(double(want[i])) + 0.02);
+                sum += d;
+                ++n;
+                if (std::abs(x - int(o.focus_x * vw)) < vw / 40) {  // focus point ± 2.5 %
+                    band += d;
+                    ++nb;
+                }
+                blur += std::fabs(double(want[i]) - sharp[i]) / (std::fabs(double(sharp[i])) + 0.02);
+            }
+    std::printf("    mean deviation %.4f, in the band in focus %.4f (photo bokeh against sharp: %.4f)\n", sum / n,
+                band / nb, blur / n);
+    CHECK_MSG(blur / n > 0.3, "the photo bokeh hardly blurs: the test does not cover the layers");
+    // Emulator 2026-12-11: mean 0.19, band 0.035; with the depth inverted in vfbokeh_prep.frag 0.88 and 1.65
+    CHECK_MSG(sum / n <= 0.25, "viewfinder bokeh differs from the photo bokeh");
+    CHECK_MSG(band / nb <= 0.06, "band in focus differs");
+}
