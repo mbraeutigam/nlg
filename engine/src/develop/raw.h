@@ -123,6 +123,23 @@ double meter_scale(const std::vector<float>& xyz, int width, int height, Meter m
 bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, int max_size = 0,
                    const MeterRegion& region = {}, const ViewMeter& view = {});
 
+// develop_scene in two parts (docs/49 RAW-12): raw_stage runs hot pixels, demosaic, highlights, denoise and opcodes on
+// the whole ActiveArea at full resolution; finish_scene runs the rest (preview shrink, low light, hue, matrix, meter).
+// The darkroom keeps the RawStage (12 B/pixel), so the region at full resolution needs no second development.
+struct RawStage {
+    std::vector<float> rgb;  // camera RGB, width × height × 3
+    int width = 0, height = 0, crop_x = 0, crop_y = 0, crop_w = 0, crop_h = 0, orientation = 1;
+    std::array<double, 3> neutral{1.0, 1.0, 1.0};
+    bool linear_raw = false;
+    size_t clipped = 0;  // clipped pixels in the crop, at full resolution
+    std::map<int, std::vector<double>> tags;  // taken over from the RawImage
+};
+// Frees raw.cfa and takes over raw.tags.
+bool raw_stage(RawImage& raw, RawStage& st, std::string& error);
+// keep = true: st.rgb stays unchanged (copied when not shrunk); otherwise it is used up.
+bool finish_scene(RawStage& st, bool keep, Meter meter, Scene& out, std::string& error, int max_size = 0,
+                  const MeterRegion& region = {}, const ViewMeter& view = {});
+
 // Times of the last raw stage of this thread in ms (measurement on the device, docs/12 M3).
 struct RawTimings {
     double read = 0, demosaic = 0, highlights = 0, denoise = 0, opcodes = 0, xyz = 0;

@@ -1182,13 +1182,14 @@ double meter_scale(const std::vector<float>& xyz, int w, int h, Meter meter, con
     return 0.18 / std::max(metered, 1e-9);
 }
 
-bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, int max_size, const MeterRegion& region,
-                   const ViewMeter& view) {
-    std::vector<float> rgb;
+bool raw_stage(RawImage& raw, RawStage& st, std::string& error) {
+    std::vector<float>& rgb = st.rgb;
+    rgb.clear();
     RawTimings& tm = last_raw_timings();
     auto t = std::chrono::steady_clock::now();
     const bool linear_raw = !raw.rgb.empty();
-    std::array<double, 3> neutral{1.0, 1.0, 1.0};
+    std::array<double, 3>& neutral = st.neutral;
+    neutral = {1.0, 1.0, 1.0};
     // AsShotNeutral only finite and positive (0 later divided by zero)
     if (auto it = raw.tags.find(50728); it != raw.tags.end() && it->second.size() >= 3 &&
         std::all_of(it->second.begin(), it->second.begin() + 3, [](double v) { return std::isfinite(v) && v > 0.0; }))
@@ -1228,6 +1229,7 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
     });
     size_t clipped = 0;
     for (size_t n : clipped_rows) clipped += n;
+    st.clipped = clipped;
     tm.highlights = ms_from(t);
     // Denoising (lab sources/denoise.py) before the gains: the noise model applies to the unamplified signal
     // (CFA only: LinearRaw is usually stored lossy, the noise model does not fit)
@@ -1244,8 +1246,28 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
     }
     if (!raw.opcodes3.empty()) apply_list3(rgb, raw.width, raw.height, raw.opcodes3);
     tm.opcodes = ms_from(t);
-    int w = raw.crop_w, h = raw.crop_h;
-    int stride = raw.width, off_x = raw.crop_x, off_y = raw.crop_y;
+    st.linear_raw = linear_raw;
+    st.width = raw.width;
+    st.height = raw.height;
+    st.crop_x = raw.crop_x;
+    st.crop_y = raw.crop_y;
+    st.crop_w = raw.crop_w;
+    st.crop_h = raw.crop_h;
+    st.orientation = raw.orientation;
+    st.tags.swap(raw.tags);
+    return true;
+}
+
+bool finish_scene(RawStage& st, bool keep, Meter meter, Scene& out, std::string& error, int max_size,
+                  const MeterRegion& region, const ViewMeter& view) {
+    RawTimings& tm = last_raw_timings();
+    auto t = std::chrono::steady_clock::now();
+    const bool linear_raw = st.linear_raw;
+    std::array<double, 3> neutral = st.neutral;  // low_light may change it
+    const auto& tags = st.tags;
+    std::vector<float> rgb;
+    int w = st.crop_w, h = st.crop_h;
+    int stride = st.width, off_x = st.crop_x, off_y = st.crop_y;
     // Preview image (development space): box mean to at most max_size, like raw.develop_scene(max_size=…)
     const int factor = max_size > 0 ? (std::max(w, h) + max_size - 1) / max_size : 1;
     if (factor > 1) {
@@ -1260,7 +1282,7 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
                     double s[3] = {0, 0, 0};
                     for (int dy = 0; dy < factor; ++dy)
                         for (int dx = 0; dx < factor; ++dx) {
-                            const float* px = &rgb[(size_t(off_y + y * factor + dy) * stride + off_x + x * factor + dx) * 3];
+                            const float* px = &st.rgb[(size_t(off_y + y * factor + dy) * stride + off_x + x * factor + dx) * 3];
                             for (int c = 0; c < 3; ++c) s[c] += px[c];
                         }
                     for (int c = 0; c < 3; ++c) small[(size_t(y) * w2 + x) * 3 + c] = float(s[c]) * norm;
@@ -1271,24 +1293,29 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
         h = h2;
         stride = w2;
         off_x = off_y = 0;
+        if (!keep) std::vector<float>().swap(st.rgb);
+    } else if (keep) {
+        rgb = st.rgb;
+    } else {
+        rgb.swap(st.rgb);
     }
     auto t_part = t;
     tm.xyz_shrink = ms_from(t_part);
     if (!linear_raw) {  // low light (docs/22 §7); LinearRaw comes from finished images
         double level = 0.0;
-        if (!low_light(&rgb[(size_t(off_y) * stride + off_x) * 3], stride, w, h, neutral, raw.tags,
+        if (!low_light(&rgb[(size_t(off_y) * stride + off_x) * 3], stride, w, h, neutral, tags,
                        view.valid() ? view.crop : 1.0, level, error))
             return false;
     }
     tm.xyz_low_light = ms_from(t_part);
-    if (!linear_raw && !hue_smooth(&rgb[(size_t(off_y) * stride + off_x) * 3], stride, w, h, neutral, raw.tags, error))
+    if (!linear_raw && !hue_smooth(&rgb[(size_t(off_y) * stride + off_x) * 3], stride, w, h, neutral, tags, error))
         return false;
     tm.xyz_hue = ms_from(t_part);
     Mat3 to_xyz;
-    if (!camera_to_xyz(raw.tags, neutral, to_xyz, out.cct, error)) return false;
+    if (!camera_to_xyz(tags, neutral, to_xyz, out.cct, error)) return false;
     out.width = w;
     out.height = h;
-    out.orientation = raw.orientation;
+    out.orientation = st.orientation;
     // XYZ in the same buffer, in two steps: first convert each pixel of the crop in place (on all
     // cores; each pixel reads and writes only itself), then shift the rows forward. The target
     // (y·w + x) never lies behind the source ((y + off_y)·stride + x + off_x); when shifting in ascending
@@ -1307,7 +1334,7 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
             std::memmove(&rgb[size_t(y) * w * 3], &rgb[(size_t(y + off_y) * stride + off_x) * 3], size_t(w) * 3 * sizeof(float));
     rgb.resize(size_t(w) * h * 3);  // without copying
     out.xyz.swap(rgb);
-    out.clipped_share = double(clipped) / double(size_t(raw.crop_w) * raw.crop_h);  // at full resolution
+    out.clipped_share = double(st.clipped) / double(size_t(st.crop_w) * st.crop_h);  // at full resolution
     tm.xyz_matrix = ms_from(t_part);
     out.meter_scale = meter_scale(out.xyz, w, h, meter, region, view);
     if (!linear_raw) out.meter_scale = std::min(out.meter_scale, std::pow(2.0, GAIN_LIMIT_EV));
@@ -1322,6 +1349,15 @@ bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, i
     tm.xyz_scale = ms_from(t_part);
     tm.xyz = ms_from(t);
     return true;
+}
+
+bool develop_scene(RawImage& raw, Meter meter, Scene& out, std::string& error, int max_size, const MeterRegion& region,
+                   const ViewMeter& view) {
+    RawStage st;
+    if (!raw_stage(raw, st, error)) return false;
+    const bool ok = finish_scene(st, false, meter, out, error, max_size, region, view);
+    raw.tags.swap(st.tags);  // the caller keeps its tags
+    return ok;
 }
 
 }  // namespace nlg::develop

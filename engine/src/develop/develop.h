@@ -88,8 +88,8 @@ public:
     // path = without. Read once per path; applies to the current and every new look and to the region. A missing or
     // broken map: false with error, the session continues without depth.
     bool set_scene_depth(const std::string& path, std::string& error);
-    // Zoom: region at full resolution. open_detail develops the raw once completely (same exposure as the
-    // preview image) and fixes the region size; render_detail draws the region with corner at x, y (full
+    // Zoom: region at full resolution. open_detail finishes the raw stage kept by open at full resolution (same
+    // exposure as the preview image) and fixes the region size; render_detail draws the region with corner at x, y (full
     // resolution, before rotating) with the current look. Not with bokeh or multiple exposure (these exist only at
     // preview size).
     bool open_detail(int region_w, int region_h, std::string& error);
@@ -102,6 +102,7 @@ public:
     int detail_height() const { return full_.height; }
     int detail_region_width() const { return detail_rw_; }
     int detail_region_height() const { return detail_rh_; }
+    const Scene& detail_scene() const { return full_; }  // region image (after open_detail), for tests
 
     const Scene& scene() const { return scene_; }
     // preview image after the crop (before rotating); render delivers this size
@@ -129,6 +130,7 @@ private:
     Meter meter_ = Meter::Center;
     ViewMeter view_{};
     Scene full_;
+    RawStage stage_;  // raw stage at full resolution from open until open_detail (docs/49 RAW-12)
     int detail_rw_ = 0, detail_rh_ = 0;
     preview::PreviewTables tables_;
     std::unique_ptr<preview::FilmPass> detail_pass_;

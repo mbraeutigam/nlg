@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <limits>
 #include <thread>
@@ -293,6 +294,43 @@ TEST(darkroom_crops_like_output) {
         }
     }
     nlg::vk::destroy_context(ctx);
+}
+
+// docs/49 RAW-12: open keeps the raw stage at full resolution; open_detail must not read the file again and must give
+// the same region image as a second full development (same exposure as the preview image, same crop)
+TEST(darkroom_detail_from_kept_raw_stage) {
+    const std::string src = kRawDir + "/noisy_large/input.dng";  // 1362 × 918 with NoiseProfile: preview factor 3
+    if (!std::ifstream(src)) SKIP("noisy_large is missing");
+    const std::string tmp = "/data/local/tmp/nlg_raw12.dng";
+    {
+        std::ifstream in(src, std::ios::binary);
+        std::ofstream out(tmp, std::ios::binary);
+        out << in.rdbuf();
+    }
+    const double aspect = 1.0, zoom = 1.25;
+    Developer dev;
+    DarkroomSession session(dev);
+    std::string err;
+    CHECK_MSG(session.open(tmp, 640, Meter::Center, err, {}, aspect, zoom), err);
+    std::remove(tmp.c_str());  // open_detail must work from the kept stage
+    const auto t0 = std::chrono::steady_clock::now();
+    CHECK_MSG(session.open_detail(256, 256, err), err);
+    const double detail_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    RawImage raw;
+    Scene full;
+    const auto t1 = std::chrono::steady_clock::now();
+    CHECK_MSG(read_dng(src, raw, err) && develop_scene(raw, Meter::Center, full, err), err);
+    const double again_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
+    std::printf("    open_detail %.0f ms (read and develop again: %.0f ms)\n", detail_ms, again_ms);
+    const double k = session.scene().meter_scale / full.meter_scale;
+    const Rect fc = output_crop(full.width, full.height, aspect, zoom);
+    const Scene& d = session.detail_scene();
+    CHECK(d.width == fc.w && d.height == fc.h && d.meter_scale == session.scene().meter_scale);
+    bool same = d.xyz.size() == size_t(fc.w) * fc.h * 3;
+    for (int y = 0; same && y < fc.h; ++y)
+        for (int i = 0; same && i < fc.w * 3; ++i)
+            same = d.xyz[size_t(y) * fc.w * 3 + i] == float(full.xyz[(size_t(fc.y + y) * full.width + fc.x) * 3 + i] * k);
+    CHECK_MSG(same, "region image = second full development");
 }
 
 // Photo and darkroom take over all controls, also strength and the blocks from docs/33 (2026-11-07: were missing,

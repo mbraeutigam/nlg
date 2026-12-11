@@ -169,6 +169,7 @@ bool DarkroomSession::open(const std::string& dng_path, int max_size, Meter mete
     detail_renderer_.reset();
     detail_pass_.reset();
     full_ = Scene{};
+    stage_ = RawStage{};
     renderer_.reset();
     pass_.reset();
     extras_.clear();
@@ -179,7 +180,11 @@ bool DarkroomSession::open(const std::string& dng_path, int max_size, Meter mete
     aspect_ = aspect;
     zoom_ = zoom;
     format_long_mm_ = format_long_mm > 0.0 ? format_long_mm : 36.0;
-    if (!develop_scene(raw, meter, scene_, error, max_size, {}, view)) return false;
+    // Keep the raw stage at full resolution for open_detail (docs/49 RAW-12): no second read and development
+    if (!raw_stage(raw, stage_, error) || !finish_scene(stage_, true, meter, scene_, error, max_size, {}, view)) {
+        stage_ = RawStage{};
+        return false;
+    }
     // Crop as in Developer::develop (output_crop on the scene before rotating), so the preview shows the format
     // of the photo
     crop_ = output_crop(scene_.width, scene_.height, aspect_, zoom_);
@@ -359,10 +364,14 @@ bool DarkroomSession::open_detail(int region_w, int region_h, std::string& error
     if (scene_.xyz.empty()) return error = "no image opened", false;
     if (bokeh_.on || !extras_.empty()) return error = "Region not with bokeh or multiple exposure", false;
     if (full_.xyz.empty()) {
-        RawImage raw;
-        if (!read_dng(path_, raw, error)) return false;
+        if (stage_.rgb.empty()) {  // not kept: read and develop again
+            RawImage raw;
+            if (!read_dng(path_, raw, error) || !raw_stage(raw, stage_, error)) return false;
+        }
         Scene full;
-        if (!develop_scene(raw, meter_, full, error, 0, {}, view_)) return false;
+        const bool ok = finish_scene(stage_, false, meter_, full, error, 0, {}, view_);
+        stage_ = RawStage{};  // used up: the region image replaces it
+        if (!ok) return false;
         // same exposure as the preview image (measured there from the reduced image)
         const double k = full.meter_scale > 0.0 ? scene_.meter_scale / full.meter_scale : 1.0;
         float* v = full.xyz.data();
