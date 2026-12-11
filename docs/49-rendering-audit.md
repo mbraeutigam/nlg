@@ -174,7 +174,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | MOD-05 | Grey reference of the preset strength runs position-dependent print modules (4c4b94e) | bug | should | likely |
 | [x] | MOD-06 | Multi-exposure position uses nearest-neighbour sampling (a8af47b) | quality | should | verified |
 | closed | MOD-08 | Grain computes uniform-only values for every pixel — closed: no measurable gain (grain upper bound 155.86 vs 156.16 ms) | speed | should | verified |
-| [x] | MOD-10 | Bloom needs about 22 render passes per frame (6d02858) | speed | should | needs measurement |
+| [x] | MOD-10 | Bloom needs about 22 render passes per frame (6d02858; Pixel before/after pending, deferred by the user 11.12.) | speed | should | needs measurement |
 | closed | MOD-16 | No test for four cases found above — closed: covered by cf7c79d, a8af47b, 960bb49 | missing test | should | verified |
 | [x] | RAW-01 | Burst merge leaves the bottom rows (and right columns) of the reference device unmerged (03d15b1) | quality | should | verified |
 | [x] | RAW-02 | Highlight reconstruction makes the fully clipped core darker than the ring around it (1741ce8) | quality | should | verified |
@@ -192,7 +192,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | DEV-04 | Peak memory of the film stage: readback is allocated before the upload, and the GPU input stays alive during encoding (c4302ea) | memory | should | verified |
 | [x] | DEV-05 | The resize keeps a full-height intermediate image (2be3fc0) | memory | should | verified |
 | [x] | DEV-06 | GPU bokeh: each pixel is put into the box of two layers, but belongs to one (92490c1) | speed | should | verified for the code |
-| [x] | DEV-07 | GPU bokeh: the fill passes run in full even when nothing is filled (d01f9b3 (needs Pixel measurement)) | speed | should | verified for the code |
+| [x] | DEV-07 | GPU bokeh: the fill passes run in full even when nothing is filled (d01f9b3; Pixel before/after pending, deferred by the user 11.12.) | speed | should | verified for the code |
 | [x] | DEV-15 | No on-device test decodes what the JPEG encoder writes (7e90a80) | missing test | should | verified |
 | [x] | DEV-16 | No memory test for the file output paths (56fe0bd) | missing test | should | verified |
 | closed | KT-01 | Darkroom session is closed without the engine lock — closed: already thread-safe (session owns its pools; device wait under queue_mutex) | bug | should | likely |
@@ -227,7 +227,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | [x] | FILM-15 | Two copies of the XYZ → sRGB matrix with different digits (cd74467) | lean | nice | verified |
 | [x] | MOD-07 | Dust scratches are thinner than one viewfinder pixel (960bb49) | quality | nice | verified |
 | [x] | MOD-09 | Gaussian blurs compute exp per tap and halation reads its source twice (b2c8f26) | speed | nice | needs measurement |
-| [x] | MOD-11 | Scene modules fetch where the result is known (32695ac) | speed | nice | verified |
+| [x] | MOD-11 | Scene modules fetch where the result is known (32695ac; Pixel before/after pending, deferred by the user 11.12.) | speed | nice | verified |
 | closed | MOD-12 | Three exposure modules each convert log to linear and back — closed: no measurable gain | speed | nice | verified |
 | [x] | MOD-13 | The same helper functions are copied into several modules (961d8f6) | lean | nice | verified |
 | done | MOD-14 | Every film shader carries all modules behind 41 uniform branches — done: 1e2a58c — spec constants; Pixel vf_typical 36.4 → 20-23 ms, vf_many 94.4 → 79-82 ms | speed | nice | needs measurement |
@@ -237,7 +237,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | closed | RAW-11 | End of `develop_scene`: three full sweeps, one of them on one thread, and a slow meter — closed: no measurable gain (matrix 2-3 ms, scaling 2 ms) | speed | nice | needs measurement |
 | closed | RAW-13 | `low_light`: one pass on a single thread and two extra full planes — closed: no measurable gain (28 vs 29 ms) | speed | nice | needs measurement |
 | closed | RAW-14 | `fix_hot_pixels` computes a square root for every pixel — closed: no measurable gain (739 vs 746 ms) | speed | nice | needs measurement |
-| [x] | RAW-15 | A second thread that calls `parallel_rows` creates its own threads for every section (79ae567 (needs Pixel measurement)) | speed | nice | needs measurement |
+| [x] | RAW-15 | A second thread that calls `parallel_rows` creates its own threads for every section (79ae567; Pixel before/after pending, deferred by the user 11.12.) | speed | nice | needs measurement |
 | [x] | RAW-16 | The alignment search range is fixed in raw pixels (8fce6e0) | quality | nice | likely |
 | [x] | RAW-17 | Noise estimate without NoiseProfile copies the image into `double` on one thread (27416fd) | memory | nice | verified |
 | [x] | RAW-18 | Tag values are stored as `double`: a large byte tag costs eight times its size (4a7facb) | memory | nice | verified |
