@@ -294,6 +294,33 @@ TEST(bench_film_12mp) {
     nlg::vk::destroy_context(ctx);
 }
 
+// Film pass of a 12 MP scene with bloom on (scene_optics prepass, docs/49 MOD-02), photo path
+TEST(bench_film_bloom_12mp) {
+    constexpr int w = 4000, h = 3000;
+    if (!std::ifstream(kTables + "/manifest.json")) SKIP(kTables + " is missing");
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    nlg::preview::PreviewTables tables;
+    CHECK_MSG(nlg::preview::load_from_directory(kTables, tables, err), err);
+    {
+        nlg::preview::FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        nlg::preview::FilmSettings s = pass.defaults();
+        s.bloom = 1.0f;
+        s.frame = 0;
+        pass.update(s);
+        nlg::preview::OffscreenRenderer r(ctx, pass);
+        CHECK_MSG(r.set_input(checker(w, h, 6.0f, 0.1f), w, h, err), err);
+        std::vector<uint8_t> rgba;
+        bench("film_bloom_12mp", 5, [] {}, [&] {
+            CHECK_MSG(r.render_rgba8(rgba, nullptr, err), err);
+            return fnv(rgba);
+        });
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
 // Film pass of a 12 MP scene with grain on and the grain scale of a 50 MP photo (4.4 µm per pixel: grain clouds over
 // several pixels), photo path (the viewfinder runs without grain), fixed frame
 TEST(bench_film_grain_12mp) {

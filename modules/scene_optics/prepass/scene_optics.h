@@ -119,7 +119,8 @@ private:
     VkRenderPass rp_ = VK_NULL_HANDLE, rp_load_ = VK_NULL_HANDLE;
     VkSampler sampler_ = VK_NULL_HANDLE;
     VkShaderModule vert_ = VK_NULL_HANDLE, src_frag_ = VK_NULL_HANDLE, scale_frag_ = VK_NULL_HANDLE,
-                   blur_frag_ = VK_NULL_HANDLE, sum_frag_ = VK_NULL_HANDLE;
+                   blur_frag_ = VK_NULL_HANDLE, sum_frag_ = VK_NULL_HANDLE, scale_scene_frag_ = VK_NULL_HANDLE,
+                   sum_scene_frag_ = VK_NULL_HANDLE;
     VkDescriptorSetLayout sum_set_layout_ = VK_NULL_HANDLE;  // block input + kSumLevels levels
     VkPipelineLayout sum_layout_ = VK_NULL_HANDLE;
     VkPipeline sum_ = VK_NULL_HANDLE;
@@ -131,9 +132,19 @@ private:
         VkPipelineLayout layout = VK_NULL_HANDLE;
         VkPipeline pipeline = VK_NULL_HANDLE;
     };
-    std::map<VkDescriptorSetLayout, SrcPipeline> src_pipelines_;
-    // Pipeline for the input image with this set layout (created on demand); nullptr on error
-    SrcPipeline* src_pipeline(VkDescriptorSetLayout set0_layout, std::string& error);
+    // Per set layout of the input image: scene_optics_src, or with direct_ the downscale and the sum that read the scene
+    struct ScenePipelines {
+        SrcPipeline src, down, sum;
+    };
+    std::map<VkDescriptorSetLayout, ScenePipelines> src_pipelines_;
+    // Pipelines for the input image with this set layout (created on demand, those that direct_ needs); nullptr on error
+    ScenePipelines* src_pipeline(VkDescriptorSetLayout set0_layout, std::string& error);
+    void destroy_scene_pipelines();
+    // One block whose kernels are all downscaled, without bokeh, not the camera image (photo with bloom only): its
+    // downscale and sum passes read the scene light directly, s0 is not created (docs/49 MOD-02: one full-size fp16
+    // image less)
+    bool direct_ = false;
+    bool direct_ops_ = false;  // the block list alone would allow direct_
 };
 
 }  // namespace nlg::preview
