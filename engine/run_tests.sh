@@ -125,6 +125,7 @@ for f in $TEST_FILES; do
     test_develop.cpp | test_output.cpp) NEED+="raw packs " ;;
     test_raw.cpp | test_stack.cpp) NEED+="raw " ;;
     test_bokeh.cpp) NEED+="bokeh " ;;
+    test_viewfinder_frame.cpp) NEED+="pack_ref_in " ;;
     bench.cpp) NEED+="raw packs preview_in pack_ref_in bokeh " ;;
     test_film_settings.cpp | test_crypto.cpp | test_viewfinder.cpp | test_metering.cpp | test_camera_calib.cpp | \
     test_frame_diag.cpp | test_vulkan.cpp | test_parallel.cpp | test_reference_photos.cpp) ;;

@@ -184,6 +184,7 @@ if(NLG_BUILD_TESTS)
   tests/test_output.cpp
   tests/test_crypto.cpp
     tests/test_viewfinder.cpp
+    tests/test_viewfinder_frame.cpp
     tests/test_bake_cache.cpp
     tests/test_bokeh.cpp
     tests/test_stack.cpp
@@ -198,7 +199,8 @@ if(NLG_BUILD_TESTS)
     tests/test_reference_photos.cpp
     tests/bench.cpp)
   target_include_directories(nlg_engine_tests PRIVATE src tests ../modules)  # Tests may include all modules
-  target_link_libraries(nlg_engine_tests PRIVATE nlg_core jxl)  # jxl: decoder for the JPEG XL output test (DEV-11)
+  # jxl: decoder for the JPEG XL output test (DEV-11); mediandk: AImageReader as display surface (TST-06)
+  target_link_libraries(nlg_engine_tests PRIVATE nlg_core jxl mediandk)
 endif()
 
 if(NLG_SANITIZE)
