@@ -1,0 +1,78 @@
+# Gum print (Gummidruck): gum bichromate and bromoil. Gum bichromate: pigment in gum arabic, hardened by light; each
+# coat holds only a short tonal range, so 1 to 3 coats give a short scale with a few steps; the unhardened gum washes
+# off unevenly with brush marks and ragged edges. Bromoil: a bleached silver print whose gelatin takes greasy ink
+# where the silver was, inked with a brush: one soft ink layer with ink grain. Monochrome from the lightness of the
+# output, pigment by Beer-Lambert on the paper. Deterministic (integer hash of the core value noise), parity exact.
+id: gum_print
+version: 1
+stage: print
+ui: standard
+title: {de: Gummidruck, en: Gum print}
+hooks:
+  print.color: 460
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Gummidrucks (0 = aus, 1 = voller Druck).", en: "Share of the gum print (0 = off, 1 = full print)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Verfahren, en: Process}
+    help:
+      de: "0 Gummidruck (Pigment in Gummi arabicum, 1 bis 3 Schichten), 1 Bromöldruck (eine Schicht Fettfarbe mit dem Pinsel, Farbkorn); über 0,5 Bromöldruck."
+      en: "0 gum bichromate (pigment in gum arabic, 1 to 3 coats), 1 bromoil (one layer of greasy ink applied with a brush, ink grain); above 0.5 bromoil."
+  coats:
+    kind: number
+    art: live
+    default: 2.0
+    range: [1, 3]
+    level: basic
+    label: {de: Schichten, en: Coats}
+    help: {de: "Zahl der Pigmentschichten (1 bis 3, nur Gummidruck); jede trägt einen kurzen Tonbereich.", en: "Number of pigment coats (1 to 3, gum bichromate only); each one holds a short tonal range."}
+  pigment:
+    kind: number
+    art: live
+    default: 20.0
+    range: [0, 360]
+    unit: °
+    level: basic
+    label: {de: Pigment, en: Pigment}
+    help: {de: "Farbton des Pigments (20 = gebrannte Siena).", en: "Hue of the pigment (20 = burnt sienna)."}
+  brush:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Pinselspuren, en: Brush marks}
+    help: {de: "Stärke der Pinselspuren und der ungleich ausgewaschenen Kanten.", en: "Strength of the brush marks and of the unevenly washed-off edges."}
+  angle_deg:
+    kind: number
+    art: live
+    default: 30.0
+    range: [0, 180]
+    unit: °
+    level: expert
+    label: {de: Pinselrichtung, en: Brush direction}
+    help: {de: "Richtung der Pinselstriche (0 = waagerecht).", en: "Direction of the brush strokes (0 = horizontal)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 6
+parity:
+  cases:
+    - name: gum_print
+      settings: {gum_print.amount: 1.0}
+    - name: gum_print_bromoil
+      settings: {gum_print.amount: 0.8, gum_print.kind: 1.0, gum_print.pigment: 250.0, gum_print.brush: 1.0}
+    - name: gum_print_three
+      settings: {gum_print.amount: 1.0, gum_print.coats: 3.0, gum_print.angle_deg: 120.0}

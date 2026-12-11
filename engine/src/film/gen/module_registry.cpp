@@ -49,6 +49,7 @@ void pack_lith(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_two_color(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_gum_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halftone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -102,14 +103,15 @@ constexpr ModuleInfo kModules[] = {
     {"two_color", 184, 1, &pack_two_color, false, nullptr},
     {"alt_print", 185, 3, &pack_alt_print, false, nullptr},
     {"cyanotype", 188, 3, &pack_cyanotype, false, nullptr},
-    {"autochrome", 191, 1, &pack_autochrome, false, nullptr},
-    {"aging", 192, 3, &pack_aging, false, nullptr},
-    {"halftone", 195, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 203, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 204, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 206, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 209, 2, &pack_scanner, false, nullptr},
-    {"projector", 211, 3, &pack_projector, false, nullptr},
+    {"gum_print", 191, 6, &pack_gum_print, false, nullptr},
+    {"autochrome", 197, 1, &pack_autochrome, false, nullptr},
+    {"aging", 198, 3, &pack_aging, false, nullptr},
+    {"halftone", 201, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 209, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 210, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 212, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 215, 2, &pack_scanner, false, nullptr},
+    {"projector", 217, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -163,6 +165,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_two_color(s, frame, u.two_color);
     pack_alt_print(s, frame, u.alt_print);
     pack_cyanotype(s, frame, u.cyanotype);
+    pack_gum_print(s, frame, u.gum_print);
     pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
     pack_halftone(s, frame, u.halftone);
@@ -938,6 +941,30 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.cyanotype_tea = v;
         return true;
     }
+    if (name == "gum_print.amount") {
+        s.gum_print_amount = v;
+        return true;
+    }
+    if (name == "gum_print.kind") {
+        s.gum_print_kind = v;
+        return true;
+    }
+    if (name == "gum_print.coats") {
+        s.gum_print_coats = v;
+        return true;
+    }
+    if (name == "gum_print.pigment") {
+        s.gum_print_pigment = v;
+        return true;
+    }
+    if (name == "gum_print.brush") {
+        s.gum_print_brush = v;
+        return true;
+    }
+    if (name == "gum_print.angle_deg") {
+        s.gum_print_angle_deg = v;
+        return true;
+    }
     if (name == "autochrome.amount") {
         s.autochrome_amount = v;
         return true;
@@ -1156,6 +1183,12 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"cyanotype.amount", 0.0f, 1.0f, 0.0f},
     {"cyanotype.contrast", 0.5f, 2.0f, 1.0f},
     {"cyanotype.tea", 0.0f, 1.0f, 0.0f},
+    {"gum_print.amount", 0.0f, 1.0f, 0.0f},
+    {"gum_print.kind", 0.0f, 1.0f, 0.0f},
+    {"gum_print.coats", 1.0f, 3.0f, 2.0f},
+    {"gum_print.pigment", 0.0f, 360.0f, 20.0f},
+    {"gum_print.brush", 0.0f, 1.0f, 0.5f},
+    {"gum_print.angle_deg", 0.0f, 180.0f, 30.0f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
     {"halftone.amount", 0.0f, 1.0f, 0.0f},

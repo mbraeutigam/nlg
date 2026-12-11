@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 139
+#define NLG_FILM_SETTING_COUNT 145
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -115,6 +115,12 @@ float alt_print_contrast;  // alt_print.contrast: Kontrast
 float cyanotype_amount;  // cyanotype.amount: Stärke
 float cyanotype_contrast;  // cyanotype.contrast: Kontrast
 float cyanotype_tea;  // cyanotype.tea: Teetönung
+float gum_print_amount;  // gum_print.amount: Stärke
+float gum_print_kind;  // gum_print.kind: Verfahren
+float gum_print_coats;  // gum_print.coats: Schichten
+float gum_print_pigment;  // gum_print.pigment: Pigment
+float gum_print_brush;  // gum_print.brush: Pinselspuren
+float gum_print_angle_deg;  // gum_print.angle_deg: Pinselrichtung
 float autochrome_amount;  // autochrome.amount: Stärke
 float autochrome_grain_um;  // autochrome.grain_um: Korngröße
 float fade;  // aging.fade: Ausbleichen

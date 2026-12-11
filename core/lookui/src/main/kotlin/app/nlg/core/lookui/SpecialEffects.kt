@@ -44,6 +44,7 @@ object SpecialEffects {
         SpecialEffect("two_color", mapOf("two_color.amount" to 1f)),
         SpecialEffect("lith", mapOf("lith.amount" to 1f)),
         SpecialEffect("alt_print", mapOf("alt_print.amount" to 1f)),
+        SpecialEffect("gum_print", mapOf("gum_print.amount" to 1f)),
         SpecialEffect("cyanotype", mapOf("cyanotype.amount" to 1f)),
         SpecialEffect("halftone", mapOf("halftone.amount" to 1f)),
         SpecialEffect("screen_print", mapOf("screen_print.amount" to 1f)),

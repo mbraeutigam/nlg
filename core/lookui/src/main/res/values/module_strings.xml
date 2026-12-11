@@ -156,6 +156,19 @@
     <string name="module_cyanotype_contrast_help">Slope of the print curve: higher gives denser midtones and deep blue sooner.</string>
     <string name="module_cyanotype_tea_label">Tea toning</string>
     <string name="module_cyanotype_tea_help">Tannin toning: blue turns purple-brown, the paper cream (0 = pure blue).</string>
+    <string name="module_gum_print_title">Gum print</string>
+    <string name="module_gum_print_amount_label">Strength</string>
+    <string name="module_gum_print_amount_help">Share of the gum print (0 = off, 1 = full print).</string>
+    <string name="module_gum_print_kind_label">Process</string>
+    <string name="module_gum_print_kind_help">0 gum bichromate (pigment in gum arabic, 1 to 3 coats), 1 bromoil (one layer of greasy ink applied with a brush, ink grain); above 0.5 bromoil.</string>
+    <string name="module_gum_print_coats_label">Coats</string>
+    <string name="module_gum_print_coats_help">Number of pigment coats (1 to 3, gum bichromate only); each one holds a short tonal range.</string>
+    <string name="module_gum_print_pigment_label">Pigment</string>
+    <string name="module_gum_print_pigment_help">Hue of the pigment (20 = burnt sienna).</string>
+    <string name="module_gum_print_brush_label">Brush marks</string>
+    <string name="module_gum_print_brush_help">Strength of the brush marks and of the unevenly washed-off edges.</string>
+    <string name="module_gum_print_angle_deg_label">Brush direction</string>
+    <string name="module_gum_print_angle_deg_help">Direction of the brush strokes (0 = horizontal).</string>
     <string name="module_autochrome_title">Autochrome</string>
     <string name="module_autochrome_amount_label">Strength</string>
     <string name="module_autochrome_amount_help">Share of the Autochrome plate (0 = off).</string>

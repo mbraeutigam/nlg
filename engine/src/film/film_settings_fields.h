@@ -140,6 +140,12 @@
     X("cyanotype.amount", "cyanotype.amount", cyanotype_amount, cyanotype_amount, 0.0f, false)                                  \
     X("cyanotype.contrast", "cyanotype.contrast", cyanotype_contrast, cyanotype_contrast, 1.0f, false)                          \
     X("cyanotype.tea", "cyanotype.tea", cyanotype_tea, cyanotype_tea, 0.0f, false)                                              \
+    X("gum_print.amount", "gum_print.amount", gum_print_amount, gum_print_amount, 0.0f, false)                                  \
+    X("gum_print.kind", "gum_print.kind", gum_print_kind, gum_print_kind, 0.0f, false)                                          \
+    X("gum_print.coats", "gum_print.coats", gum_print_coats, gum_print_coats, 2.0f, false)                                      \
+    X("gum_print.pigment", "gum_print.pigment", gum_print_pigment, gum_print_pigment, 20.0f, false)                             \
+    X("gum_print.brush", "gum_print.brush", gum_print_brush, gum_print_brush, 0.5f, false)                                      \
+    X("gum_print.angle_deg", "gum_print.angle_deg", gum_print_angle_deg, gum_print_angle_deg, 30.0f, false)                     \
     X("autochrome.amount", "autochrome.amount", autochrome_amount, autochrome_amount, 0.0f, false)                              \
     X("autochrome.grain_um", "autochrome.grain_um", autochrome_grain_um, autochrome_grain_um, 12.0f, false)                     \
     X("fade", "aging.fade", fade, fade, 0.0f, false)                                                                            \

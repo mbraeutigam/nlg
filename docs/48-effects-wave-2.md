@@ -59,7 +59,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 25 rows now, with `alt_print`, `redscale`, `two_color`, `halftone` and `screen_print` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Order: lens and filters, then capture, process, darkroom and lab.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 26 rows now, with `alt_print`, `gum_print`, `redscale`, `two_color`, `halftone` and `screen_print` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Order: lens and filters, then capture, process, darkroom and lab.
 
 1. `haze`
 2. `ground_fog`
@@ -78,14 +78,15 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 15. `two_color` (docs/50 F3)
 16. `lith`
 17. `alt_print` (docs/50 P1)
-18. `cyanotype`
-19. `halftone` (docs/50 P4)
-20. `screen_print` (docs/50 P5)
-21. `reticulation`
-22. `uneven_dev`
-23. `instant_chem`
-24. `scanner`
-25. `projector`
+18. `gum_print` (docs/50 P2)
+19. `cyanotype`
+20. `halftone` (docs/50 P4)
+21. `screen_print` (docs/50 P5)
+22. `reticulation`
+23. `uneven_dev`
+24. `instant_chem`
+25. `scanner`
+26. `projector`
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
 - **Not in the card:** `zoom_burst.dolly` and `zoom_burst.protect` (reachable in Pro), and all other controls in §2.1. They keep their values.

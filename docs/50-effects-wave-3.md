@@ -77,6 +77,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - `pigment` hue
   - `brush` 0…1
   - `angle_deg`
+- Built: gum_print, this commit. `kind` 0 … 1 as a live number (0 gum bichromate, above 0.5 bromoil #24). Coat k of n = round(c) carries pigment where L*/100 + 0.25 · brush · s < 1 − (k + 1) / (c + 1), soft step ± 0.5 / (c + 1), c = `coats` unrounded (the steps move smoothly, so the standard-card device test sees the control at 2.25); s = value noise of the core in stroke coordinates (6 mm × 0.6 mm on the film, rotated by `angle_deg`), plus bristle streaks (2 mm × 0.12 mm, faded below ~2 px). Pigment by Beer–Lambert from HSL (`pigment` hue, saturation and lightness by rank), layer thickness 1 + brush · (0.6 s + 0.5 b). Bromoil: one layer, tone 1 − L*/100 with ink grain ± 40 % (40 µm cells, faded in over 1 … 2 px).
 
 **P3 `gravure` – photogravure.**
 - Physics: an etched copper plate with aquatint grain, printed in warm black ink on soft paper. Fine irregular ink grain; deep, velvety shadows; the plate mark (the embossed rim of the plate) around the image.
@@ -306,7 +307,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 21 | Chrysotypie | Gold print from iron salts: purple to magenta | `alt_print`, new kind | S. Built: alt_print (`kind` 5), this commit. |
 | 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S |
 | 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S |
-| 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M |
+| 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M. Built: gum_print (`kind` 1), this commit. |
 | 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S |
 | 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S |
 | 27 | Lichtpause | Diazo copy: positive, blue-violet lines on a light ground | new `diazo`, `print.color` | S |

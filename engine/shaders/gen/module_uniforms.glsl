@@ -40,11 +40,12 @@
     vec4 mod_two_color[1];  // modules/two_color, from vec4 184
     vec4 mod_alt_print[3];  // modules/alt_print, from vec4 185
     vec4 mod_cyanotype[3];  // modules/cyanotype, from vec4 188
-    vec4 mod_autochrome[1];  // modules/autochrome, from vec4 191
-    vec4 mod_aging[3];  // modules/aging, from vec4 192
-    vec4 mod_halftone[8];  // modules/halftone, from vec4 195
-    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 203
-    vec4 mod_dust[2];  // modules/dust, from vec4 204
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 206
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 209
-    vec4 mod_projector[3];  // modules/projector, from vec4 211
+    vec4 mod_gum_print[6];  // modules/gum_print, from vec4 191
+    vec4 mod_autochrome[1];  // modules/autochrome, from vec4 197
+    vec4 mod_aging[3];  // modules/aging, from vec4 198
+    vec4 mod_halftone[8];  // modules/halftone, from vec4 201
+    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 209
+    vec4 mod_dust[2];  // modules/dust, from vec4 210
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 212
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 215
+    vec4 mod_projector[3];  // modules/projector, from vec4 217

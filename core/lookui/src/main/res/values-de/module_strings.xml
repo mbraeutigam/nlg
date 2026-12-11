@@ -156,6 +156,19 @@
     <string name="module_cyanotype_contrast_help">Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und früher tiefes Blau.</string>
     <string name="module_cyanotype_tea_label">Teetönung</string>
     <string name="module_cyanotype_tea_help">Tönung mit Gerbsäure: Blau wird violettbraun, das Papier cremefarben (0 = reines Blau).</string>
+    <string name="module_gum_print_title">Gummidruck</string>
+    <string name="module_gum_print_amount_label">Stärke</string>
+    <string name="module_gum_print_amount_help">Anteil des Gummidrucks (0 = aus, 1 = voller Druck).</string>
+    <string name="module_gum_print_kind_label">Verfahren</string>
+    <string name="module_gum_print_kind_help">0 Gummidruck (Pigment in Gummi arabicum, 1 bis 3 Schichten), 1 Bromöldruck (eine Schicht Fettfarbe mit dem Pinsel, Farbkorn); über 0,5 Bromöldruck.</string>
+    <string name="module_gum_print_coats_label">Schichten</string>
+    <string name="module_gum_print_coats_help">Zahl der Pigmentschichten (1 bis 3, nur Gummidruck); jede trägt einen kurzen Tonbereich.</string>
+    <string name="module_gum_print_pigment_label">Pigment</string>
+    <string name="module_gum_print_pigment_help">Farbton des Pigments (20 = gebrannte Siena).</string>
+    <string name="module_gum_print_brush_label">Pinselspuren</string>
+    <string name="module_gum_print_brush_help">Stärke der Pinselspuren und der ungleich ausgewaschenen Kanten.</string>
+    <string name="module_gum_print_angle_deg_label">Pinselrichtung</string>
+    <string name="module_gum_print_angle_deg_help">Richtung der Pinselstriche (0 = waagerecht).</string>
     <string name="module_autochrome_title">Autochrom</string>
     <string name="module_autochrome_amount_label">Stärke</string>
     <string name="module_autochrome_amount_help">Anteil der Autochrom-Platte (0 = aus).</string>

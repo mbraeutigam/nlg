@@ -51,14 +51,15 @@ struct alignas(16) ModuleUbo {
     float two_color[1][4];  // modules/two_color, from vec4 184
     float alt_print[3][4];  // modules/alt_print, from vec4 185
     float cyanotype[3][4];  // modules/cyanotype, from vec4 188
-    float autochrome[1][4];  // modules/autochrome, from vec4 191
-    float aging[3][4];  // modules/aging, from vec4 192
-    float halftone[8][4];  // modules/halftone, from vec4 195
-    float paper_texture[1][4];  // modules/paper_texture, from vec4 203
-    float dust[2][4];  // modules/dust, from vec4 204
-    float instant_chem[3][4];  // modules/instant_chem, from vec4 206
-    float scanner[2][4];  // modules/scanner, from vec4 209
-    float projector[3][4];  // modules/projector, from vec4 211
+    float gum_print[6][4];  // modules/gum_print, from vec4 191
+    float autochrome[1][4];  // modules/autochrome, from vec4 197
+    float aging[3][4];  // modules/aging, from vec4 198
+    float halftone[8][4];  // modules/halftone, from vec4 201
+    float paper_texture[1][4];  // modules/paper_texture, from vec4 209
+    float dust[2][4];  // modules/dust, from vec4 210
+    float instant_chem[3][4];  // modules/instant_chem, from vec4 212
+    float scanner[2][4];  // modules/scanner, from vec4 215
+    float projector[3][4];  // modules/projector, from vec4 217
 };
 
 // Module textures: index in module_texture_table() and ModuleFrame::textures
@@ -84,11 +85,11 @@ inline constexpr int kModuleTextureSlotCount = 9;
 
 // Per module with hooks (index = module index of module_ids.h = constant_id of NLG_ON_<id>): offset in vec4 of
 // mod_<id>[0], whose x is the on switch
-inline constexpr int kModuleHookCount = 47;
-inline constexpr int kModuleOnVec4[] = {0, 1, 5, 8, 10, 12, 14, 16, 19, 25, 26, 28, 29, 35, 137, 139, 141, 143, 144, 146, 150, 152, 153, 156, 157, 160, 162, 163, 171, 172, 174, 175, 178, 179, 182, 183, 184, 185, 188, 191, 192, 195, 203, 204, 206, 209, 211};
+inline constexpr int kModuleHookCount = 48;
+inline constexpr int kModuleOnVec4[] = {0, 1, 5, 8, 10, 12, 14, 16, 19, 25, 26, 28, 29, 35, 137, 139, 141, 143, 144, 146, 150, 152, 153, 156, 157, 160, 162, 163, 171, 172, 174, 175, 178, 179, 182, 183, 184, 185, 188, 191, 197, 198, 201, 209, 210, 212, 215, 217};
 
-inline constexpr int kModuleUboVec4 = 214;
-static_assert(sizeof(ModuleUbo) == 16 * 214, "ModuleUbo does not match the modules");
+inline constexpr int kModuleUboVec4 = 220;
+static_assert(sizeof(ModuleUbo) == 16 * 220, "ModuleUbo does not match the modules");
 static_assert(offsetof(ModuleUbo, scene_optics) == 16 * 0, "Offset of scene_optics is wrong");
 static_assert(offsetof(ModuleUbo, haze) == 16 * 1, "Offset of haze is wrong");
 static_assert(offsetof(ModuleUbo, ground_fog) == 16 * 5, "Offset of ground_fog is wrong");
@@ -128,13 +129,14 @@ static_assert(offsetof(ModuleUbo, lith) == 16 * 183, "Offset of lith is wrong");
 static_assert(offsetof(ModuleUbo, two_color) == 16 * 184, "Offset of two_color is wrong");
 static_assert(offsetof(ModuleUbo, alt_print) == 16 * 185, "Offset of alt_print is wrong");
 static_assert(offsetof(ModuleUbo, cyanotype) == 16 * 188, "Offset of cyanotype is wrong");
-static_assert(offsetof(ModuleUbo, autochrome) == 16 * 191, "Offset of autochrome is wrong");
-static_assert(offsetof(ModuleUbo, aging) == 16 * 192, "Offset of aging is wrong");
-static_assert(offsetof(ModuleUbo, halftone) == 16 * 195, "Offset of halftone is wrong");
-static_assert(offsetof(ModuleUbo, paper_texture) == 16 * 203, "Offset of paper_texture is wrong");
-static_assert(offsetof(ModuleUbo, dust) == 16 * 204, "Offset of dust is wrong");
-static_assert(offsetof(ModuleUbo, instant_chem) == 16 * 206, "Offset of instant_chem is wrong");
-static_assert(offsetof(ModuleUbo, scanner) == 16 * 209, "Offset of scanner is wrong");
-static_assert(offsetof(ModuleUbo, projector) == 16 * 211, "Offset of projector is wrong");
+static_assert(offsetof(ModuleUbo, gum_print) == 16 * 191, "Offset of gum_print is wrong");
+static_assert(offsetof(ModuleUbo, autochrome) == 16 * 197, "Offset of autochrome is wrong");
+static_assert(offsetof(ModuleUbo, aging) == 16 * 198, "Offset of aging is wrong");
+static_assert(offsetof(ModuleUbo, halftone) == 16 * 201, "Offset of halftone is wrong");
+static_assert(offsetof(ModuleUbo, paper_texture) == 16 * 209, "Offset of paper_texture is wrong");
+static_assert(offsetof(ModuleUbo, dust) == 16 * 210, "Offset of dust is wrong");
+static_assert(offsetof(ModuleUbo, instant_chem) == 16 * 212, "Offset of instant_chem is wrong");
+static_assert(offsetof(ModuleUbo, scanner) == 16 * 215, "Offset of scanner is wrong");
+static_assert(offsetof(ModuleUbo, projector) == 16 * 217, "Offset of projector is wrong");
 
 }  // namespace nlg::preview
