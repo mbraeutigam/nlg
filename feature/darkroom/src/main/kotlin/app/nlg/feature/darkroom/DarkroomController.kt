@@ -160,11 +160,33 @@ internal class DarkroomController(private val context: Context) {
     suspend fun renderJobs(dng: File) {
         if (!ready) return
         var lastA: Look? = null
+        // Bitmaps are reused across renders (docs/49 KT-05): a drag no longer allocates 5-8 MB per render
+        val pool = ReusePool<Bitmap>()
+        var scratch: Bitmap? = null  // engine pixels before rotating, never shown
+        val paint = android.graphics.Paint().apply { xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC) }
         fun bitmap(buf: java.nio.ByteBuffer, i: DarkroomSession.Info): Bitmap {
-            val raw = Bitmap.createBitmap(i.width, i.height, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(buf) }
             val m = PhotoStore.orientationMatrix(i.orientation)
-            val out = m?.let { Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, it, false) } ?: raw
-            if (out !== raw) raw.recycle()  // do not hold the raw version until GC after rotating
+            val frame = OrientedFrame(i.width, i.height, i.orientation)
+            val w = frame.width.roundToInt()
+            val h = frame.height.roundToInt()
+            // Never overwrite a bitmap that a state still shows (before keeps the first one)
+            val out = pool.next(listOf(image, before, compareImage), { it.width == w && it.height == h }) {
+                Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            }
+            if (m == null) {
+                out.copyPixelsFromBuffer(buf)
+                return out
+            }
+            val raw = scratch?.takeIf { it.width == i.width && it.height == i.height }
+                ?: Bitmap.createBitmap(i.width, i.height, Bitmap.Config.ARGB_8888).also { scratch = it }
+            raw.copyPixelsFromBuffer(buf)
+            // Same mapping as Bitmap.createBitmap(raw, 0, 0, w, h, m, false): rotate, then move the bounds to the origin
+            val bounds = android.graphics.RectF(0f, 0f, i.width.toFloat(), i.height.toFloat()).also { m.mapRect(it) }
+            android.graphics.Canvas(out).apply {
+                translate(-bounds.left, -bounds.top)
+                concat(m)
+                drawBitmap(raw, 0f, 0f, paint)
+            }
             return out
         }
         jobs.collectLatest { job ->
@@ -340,6 +362,23 @@ internal class DarkroomController(private val context: Context) {
         }
         service.developInBackground(dng)
         return true
+    }
+}
+
+/**
+ * Reused objects for the preview bitmaps (docs/49 KT-05). [next] returns the least recently used object that [fits]
+ * and that no state in [inUse] holds (compared by identity). It makes a new one with [create] while fewer than two
+ * are free, so the image shown just before is not overwritten while the screen may still draw it.
+ */
+internal class ReusePool<T : Any> {
+    private val items = ArrayList<T>()  // least recently returned first
+
+    fun next(inUse: List<T?>, fits: (T) -> Boolean, create: () -> T): T {
+        items.removeAll { !fits(it) }
+        val free = items.filter { f -> inUse.none { it === f } }
+        val t = if (free.size >= 2) free.first().also { items.remove(it) } else create()
+        items.add(t)
+        return t
     }
 }
 
