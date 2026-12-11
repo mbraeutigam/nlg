@@ -46,12 +46,13 @@ object GDepth {
         val app1 = Xmp.HEADER.toByteArray(Charsets.US_ASCII) + byteArrayOf(0) + newPacket.toByteArray(Charsets.UTF_8)
         if (app1.size + 2 > 0xFFFF) return jpeg
 
-        val out = ByteArrayOutputStream(jpeg.size + ext.size + app1.size + 1024)
-        out.write(jpeg, 0, 2)
-        fun writeOurs() {
-            writeSegment(out, app1)
-            extendedSegments(ext, guid).forEach { writeSegment(out, it) }
-        }
+        // Plan: ranges of jpeg to copy, -1 marks the place of our segments; then one presized array (docs/49 KT-08)
+        val ours = listOf(app1) + extendedSegments(ext, guid)
+        val starts = ArrayList<Int>()
+        val lengths = ArrayList<Int>()
+        fun keep(from: Int, len: Int) { starts += from; lengths += len }
+        fun writeOurs() = keep(-1, ours.sumOf { it.size + 4 })
+        keep(0, 2)
         var written = false
         var pos = 2
         for (s in segments) {
@@ -59,16 +60,35 @@ object GDepth {
             when {
                 s.isXmp(jpeg) -> if (!written) { writeOurs(); written = true }
                 s.isExtendedXmp(jpeg) -> Unit  // replaced
-                s.marker == 0xE0 || s.isExif(jpeg) -> out.write(jpeg, s.start, s.length + 2)
+                s.marker == 0xE0 || s.isExif(jpeg) -> keep(s.start, s.length + 2)
                 else -> {
                     if (!written) { writeOurs(); written = true }
-                    out.write(jpeg, s.start, s.length + 2)
+                    keep(s.start, s.length + 2)
                 }
             }
         }
         if (!written) writeOurs()
-        out.write(jpeg, pos, jpeg.size - pos)
-        return out.toByteArray()
+        keep(pos, jpeg.size - pos)
+        val out = ByteArray(lengths.sum())
+        var at = 0
+        for (i in starts.indices) {
+            val from = starts[i]
+            if (from < 0) {
+                var o = at
+                for (seg in ours) {
+                    out[o] = 0xFF.toByte()
+                    out[o + 1] = 0xE1.toByte()
+                    out[o + 2] = ((seg.size + 2) shr 8).toByte()
+                    out[o + 3] = ((seg.size + 2) and 0xFF).toByte()
+                    seg.copyInto(out, o + 4)
+                    o += seg.size + 4
+                }
+            } else {
+                jpeg.copyInto(out, at, from, from + lengths[i])
+            }
+            at += lengths[i]
+        }
+        return out
     }
 
     /**
@@ -183,14 +203,6 @@ object GDepth {
         out.write(data)
         val crc = CRC32().apply { update(t); update(data) }
         out.write(int32(crc.value.toInt()))
-    }
-
-    private fun writeSegment(out: ByteArrayOutputStream, app1: ByteArray) {
-        out.write(0xFF)
-        out.write(0xE1)
-        out.write((app1.size + 2) shr 8)
-        out.write((app1.size + 2) and 0xFF)
-        out.write(app1)
     }
 
     /** Segment before the image data: [start] at its 0xFF, [length] as in the file (without the marker). */

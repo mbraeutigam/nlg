@@ -135,6 +135,28 @@ class GDepthTest {
         assertTrue(GDepth.toAspect(square, 500, 500) === square)
     }
 
+    /**
+     * Exact layout: XMP and extended segments right after JFIF and EXIF, an earlier extended segment dropped, all other
+     * bytes copied unchanged (docs/49 KT-08).
+     */
+    @Test
+    fun embedKeepsTheOtherBytes() {
+        fun b(vararg v: Int) = ByteArray(v.size) { v[it].toByte() }
+        val app0 = b(0xFF, 0xE0, 0, 4, 1, 2)
+        val app2 = b(0xFF, 0xE2, 0, 4, 3, 4)
+        val oldExt = (GDepth.EXT_HEADER.toByteArray() + b(0, 7)).let { b(0xFF, 0xE1, 0, it.size + 2) + it }
+        val input = b(0xFF, 0xD8) + app0 + exif + oldExt + app2 + scan
+        val out = GDepth.embed(input, map)
+        val head = b(0xFF, 0xD8) + app0 + exif
+        val tail = app2 + scan
+        assertArrayEquals(head, out.copyOfRange(0, head.size))
+        assertArrayEquals(tail, out.copyOfRange(out.size - tail.size, out.size))
+        val ours = segments(out).drop(2).dropLast(1)  // between EXIF and APP2
+        assertTrue(ours[0].startsWith(Xmp.HEADER))
+        assertTrue(ours.drop(1).isNotEmpty() && ours.drop(1).all { it.startsWith(GDepth.EXT_HEADER) })
+        assertEquals(out.size, head.size + tail.size + ours.sumOf { it.payload.size + 4 })
+    }
+
     @Test
     fun jpegWithoutXmpGetsAMinimalPacket() {
         val plain = byteArrayOf(0xFF.toByte(), 0xD8.toByte()) + exif + scan
