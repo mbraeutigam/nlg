@@ -720,6 +720,28 @@ def test_hue_smooth_keeps_thin_line_and_grey_next_to_it():
     assert after[16, 3:27] == pytest.approx(before[16, 3:27], rel=1e-6)  # gray next to it stays gray
 
 
+# Near-black pixel above the light (camera RGB; white-balanced sRGB ≈ (0.00056, −0.03, −0.27), q ≈ (1, −53, −480))
+HUE_DARK = (3, 9)
+HUE_DARK_RGB = [-0.006430300418287516, -0.05319332331418991, -0.1608753800392151]
+# Camera RGB after hue_smooth with the near-black pixel; the same values in engine tests/test_raw.cpp::hue_smooth_near_black
+HUE_DARK_PARITY = {
+    (4, 9): [7.018959999084473, 24.18079948425293, 4.448034286499023],
+    (4, 10): [6.901817798614502, 24.210758209228516, 4.782549858093262],
+}
+
+
+def test_hue_smooth_near_black_pixel_does_not_spread():
+    """A near-black pure pixel has q down to −480 without a lower bound; its box mean made the light next to it
+    deep negative (blue about −15000 at brightness 30). With q ≥ HUE_Q_MIN no channel leaves [−1, 1] × the brightest."""
+    rgb = _hue_scene()
+    rgb[HUE_DARK] = HUE_DARK_RGB
+    raw.hue_smooth(rgb, raw.hue_smooth_matrix(HUE_TAGS, HUE_NEUTRAL))
+    s = _hue_srgb(rgb)[3:6, 7:12]
+    assert (np.abs(s) <= 1.0001 * s.max(axis=-1, keepdims=True)).all()
+    for (y, x), want in HUE_DARK_PARITY.items():
+        assert rgb[y, x] == pytest.approx(want, rel=1e-5)
+
+
 def test_hue_smooth_parity_values():
     """Fixed values that engine tests/test_raw.cpp::hue_smooth_parity checks as well."""
     m = raw.hue_smooth_matrix(HUE_TAGS, HUE_NEUTRAL)

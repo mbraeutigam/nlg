@@ -929,14 +929,16 @@ bool hue_smooth(float* rgb, int stride, int w, int h, const std::array<double, 3
     Mat3 m_inv;
     if (!inverse_checked(m, m_inv, 1e-300)) return error = "color matrix not invertible", false;
 
-    // Source of a pixel: q·purity (q = ratio to the brightest channel in sRGB) and the purity; 0 for max ≤ 0
+    // Source of a pixel: q·purity (q = ratio to the brightest channel in sRGB, at least HUE_Q_MIN) and the purity; 0 for
+    // max ≤ 0
     auto source = [&](const float* p, float out[4]) {
         double b[3];
         for (int r = 0; r < 3; ++r) b[r] = m[r][0] * p[0] + m[r][1] * p[1] + m[r][2] * p[2];
         const double mx = std::max({b[0], b[1], b[2]});
         out[0] = out[1] = out[2] = out[3] = 0.0f;
         if (!(mx > 0.0)) return;
-        const double q[3] = {b[0] / mx, b[1] / mx, b[2] / mx};
+        const double q[3] = {std::max(b[0] / mx, HUE_Q_MIN), std::max(b[1] / mx, HUE_Q_MIN),
+                             std::max(b[2] / mx, HUE_Q_MIN)};
         const double pure =
             smoothstep01((1.0 - std::min({q[0], q[1], q[2]}) - HUE_PURITY_LO) / (HUE_PURITY_HI - HUE_PURITY_LO));
         if (!(pure > 0.0)) return;

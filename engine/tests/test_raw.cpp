@@ -225,11 +225,9 @@ TEST(low_light_parity) {
     CHECK(level > LOW_WB_HI && n2[0] == 0.5 && n2[2] == 0.8 && rgb == before);
 }
 
-TEST(hue_smooth_parity) {
-    // the same scene and values as lab tests/test_raw.py::test_hue_smooth_parity_values (_hue_scene)
-    const std::map<int, std::vector<double>> tags{
-        {50721, {0.9, -0.25, -0.15, -0.45, 1.35, 0.1, -0.05, 0.2, 0.6}}, {50778, {21}}};
-    const std::array<double, 3> neutral{0.5, 1.0, 0.8};
+// Scene of lab tests/test_raw.py::_hue_scene in camera RGB (30 × 20): gray field, a bright green light with a noisy
+// red (x 5–14, y 4–13) and a thin red line (y 17)
+static std::vector<float> hue_scene(int w, int h) {
     // Camera RGB from white-balanced sRGB: inverse of the matrix of lab raw.hue_smooth_matrix
     const double m[3][3] = {{3.21810932, -0.68676395, 0.09496697},
                             {-0.38798961, 1.40135393, -0.26136867},
@@ -242,7 +240,6 @@ TEST(hue_smooth_parity) {
                                (m[0][2] * m[1][0] - m[0][0] * m[1][2]) / det},
                               {(m[1][0] * m[2][1] - m[1][1] * m[2][0]) / det, (m[0][1] * m[2][0] - m[0][0] * m[2][1]) / det,
                                (m[0][0] * m[1][1] - m[0][1] * m[1][0]) / det}};
-    const int w = 30, h = 20;
     std::vector<float> rgb(size_t(w) * h * 3);
     for (int y = 0; y < h; ++y)
         for (int x = 0; x < w; ++x) {
@@ -260,9 +257,20 @@ TEST(hue_smooth_parity) {
             for (int r = 0; r < 3; ++r)
                 rgb[(size_t(y) * w + x) * 3 + r] = float(inv[r][0] * s[0] + inv[r][1] * s[1] + inv[r][2] * s[2]);
         }
+    return rgb;
+}
+
+static const std::map<int, std::vector<double>> kHueTags{
+    {50721, {0.9, -0.25, -0.15, -0.45, 1.35, 0.1, -0.05, 0.2, 0.6}}, {50778, {21}}};
+
+TEST(hue_smooth_parity) {
+    // the same scene and values as lab tests/test_raw.py::test_hue_smooth_parity_values (_hue_scene)
+    const std::array<double, 3> neutral{0.5, 1.0, 0.8};
+    const int w = 30, h = 20;
+    std::vector<float> rgb = hue_scene(w, h);
     const std::vector<float> before = rgb;
     std::string err;
-    CHECK_MSG(hue_smooth(rgb.data(), w, w, h, neutral, tags, err), err);
+    CHECK_MSG(hue_smooth(rgb.data(), w, w, h, neutral, kHueTags, err), err);
     const struct { int y, x; double v[3]; } px[] = {
         {4, 5, {5.079145908355713, 24.22452735900879, 7.562037467956543}},
         {8, 9, {4.9197564125061035, 24.177438735961914, 7.546178817749023}},
@@ -274,6 +282,26 @@ TEST(hue_smooth_parity) {
         for (int k = 0; k < 3; ++k) CHECK(std::fabs(rgb[(size_t(q.y) * w + q.x) * 3 + k] / q.v[k] - 1.0) < 1e-5);
     // Gray stays unchanged
     for (int k = 0; k < 3; ++k) CHECK(rgb[size_t(k)] == before[size_t(k)]);
+}
+
+TEST(hue_smooth_near_black) {
+    // lab tests/test_raw.py::test_hue_smooth_near_black_pixel_does_not_spread: a near-black pure pixel above the light
+    // (q ≈ −480 without the bound HUE_Q_MIN) must not turn its neighbors deep negative
+    const std::array<double, 3> neutral{0.5, 1.0, 0.8};
+    const int w = 30, h = 20;
+    std::vector<float> rgb = hue_scene(w, h);
+    const float dark[3] = {-0.006430300418287516f, -0.05319332331418991f, -0.1608753800392151f};
+    for (int k = 0; k < 3; ++k) rgb[(size_t(3) * w + 9) * 3 + k] = dark[k];
+    std::string err;
+    CHECK_MSG(hue_smooth(rgb.data(), w, w, h, neutral, kHueTags, err), err);
+    const struct { int y, x; double v[3]; } px[] = {
+        {4, 9, {7.018959999084473, 24.18079948425293, 4.448034286499023}},
+        {4, 10, {6.901817798614502, 24.210758209228516, 4.782549858093262}},
+    };
+    for (const auto& q : px)
+        for (int k = 0; k < 3; ++k)
+            CHECK_MSG(std::fabs(rgb[(size_t(q.y) * w + q.x) * 3 + k] / q.v[k] - 1.0) < 1e-5,
+                      "hue_smooth_near_black: (" + std::to_string(q.y) + ", " + std::to_string(q.x) + ")");
 }
 
 TEST(read_dng_rejects_garbage) {

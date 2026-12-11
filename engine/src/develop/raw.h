@@ -110,6 +110,7 @@ bool low_light(float* rgb, int stride, int w, int h, std::array<double, 3>& neut
 constexpr double HUE_PURITY_LO = 0.85;  // purity 1 − min/max (white-balanced sRGB) below it: unchanged
 constexpr double HUE_PURITY_HI = 0.95;  // above it: hue entirely from the neighborhood
 constexpr int HUE_DIV = 1000;           // radius of the box: long side / HUE_DIV (at least 1)
+constexpr double HUE_Q_MIN = -1.0;       // lower bound of the ratio to the brightest channel (near-black pixels)
 // Camera RGB of the region (w × h, row stride stride pixels) in place; neutral: white balance for the conversion to sRGB.
 bool hue_smooth(float* rgb, int stride, int w, int h, const std::array<double, 3>& neutral,
                 const std::map<int, std::vector<double>>& tags, std::string& error);

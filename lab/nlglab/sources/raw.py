@@ -408,6 +408,7 @@ GAIN_LIMIT_EV = 9.5     # highest amplification of the measurement (scale on cam
 HUE_PURITY_LO = 0.85    # purity 1 − min/max (white-balanced) below this: unchanged
 HUE_PURITY_HI = 0.95    # above this: hue entirely from the neighborhood
 HUE_DIV = 1000          # radius of the box mean: long side / HUE_DIV (at least 1 pixel)
+HUE_Q_MIN = -1.0        # lower bound of the ratio to the brightest channel (near-black pixels: q down to -50)
 
 
 def neutral_for_cct(tags: dict, t: float) -> np.ndarray:
@@ -503,7 +504,7 @@ def hue_smooth(rgb: np.ndarray, to_srgb: np.ndarray) -> None:
     b = rgb @ to_srgb.T
     m = b.max(axis=-1)
     ok = m > 0.0
-    q = np.where(ok[..., None], b / np.where(ok, m, 1.0)[..., None], 0.0)
+    q = np.where(ok[..., None], np.maximum(b / np.where(ok, m, 1.0)[..., None], HUE_Q_MIN), 0.0)
     purity = 1.0 - q.min(axis=-1)
     pure = np.where(ok, smoothstep((purity - HUE_PURITY_LO) / (HUE_PURITY_HI - HUE_PURITY_LO)), 0.0)
     if not (pure > 0.0).any():
