@@ -201,7 +201,7 @@ with MoltenVK for tests. The viewfinder runs at 30 fps for minutes (heat, batter
 | done | KT-04 | Detail tile of the darkroom is 6.25 times the box area, not 2.5 times — done: 240c44d — tile from visible area +25 %, max 2.5/side (user choice 11.12.) | speed | should | verified |
 | done | KT-05 | Darkroom allocates new bitmaps for every render — done: 10c79e5 — emulator RSS during drag 440-450 → 377 MB flat; Pixel 11.12., 12 s slider drag: RSS peak +126 MB (240c44d) → +61 MB (10c79e5), 0 GCs both | memory | should | needs measurement |
 | [x] | KT-06 | Closing the camera blocks the main thread for up to 4 s (cbca939; needs Pixel measurement) | speed | should | needs measurement |
-| partial | KT-08 | Large outputs go through Java-heap buffers several times — partial: 7f70b5c insertIntoJpeg, 8094d2b GDepth.embed (one JPEG copy instead of two); open: WebP RGBA buffer + bitmap both alive (~100 MB at 50 MP), needs engine writing into a locked Bitmap or an fd — user decision | memory | should | likely |
+| done | KT-08 | Large outputs go through Java-heap buffers several times — done: 7f70b5c insertIntoJpeg, 8094d2b GDepth.embed, 1d620c7 WebP written straight into a locked Bitmap (12 MP: Java heap 45 → 0 MB, bytes identical) | memory | should | likely |
 | [x] | KT-09 | Photo viewer never shows more than 2400 px, but zooms to 5 times (4feb122) | quality | should | verified |
 | [x] | TST-12 | Some tolerances are far wider than the effect they guard (7f36774) | missing test | nice | verified |
 | [x] | TST-13 | `golden_pipeline` is one test for 197 cases (9b78ebd) | lean | nice | likely |
