@@ -74,6 +74,21 @@
     <string name="module_distortion_title">Verzeichnung</string>
     <string name="module_distortion_amount_label">Verzeichnung</string>
     <string name="module_distortion_amount_help">Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt.</string>
+    <string name="module_screen_print_title">Siebdruck</string>
+    <string name="module_screen_print_amount_label">Stärke</string>
+    <string name="module_screen_print_amount_help">Anteil des Siebdrucks (0 = aus, 1 = voller Druck).</string>
+    <string name="module_screen_print_inks_label">Farben</string>
+    <string name="module_screen_print_inks_help">Zahl der Druckfarben (2 oder 3); Farbe 1 ist die hellste, die letzte die dunkelste.</string>
+    <string name="module_screen_print_hue_first_label">Farbton 1</string>
+    <string name="module_screen_print_hue_first_help">Farbton der hellsten Druckfarbe.</string>
+    <string name="module_screen_print_hue_second_label">Farbton 2</string>
+    <string name="module_screen_print_hue_second_help">Farbton der zweiten Druckfarbe.</string>
+    <string name="module_screen_print_hue_third_label">Farbton 3</string>
+    <string name="module_screen_print_hue_third_help">Farbton der dritten (dunkelsten) Druckfarbe, nur bei 3 Farben.</string>
+    <string name="module_screen_print_register_um_label">Passerfehler</string>
+    <string name="module_screen_print_register_um_help">Versatz der Schablonen gegeneinander in µm auf dem Film (Kleinbild-Maßstab).</string>
+    <string name="module_screen_print_softness_label">Weichheit</string>
+    <string name="module_screen_print_softness_help">Breite der Tonstufenkante (0 = harte Kante).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Stärke</string>
     <string name="module_redscale_amount_help">Überblendung zwischen normal und verkehrt eingelegtem Film (0 = aus, 1 = ganz durch die Unterlage belichtet).</string>

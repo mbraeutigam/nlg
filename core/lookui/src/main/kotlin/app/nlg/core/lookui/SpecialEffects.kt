@@ -46,6 +46,7 @@ object SpecialEffects {
         SpecialEffect("alt_print", mapOf("alt_print.amount" to 1f)),
         SpecialEffect("cyanotype", mapOf("cyanotype.amount" to 1f)),
         SpecialEffect("halftone", mapOf("halftone.amount" to 1f)),
+        SpecialEffect("screen_print", mapOf("screen_print.amount" to 1f)),
         SpecialEffect("reticulation", mapOf("reticulation.amount" to 0.5f)),
         SpecialEffect("uneven_dev", mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f)),
         SpecialEffect("instant_chem", mapOf("instant_chem.amount" to 0.5f)),

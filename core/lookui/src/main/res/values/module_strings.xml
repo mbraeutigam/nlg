@@ -74,6 +74,21 @@
     <string name="module_distortion_title">Distortion</string>
     <string name="module_distortion_amount_label">Distortion</string>
     <string name="module_distortion_amount_help">Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame.</string>
+    <string name="module_screen_print_title">Screen print</string>
+    <string name="module_screen_print_amount_label">Strength</string>
+    <string name="module_screen_print_amount_help">Share of the screen print (0 = off, 1 = full print).</string>
+    <string name="module_screen_print_inks_label">Inks</string>
+    <string name="module_screen_print_inks_help">Number of inks (2 or 3); ink 1 is the lightest, the last one the darkest.</string>
+    <string name="module_screen_print_hue_first_label">Hue 1</string>
+    <string name="module_screen_print_hue_first_help">Hue of the lightest ink.</string>
+    <string name="module_screen_print_hue_second_label">Hue 2</string>
+    <string name="module_screen_print_hue_second_help">Hue of the second ink.</string>
+    <string name="module_screen_print_hue_third_label">Hue 3</string>
+    <string name="module_screen_print_hue_third_help">Hue of the third (darkest) ink, only with 3 inks.</string>
+    <string name="module_screen_print_register_um_label">Register error</string>
+    <string name="module_screen_print_register_um_help">Offset of the stencils against each other in µm on the film (35 mm scale).</string>
+    <string name="module_screen_print_softness_label">Softness</string>
+    <string name="module_screen_print_softness_help">Width of the tone step edge (0 = hard edge).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Strength</string>
     <string name="module_redscale_amount_help">Blend between normally and reversely loaded film (0 = off, 1 = fully exposed through the base).</string>

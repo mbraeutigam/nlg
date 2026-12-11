@@ -1,0 +1,89 @@
+# Screen print (Siebdruck): two or three flat, nearly opaque spot inks pressed through stencils onto paper. The tones
+# of the image are separated into hard steps (one stencil per ink), each stencil is a little out of register, and the
+# ink layer is slightly uneven with the fine square grid of the screen fabric. Hook aging.color after halftone (150),
+# before paper_texture (200) and dust (300). The stencil of an ink that is out of register needs the image at a shifted
+# place: the hook scene.light samples the scene there and passes the ratio of the luminances on (docs/46 §7.4).
+# Deterministic (integer hash), parity exact.
+id: screen_print
+version: 1
+stage: aging
+ui: standard
+title: {de: Siebdruck, en: Screen print}
+hooks:
+  scene.light: 900
+  aging.color: 160
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Siebdrucks (0 = aus, 1 = voller Druck).", en: "Share of the screen print (0 = off, 1 = full print)."}
+  inks:
+    kind: number
+    art: live
+    default: 2.0
+    range: [2, 3]
+    level: basic
+    label: {de: Farben, en: Inks}
+    help: {de: "Zahl der Druckfarben (2 oder 3); Farbe 1 ist die hellste, die letzte die dunkelste.", en: "Number of inks (2 or 3); ink 1 is the lightest, the last one the darkest."}
+  hue_first:
+    kind: number
+    art: live
+    default: 45.0
+    range: [0, 360]
+    unit: °
+    level: basic
+    label: {de: Farbton 1, en: Hue 1}
+    help: {de: "Farbton der hellsten Druckfarbe.", en: "Hue of the lightest ink."}
+  hue_second:
+    kind: number
+    art: live
+    default: 205.0
+    range: [0, 360]
+    unit: °
+    level: basic
+    label: {de: Farbton 2, en: Hue 2}
+    help: {de: "Farbton der zweiten Druckfarbe.", en: "Hue of the second ink."}
+  hue_third:
+    kind: number
+    art: live
+    default: 350.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton 3, en: Hue 3}
+    help: {de: "Farbton der dritten (dunkelsten) Druckfarbe, nur bei 3 Farben.", en: "Hue of the third (darkest) ink, only with 3 inks."}
+  register_um:
+    kind: number
+    art: live
+    default: 60.0
+    range: [0, 400]
+    unit: µm
+    level: expert
+    label: {de: Passerfehler, en: Register error}
+    help: {de: "Versatz der Schablonen gegeneinander in µm auf dem Film (Kleinbild-Maßstab).", en: "Offset of the stencils against each other in µm on the film (35 mm scale)."}
+  softness:
+    kind: number
+    art: live
+    default: 0.02
+    range: [0, 0.2]
+    level: expert
+    label: {de: Weichheit, en: Softness}
+    help: {de: "Breite der Tonstufenkante (0 = harte Kante).", en: "Width of the tone step edge (0 = hard edge)."}
+viewfinder: same
+textures: []
+reads: [scene.xyz, frame.geo]
+selectable: false
+uniforms: 6
+parity:
+  cases:
+    # Parity chart: 454 px on 36 mm. 396.476 µm = 5 px, so the stencils move by whole pixels ((4, 3) and (−3, 4)) and
+    # the scene is sampled at texel centres (no difference of the GPU filter). The tone steps amplify the small input
+    # differences (GPU against lab), hence a wider softness than the default
+    - name: screen_print
+      settings: {screen_print.amount: 0.8, screen_print.register_um: 396.476, screen_print.softness: 0.05}
+    - name: screen_print_three
+      settings: {screen_print.amount: 0.7, screen_print.inks: 3.0, screen_print.register_um: 396.476, screen_print.softness: 0.1}
