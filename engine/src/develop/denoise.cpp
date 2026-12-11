@@ -278,9 +278,9 @@ std::optional<NoiseModel> noise_model(const std::map<int, std::vector<double>>& 
     auto it = tags.find(51041);
     if (it == tags.end() || it->second.size() < 2) return std::nullopt;
     const auto& v = it->second;
-    // Broken or foreign profiles (NaN, negative) would give a division by zero and a NaN image: then no profile
+    // Broken or foreign profiles (NaN, negative, huge) would give a division by zero and a NaN image: then no profile
     for (double x : v)
-        if (!std::isfinite(x) || x < 0.0) return std::nullopt;
+        if (!std::isfinite(x) || x < 0.0 || x > kMaxNoise) return std::nullopt;
     const size_t pairs = v.size() / 2;
     NoiseModel m;
     if (pairs == 1) {

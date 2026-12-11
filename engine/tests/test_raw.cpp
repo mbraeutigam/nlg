@@ -1562,6 +1562,9 @@ TEST(noise_model_rejects_broken_profiles) {
     CHECK(!model({1e-5, -1e-8}));
     CHECK(!model({nan, 1e-8}));
     CHECK(!model({1e-5, INFINITY}));
+    CHECK(model({0.05, 1e-4}).has_value());  // very high ISO
+    CHECK(!model({1.95e88, 4e-6}));            // fuzzed files of RAW-19: non-finite images
+    CHECK(!model({1e-5, 6.9e38}));
     CHECK(!model({1e-5, 1e-9, 0.0, 0.0, 3e-5, 1e-9}));
     const int no_blue[2][2] = {{0, 1}, {1, 0}};  // pattern without blue: no division by zero
     CHECK(!model({1e-5, 1e-9, 2e-5, 2e-9, 2e-5, 2e-9, 3e-5, 3e-9}, no_blue));

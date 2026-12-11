@@ -17,9 +17,12 @@ struct NoiseModel {
 
 // Smallest O of a model without S: below it x / √O overflows float (NaN image). Estimates from the image are ≥ 1e-24.
 constexpr double kMinOffset = 1e-30;
+// Largest S and O of a profile: variance S · x + O above 1 (x linear 0 … 1) is no camera; values beyond float
+// (e.g. 7e38 in a broken file) gave non-finite images (docs/49 RAW-19)
+constexpr double kMaxNoise = 1.0;
 
-// From NoiseProfile (51041); nullopt without a profile or with an unusable profile (not finite, negative, S = 0 with
-// O < kMinOffset).
+// From NoiseProfile (51041); nullopt without a profile or with an unusable profile (not finite, negative, above
+// kMaxNoise, S = 0 with O < kMinOffset).
 std::optional<NoiseModel> noise_model(const std::map<int, std::vector<double>>& tags, const int pattern[2][2]);
 
 // Work memory of denoise: three float planes (12 B/pixel) on top of the image. At most 768 MB, i.e. ≈ 67 MP:
