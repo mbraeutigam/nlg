@@ -74,6 +74,11 @@
     <string name="module_distortion_title">Distortion</string>
     <string name="module_distortion_amount_label">Distortion</string>
     <string name="module_distortion_amount_help">Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame.</string>
+    <string name="module_redscale_title">Redscale</string>
+    <string name="module_redscale_amount_label">Strength</string>
+    <string name="module_redscale_amount_help">Blend between normally and reversely loaded film (0 = off, 1 = fully exposed through the base).</string>
+    <string name="module_redscale_ev_label">Extra exposure</string>
+    <string name="module_redscale_ev_help">Extra exposure so that enough light reaches the green-sensitive layer (usually 1 to 3 stops).</string>
     <string name="module_collodion_title">Wet plate</string>
     <string name="module_collodion_amount_label">Strength</string>
     <string name="module_collodion_amount_help">Share of the collodion sensitivity (0 = off, 1 = only blue exposes).</string>

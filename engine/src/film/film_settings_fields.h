@@ -91,6 +91,8 @@
     X("lateralCaProfile", "lateral_ca.profile", lateral_ca_profile, lateral_ca_profile, 1.0f, false)                   \
     X("vignetteEv", "vignette.ev", vignette_ev, vignette_ev, 0.0f, false)                                              \
     X("vignetteShape", "vignette.shape", vignette_shape, vignette_shape, 0.5f, false)                                  \
+    X("redscale.amount", "redscale.amount", redscale_amount, redscale_amount, 0.0f, false)                             \
+    X("redscale.ev", "redscale.ev", redscale_ev, redscale_ev, 1.0f, false)                                             \
     X("collodion.amount", "collodion.amount", collodion_amount, collodion_amount, 0.0f, false)                         \
     X("collodion.ortho", "collodion.ortho", collodion_ortho, collodion_ortho, 0.0f, false)                             \
     X("collodion.edge", "collodion.edge", collodion_edge, collodion_edge, 0.5f, false)                                 \

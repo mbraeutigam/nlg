@@ -155,6 +155,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - `ev` 0…+3 (photographers expose 1 to 3 stops more to reach the green layer)
   - `mirror` bool, default off
 - Note: before building, read the physics of `exposure.light` and `scene.layers` (lateral CA fills per-layer light). `redscale` must work on the per-layer light, not on the colour.
+- Built: redscale, this commit. Per band (linear sRGB R, G, B as proxy for the bands of the three layers) the light is scaled by k = 2^(amount · (log2 T + ev)), T = transmission in front of the layer reversed / normal (README: red −0.63, green −1.66, blue −9.5 EV); linear in the light, so it acts the same on each layer light of the lateral CA. `ev` default 1. `mirror` not built (open): a mirror in `scene.light` misplaces the bloom of `scene_optics` and the later remapping and depth modules; it belongs to the output orientation (mirrored EXIF orientation in the development, mirrored viewfinder), outside the module.
 
 **F2 `preflash` – pre-exposure (flashing).**
 - Physics: a short, even exposure before or after the picture adds a constant H to every point. Shadows get above the toe of the curve and show detail; contrast in the shadows falls. A classic technique for high-contrast scenes.

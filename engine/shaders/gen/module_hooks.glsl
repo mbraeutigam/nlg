@@ -501,6 +501,17 @@ vec3 vignette_exposure_light(vec3 xyz, vec2 p, vec2 px) {
     return xyz * exp2(-f.mod_vignette[0].y * pow(clamp(dot(d, d) / dot(c, c), 0.0, 1.5), f.mod_vignette[0].z));
 }
 
+// Source: modules/redscale/stage.glsl
+// Redscale: light in linear sRGB (bands R, G, B as a proxy for the bands of the red-, green- and blue-sensitive layer),
+// each band scaled by k = 2^(amount · (log2 T + ev)), T = transmission in front of the layer when exposed through the
+// base, relative to normal loading (README). Written as xyz + M⁻¹ · (rgb · (k − 1)), so k = 1 leaves the light unchanged.
+// Linear in the light: works the same on each layer light of the lateral CA.
+// mod_redscale[0] = (on, 0, 0, 0), mod_redscale[1] = (k_r − 1, k_g − 1, k_b − 1, 0)
+vec3 redscale_exposure_light(vec3 xyz, vec2 p, vec2 px) {
+    vec3 rgb = XYZ_TO_SRGB_L * xyz;
+    return xyz + SRGB_TO_XYZ_L * (rgb * f.mod_redscale[1].xyz);
+}
+
 // Source: modules/collodion/stage.glsl
 // Wet-plate collodion: sensitivity S = dot(w, rgb) on linear sRGB, w = mix(blue only, blue + green, ortho), each w sums
 // to 1 (neutral gray stays). Output: neutral light (D65 white, Y = S), mixed with amount. Plate edge: light factor from
@@ -1359,6 +1370,7 @@ LensLight hook_scene_layers(LensLight v, vec2 p, vec2 px, int layers) {
 // Hook exposure.light: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_light(vec3 v, vec2 p, vec2 px) {
     if (NLG_ON_vignette && f.mod_vignette[0].x > 0.5) v = vignette_exposure_light(v, p, px);
+    if (NLG_ON_redscale && f.mod_redscale[0].x > 0.5) v = redscale_exposure_light(v, p, px);
     if (NLG_ON_collodion && f.mod_collodion[0].x > 0.5) v = collodion_exposure_light(v, p, px);
     if (NLG_ON_infrared && f.mod_infrared[0].x > 0.5) v = infrared_exposure_light(v, p, px);
     return v;

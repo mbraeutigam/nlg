@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 123
+#define NLG_FILM_SETTING_COUNT 125
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -66,6 +66,8 @@ float lateral_ca_type;  // lateral_ca.type: Objektivtyp
 float lateral_ca_profile;  // lateral_ca.profile: Verlauf
 float vignette_ev;  // vignette.ev: Vignette
 float vignette_shape;  // vignette.shape: Vignette-Form
+float redscale_amount;  // redscale.amount: Stärke
+float redscale_ev;  // redscale.ev: Mehrbelichtung
 float collodion_amount;  // collodion.amount: Stärke
 float collodion_ortho;  // collodion.ortho: Orthochromatisch
 float collodion_edge;  // collodion.edge: Plattenrand

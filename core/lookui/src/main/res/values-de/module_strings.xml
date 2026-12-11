@@ -74,6 +74,11 @@
     <string name="module_distortion_title">Verzeichnung</string>
     <string name="module_distortion_amount_label">Verzeichnung</string>
     <string name="module_distortion_amount_help">Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt.</string>
+    <string name="module_redscale_title">Redscale</string>
+    <string name="module_redscale_amount_label">Stärke</string>
+    <string name="module_redscale_amount_help">Überblendung zwischen normal und verkehrt eingelegtem Film (0 = aus, 1 = ganz durch die Unterlage belichtet).</string>
+    <string name="module_redscale_ev_label">Mehrbelichtung</string>
+    <string name="module_redscale_ev_help">Zusätzliche Belichtung, damit genug Licht die grünempfindliche Schicht erreicht (üblich 1 bis 3 Blenden).</string>
     <string name="module_collodion_title">Kollodium</string>
     <string name="module_collodion_amount_label">Stärke</string>
     <string name="module_collodion_amount_help">Anteil der Kollodium-Empfindlichkeit (0 = aus, 1 = nur Blau belichtet).</string>

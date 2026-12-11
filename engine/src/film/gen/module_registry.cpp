@@ -24,6 +24,7 @@ void pack_anamorphic(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_distortion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lateral_ca(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_vignette(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_redscale(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_collodion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_infrared(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_graduated(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -73,35 +74,36 @@ constexpr ModuleInfo kModules[] = {
     {"distortion", 28, 1, &pack_distortion, false, nullptr},
     {"lateral_ca", 29, 102, &pack_lateral_ca, false, nullptr},
     {"vignette", 131, 2, &pack_vignette, false, nullptr},
-    {"collodion", 133, 2, &pack_collodion, false, nullptr},
-    {"infrared", 135, 1, &pack_infrared, false, nullptr},
-    {"graduated", 136, 2, &pack_graduated, true, "graduated"},
-    {"multi_exposure", 138, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"preflash", 142, 2, &pack_preflash, false, nullptr},
-    {"light_leak", 144, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 145, 3, &pack_halation, false, "halation"},
-    {"solarization", 148, 1, &pack_solarization, false, nullptr},
-    {"sabattier_film", 149, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 152, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 154, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 155, 8, &pack_grain, false, "grain"},
-    {"reticulation", 163, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 164, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 166, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 167, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 170, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 171, 3, &pack_split_tone, false, nullptr},
-    {"matte", 174, 1, &pack_matte, false, nullptr},
-    {"lith", 175, 1, &pack_lith, false, nullptr},
-    {"alt_print", 176, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 179, 3, &pack_cyanotype, false, nullptr},
-    {"autochrome", 182, 1, &pack_autochrome, false, nullptr},
-    {"aging", 183, 3, &pack_aging, false, nullptr},
-    {"paper_texture", 186, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 187, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 189, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 192, 2, &pack_scanner, false, nullptr},
-    {"projector", 194, 3, &pack_projector, false, nullptr},
+    {"redscale", 133, 2, &pack_redscale, false, nullptr},
+    {"collodion", 135, 2, &pack_collodion, false, nullptr},
+    {"infrared", 137, 1, &pack_infrared, false, nullptr},
+    {"graduated", 138, 2, &pack_graduated, true, "graduated"},
+    {"multi_exposure", 140, 4, &pack_multi_exposure, true, "multi-exposure"},
+    {"preflash", 144, 2, &pack_preflash, false, nullptr},
+    {"light_leak", 146, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 147, 3, &pack_halation, false, "halation"},
+    {"solarization", 150, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 151, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 154, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 156, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 157, 8, &pack_grain, false, "grain"},
+    {"reticulation", 165, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 166, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 168, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 169, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 172, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 173, 3, &pack_split_tone, false, nullptr},
+    {"matte", 176, 1, &pack_matte, false, nullptr},
+    {"lith", 177, 1, &pack_lith, false, nullptr},
+    {"alt_print", 178, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 181, 3, &pack_cyanotype, false, nullptr},
+    {"autochrome", 184, 1, &pack_autochrome, false, nullptr},
+    {"aging", 185, 3, &pack_aging, false, nullptr},
+    {"paper_texture", 188, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 189, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 191, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 194, 2, &pack_scanner, false, nullptr},
+    {"projector", 196, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -130,6 +132,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_distortion(s, frame, u.distortion);
     pack_lateral_ca(s, frame, u.lateral_ca);
     pack_vignette(s, frame, u.vignette);
+    pack_redscale(s, frame, u.redscale);
     pack_collodion(s, frame, u.collodion);
     pack_infrared(s, frame, u.infrared);
     pack_graduated(s, frame, u.graduated);
@@ -730,6 +733,14 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.vignette_shape = v;
         return true;
     }
+    if (name == "redscale.amount") {
+        s.redscale_amount = v;
+        return true;
+    }
+    if (name == "redscale.ev") {
+        s.redscale_ev = v;
+        return true;
+    }
     if (name == "collodion.amount") {
         s.collodion_amount = v;
         return true;
@@ -1045,6 +1056,8 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"anamorphic.hue", 0.0f, 360.0f, 220.0f},
     {"anamorphic.saturation", 0.0f, 1.0f, 0.8f},
     {"distortion.amount", -1.0f, 1.0f, 0.0f},
+    {"redscale.amount", 0.0f, 1.0f, 0.0f},
+    {"redscale.ev", 0.0f, 3.0f, 1.0f},
     {"collodion.amount", 0.0f, 1.0f, 0.0f},
     {"collodion.ortho", 0.0f, 1.0f, 0.0f},
     {"collodion.edge", 0.0f, 1.0f, 0.5f},

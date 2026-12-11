@@ -38,6 +38,7 @@ object SpecialEffects {
         SpecialEffect("zoom_burst", mapOf("zoom_burst.amount" to 0.15f)),
         SpecialEffect("collodion", mapOf("collodion.amount" to 1f)),
         SpecialEffect("infrared", mapOf("infrared.amount" to 1f)),
+        SpecialEffect("redscale", mapOf("redscale.amount" to 1f)),
         SpecialEffect("solarization", mapOf("solarization.amount" to 1f)),
         SpecialEffect("autochrome", mapOf("autochrome.amount" to 1f)),
         SpecialEffect("lith", mapOf("lith.amount" to 1f)),
