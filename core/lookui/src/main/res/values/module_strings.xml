@@ -89,6 +89,13 @@
     <string name="module_screen_print_register_um_help">Offset of the stencils against each other in µm on the film (35 mm scale).</string>
     <string name="module_screen_print_softness_label">Softness</string>
     <string name="module_screen_print_softness_help">Width of the tone step edge (0 = hard edge).</string>
+    <string name="module_hand_color_title">Hand coloured</string>
+    <string name="module_hand_color_amount_label">Strength</string>
+    <string name="module_hand_color_amount_help">Coverage of the glaze (0 = off, 1 = full glaze).</string>
+    <string name="module_hand_color_saturation_label">Saturation</string>
+    <string name="module_hand_color_saturation_help">Paint concentration of the glaze (1 = colour of the subject, 0 = colourless).</string>
+    <string name="module_hand_color_bleed_mm_label">Bleed</string>
+    <string name="module_hand_color_bleed_mm_help">How far the paint strays from the outline, in mm on the film (35 mm scale).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Strength</string>
     <string name="module_redscale_amount_help">Blend between normally and reversely loaded film (0 = off, 1 = fully exposed through the base).</string>

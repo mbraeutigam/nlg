@@ -89,6 +89,13 @@
     <string name="module_screen_print_register_um_help">Versatz der Schablonen gegeneinander in µm auf dem Film (Kleinbild-Maßstab).</string>
     <string name="module_screen_print_softness_label">Weichheit</string>
     <string name="module_screen_print_softness_help">Breite der Tonstufenkante (0 = harte Kante).</string>
+    <string name="module_hand_color_title">Handkoloriert</string>
+    <string name="module_hand_color_amount_label">Stärke</string>
+    <string name="module_hand_color_amount_help">Deckung der Lasur (0 = aus, 1 = volle Lasur).</string>
+    <string name="module_hand_color_saturation_label">Sättigung</string>
+    <string name="module_hand_color_saturation_help">Farbkonzentration der Lasur (1 = Farbe des Motivs, 0 = farblos).</string>
+    <string name="module_hand_color_bleed_mm_label">Verlaufen</string>
+    <string name="module_hand_color_bleed_mm_help">Wie weit die Farbe neben den Umriss gerät, in mm auf dem Film (Kleinbild-Maßstab).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Stärke</string>
     <string name="module_redscale_amount_help">Überblendung zwischen normal und verkehrt eingelegtem Film (0 = aus, 1 = ganz durch die Unterlage belichtet).</string>

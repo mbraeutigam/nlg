@@ -48,6 +48,7 @@ object SpecialEffects {
         SpecialEffect("gum_print", mapOf("gum_print.amount" to 1f)),
         SpecialEffect("gravure", mapOf("gravure.amount" to 1f)),
         SpecialEffect("cyanotype", mapOf("cyanotype.amount" to 1f)),
+        SpecialEffect("hand_color", mapOf("hand_color.amount" to 0.7f)),
         SpecialEffect("halftone", mapOf("halftone.amount" to 1f)),
         SpecialEffect("screen_print", mapOf("screen_print.amount" to 1f)),
         SpecialEffect("reticulation", mapOf("reticulation.amount" to 0.5f)),

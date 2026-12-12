@@ -1,0 +1,51 @@
+# Hand colouring (Handkoloriert): transparent oil or aniline paints laid onto a black-and-white print with a brush or a
+# cotton swab. The paint is a glaze over the silver: it tints the light parts, the dark parts stay nearly neutral (the
+# uncoloured surface reflection outweighs the light from below the paint). The colourist paints broad zones from the
+# colour of the subject, not along the exact outlines. The hook scene.light samples the scene colour on a coarse grid
+# (a strong low-pass without a texture) and passes the paint colour to print.color (docs/46 §7.4). Deterministic
+# (integer hash of the core value noise), parity exact.
+id: hand_color
+version: 1
+stage: print
+ui: standard
+title: {de: Handkoloriert, en: Hand coloured}
+hooks:
+  scene.light: 910
+  print.color: 520
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Deckung der Lasur (0 = aus, 1 = volle Lasur).", en: "Coverage of the glaze (0 = off, 1 = full glaze)."}
+  saturation:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Sättigung, en: Saturation}
+    help: {de: "Farbkonzentration der Lasur (1 = Farbe des Motivs, 0 = farblos).", en: "Paint concentration of the glaze (1 = colour of the subject, 0 = colourless)."}
+  bleed_mm:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 3]
+    unit: mm
+    level: expert
+    label: {de: Verlaufen, en: Bleed}
+    help: {de: "Wie weit die Farbe neben den Umriss gerät, in mm auf dem Film (Kleinbild-Maßstab).", en: "How far the paint strays from the outline, in mm on the film (35 mm scale)."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: hand_color
+      settings: {hand_color.amount: 1.0, hand_color.saturation: 1.0, hand_color.bleed_mm: 1.5}
+    - name: hand_color_soft
+      settings: {hand_color.amount: 0.7, hand_color.saturation: 0.5, hand_color.bleed_mm: 0.0}

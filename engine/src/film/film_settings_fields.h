@@ -90,6 +90,9 @@
     X("screen_print.hue_third", "screen_print.hue_third", screen_print_hue_third, screen_print_hue_third, 350.0f, false)        \
     X("screen_print.register_um", "screen_print.register_um", screen_print_register_um, screen_print_register_um, 60.0f, false) \
     X("screen_print.softness", "screen_print.softness", screen_print_softness, screen_print_softness, 0.02f, false)             \
+    X("hand_color.amount", "hand_color.amount", hand_color_amount, hand_color_amount, 0.0f, false)                              \
+    X("hand_color.saturation", "hand_color.saturation", hand_color_saturation, hand_color_saturation, 0.3f, false)              \
+    X("hand_color.bleed_mm", "hand_color.bleed_mm", hand_color_bleed_mm, hand_color_bleed_mm, 1.0f, false)                      \
     X("lateralCa", "lateral_ca.strength", lateral_ca, lateral_ca, 0.0f, false)                                                  \
     X("lateralCaCenter", "lateral_ca.center", lateral_ca_center, lateral_ca_center, 0.0f, false)                                \
     X("lateralCaColorInner", "lateral_ca.color_inner", lateral_ca_color_inner, lateral_ca_color_inner, 0.75f, false)            \

@@ -23,6 +23,7 @@ void pack_coma(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_anamorphic(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_distortion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_screen_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_hand_color(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lateral_ca(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_vignette(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_redscale(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -79,43 +80,44 @@ constexpr ModuleInfo kModules[] = {
     {"anamorphic", 26, 2, &pack_anamorphic, false, nullptr},
     {"distortion", 28, 1, &pack_distortion, false, nullptr},
     {"screen_print", 29, 6, &pack_screen_print, false, nullptr},
-    {"lateral_ca", 35, 102, &pack_lateral_ca, false, nullptr},
-    {"vignette", 137, 2, &pack_vignette, false, nullptr},
-    {"redscale", 139, 2, &pack_redscale, false, nullptr},
-    {"collodion", 141, 2, &pack_collodion, false, nullptr},
-    {"infrared", 143, 1, &pack_infrared, false, nullptr},
-    {"graduated", 144, 2, &pack_graduated, true, "graduated"},
-    {"multi_exposure", 146, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"preflash", 150, 2, &pack_preflash, false, nullptr},
-    {"light_leak", 152, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 153, 3, &pack_halation, false, "halation"},
-    {"solarization", 156, 1, &pack_solarization, false, nullptr},
-    {"sabattier_film", 157, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 160, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 162, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 163, 8, &pack_grain, false, "grain"},
-    {"reticulation", 171, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 172, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 174, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 175, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 178, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 179, 3, &pack_split_tone, false, nullptr},
-    {"matte", 182, 1, &pack_matte, false, nullptr},
-    {"lith", 183, 1, &pack_lith, false, nullptr},
-    {"two_color", 184, 1, &pack_two_color, false, nullptr},
-    {"alt_print", 185, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 188, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 191, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 197, 4, &pack_gravure, false, nullptr},
-    {"daguerreotype", 201, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 203, 1, &pack_autochrome, false, nullptr},
-    {"aging", 204, 3, &pack_aging, false, nullptr},
-    {"halftone", 207, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 215, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 216, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 218, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 221, 2, &pack_scanner, false, nullptr},
-    {"projector", 223, 3, &pack_projector, false, nullptr},
+    {"hand_color", 35, 1, &pack_hand_color, false, nullptr},
+    {"lateral_ca", 36, 102, &pack_lateral_ca, false, nullptr},
+    {"vignette", 138, 2, &pack_vignette, false, nullptr},
+    {"redscale", 140, 2, &pack_redscale, false, nullptr},
+    {"collodion", 142, 2, &pack_collodion, false, nullptr},
+    {"infrared", 144, 1, &pack_infrared, false, nullptr},
+    {"graduated", 145, 2, &pack_graduated, true, "graduated"},
+    {"multi_exposure", 147, 4, &pack_multi_exposure, true, "multi-exposure"},
+    {"preflash", 151, 2, &pack_preflash, false, nullptr},
+    {"light_leak", 153, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 154, 3, &pack_halation, false, "halation"},
+    {"solarization", 157, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 158, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 161, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 163, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 164, 8, &pack_grain, false, "grain"},
+    {"reticulation", 172, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 173, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 175, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 176, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 179, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 180, 3, &pack_split_tone, false, nullptr},
+    {"matte", 183, 1, &pack_matte, false, nullptr},
+    {"lith", 184, 1, &pack_lith, false, nullptr},
+    {"two_color", 185, 1, &pack_two_color, false, nullptr},
+    {"alt_print", 186, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 189, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 192, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 198, 4, &pack_gravure, false, nullptr},
+    {"daguerreotype", 202, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 204, 1, &pack_autochrome, false, nullptr},
+    {"aging", 205, 3, &pack_aging, false, nullptr},
+    {"halftone", 208, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 216, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 217, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 219, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 222, 2, &pack_scanner, false, nullptr},
+    {"projector", 224, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -143,6 +145,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_anamorphic(s, frame, u.anamorphic);
     pack_distortion(s, frame, u.distortion);
     pack_screen_print(s, frame, u.screen_print);
+    pack_hand_color(s, frame, u.hand_color);
     pack_lateral_ca(s, frame, u.lateral_ca);
     pack_vignette(s, frame, u.vignette);
     pack_redscale(s, frame, u.redscale);
@@ -747,6 +750,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.screen_print_softness = v;
         return true;
     }
+    if (name == "hand_color.amount") {
+        s.hand_color_amount = v;
+        return true;
+    }
+    if (name == "hand_color.saturation") {
+        s.hand_color_saturation = v;
+        return true;
+    }
+    if (name == "hand_color.bleed_mm") {
+        s.hand_color_bleed_mm = v;
+        return true;
+    }
     if (name == "lateral_ca.strength") {
         s.lateral_ca = v;
         return true;
@@ -1189,6 +1204,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"screen_print.hue_third", 0.0f, 360.0f, 350.0f},
     {"screen_print.register_um", 0.0f, 400.0f, 60.0f},
     {"screen_print.softness", 0.0f, 0.2f, 0.02f},
+    {"hand_color.amount", 0.0f, 1.0f, 0.0f},
+    {"hand_color.saturation", 0.0f, 1.0f, 0.3f},
+    {"hand_color.bleed_mm", 0.0f, 3.0f, 1.0f},
     {"redscale.amount", 0.0f, 1.0f, 0.0f},
     {"redscale.ev", 0.0f, 3.0f, 1.0f},
     {"collodion.amount", 0.0f, 1.0f, 0.0f},

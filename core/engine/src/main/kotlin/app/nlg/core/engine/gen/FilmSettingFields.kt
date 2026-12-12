@@ -4,7 +4,7 @@ package app.nlg.core.engine
 /** Controls of the film preview in engine order (field table film_settings_fields.h). */
 object FilmSettingFields {
     /** Number of values in the engine array. */
-    const val COUNT: Int = 152
+    const val COUNT: Int = 155
 
     /**
      * Name per value as in [Viewfinder.FilmSettings], lists per element with index ("filtrationCc[0]"); controls
@@ -76,6 +76,9 @@ object FilmSettingFields {
         "screen_print.hue_third",
         "screen_print.register_um",
         "screen_print.softness",
+        "hand_color.amount",
+        "hand_color.saturation",
+        "hand_color.bleed_mm",
         "lateralCa",
         "lateralCaCenter",
         "lateralCaColorInner",
@@ -232,6 +235,9 @@ object FilmSettingFields {
         "screen_print.hue_third",
         "screen_print.register_um",
         "screen_print.softness",
+        "hand_color.amount",
+        "hand_color.saturation",
+        "hand_color.bleed_mm",
         "lateral_ca.strength",
         "lateral_ca.center",
         "lateral_ca.color_inner",
@@ -388,6 +394,9 @@ object FilmSettingFields {
         350.0f, // screen_print.hue_third
         60.0f, // screen_print.register_um
         0.02f, // screen_print.softness
+        0.0f, // hand_color.amount
+        0.3f, // hand_color.saturation
+        1.0f, // hand_color.bleed_mm
         0.0f, // lateralCa
         0.0f, // lateralCaCenter
         0.75f, // lateralCaColorInner
@@ -558,6 +567,9 @@ internal fun Viewfinder.FilmSettings.packFields(): FloatArray = floatArrayOf(
     extra["screen_print.hue_third"] ?: 350.0f,
     extra["screen_print.register_um"] ?: 60.0f,
     extra["screen_print.softness"] ?: 0.02f,
+    extra["hand_color.amount"] ?: 0.0f,
+    extra["hand_color.saturation"] ?: 0.3f,
+    extra["hand_color.bleed_mm"] ?: 1.0f,
     lateralCa,
     lateralCaCenter,
     lateralCaColorInner,
@@ -671,37 +683,37 @@ internal fun unpackFields(v: FloatArray): Viewfinder.FilmSettings = Viewfinder.F
     fringeThresholdEv = v[45],
     fringeMode = v[46],
     fringeHue = v[47],
-    lateralCa = v[65],
-    lateralCaCenter = v[66],
-    lateralCaColorInner = v[67],
-    lateralCaColorOuter = v[68],
-    lateralCaType = v[69],
-    lateralCaProfile = v[70],
-    vignetteEv = v[71],
-    vignetteShape = v[72],
-    halation = v[83],
-    crossShadowHue = v[86],
-    crossShadow = v[87],
-    crossHighHue = v[88],
-    crossHigh = v[89],
-    adjacency = v[90],
-    grain = v[91],
-    highlights = v[97],
-    splitShadowHue = v[98],
-    splitShadow = v[99],
-    splitHighHue = v[100],
-    splitHigh = v[101],
-    splitBalance = v[102],
-    matte = v[103],
-    fade = v[130],
-    fadeLight = v[131],
-    yellowing = v[132],
-    paperTexture = v[139],
-    textureUm = v[140],
-    dust = v[141],
-    dustUm = v[142],
-    scratches = v[143],
-    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("ground_fog.density", v[21], 0.0f).withExtra("ground_fog.thickness", v[22], 0.5f).withExtra("ground_fog.horizon", v[23], 0.45f).withExtra("ground_fog.brightness", v[24], 2.0f).withExtra("motion_blur.length", v[25], 0.0f).withExtra("motion_blur.angle", v[26], 0.0f).withExtra("motion_blur.flash", v[27], 0.0f).withExtra("motion_blur.parallax", v[28], 0.0f).withExtra("zoom_burst.amount", v[29], 0.0f).withExtra("zoom_burst.center_x", v[30], 0.5f).withExtra("zoom_burst.center_y", v[31], 0.5f).withExtra("zoom_burst.dolly", v[32], 0.0f).withExtra("zoom_burst.protect", v[33], 0.0f).withExtra("prism.amount", v[34], 0.0f).withExtra("prism.offset", v[35], 0.08f).withExtra("prism.angle", v[36], 0.0f).withExtra("prism.coverage", v[37], 0.5f).withExtra("prism.dispersion", v[38], 0.5f).withExtra("lens_ghosts.amount", v[48], 0.0f).withExtra("lens_ghosts.coating", v[49], 0.0f).withExtra("lens_ghosts.blur", v[50], 0.5f).withExtra("coma.amount", v[51], 0.0f).withExtra("coma.length", v[52], 0.03f).withExtra("anamorphic.amount", v[53], 0.0f).withExtra("anamorphic.length", v[54], 0.4f).withExtra("anamorphic.hue", v[55], 220.0f).withExtra("anamorphic.saturation", v[56], 0.8f).withExtra("distortion.amount", v[57], 0.0f).withExtra("screen_print.amount", v[58], 0.0f).withExtra("screen_print.inks", v[59], 2.0f).withExtra("screen_print.hue_first", v[60], 45.0f).withExtra("screen_print.hue_second", v[61], 205.0f).withExtra("screen_print.hue_third", v[62], 350.0f).withExtra("screen_print.register_um", v[63], 60.0f).withExtra("screen_print.softness", v[64], 0.02f).withExtra("redscale.amount", v[73], 0.0f).withExtra("redscale.ev", v[74], 1.0f).withExtra("collodion.amount", v[75], 0.0f).withExtra("collodion.ortho", v[76], 0.0f).withExtra("collodion.edge", v[77], 0.5f).withExtra("infrared.amount", v[78], 0.0f).withExtra("infrared.foliage", v[79], 1.0f).withExtra("preflash.amount", v[80], 0.0f).withExtra("preflash.ev", v[81], -3.0f).withExtra("preflash.light_cct_k", v[82], 5500.0f).withExtra("solarization.amount", v[84], 0.0f).withExtra("solarization.threshold", v[85], 4.0f).withExtra("reticulation.amount", v[92], 0.0f).withExtra("reticulation.cell_um", v[93], 120.0f).withExtra("uneven_dev.mottle", v[94], 0.0f).withExtra("uneven_dev.surge", v[95], 0.0f).withExtra("uneven_dev.scale_mm", v[96], 4.0f).withExtra("lith.amount", v[104], 0.0f).withExtra("lith.contrast", v[105], 1.0f).withExtra("lith.warmth", v[106], 0.7f).withExtra("two_color.amount", v[107], 0.0f).withExtra("two_color.balance", v[108], 0.0f).withExtra("alt_print.amount", v[109], 0.0f).withExtra("alt_print.kind", v[110], 0.0f).withExtra("alt_print.contrast", v[111], 1.0f).withExtra("cyanotype.amount", v[112], 0.0f).withExtra("cyanotype.contrast", v[113], 1.0f).withExtra("cyanotype.tea", v[114], 0.0f).withExtra("gum_print.amount", v[115], 0.0f).withExtra("gum_print.kind", v[116], 0.0f).withExtra("gum_print.coats", v[117], 2.0f).withExtra("gum_print.pigment", v[118], 20.0f).withExtra("gum_print.brush", v[119], 0.5f).withExtra("gum_print.angle_deg", v[120], 30.0f).withExtra("gravure.amount", v[121], 0.0f).withExtra("gravure.kind", v[122], 0.0f).withExtra("gravure.grain_um", v[123], 20.0f).withExtra("gravure.warmth", v[124], 0.5f).withExtra("gravure.plate_mark", v[125], 0.5f).withExtra("daguerreotype.amount", v[126], 0.0f).withExtra("daguerreotype.tarnish", v[127], 0.3f).withExtra("autochrome.amount", v[128], 0.0f).withExtra("autochrome.grain_um", v[129], 12.0f).withExtra("aging.silvering", v[133], 0.0f).withExtra("halftone.amount", v[134], 0.0f).withExtra("halftone.kind", v[135], 0.0f).withExtra("halftone.lpi", v[136], 0.0f).withExtra("halftone.dot_gain", v[137], 0.15f).withExtra("halftone.register_um", v[138], 40.0f).withExtra("instant_chem.amount", v[144], 0.0f).withExtra("instant_chem.cast", v[145], 0.0f).withExtra("scanner.amount", v[146], 0.0f).withExtra("scanner.streaks", v[147], 0.5f).withExtra("scanner.shadow_noise", v[148], 0.5f).withExtra("projector.amount", v[149], 0.0f).withExtra("projector.hotspot", v[150], 0.4f).withExtra("projector.warmth", v[151], 0.25f),
+    lateralCa = v[68],
+    lateralCaCenter = v[69],
+    lateralCaColorInner = v[70],
+    lateralCaColorOuter = v[71],
+    lateralCaType = v[72],
+    lateralCaProfile = v[73],
+    vignetteEv = v[74],
+    vignetteShape = v[75],
+    halation = v[86],
+    crossShadowHue = v[89],
+    crossShadow = v[90],
+    crossHighHue = v[91],
+    crossHigh = v[92],
+    adjacency = v[93],
+    grain = v[94],
+    highlights = v[100],
+    splitShadowHue = v[101],
+    splitShadow = v[102],
+    splitHighHue = v[103],
+    splitHigh = v[104],
+    splitBalance = v[105],
+    matte = v[106],
+    fade = v[133],
+    fadeLight = v[134],
+    yellowing = v[135],
+    paperTexture = v[142],
+    textureUm = v[143],
+    dust = v[144],
+    dustUm = v[145],
+    scratches = v[146],
+    extra = emptyMap<String, Float>().withExtra("haze.density", v[17], 0.0f).withExtra("haze.horizon", v[18], 0.45f).withExtra("haze.blue", v[19], 1.5f).withExtra("haze.airlight", v[20], 1.5f).withExtra("ground_fog.density", v[21], 0.0f).withExtra("ground_fog.thickness", v[22], 0.5f).withExtra("ground_fog.horizon", v[23], 0.45f).withExtra("ground_fog.brightness", v[24], 2.0f).withExtra("motion_blur.length", v[25], 0.0f).withExtra("motion_blur.angle", v[26], 0.0f).withExtra("motion_blur.flash", v[27], 0.0f).withExtra("motion_blur.parallax", v[28], 0.0f).withExtra("zoom_burst.amount", v[29], 0.0f).withExtra("zoom_burst.center_x", v[30], 0.5f).withExtra("zoom_burst.center_y", v[31], 0.5f).withExtra("zoom_burst.dolly", v[32], 0.0f).withExtra("zoom_burst.protect", v[33], 0.0f).withExtra("prism.amount", v[34], 0.0f).withExtra("prism.offset", v[35], 0.08f).withExtra("prism.angle", v[36], 0.0f).withExtra("prism.coverage", v[37], 0.5f).withExtra("prism.dispersion", v[38], 0.5f).withExtra("lens_ghosts.amount", v[48], 0.0f).withExtra("lens_ghosts.coating", v[49], 0.0f).withExtra("lens_ghosts.blur", v[50], 0.5f).withExtra("coma.amount", v[51], 0.0f).withExtra("coma.length", v[52], 0.03f).withExtra("anamorphic.amount", v[53], 0.0f).withExtra("anamorphic.length", v[54], 0.4f).withExtra("anamorphic.hue", v[55], 220.0f).withExtra("anamorphic.saturation", v[56], 0.8f).withExtra("distortion.amount", v[57], 0.0f).withExtra("screen_print.amount", v[58], 0.0f).withExtra("screen_print.inks", v[59], 2.0f).withExtra("screen_print.hue_first", v[60], 45.0f).withExtra("screen_print.hue_second", v[61], 205.0f).withExtra("screen_print.hue_third", v[62], 350.0f).withExtra("screen_print.register_um", v[63], 60.0f).withExtra("screen_print.softness", v[64], 0.02f).withExtra("hand_color.amount", v[65], 0.0f).withExtra("hand_color.saturation", v[66], 0.3f).withExtra("hand_color.bleed_mm", v[67], 1.0f).withExtra("redscale.amount", v[76], 0.0f).withExtra("redscale.ev", v[77], 1.0f).withExtra("collodion.amount", v[78], 0.0f).withExtra("collodion.ortho", v[79], 0.0f).withExtra("collodion.edge", v[80], 0.5f).withExtra("infrared.amount", v[81], 0.0f).withExtra("infrared.foliage", v[82], 1.0f).withExtra("preflash.amount", v[83], 0.0f).withExtra("preflash.ev", v[84], -3.0f).withExtra("preflash.light_cct_k", v[85], 5500.0f).withExtra("solarization.amount", v[87], 0.0f).withExtra("solarization.threshold", v[88], 4.0f).withExtra("reticulation.amount", v[95], 0.0f).withExtra("reticulation.cell_um", v[96], 120.0f).withExtra("uneven_dev.mottle", v[97], 0.0f).withExtra("uneven_dev.surge", v[98], 0.0f).withExtra("uneven_dev.scale_mm", v[99], 4.0f).withExtra("lith.amount", v[107], 0.0f).withExtra("lith.contrast", v[108], 1.0f).withExtra("lith.warmth", v[109], 0.7f).withExtra("two_color.amount", v[110], 0.0f).withExtra("two_color.balance", v[111], 0.0f).withExtra("alt_print.amount", v[112], 0.0f).withExtra("alt_print.kind", v[113], 0.0f).withExtra("alt_print.contrast", v[114], 1.0f).withExtra("cyanotype.amount", v[115], 0.0f).withExtra("cyanotype.contrast", v[116], 1.0f).withExtra("cyanotype.tea", v[117], 0.0f).withExtra("gum_print.amount", v[118], 0.0f).withExtra("gum_print.kind", v[119], 0.0f).withExtra("gum_print.coats", v[120], 2.0f).withExtra("gum_print.pigment", v[121], 20.0f).withExtra("gum_print.brush", v[122], 0.5f).withExtra("gum_print.angle_deg", v[123], 30.0f).withExtra("gravure.amount", v[124], 0.0f).withExtra("gravure.kind", v[125], 0.0f).withExtra("gravure.grain_um", v[126], 20.0f).withExtra("gravure.warmth", v[127], 0.5f).withExtra("gravure.plate_mark", v[128], 0.5f).withExtra("daguerreotype.amount", v[129], 0.0f).withExtra("daguerreotype.tarnish", v[130], 0.3f).withExtra("autochrome.amount", v[131], 0.0f).withExtra("autochrome.grain_um", v[132], 12.0f).withExtra("aging.silvering", v[136], 0.0f).withExtra("halftone.amount", v[137], 0.0f).withExtra("halftone.kind", v[138], 0.0f).withExtra("halftone.lpi", v[139], 0.0f).withExtra("halftone.dot_gain", v[140], 0.15f).withExtra("halftone.register_um", v[141], 40.0f).withExtra("instant_chem.amount", v[147], 0.0f).withExtra("instant_chem.cast", v[148], 0.0f).withExtra("scanner.amount", v[149], 0.0f).withExtra("scanner.streaks", v[150], 0.5f).withExtra("scanner.shadow_noise", v[151], 0.5f).withExtra("projector.amount", v[152], 0.0f).withExtra("projector.hotspot", v[153], 0.4f).withExtra("projector.warmth", v[154], 0.25f),
 )
 
 /** Value of the control with the qualified name <module>.<control>, null for an unknown name. */
@@ -771,6 +783,9 @@ operator fun Viewfinder.FilmSettings.get(qualified: String): Float? = when (qual
     "screen_print.hue_third" -> extra["screen_print.hue_third"] ?: 350.0f
     "screen_print.register_um" -> extra["screen_print.register_um"] ?: 60.0f
     "screen_print.softness" -> extra["screen_print.softness"] ?: 0.02f
+    "hand_color.amount" -> extra["hand_color.amount"] ?: 0.0f
+    "hand_color.saturation" -> extra["hand_color.saturation"] ?: 0.3f
+    "hand_color.bleed_mm" -> extra["hand_color.bleed_mm"] ?: 1.0f
     "lateral_ca.strength" -> lateralCa
     "lateral_ca.center" -> lateralCaCenter
     "lateral_ca.color_inner" -> lateralCaColorInner
@@ -928,6 +943,9 @@ fun Viewfinder.FilmSettings.with(qualified: String, value: Float): Viewfinder.Fi
     "screen_print.hue_third" -> copy(extra = extra.withExtra("screen_print.hue_third", value, 350.0f))
     "screen_print.register_um" -> copy(extra = extra.withExtra("screen_print.register_um", value, 60.0f))
     "screen_print.softness" -> copy(extra = extra.withExtra("screen_print.softness", value, 0.02f))
+    "hand_color.amount" -> copy(extra = extra.withExtra("hand_color.amount", value, 0.0f))
+    "hand_color.saturation" -> copy(extra = extra.withExtra("hand_color.saturation", value, 0.3f))
+    "hand_color.bleed_mm" -> copy(extra = extra.withExtra("hand_color.bleed_mm", value, 1.0f))
     "lateral_ca.strength" -> copy(lateralCa = value)
     "lateral_ca.center" -> copy(lateralCaCenter = value)
     "lateral_ca.color_inner" -> copy(lateralCaColorInner = value)
