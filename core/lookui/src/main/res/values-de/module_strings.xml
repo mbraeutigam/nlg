@@ -151,6 +151,13 @@
     <string name="module_uneven_dev_surge_help">Mehr Dichte entlang der langen Filmkanten, wo der Entwickler durch die Perforation strömt (0 = aus).</string>
     <string name="module_uneven_dev_scale_mm_label">Fleckengröße</string>
     <string name="module_uneven_dev_scale_mm_help">Größe der Wolken in mm auf dem Film.</string>
+    <string name="module_texture_screen_title">Strukturraster</string>
+    <string name="module_texture_screen_amount_label">Stärke</string>
+    <string name="module_texture_screen_amount_help">Dichte der Struktur auf dem Raster (0 = aus, 1 = etwa ± 0,7 Blenden).</string>
+    <string name="module_texture_screen_kind_label">Struktur</string>
+    <string name="module_texture_screen_kind_help">0 Leinwand (grobes Gewebe), 1 Leinen (feines Gewebe mit unregelmäßigen Fäden), 2 Radierung (gekreuzte Linien); Zwischenwerte mischen zwei Strukturen.</string>
+    <string name="module_texture_screen_pitch_mm_label">Fadenabstand</string>
+    <string name="module_texture_screen_pitch_mm_help">Abstand der Fäden oder Linien in mm auf dem Film (Kleinbild-Maßstab).</string>
     <string name="module_lith_title">Lith-Abzug</string>
     <string name="module_lith_amount_label">Stärke</string>
     <string name="module_lith_amount_help">Anteil des Lith-Abzugs (0 = aus, 1 = voller Lith-Abzug).</string>

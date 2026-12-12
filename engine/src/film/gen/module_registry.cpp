@@ -44,6 +44,7 @@ void pack_grain(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_reticulation(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_uneven_dev(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dodge(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_texture_screen(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_sabattier_paper(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_highlights(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_split_tone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -104,26 +105,27 @@ constexpr ModuleInfo kModules[] = {
     {"reticulation", 174, 1, &pack_reticulation, false, nullptr},
     {"uneven_dev", 175, 2, &pack_uneven_dev, false, nullptr},
     {"dodge", 177, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 178, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 181, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 182, 3, &pack_split_tone, false, nullptr},
-    {"matte", 185, 1, &pack_matte, false, nullptr},
-    {"lith", 186, 1, &pack_lith, false, nullptr},
-    {"posterize", 187, 2, &pack_posterize, false, nullptr},
-    {"two_color", 189, 1, &pack_two_color, false, nullptr},
-    {"alt_print", 190, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 193, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 196, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 202, 4, &pack_gravure, false, nullptr},
-    {"daguerreotype", 206, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 208, 1, &pack_autochrome, false, nullptr},
-    {"aging", 209, 3, &pack_aging, false, nullptr},
-    {"halftone", 212, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 220, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 221, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 223, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 226, 2, &pack_scanner, false, nullptr},
-    {"projector", 228, 3, &pack_projector, false, nullptr},
+    {"texture_screen", 178, 1, &pack_texture_screen, false, nullptr},
+    {"sabattier_paper", 179, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 182, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 183, 3, &pack_split_tone, false, nullptr},
+    {"matte", 186, 1, &pack_matte, false, nullptr},
+    {"lith", 187, 1, &pack_lith, false, nullptr},
+    {"posterize", 188, 2, &pack_posterize, false, nullptr},
+    {"two_color", 190, 1, &pack_two_color, false, nullptr},
+    {"alt_print", 191, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 194, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 197, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 203, 4, &pack_gravure, false, nullptr},
+    {"daguerreotype", 207, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 209, 1, &pack_autochrome, false, nullptr},
+    {"aging", 210, 3, &pack_aging, false, nullptr},
+    {"halftone", 213, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 221, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 222, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 224, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 227, 2, &pack_scanner, false, nullptr},
+    {"projector", 229, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -172,6 +174,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_reticulation(s, frame, u.reticulation);
     pack_uneven_dev(s, frame, u.uneven_dev);
     pack_dodge(s, frame, u.dodge);
+    pack_texture_screen(s, frame, u.texture_screen);
     pack_sabattier_paper(s, frame, u.sabattier_paper);
     pack_highlights(s, frame, u.highlights);
     pack_split_tone(s, frame, u.split_tone);
@@ -923,6 +926,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.uneven_dev_scale_mm = v;
         return true;
     }
+    if (name == "texture_screen.amount") {
+        s.texture_screen_amount = v;
+        return true;
+    }
+    if (name == "texture_screen.kind") {
+        s.texture_screen_kind = v;
+        return true;
+    }
+    if (name == "texture_screen.pitch_mm") {
+        s.texture_screen_pitch_mm = v;
+        return true;
+    }
     if (name == "highlights.amount") {
         s.highlights = v;
         return true;
@@ -1283,6 +1298,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"uneven_dev.mottle", 0.0f, 1.0f, 0.0f},
     {"uneven_dev.surge", 0.0f, 1.0f, 0.0f},
     {"uneven_dev.scale_mm", 0.5f, 20.0f, 4.0f},
+    {"texture_screen.amount", 0.0f, 1.0f, 0.0f},
+    {"texture_screen.kind", 0.0f, 2.0f, 0.0f},
+    {"texture_screen.pitch_mm", 0.1f, 1.0f, 0.3f},
     {"lith.amount", 0.0f, 1.0f, 0.0f},
     {"lith.contrast", 0.0f, 2.0f, 1.0f},
     {"lith.warmth", 0.0f, 1.0f, 0.7f},

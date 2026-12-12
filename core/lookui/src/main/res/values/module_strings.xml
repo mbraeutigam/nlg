@@ -151,6 +151,13 @@
     <string name="module_uneven_dev_surge_help">Extra density along the long film edges, where the developer surges through the perforations (0 = off).</string>
     <string name="module_uneven_dev_scale_mm_label">Mottle size</string>
     <string name="module_uneven_dev_scale_mm_help">Size of the blotches in mm on the film.</string>
+    <string name="module_texture_screen_title">Texture screen</string>
+    <string name="module_texture_screen_amount_label">Strength</string>
+    <string name="module_texture_screen_amount_help">Density of the structure on the screen (0 = off, 1 = about ± 0.7 stops).</string>
+    <string name="module_texture_screen_kind_label">Structure</string>
+    <string name="module_texture_screen_kind_help">0 canvas (coarse weave), 1 linen (fine weave with uneven threads), 2 etching (crossed lines); values in between mix two structures.</string>
+    <string name="module_texture_screen_pitch_mm_label">Thread spacing</string>
+    <string name="module_texture_screen_pitch_mm_help">Spacing of the threads or lines in mm on the film (35 mm scale).</string>
     <string name="module_lith_title">Lith print</string>
     <string name="module_lith_amount_label">Strength</string>
     <string name="module_lith_amount_help">Share of the lith print (0 = off, 1 = full lith print).</string>

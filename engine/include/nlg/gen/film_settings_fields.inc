@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 166
+#define NLG_FILM_SETTING_COUNT 169
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -106,6 +106,9 @@ float reticulation_cell_um;  // reticulation.cell_um: Zellgröße
 float uneven_dev_mottle;  // uneven_dev.mottle: Wolken
 float uneven_dev_surge;  // uneven_dev.surge: Perforationsfahnen
 float uneven_dev_scale_mm;  // uneven_dev.scale_mm: Fleckengröße
+float texture_screen_amount;  // texture_screen.amount: Stärke
+float texture_screen_kind;  // texture_screen.kind: Struktur
+float texture_screen_pitch_mm;  // texture_screen.pitch_mm: Fadenabstand
 float highlights;  // highlights.amount: Lichter
 float split_shadow_hue;  // split_tone.shadow_hue: Farbton Schatten
 float split_shadow;  // split_tone.shadow: Tonung Schatten

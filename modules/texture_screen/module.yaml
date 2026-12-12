@@ -1,0 +1,54 @@
+# Texture screen (Strukturraster): a thin film with a printed fabric or line structure lies on the paper during the
+# enlargement. Its density takes away a little exposure where its threads or lines are, so the print carries the
+# structure in its tones (darker paper prints lighter there). Kinds: canvas (coarse plain weave), linen (finer weave
+# with uneven threads), etching (crossed, slightly wavy lines). The exposure is compensated, so the mean brightness
+# stays. Hook print.ev (EV onto the print): acts on printed outputs (paper, print, scan), not on slides. Deterministic
+# (integer hash of the core value noise), parity exact.
+id: texture_screen
+version: 1
+stage: print
+ui: standard
+title: {de: Strukturraster, en: Texture screen}
+hooks:
+  print.ev: 200
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Dichte der Struktur auf dem Raster (0 = aus, 1 = etwa ± 0,7 Blenden).", en: "Density of the structure on the screen (0 = off, 1 = about ± 0.7 stops)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 2]
+    level: basic
+    label: {de: Struktur, en: Structure}
+    help:
+      de: "0 Leinwand (grobes Gewebe), 1 Leinen (feines Gewebe mit unregelmäßigen Fäden), 2 Radierung (gekreuzte Linien); Zwischenwerte mischen zwei Strukturen."
+      en: "0 canvas (coarse weave), 1 linen (fine weave with uneven threads), 2 etching (crossed lines); values in between mix two structures."
+  pitch_mm:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0.1, 1.0]
+    unit: mm
+    level: basic
+    label: {de: Fadenabstand, en: Thread spacing}
+    help: {de: "Abstand der Fäden oder Linien in mm auf dem Film (Kleinbild-Maßstab).", en: "Spacing of the threads or lines in mm on the film (35 mm scale)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: texture_screen
+      settings: {texture_screen.amount: 1.0, texture_screen.kind: 0.0, texture_screen.pitch_mm: 0.6}
+    - name: texture_screen_linen
+      settings: {texture_screen.amount: 0.8, texture_screen.kind: 1.0, texture_screen.pitch_mm: 0.4}
+    - name: texture_screen_etching
+      settings: {texture_screen.amount: 1.0, texture_screen.kind: 1.6, texture_screen.pitch_mm: 1.0}

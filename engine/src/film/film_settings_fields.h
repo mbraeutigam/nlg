@@ -131,6 +131,9 @@
     X("uneven_dev.mottle", "uneven_dev.mottle", uneven_dev_mottle, uneven_dev_mottle, 0.0f, false)                              \
     X("uneven_dev.surge", "uneven_dev.surge", uneven_dev_surge, uneven_dev_surge, 0.0f, false)                                  \
     X("uneven_dev.scale_mm", "uneven_dev.scale_mm", uneven_dev_scale_mm, uneven_dev_scale_mm, 4.0f, false)                      \
+    X("texture_screen.amount", "texture_screen.amount", texture_screen_amount, texture_screen_amount, 0.0f, false)              \
+    X("texture_screen.kind", "texture_screen.kind", texture_screen_kind, texture_screen_kind, 0.0f, false)                      \
+    X("texture_screen.pitch_mm", "texture_screen.pitch_mm", texture_screen_pitch_mm, texture_screen_pitch_mm, 0.3f, false)      \
     X("highlights", "highlights.amount", highlights, highlights, 0.0f, false)                                                   \
     X("splitShadowHue", "split_tone.shadow_hue", split_shadow_hue, split_shadow_hue, 220.0f, false)                             \
     X("splitShadow", "split_tone.shadow", split_shadow, split_shadow, 0.0f, false)                                              \
