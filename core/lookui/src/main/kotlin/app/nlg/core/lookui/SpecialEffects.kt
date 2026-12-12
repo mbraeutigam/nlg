@@ -69,6 +69,7 @@ object SpecialEffects {
         SpecialEffect("reticulation", F, mapOf("reticulation.amount" to 0.5f), listOf("cell_um")),
         SpecialEffect("uneven_dev", F, mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f), listOf("surge")),
         SpecialEffect("lith", P, mapOf("lith.amount" to 1f), listOf("contrast", "warmth")),
+        SpecialEffect("posterize", P, mapOf("posterize.amount" to 1f), listOf("tones", "soft")),
         SpecialEffect("alt_print", P, mapOf("alt_print.amount" to 1f), listOf("kind", "contrast")),
         SpecialEffect("gum_print", P, mapOf("gum_print.amount" to 1f), listOf("kind", "coats", "pigment")),
         SpecialEffect("gravure", P, mapOf("gravure.amount" to 1f), listOf("kind", "warmth", "plate_mark")),
@@ -95,8 +96,8 @@ object SpecialEffects {
     fun copyFrom(s: Viewfinder.FilmSettings, card: Viewfinder.FilmSettings): Viewfinder.FilmSettings =
         (NAMES + PREFLASH).fold(s) { acc, n -> card[n]?.let { acc.with(n, it) } ?: acc }
 
-    /** Short names of controls that take whole numbers only (process kinds, number of coats or inks). */
-    private val STEPPED = setOf("kind", "coats", "inks")
+    /** Short names of controls that take whole numbers only (process kinds, number of coats, inks or tones). */
+    private val STEPPED = setOf("kind", "coats", "inks", "tones")
 
     /** Whether the slider for [name] snaps to whole numbers. */
     fun isWhole(name: String): Boolean = name.substringAfter('.') in STEPPED

@@ -89,6 +89,7 @@ class SpecialEffectsTest {
         assertEquals(1, SpecialEffects.steps("gum_print.coats"))  // 1 … 3
         assertEquals(0, SpecialEffects.steps("screen_print.inks"))  // 2 … 3: no tick between, but it snaps
         assertTrue(SpecialEffects.isWhole("screen_print.inks"))
+        assertEquals(1, SpecialEffects.steps("posterize.tones"))  // 2 … 4 tones
         assertFalse(SpecialEffects.isWhole("zoom_burst.protect"))
         assertEquals("%.2f", SpecialEffects.format("zoom_burst.protect"))
         assertEquals("%.0f°", SpecialEffects.format("prism.angle"))

@@ -151,6 +151,13 @@
     <string name="module_lith_contrast_help">Härte der Schatten und Weichheit der Lichter (0 = Tonwerte unverändert).</string>
     <string name="module_lith_warmth_label">Wärme</string>
     <string name="module_lith_warmth_help">Lachsfarbener Ton der Lichter und brauner Ton der Schatten (0 = neutral).</string>
+    <string name="module_posterize_title">Tontrennung</string>
+    <string name="module_posterize_amount_label">Stärke</string>
+    <string name="module_posterize_amount_help">Anteil der Tontrennung (0 = aus, 1 = nur flache Töne).</string>
+    <string name="module_posterize_tones_label">Tonstufen</string>
+    <string name="module_posterize_tones_help">Zahl der flachen Töne (2 = reiner Strichfilm, 3 oder 4 mit Zwischentönen).</string>
+    <string name="module_posterize_soft_label">Weichheit</string>
+    <string name="module_posterize_soft_help">Breite der Übergänge zwischen den Tönen (0 = harte Kante des Strichfilms).</string>
     <string name="module_two_color_title">Zweifarbenfilm</string>
     <string name="module_two_color_amount_label">Stärke</string>
     <string name="module_two_color_amount_help">Anteil des Zweifarbenfilms (0 = aus, 1 = nur zwei Farbstoffe).</string>

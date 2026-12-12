@@ -39,17 +39,18 @@
     vec4 mod_split_tone[3];  // modules/split_tone, from vec4 181
     vec4 mod_matte[1];  // modules/matte, from vec4 184
     vec4 mod_lith[1];  // modules/lith, from vec4 185
-    vec4 mod_two_color[1];  // modules/two_color, from vec4 186
-    vec4 mod_alt_print[3];  // modules/alt_print, from vec4 187
-    vec4 mod_cyanotype[3];  // modules/cyanotype, from vec4 190
-    vec4 mod_gum_print[6];  // modules/gum_print, from vec4 193
-    vec4 mod_gravure[4];  // modules/gravure, from vec4 199
-    vec4 mod_daguerreotype[2];  // modules/daguerreotype, from vec4 203
-    vec4 mod_autochrome[1];  // modules/autochrome, from vec4 205
-    vec4 mod_aging[3];  // modules/aging, from vec4 206
-    vec4 mod_halftone[8];  // modules/halftone, from vec4 209
-    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 217
-    vec4 mod_dust[2];  // modules/dust, from vec4 218
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 220
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 223
-    vec4 mod_projector[3];  // modules/projector, from vec4 225
+    vec4 mod_posterize[2];  // modules/posterize, from vec4 186
+    vec4 mod_two_color[1];  // modules/two_color, from vec4 188
+    vec4 mod_alt_print[3];  // modules/alt_print, from vec4 189
+    vec4 mod_cyanotype[3];  // modules/cyanotype, from vec4 192
+    vec4 mod_gum_print[6];  // modules/gum_print, from vec4 195
+    vec4 mod_gravure[4];  // modules/gravure, from vec4 201
+    vec4 mod_daguerreotype[2];  // modules/daguerreotype, from vec4 205
+    vec4 mod_autochrome[1];  // modules/autochrome, from vec4 207
+    vec4 mod_aging[3];  // modules/aging, from vec4 208
+    vec4 mod_halftone[8];  // modules/halftone, from vec4 211
+    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 219
+    vec4 mod_dust[2];  // modules/dust, from vec4 220
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 222
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 225
+    vec4 mod_projector[3];  // modules/projector, from vec4 227

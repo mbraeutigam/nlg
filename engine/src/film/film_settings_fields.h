@@ -138,6 +138,9 @@
     X("lith.amount", "lith.amount", lith_amount, lith_amount, 0.0f, false)                                                      \
     X("lith.contrast", "lith.contrast", lith_contrast, lith_contrast, 1.0f, false)                                              \
     X("lith.warmth", "lith.warmth", lith_warmth, lith_warmth, 0.7f, false)                                                      \
+    X("posterize.amount", "posterize.amount", posterize_amount, posterize_amount, 0.0f, false)                                  \
+    X("posterize.tones", "posterize.tones", posterize_tones, posterize_tones, 3.0f, false)                                      \
+    X("posterize.soft", "posterize.soft", posterize_soft, posterize_soft, 0.3f, false)                                          \
     X("two_color.amount", "two_color.amount", two_color_amount, two_color_amount, 0.0f, false)                                  \
     X("two_color.balance", "two_color.balance", two_color_balance, two_color_balance, 0.0f, false)                              \
     X("alt_print.amount", "alt_print.amount", alt_print_amount, alt_print_amount, 0.0f, false)                                  \

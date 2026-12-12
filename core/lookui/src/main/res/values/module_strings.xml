@@ -151,6 +151,13 @@
     <string name="module_lith_contrast_help">Hardness of the shadows and softness of the highlights (0 = tones unchanged).</string>
     <string name="module_lith_warmth_label">Warmth</string>
     <string name="module_lith_warmth_help">Salmon tone of the highlights and brown tone of the shadows (0 = neutral).</string>
+    <string name="module_posterize_title">Tone separation</string>
+    <string name="module_posterize_amount_label">Strength</string>
+    <string name="module_posterize_amount_help">Share of the tone separation (0 = off, 1 = flat tones only).</string>
+    <string name="module_posterize_tones_label">Tones</string>
+    <string name="module_posterize_tones_help">Number of flat tones (2 = pure line film, 3 or 4 with intermediate tones).</string>
+    <string name="module_posterize_soft_label">Softness</string>
+    <string name="module_posterize_soft_help">Width of the transitions between the tones (0 = hard edge of the line film).</string>
     <string name="module_two_color_title">Two-colour film</string>
     <string name="module_two_color_amount_label">Strength</string>
     <string name="module_two_color_amount_help">Share of the two-colour film (0 = off, 1 = only two dyes).</string>

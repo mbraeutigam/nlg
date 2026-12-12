@@ -1,0 +1,50 @@
+# Tone separation (Tontrennung, isohelie): the negative is copied several times onto line film (very high contrast),
+# each copy at another exposure, so each one cuts the tone scale at another threshold. The copies are printed one after
+# the other in register: the print has 2 to 4 flat tones. Each record of a colour output (red, green, blue) gets its own
+# separations, so a colour output gives flat colour areas and a black-and-white output flat greys. Hook print.color on
+# the output (linear sRGB). Deterministic, parity exact.
+id: posterize
+version: 1
+stage: print
+ui: standard
+title: {de: Tontrennung, en: Tone separation}
+hooks:
+  print.color: 410
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Tontrennung (0 = aus, 1 = nur flache Töne).", en: "Share of the tone separation (0 = off, 1 = flat tones only)."}
+  tones:
+    kind: number
+    art: live
+    default: 3.0
+    range: [2, 4]
+    level: basic
+    label: {de: Tonstufen, en: Tones}
+    help: {de: "Zahl der flachen Töne (2 = reiner Strichfilm, 3 oder 4 mit Zwischentönen).", en: "Number of flat tones (2 = pure line film, 3 or 4 with intermediate tones)."}
+  soft:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Weichheit, en: Softness}
+    help: {de: "Breite der Übergänge zwischen den Tönen (0 = harte Kante des Strichfilms).", en: "Width of the transitions between the tones (0 = hard edge of the line film)."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: posterize
+      settings: {posterize.amount: 1.0, posterize.tones: 3.0, posterize.soft: 0.3}
+    - name: posterize_line
+      settings: {posterize.amount: 0.9, posterize.tones: 2.0, posterize.soft: 0.0}
+    - name: posterize_four
+      settings: {posterize.amount: 1.0, posterize.tones: 4.0, posterize.soft: 1.0}
