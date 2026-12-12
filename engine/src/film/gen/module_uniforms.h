@@ -15,64 +15,65 @@ struct alignas(16) ModuleUbo {
     float scene_optics[1][4];  // modules/scene_optics, from vec4 0
     float haze[4][4];  // modules/haze, from vec4 1
     float ground_fog[3][4];  // modules/ground_fog, from vec4 5
-    float motion_blur[2][4];  // modules/motion_blur, from vec4 8
-    float zoom_burst[2][4];  // modules/zoom_burst, from vec4 10
-    float prism[2][4];  // modules/prism, from vec4 12
-    float edge_smear[3][4];  // modules/edge_smear, from vec4 14
-    float bas_relief[1][4];  // modules/bas_relief, from vec4 17
-    float misregister[2][4];  // modules/misregister, from vec4 18
-    float fringe[3][4];  // modules/fringe, from vec4 20
-    float lens_ghosts[6][4];  // modules/lens_ghosts, from vec4 23
-    float coma[1][4];  // modules/coma, from vec4 29
-    float anamorphic[2][4];  // modules/anamorphic, from vec4 30
-    float distortion[1][4];  // modules/distortion, from vec4 32
-    float screen_print[6][4];  // modules/screen_print, from vec4 33
-    float hand_color[1][4];  // modules/hand_color, from vec4 39
-    float opalotype[1][4];  // modules/opalotype, from vec4 40
-    float lateral_ca[102][4];  // modules/lateral_ca, from vec4 41
-    float vignette[2][4];  // modules/vignette, from vec4 143
-    float redscale[2][4];  // modules/redscale, from vec4 145
-    float collodion[2][4];  // modules/collodion, from vec4 147
-    float infrared[1][4];  // modules/infrared, from vec4 149
-    float graduated[2][4];  // modules/graduated, from vec4 150
-    float multi_exposure[4][4];  // modules/multi_exposure, from vec4 152
-    float trichrome[1][4];  // modules/trichrome, from vec4 156
-    float preflash[2][4];  // modules/preflash, from vec4 157
-    float light_leak[1][4];  // modules/light_leak, from vec4 159
-    float halation[3][4];  // modules/halation, from vec4 160
-    float solarization[1][4];  // modules/solarization, from vec4 163
-    float sabattier_film[3][4];  // modules/sabattier_film, from vec4 164
-    float crossover[2][4];  // modules/crossover, from vec4 167
-    float adjacency[1][4];  // modules/adjacency, from vec4 169
-    float grain[8][4];  // modules/grain, from vec4 170
-    float reticulation[1][4];  // modules/reticulation, from vec4 178
-    float uneven_dev[2][4];  // modules/uneven_dev, from vec4 179
-    float dodge[1][4];  // modules/dodge, from vec4 181
-    float texture_screen[1][4];  // modules/texture_screen, from vec4 182
-    float sabattier_paper[3][4];  // modules/sabattier_paper, from vec4 183
-    float highlights[1][4];  // modules/highlights, from vec4 186
-    float split_tone[3][4];  // modules/split_tone, from vec4 187
-    float matte[1][4];  // modules/matte, from vec4 190
-    float lith[1][4];  // modules/lith, from vec4 191
-    float posterize[2][4];  // modules/posterize, from vec4 192
-    float two_color[1][4];  // modules/two_color, from vec4 194
-    float alt_print[3][4];  // modules/alt_print, from vec4 195
-    float anthotype[3][4];  // modules/anthotype, from vec4 198
-    float cyanotype[3][4];  // modules/cyanotype, from vec4 201
-    float gum_print[6][4];  // modules/gum_print, from vec4 204
-    float gravure[4][4];  // modules/gravure, from vec4 210
-    float daguerreotype[2][4];  // modules/daguerreotype, from vec4 214
-    float autochrome[1][4];  // modules/autochrome, from vec4 216
-    float carrier_border[2][4];  // modules/carrier_border, from vec4 217
-    float aging[3][4];  // modules/aging, from vec4 219
-    float halftone[8][4];  // modules/halftone, from vec4 222
-    float photocopy[1][4];  // modules/photocopy, from vec4 230
-    float spirit_copy[1][4];  // modules/spirit_copy, from vec4 231
-    float paper_texture[1][4];  // modules/paper_texture, from vec4 232
-    float dust[2][4];  // modules/dust, from vec4 233
-    float instant_chem[3][4];  // modules/instant_chem, from vec4 235
-    float scanner[2][4];  // modules/scanner, from vec4 238
-    float projector[3][4];  // modules/projector, from vec4 240
+    float light_rays[2][4];  // modules/light_rays, from vec4 8
+    float motion_blur[2][4];  // modules/motion_blur, from vec4 10
+    float zoom_burst[2][4];  // modules/zoom_burst, from vec4 12
+    float prism[2][4];  // modules/prism, from vec4 14
+    float edge_smear[3][4];  // modules/edge_smear, from vec4 16
+    float bas_relief[1][4];  // modules/bas_relief, from vec4 19
+    float misregister[2][4];  // modules/misregister, from vec4 20
+    float fringe[3][4];  // modules/fringe, from vec4 22
+    float lens_ghosts[6][4];  // modules/lens_ghosts, from vec4 25
+    float coma[1][4];  // modules/coma, from vec4 31
+    float anamorphic[2][4];  // modules/anamorphic, from vec4 32
+    float distortion[1][4];  // modules/distortion, from vec4 34
+    float screen_print[6][4];  // modules/screen_print, from vec4 35
+    float hand_color[1][4];  // modules/hand_color, from vec4 41
+    float opalotype[1][4];  // modules/opalotype, from vec4 42
+    float lateral_ca[102][4];  // modules/lateral_ca, from vec4 43
+    float vignette[2][4];  // modules/vignette, from vec4 145
+    float redscale[2][4];  // modules/redscale, from vec4 147
+    float collodion[2][4];  // modules/collodion, from vec4 149
+    float infrared[1][4];  // modules/infrared, from vec4 151
+    float graduated[2][4];  // modules/graduated, from vec4 152
+    float multi_exposure[4][4];  // modules/multi_exposure, from vec4 154
+    float trichrome[1][4];  // modules/trichrome, from vec4 158
+    float preflash[2][4];  // modules/preflash, from vec4 159
+    float light_leak[1][4];  // modules/light_leak, from vec4 161
+    float halation[3][4];  // modules/halation, from vec4 162
+    float solarization[1][4];  // modules/solarization, from vec4 165
+    float sabattier_film[3][4];  // modules/sabattier_film, from vec4 166
+    float crossover[2][4];  // modules/crossover, from vec4 169
+    float adjacency[1][4];  // modules/adjacency, from vec4 171
+    float grain[8][4];  // modules/grain, from vec4 172
+    float reticulation[1][4];  // modules/reticulation, from vec4 180
+    float uneven_dev[2][4];  // modules/uneven_dev, from vec4 181
+    float dodge[1][4];  // modules/dodge, from vec4 183
+    float texture_screen[1][4];  // modules/texture_screen, from vec4 184
+    float sabattier_paper[3][4];  // modules/sabattier_paper, from vec4 185
+    float highlights[1][4];  // modules/highlights, from vec4 188
+    float split_tone[3][4];  // modules/split_tone, from vec4 189
+    float matte[1][4];  // modules/matte, from vec4 192
+    float lith[1][4];  // modules/lith, from vec4 193
+    float posterize[2][4];  // modules/posterize, from vec4 194
+    float two_color[1][4];  // modules/two_color, from vec4 196
+    float alt_print[3][4];  // modules/alt_print, from vec4 197
+    float anthotype[3][4];  // modules/anthotype, from vec4 200
+    float cyanotype[3][4];  // modules/cyanotype, from vec4 203
+    float gum_print[6][4];  // modules/gum_print, from vec4 206
+    float gravure[4][4];  // modules/gravure, from vec4 212
+    float daguerreotype[2][4];  // modules/daguerreotype, from vec4 216
+    float autochrome[1][4];  // modules/autochrome, from vec4 218
+    float carrier_border[2][4];  // modules/carrier_border, from vec4 219
+    float aging[3][4];  // modules/aging, from vec4 221
+    float halftone[8][4];  // modules/halftone, from vec4 224
+    float photocopy[1][4];  // modules/photocopy, from vec4 232
+    float spirit_copy[1][4];  // modules/spirit_copy, from vec4 233
+    float paper_texture[1][4];  // modules/paper_texture, from vec4 234
+    float dust[2][4];  // modules/dust, from vec4 235
+    float instant_chem[3][4];  // modules/instant_chem, from vec4 237
+    float scanner[2][4];  // modules/scanner, from vec4 240
+    float projector[3][4];  // modules/projector, from vec4 242
 };
 
 // Module textures: index in module_texture_table() and ModuleFrame::textures
@@ -98,71 +99,72 @@ inline constexpr int kModuleTextureSlotCount = 9;
 
 // Per module with hooks (index = module index of module_ids.h = constant_id of NLG_ON_<id>): offset in vec4 of
 // mod_<id>[0], whose x is the on switch
-inline constexpr int kModuleHookCount = 61;
-inline constexpr int kModuleOnVec4[] = {0, 1, 5, 8, 10, 12, 14, 17, 18, 20, 23, 29, 30, 32, 33, 39, 40, 41, 143, 145, 147, 149, 150, 152, 156, 157, 159, 160, 163, 164, 167, 169, 170, 178, 179, 181, 182, 183, 186, 187, 190, 191, 192, 194, 195, 198, 201, 204, 210, 214, 216, 217, 219, 222, 230, 231, 232, 233, 235, 238, 240};
+inline constexpr int kModuleHookCount = 62;
+inline constexpr int kModuleOnVec4[] = {0, 1, 5, 8, 10, 12, 14, 16, 19, 20, 22, 25, 31, 32, 34, 35, 41, 42, 43, 145, 147, 149, 151, 152, 154, 158, 159, 161, 162, 165, 166, 169, 171, 172, 180, 181, 183, 184, 185, 188, 189, 192, 193, 194, 196, 197, 200, 203, 206, 212, 216, 218, 219, 221, 224, 232, 233, 234, 235, 237, 240, 242};
 
-inline constexpr int kModuleUboVec4 = 243;
-static_assert(sizeof(ModuleUbo) == 16 * 243, "ModuleUbo does not match the modules");
+inline constexpr int kModuleUboVec4 = 245;
+static_assert(sizeof(ModuleUbo) == 16 * 245, "ModuleUbo does not match the modules");
 static_assert(offsetof(ModuleUbo, scene_optics) == 16 * 0, "Offset of scene_optics is wrong");
 static_assert(offsetof(ModuleUbo, haze) == 16 * 1, "Offset of haze is wrong");
 static_assert(offsetof(ModuleUbo, ground_fog) == 16 * 5, "Offset of ground_fog is wrong");
-static_assert(offsetof(ModuleUbo, motion_blur) == 16 * 8, "Offset of motion_blur is wrong");
-static_assert(offsetof(ModuleUbo, zoom_burst) == 16 * 10, "Offset of zoom_burst is wrong");
-static_assert(offsetof(ModuleUbo, prism) == 16 * 12, "Offset of prism is wrong");
-static_assert(offsetof(ModuleUbo, edge_smear) == 16 * 14, "Offset of edge_smear is wrong");
-static_assert(offsetof(ModuleUbo, bas_relief) == 16 * 17, "Offset of bas_relief is wrong");
-static_assert(offsetof(ModuleUbo, misregister) == 16 * 18, "Offset of misregister is wrong");
-static_assert(offsetof(ModuleUbo, fringe) == 16 * 20, "Offset of fringe is wrong");
-static_assert(offsetof(ModuleUbo, lens_ghosts) == 16 * 23, "Offset of lens_ghosts is wrong");
-static_assert(offsetof(ModuleUbo, coma) == 16 * 29, "Offset of coma is wrong");
-static_assert(offsetof(ModuleUbo, anamorphic) == 16 * 30, "Offset of anamorphic is wrong");
-static_assert(offsetof(ModuleUbo, distortion) == 16 * 32, "Offset of distortion is wrong");
-static_assert(offsetof(ModuleUbo, screen_print) == 16 * 33, "Offset of screen_print is wrong");
-static_assert(offsetof(ModuleUbo, hand_color) == 16 * 39, "Offset of hand_color is wrong");
-static_assert(offsetof(ModuleUbo, opalotype) == 16 * 40, "Offset of opalotype is wrong");
-static_assert(offsetof(ModuleUbo, lateral_ca) == 16 * 41, "Offset of lateral_ca is wrong");
-static_assert(offsetof(ModuleUbo, vignette) == 16 * 143, "Offset of vignette is wrong");
-static_assert(offsetof(ModuleUbo, redscale) == 16 * 145, "Offset of redscale is wrong");
-static_assert(offsetof(ModuleUbo, collodion) == 16 * 147, "Offset of collodion is wrong");
-static_assert(offsetof(ModuleUbo, infrared) == 16 * 149, "Offset of infrared is wrong");
-static_assert(offsetof(ModuleUbo, graduated) == 16 * 150, "Offset of graduated is wrong");
-static_assert(offsetof(ModuleUbo, multi_exposure) == 16 * 152, "Offset of multi_exposure is wrong");
-static_assert(offsetof(ModuleUbo, trichrome) == 16 * 156, "Offset of trichrome is wrong");
-static_assert(offsetof(ModuleUbo, preflash) == 16 * 157, "Offset of preflash is wrong");
-static_assert(offsetof(ModuleUbo, light_leak) == 16 * 159, "Offset of light_leak is wrong");
-static_assert(offsetof(ModuleUbo, halation) == 16 * 160, "Offset of halation is wrong");
-static_assert(offsetof(ModuleUbo, solarization) == 16 * 163, "Offset of solarization is wrong");
-static_assert(offsetof(ModuleUbo, sabattier_film) == 16 * 164, "Offset of sabattier_film is wrong");
-static_assert(offsetof(ModuleUbo, crossover) == 16 * 167, "Offset of crossover is wrong");
-static_assert(offsetof(ModuleUbo, adjacency) == 16 * 169, "Offset of adjacency is wrong");
-static_assert(offsetof(ModuleUbo, grain) == 16 * 170, "Offset of grain is wrong");
-static_assert(offsetof(ModuleUbo, reticulation) == 16 * 178, "Offset of reticulation is wrong");
-static_assert(offsetof(ModuleUbo, uneven_dev) == 16 * 179, "Offset of uneven_dev is wrong");
-static_assert(offsetof(ModuleUbo, dodge) == 16 * 181, "Offset of dodge is wrong");
-static_assert(offsetof(ModuleUbo, texture_screen) == 16 * 182, "Offset of texture_screen is wrong");
-static_assert(offsetof(ModuleUbo, sabattier_paper) == 16 * 183, "Offset of sabattier_paper is wrong");
-static_assert(offsetof(ModuleUbo, highlights) == 16 * 186, "Offset of highlights is wrong");
-static_assert(offsetof(ModuleUbo, split_tone) == 16 * 187, "Offset of split_tone is wrong");
-static_assert(offsetof(ModuleUbo, matte) == 16 * 190, "Offset of matte is wrong");
-static_assert(offsetof(ModuleUbo, lith) == 16 * 191, "Offset of lith is wrong");
-static_assert(offsetof(ModuleUbo, posterize) == 16 * 192, "Offset of posterize is wrong");
-static_assert(offsetof(ModuleUbo, two_color) == 16 * 194, "Offset of two_color is wrong");
-static_assert(offsetof(ModuleUbo, alt_print) == 16 * 195, "Offset of alt_print is wrong");
-static_assert(offsetof(ModuleUbo, anthotype) == 16 * 198, "Offset of anthotype is wrong");
-static_assert(offsetof(ModuleUbo, cyanotype) == 16 * 201, "Offset of cyanotype is wrong");
-static_assert(offsetof(ModuleUbo, gum_print) == 16 * 204, "Offset of gum_print is wrong");
-static_assert(offsetof(ModuleUbo, gravure) == 16 * 210, "Offset of gravure is wrong");
-static_assert(offsetof(ModuleUbo, daguerreotype) == 16 * 214, "Offset of daguerreotype is wrong");
-static_assert(offsetof(ModuleUbo, autochrome) == 16 * 216, "Offset of autochrome is wrong");
-static_assert(offsetof(ModuleUbo, carrier_border) == 16 * 217, "Offset of carrier_border is wrong");
-static_assert(offsetof(ModuleUbo, aging) == 16 * 219, "Offset of aging is wrong");
-static_assert(offsetof(ModuleUbo, halftone) == 16 * 222, "Offset of halftone is wrong");
-static_assert(offsetof(ModuleUbo, photocopy) == 16 * 230, "Offset of photocopy is wrong");
-static_assert(offsetof(ModuleUbo, spirit_copy) == 16 * 231, "Offset of spirit_copy is wrong");
-static_assert(offsetof(ModuleUbo, paper_texture) == 16 * 232, "Offset of paper_texture is wrong");
-static_assert(offsetof(ModuleUbo, dust) == 16 * 233, "Offset of dust is wrong");
-static_assert(offsetof(ModuleUbo, instant_chem) == 16 * 235, "Offset of instant_chem is wrong");
-static_assert(offsetof(ModuleUbo, scanner) == 16 * 238, "Offset of scanner is wrong");
-static_assert(offsetof(ModuleUbo, projector) == 16 * 240, "Offset of projector is wrong");
+static_assert(offsetof(ModuleUbo, light_rays) == 16 * 8, "Offset of light_rays is wrong");
+static_assert(offsetof(ModuleUbo, motion_blur) == 16 * 10, "Offset of motion_blur is wrong");
+static_assert(offsetof(ModuleUbo, zoom_burst) == 16 * 12, "Offset of zoom_burst is wrong");
+static_assert(offsetof(ModuleUbo, prism) == 16 * 14, "Offset of prism is wrong");
+static_assert(offsetof(ModuleUbo, edge_smear) == 16 * 16, "Offset of edge_smear is wrong");
+static_assert(offsetof(ModuleUbo, bas_relief) == 16 * 19, "Offset of bas_relief is wrong");
+static_assert(offsetof(ModuleUbo, misregister) == 16 * 20, "Offset of misregister is wrong");
+static_assert(offsetof(ModuleUbo, fringe) == 16 * 22, "Offset of fringe is wrong");
+static_assert(offsetof(ModuleUbo, lens_ghosts) == 16 * 25, "Offset of lens_ghosts is wrong");
+static_assert(offsetof(ModuleUbo, coma) == 16 * 31, "Offset of coma is wrong");
+static_assert(offsetof(ModuleUbo, anamorphic) == 16 * 32, "Offset of anamorphic is wrong");
+static_assert(offsetof(ModuleUbo, distortion) == 16 * 34, "Offset of distortion is wrong");
+static_assert(offsetof(ModuleUbo, screen_print) == 16 * 35, "Offset of screen_print is wrong");
+static_assert(offsetof(ModuleUbo, hand_color) == 16 * 41, "Offset of hand_color is wrong");
+static_assert(offsetof(ModuleUbo, opalotype) == 16 * 42, "Offset of opalotype is wrong");
+static_assert(offsetof(ModuleUbo, lateral_ca) == 16 * 43, "Offset of lateral_ca is wrong");
+static_assert(offsetof(ModuleUbo, vignette) == 16 * 145, "Offset of vignette is wrong");
+static_assert(offsetof(ModuleUbo, redscale) == 16 * 147, "Offset of redscale is wrong");
+static_assert(offsetof(ModuleUbo, collodion) == 16 * 149, "Offset of collodion is wrong");
+static_assert(offsetof(ModuleUbo, infrared) == 16 * 151, "Offset of infrared is wrong");
+static_assert(offsetof(ModuleUbo, graduated) == 16 * 152, "Offset of graduated is wrong");
+static_assert(offsetof(ModuleUbo, multi_exposure) == 16 * 154, "Offset of multi_exposure is wrong");
+static_assert(offsetof(ModuleUbo, trichrome) == 16 * 158, "Offset of trichrome is wrong");
+static_assert(offsetof(ModuleUbo, preflash) == 16 * 159, "Offset of preflash is wrong");
+static_assert(offsetof(ModuleUbo, light_leak) == 16 * 161, "Offset of light_leak is wrong");
+static_assert(offsetof(ModuleUbo, halation) == 16 * 162, "Offset of halation is wrong");
+static_assert(offsetof(ModuleUbo, solarization) == 16 * 165, "Offset of solarization is wrong");
+static_assert(offsetof(ModuleUbo, sabattier_film) == 16 * 166, "Offset of sabattier_film is wrong");
+static_assert(offsetof(ModuleUbo, crossover) == 16 * 169, "Offset of crossover is wrong");
+static_assert(offsetof(ModuleUbo, adjacency) == 16 * 171, "Offset of adjacency is wrong");
+static_assert(offsetof(ModuleUbo, grain) == 16 * 172, "Offset of grain is wrong");
+static_assert(offsetof(ModuleUbo, reticulation) == 16 * 180, "Offset of reticulation is wrong");
+static_assert(offsetof(ModuleUbo, uneven_dev) == 16 * 181, "Offset of uneven_dev is wrong");
+static_assert(offsetof(ModuleUbo, dodge) == 16 * 183, "Offset of dodge is wrong");
+static_assert(offsetof(ModuleUbo, texture_screen) == 16 * 184, "Offset of texture_screen is wrong");
+static_assert(offsetof(ModuleUbo, sabattier_paper) == 16 * 185, "Offset of sabattier_paper is wrong");
+static_assert(offsetof(ModuleUbo, highlights) == 16 * 188, "Offset of highlights is wrong");
+static_assert(offsetof(ModuleUbo, split_tone) == 16 * 189, "Offset of split_tone is wrong");
+static_assert(offsetof(ModuleUbo, matte) == 16 * 192, "Offset of matte is wrong");
+static_assert(offsetof(ModuleUbo, lith) == 16 * 193, "Offset of lith is wrong");
+static_assert(offsetof(ModuleUbo, posterize) == 16 * 194, "Offset of posterize is wrong");
+static_assert(offsetof(ModuleUbo, two_color) == 16 * 196, "Offset of two_color is wrong");
+static_assert(offsetof(ModuleUbo, alt_print) == 16 * 197, "Offset of alt_print is wrong");
+static_assert(offsetof(ModuleUbo, anthotype) == 16 * 200, "Offset of anthotype is wrong");
+static_assert(offsetof(ModuleUbo, cyanotype) == 16 * 203, "Offset of cyanotype is wrong");
+static_assert(offsetof(ModuleUbo, gum_print) == 16 * 206, "Offset of gum_print is wrong");
+static_assert(offsetof(ModuleUbo, gravure) == 16 * 212, "Offset of gravure is wrong");
+static_assert(offsetof(ModuleUbo, daguerreotype) == 16 * 216, "Offset of daguerreotype is wrong");
+static_assert(offsetof(ModuleUbo, autochrome) == 16 * 218, "Offset of autochrome is wrong");
+static_assert(offsetof(ModuleUbo, carrier_border) == 16 * 219, "Offset of carrier_border is wrong");
+static_assert(offsetof(ModuleUbo, aging) == 16 * 221, "Offset of aging is wrong");
+static_assert(offsetof(ModuleUbo, halftone) == 16 * 224, "Offset of halftone is wrong");
+static_assert(offsetof(ModuleUbo, photocopy) == 16 * 232, "Offset of photocopy is wrong");
+static_assert(offsetof(ModuleUbo, spirit_copy) == 16 * 233, "Offset of spirit_copy is wrong");
+static_assert(offsetof(ModuleUbo, paper_texture) == 16 * 234, "Offset of paper_texture is wrong");
+static_assert(offsetof(ModuleUbo, dust) == 16 * 235, "Offset of dust is wrong");
+static_assert(offsetof(ModuleUbo, instant_chem) == 16 * 237, "Offset of instant_chem is wrong");
+static_assert(offsetof(ModuleUbo, scanner) == 16 * 240, "Offset of scanner is wrong");
+static_assert(offsetof(ModuleUbo, projector) == 16 * 242, "Offset of projector is wrong");
 
 }  // namespace nlg::preview

@@ -59,49 +59,50 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 39 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy` and `edge_smear` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 40 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy`, `edge_smear` and `light_rays` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
 
 | # | Row | Sub-heading | Extra controls when on |
 |---|---|---|---|
 | 1 | `haze` | Optik | `horizon` |
 | 2 | `ground_fog` | Optik | `thickness`, `horizon` |
-| 3 | `prism` | Optik | `offset`, `angle` |
-| 4 | `edge_smear` (docs/50 #1) | Optik | `clear`, `length_mm`, `angle` |
-| 5 | `lens_ghosts` | Optik | `coating` |
-| 6 | `anamorphic` | Optik | `length` |
-| 7 | `distortion` | Optik | `kind` |
-| 8 | `coma` | Optik | `length` |
-| 9 | `motion_blur` | Optik | `angle`, `parallax` |
-| 10 | `zoom_burst` | Optik | `protect`, `dolly` |
-| 11 | `collodion` | Film | `ortho`, `edge` |
-| 12 | `daguerreotype` (docs/50 P7) | Film | `tarnish` |
-| 13 | `infrared` | Film | `foliage` |
-| 14 | `redscale` (docs/50 F1) | Film | `ev` |
-| 15 | `solarization` | Film | `threshold` |
-| 16 | `autochrome` | Film | `kind`, `grain_um` |
-| 17 | `two_color` (docs/50 F3) | Film | `balance` |
-| 18 | `trichrome` (docs/50 C1) | Film | `interval_s` |
-| 19 | `reticulation` | Film | `cell_um` |
-| 20 | `uneven_dev` | Film | `surge` |
-| 21 | `lith` | Abzug & Druck | `contrast`, `warmth` |
-| 22 | `posterize` (docs/50 #9) | Abzug & Druck | `tones`, `soft` |
-| 23 | `bas_relief` (docs/50 #11) | Abzug & Druck | `shift_mm`, `angle` |
-| 24 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
-| 25 | `anthotype` (docs/50 #25) | Abzug & Druck | `kind`, `sun` |
-| 26 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
-| 27 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
-| 28 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
-| 29 | `opalotype` (docs/50 #33) | Abzug & Druck | `soft`, `spread_mm` |
-| 30 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
-| 31 | `texture_screen` (docs/50 #12) | Abzug & Druck | `kind`, `pitch_mm` |
-| 32 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
-| 33 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
-| 34 | `photocopy` (docs/50 #38) | Abzug & Druck | `contrast`, `streaks` |
-| 35 | `spirit_copy` (docs/50 #39) | Abzug & Druck | `run`, `fade` |
-| 36 | `instant_chem` | Abzug & Druck | `cast` |
-| 37 | `carrier_border` (docs/50 #13) | Abzug & Druck | `width_mm`, `rough` |
-| 38 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
-| 39 | `projector` | Präsentation | `hotspot`, `warmth` |
+| 3 | `light_rays` (docs/50 #4) | Optik | `length`, `sun_x`, `sun_y` |
+| 4 | `prism` | Optik | `offset`, `angle` |
+| 5 | `edge_smear` (docs/50 #1) | Optik | `clear`, `length_mm`, `angle` |
+| 6 | `lens_ghosts` | Optik | `coating` |
+| 7 | `anamorphic` | Optik | `length` |
+| 8 | `distortion` | Optik | `kind` |
+| 9 | `coma` | Optik | `length` |
+| 10 | `motion_blur` | Optik | `angle`, `parallax` |
+| 11 | `zoom_burst` | Optik | `protect`, `dolly` |
+| 12 | `collodion` | Film | `ortho`, `edge` |
+| 13 | `daguerreotype` (docs/50 P7) | Film | `tarnish` |
+| 14 | `infrared` | Film | `foliage` |
+| 15 | `redscale` (docs/50 F1) | Film | `ev` |
+| 16 | `solarization` | Film | `threshold` |
+| 17 | `autochrome` | Film | `kind`, `grain_um` |
+| 18 | `two_color` (docs/50 F3) | Film | `balance` |
+| 19 | `trichrome` (docs/50 C1) | Film | `interval_s` |
+| 20 | `reticulation` | Film | `cell_um` |
+| 21 | `uneven_dev` | Film | `surge` |
+| 22 | `lith` | Abzug & Druck | `contrast`, `warmth` |
+| 23 | `posterize` (docs/50 #9) | Abzug & Druck | `tones`, `soft` |
+| 24 | `bas_relief` (docs/50 #11) | Abzug & Druck | `shift_mm`, `angle` |
+| 25 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
+| 26 | `anthotype` (docs/50 #25) | Abzug & Druck | `kind`, `sun` |
+| 27 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
+| 28 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
+| 29 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
+| 30 | `opalotype` (docs/50 #33) | Abzug & Druck | `soft`, `spread_mm` |
+| 31 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
+| 32 | `texture_screen` (docs/50 #12) | Abzug & Druck | `kind`, `pitch_mm` |
+| 33 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
+| 34 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
+| 35 | `photocopy` (docs/50 #38) | Abzug & Druck | `contrast`, `streaks` |
+| 36 | `spirit_copy` (docs/50 #39) | Abzug & Druck | `run`, `fade` |
+| 37 | `instant_chem` | Abzug & Druck | `cast` |
+| 38 | `carrier_border` (docs/50 #13) | Abzug & Druck | `width_mm`, `rough` |
+| 39 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
+| 40 | `projector` | Präsentation | `hotspot`, `warmth` |
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
 - **Extra controls:** range, label and default come from the generated `ModuleCatalog` and `ModuleStrings`; "Zurück" (back) returns to the module default. `kind`, `coats` and `inks` snap to whole numbers. A `kind` slider shows the name of the process as its value; the names are read from the help text of the control ("0 Platin (…), 1 Palladium (…); …"). Test tags `special_<module>_<control>`.

@@ -50,6 +50,11 @@
     X("ground_fog.thickness", "ground_fog.thickness", ground_fog_thickness, ground_fog_thickness, 0.5f, false)                  \
     X("ground_fog.horizon", "ground_fog.horizon", ground_fog_horizon, ground_fog_horizon, 0.45f, false)                         \
     X("ground_fog.brightness", "ground_fog.brightness", ground_fog_brightness, ground_fog_brightness, 2.0f, false)              \
+    X("light_rays.amount", "light_rays.amount", light_rays_amount, light_rays_amount, 0.0f, false)                              \
+    X("light_rays.threshold", "light_rays.threshold", light_rays_threshold, light_rays_threshold, 1.0f, false)                  \
+    X("light_rays.length", "light_rays.length", light_rays_length, light_rays_length, 0.6f, false)                              \
+    X("light_rays.sun_x", "light_rays.sun_x", light_rays_sun_x, light_rays_sun_x, 0.5f, false)                                  \
+    X("light_rays.sun_y", "light_rays.sun_y", light_rays_sun_y, light_rays_sun_y, 0.3f, false)                                  \
     X("motion_blur.length", "motion_blur.length", motion_blur_length, motion_blur_length, 0.0f, false)                          \
     X("motion_blur.angle", "motion_blur.angle", motion_blur_angle, motion_blur_angle, 0.0f, false)                              \
     X("motion_blur.flash", "motion_blur.flash", motion_blur_flash, motion_blur_flash, 0.0f, false)                              \

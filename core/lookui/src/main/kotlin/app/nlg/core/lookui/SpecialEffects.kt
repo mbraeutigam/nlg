@@ -50,6 +50,7 @@ object SpecialEffects {
     val ALL: List<SpecialEffect> = listOf(
         SpecialEffect("haze", O, mapOf("haze.density" to 0.1f), listOf("horizon")),
         SpecialEffect("ground_fog", O, mapOf("ground_fog.density" to 0.6f), listOf("thickness", "horizon")),
+        SpecialEffect("light_rays", O, mapOf("light_rays.amount" to 1f), listOf("length", "sun_x", "sun_y")),
         SpecialEffect("prism", O, mapOf("prism.amount" to 0.7f), listOf("offset", "angle")),
         SpecialEffect("edge_smear", O, mapOf("edge_smear.amount" to 1f), listOf("clear", "length_mm", "angle")),
         SpecialEffect("lens_ghosts", O, mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f), listOf("coating")),

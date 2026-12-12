@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 190
+#define NLG_FILM_SETTING_COUNT 195
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -25,6 +25,11 @@ float ground_fog_density;  // ground_fog.density: Dichte
 float ground_fog_thickness;  // ground_fog.thickness: Dicke der Schicht
 float ground_fog_horizon;  // ground_fog.horizon: Horizont
 float ground_fog_brightness;  // ground_fog.brightness: Helligkeit des Nebels
+float light_rays_amount;  // light_rays.amount: Stärke
+float light_rays_threshold;  // light_rays.threshold: Schwelle
+float light_rays_length;  // light_rays.length: Länge
+float light_rays_sun_x;  // light_rays.sun_x: Sonne waagrecht
+float light_rays_sun_y;  // light_rays.sun_y: Sonne senkrecht
 float motion_blur_length;  // motion_blur.length: Weg
 float motion_blur_angle;  // motion_blur.angle: Richtung
 float motion_blur_flash;  // motion_blur.flash: Blitz am Ende

@@ -1,0 +1,72 @@
+# Light rays (Lichtstrahlen, crepuscular rays): sunlight scattered by haze in the air along shafts that pass between
+# clouds, trees or buildings. Seen from the camera, the shafts radiate from the sun. The module traces each image point
+# back towards the sun and adds the light of the highlights (parts of the scene above a threshold) it meets on the way:
+# behind an occluder the line meets dark parts and the point stays dark, in a gap it meets the sun and gets a shaft.
+# The depth map of the scene (reads scene.depth) gives the amount of haze in front of each point: near objects get
+# little scattered light, the far background the most. The sun position is given in the upright frame; the EXIF
+# orientation comes from the input haze.orientation (the app sets it for haze and ground_fog). Hook scene.light after
+# ground_fog (12), before motion_blur (20): scattering in the air, before the lens. Deterministic (integer R2 dither),
+# parity exact.
+id: light_rays
+version: 1
+stage: scene
+ui: standard
+title: {de: Lichtstrahlen, en: Light rays}
+hooks:
+  scene.light: 15
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 2]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Helligkeit der Lichtstrahlen im Dunst (0 = aus).", en: "Brightness of the light rays in the haze (0 = off)."}
+  threshold:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.25, 3]
+    level: basic
+    label: {de: Schwelle, en: Threshold}
+    help: {de: "Helligkeit, ab der ein Bildteil Strahlen wirft, im Verhältnis zu Weiß (1 = Weiß; Sonne und heller Himmel liegen darüber).", en: "Brightness from which a part of the image casts rays, relative to white (1 = white; sun and bright sky lie above it)."}
+  length:
+    kind: number
+    art: live
+    default: 0.6
+    range: [0.1, 1]
+    level: basic
+    label: {de: Länge, en: Length}
+    help: {de: "Länge der Strahlen als Anteil des Wegs zur Sonne (1 = Strahlen bis zum Bildrand).", en: "Length of the rays as a share of the way to the sun (1 = rays up to the edge of the frame)."}
+  sun_x:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Sonne waagrecht, en: Sun horizontal}
+    help: {de: "Lage der Sonne im aufrechten Bild von links (0) nach rechts (1).", en: "Position of the sun in the upright frame from the left (0) to the right (1)."}
+  sun_y:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Sonne senkrecht, en: Sun vertical}
+    help: {de: "Lage der Sonne im aufrechten Bild von oben (0) nach unten (1).", en: "Position of the sun in the upright frame from the top (0) to the bottom (1)."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz, scene.depth]
+depth_when: amount  # the app estimates the depth while the rays are on
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: light_rays
+      settings: {light_rays.amount: 1.5, light_rays.threshold: 1.0, light_rays.length: 1.0, light_rays.sun_x: 0.55, light_rays.sun_y: 0.45}
+      input: bright
+    - name: light_rays_depth
+      settings: {light_rays.amount: 1.0, light_rays.threshold: 0.5, light_rays.length: 0.6, light_rays.sun_x: 0.2, light_rays.sun_y: 0.1}
+      input: bright
+      frame: {frame_w: 0.9, frame_h: 1.0, orientation: 6, depth: 0.9}

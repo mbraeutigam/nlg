@@ -19,6 +19,17 @@
     <string name="module_ground_fog_horizon_help">Height of the horizon in the upright frame (0 = top, 1 = bottom); below it lies the ground, where the fog is densest. Applies also with a depth map.</string>
     <string name="module_ground_fog_brightness_label">Fog brightness</string>
     <string name="module_ground_fog_brightness_help">Brightness of the scattered light in EV above middle grey of the scene; its color is that of the scene light (white fog).</string>
+    <string name="module_light_rays_title">Light rays</string>
+    <string name="module_light_rays_amount_label">Strength</string>
+    <string name="module_light_rays_amount_help">Brightness of the light rays in the haze (0 = off).</string>
+    <string name="module_light_rays_threshold_label">Threshold</string>
+    <string name="module_light_rays_threshold_help">Brightness from which a part of the image casts rays, relative to white (1 = white; sun and bright sky lie above it).</string>
+    <string name="module_light_rays_length_label">Length</string>
+    <string name="module_light_rays_length_help">Length of the rays as a share of the way to the sun (1 = rays up to the edge of the frame).</string>
+    <string name="module_light_rays_sun_x_label">Sun horizontal</string>
+    <string name="module_light_rays_sun_x_help">Position of the sun in the upright frame from the left (0) to the right (1).</string>
+    <string name="module_light_rays_sun_y_label">Sun vertical</string>
+    <string name="module_light_rays_sun_y_help">Position of the sun in the upright frame from the top (0) to the bottom (1).</string>
     <string name="module_motion_blur_title">Motion blur</string>
     <string name="module_motion_blur_length_label">Length</string>
     <string name="module_motion_blur_length_help">Length of the motion during the exposure as a fraction of the long image side (0 = off).</string>

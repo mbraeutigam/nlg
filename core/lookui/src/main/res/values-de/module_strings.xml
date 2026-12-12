@@ -19,6 +19,17 @@
     <string name="module_ground_fog_horizon_help">Höhe des Horizonts im aufrechten Bildausschnitt (0 = oben, 1 = unten); darunter liegt der Boden, dort ist der Nebel am dichtesten. Gilt auch mit Tiefenkarte.</string>
     <string name="module_ground_fog_brightness_label">Helligkeit des Nebels</string>
     <string name="module_ground_fog_brightness_help">Helligkeit des Streulichts in EV über Mittelgrau der Szene; seine Farbe ist die des Szenenlichts (weißer Nebel).</string>
+    <string name="module_light_rays_title">Lichtstrahlen</string>
+    <string name="module_light_rays_amount_label">Stärke</string>
+    <string name="module_light_rays_amount_help">Helligkeit der Lichtstrahlen im Dunst (0 = aus).</string>
+    <string name="module_light_rays_threshold_label">Schwelle</string>
+    <string name="module_light_rays_threshold_help">Helligkeit, ab der ein Bildteil Strahlen wirft, im Verhältnis zu Weiß (1 = Weiß; Sonne und heller Himmel liegen darüber).</string>
+    <string name="module_light_rays_length_label">Länge</string>
+    <string name="module_light_rays_length_help">Länge der Strahlen als Anteil des Wegs zur Sonne (1 = Strahlen bis zum Bildrand).</string>
+    <string name="module_light_rays_sun_x_label">Sonne waagrecht</string>
+    <string name="module_light_rays_sun_x_help">Lage der Sonne im aufrechten Bild von links (0) nach rechts (1).</string>
+    <string name="module_light_rays_sun_y_label">Sonne senkrecht</string>
+    <string name="module_light_rays_sun_y_help">Lage der Sonne im aufrechten Bild von oben (0) nach unten (1).</string>
     <string name="module_motion_blur_title">Verwackeln</string>
     <string name="module_motion_blur_length_label">Weg</string>
     <string name="module_motion_blur_length_help">Länge der Bewegung während der Belichtung als Anteil der langen Bildseite (0 = aus).</string>
