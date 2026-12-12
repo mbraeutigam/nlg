@@ -772,7 +772,7 @@ object ModuleCatalog {
             default = 0.0, range = 0.0..1.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("anthotype.kind", "anthotype", ParamArt.LIVE, ParamKind.NUMBER,
-            default = 0.0, range = 0.0..3.0, unit = null, expert = false,
+            default = 0.0, range = 0.0..4.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("anthotype.sun", "anthotype", ParamArt.LIVE, ParamKind.NUMBER,
             default = 4.0, range = 1.0..12.0, unit = null, expert = false,

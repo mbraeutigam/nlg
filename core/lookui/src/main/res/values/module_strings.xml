@@ -188,9 +188,9 @@
     <string name="module_anthotype_amount_label">Strength</string>
     <string name="module_anthotype_amount_help">Share of the anthotype (0 = off, 1 = full print).</string>
     <string name="module_anthotype_kind_label">Dye</string>
-    <string name="module_anthotype_kind_help">0 beetroot (magenta), 1 turmeric (yellow), 2 spinach (olive green), 3 blueberry (violet); values in between mix two juices.</string>
+    <string name="module_anthotype_kind_help">0 beetroot (magenta), 1 turmeric (yellow), 2 spinach (olive green), 3 blueberry (violet), 4 diazo copy (blue-violet); values in between mix two dyes.</string>
     <string name="module_anthotype_sun_label">Sun</string>
-    <string name="module_anthotype_sun_help">Exposure in the sun as a multiple of the dose that bleaches the dye under clear film to 1/e; longer gives lighter midtones.</string>
+    <string name="module_anthotype_sun_help">Exposure in the sun (diazo copy: UV lamp) as a multiple of the dose that bleaches the dye under clear film to 1/e; longer gives lighter midtones.</string>
     <string name="module_cyanotype_title">Cyanotype</string>
     <string name="module_cyanotype_amount_label">Strength</string>
     <string name="module_cyanotype_amount_help">Share of the cyanotype (0 = off, 1 = full blueprint).</string>

@@ -8,11 +8,13 @@ import numpy as np
 __all__ = ["print_color", "colors", "KINDS", "PAPER", "DYE"]
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
-KINDS = ("beetroot", "turmeric", "spinach", "blueberry")  # kind 0 … 3
-# Linear sRGB, own choices (README, no measured data): watercolour paper without optical brightener; reflectance of the
-# full dye layer on that paper
-PAPER = np.array([[0.88, 0.86, 0.80], [0.88, 0.86, 0.80], [0.88, 0.86, 0.80], [0.88, 0.86, 0.80]])
-DYE = np.array([[0.40, 0.10, 0.20], [0.62, 0.42, 0.04], [0.12, 0.22, 0.05], [0.20, 0.09, 0.32]])
+KINDS = ("beetroot", "turmeric", "spinach", "blueberry", "diazo")  # kind 0 … 4
+# Linear sRGB, own choices (README, no measured data): watercolour paper without optical brightener (diazo: coated
+# copy paper); reflectance of the full dye layer on that paper
+PAPER = np.array([[0.88, 0.86, 0.80], [0.88, 0.86, 0.80], [0.88, 0.86, 0.80], [0.88, 0.86, 0.80],
+                  [0.87, 0.87, 0.85]])
+DYE = np.array([[0.40, 0.10, 0.20], [0.62, 0.42, 0.04], [0.12, 0.22, 0.05], [0.20, 0.09, 0.32],
+                [0.07, 0.045, 0.22]])
 
 
 def colors(kind: float) -> tuple[np.ndarray, np.ndarray]:

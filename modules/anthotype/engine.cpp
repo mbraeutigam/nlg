@@ -11,11 +11,13 @@
 namespace nlg::preview {
 
 namespace {
-constexpr int kAnthotypeKinds = 4;  // beetroot, turmeric, spinach, blueberry
+constexpr int kAnthotypeKinds = 5;  // beetroot, turmeric, spinach, blueberry, diazo
 constexpr float kPaper[kAnthotypeKinds][3] = {
-    {0.88f, 0.86f, 0.80f}, {0.88f, 0.86f, 0.80f}, {0.88f, 0.86f, 0.80f}, {0.88f, 0.86f, 0.80f}};
+    {0.88f, 0.86f, 0.80f}, {0.88f, 0.86f, 0.80f}, {0.88f, 0.86f, 0.80f}, {0.88f, 0.86f, 0.80f},
+    {0.87f, 0.87f, 0.85f}};
 constexpr float kDye[kAnthotypeKinds][3] = {
-    {0.40f, 0.10f, 0.20f}, {0.62f, 0.42f, 0.04f}, {0.12f, 0.22f, 0.05f}, {0.20f, 0.09f, 0.32f}};
+    {0.40f, 0.10f, 0.20f}, {0.62f, 0.42f, 0.04f}, {0.12f, 0.22f, 0.05f}, {0.20f, 0.09f, 0.32f},
+    {0.07f, 0.045f, 0.22f}};
 }  // namespace
 
 void pack_anthotype(const FilmSettings& s, const ModuleFrame&, float (*v)[4]) {

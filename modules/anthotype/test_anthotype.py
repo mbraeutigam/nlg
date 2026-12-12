@@ -28,12 +28,15 @@ def test_off_is_identity():
 def test_positive_pastel_and_low_contrast():
     lab = reg.LAB["anthotype"]
     for kind in range(len(lab.KINDS)):
-        y = _run(_gray([0.0, 0.02, 0.18, 0.5, 1.0]), kind=float(kind)) @ LUMA
+        y = _run(_gray([0.0, 0.02, 0.18, 0.5, 1.0]), kind=float(kind), sun=6.0) @ LUMA
         assert np.all(np.diff(y) > 0.0)  # positive: lighter input, lighter print
         np.testing.assert_allclose(y[0], lab.DYE[kind] @ LUMA, rtol=1e-12)  # black: the full dye layer
         assert y[-1] > 0.9 * (lab.PAPER[kind] @ LUMA)  # white: the dye bleached nearly away
         d = np.log10((lab.PAPER[kind] @ LUMA) / (lab.DYE[kind] @ LUMA))
-        assert d < 0.9  # low Dmax of a plant dye: pastel
+        if lab.KINDS[kind] != "diazo":
+            assert d < 0.9  # low Dmax of a plant dye: pastel
+        else:
+            assert 1.0 < d < 1.3  # the azo dye of the diazo copy is denser
 
 
 def test_sun_bleaches_the_midtones():
@@ -55,6 +58,8 @@ def test_colors_by_kind_and_monochrome():
     assert s[1] > s[0] > s[2]  # olive green: chlorophyll absorbs blue and red
     v = dark["blueberry"]
     assert v[2] > v[0] > v[1]  # violet: anthocyanin absorbs green-yellow
+    z = dark["diazo"]
+    assert z[2] > 2.0 * z[0] and z[0] > z[1]  # blue-violet azo dye
     rng = np.random.default_rng(3)
     c = rng.uniform(0.0, 1.0, (32, 3))
     np.testing.assert_allclose(_run(c, kind=1.0), _run(_gray(c @ LUMA), kind=1.0), rtol=1e-12)

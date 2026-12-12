@@ -2,7 +2,9 @@
 # transparency. Light bleaches the plant dye (photolysis, first order): under the clear parts of the positive the dye
 # fades away, under the dark parts it stays. The surviving fraction of the dye exp(−sun · Y) forms a positive print
 # directly, without development: pastel, low contrast, in the colour of the plant. Hook print.color after alt_print
-# (440), before cyanotype (450). Monochrome output from the luminance of the output. Deterministic, parity exact.
+# (440), before cyanotype (450). Monochrome output from the luminance of the output. The diazo copy (Lichtpause) is kind
+# 4: the light destroys a diazonium salt with the same first-order law, and ammonia turns the surviving salt into a
+# blue-violet azo dye. Deterministic, parity exact.
 id: anthotype
 version: 1
 stage: print
@@ -23,12 +25,12 @@ params:
     kind: number
     art: live
     default: 0.0
-    range: [0, 3]
+    range: [0, 4]
     level: basic
     label: {de: Farbstoff, en: Dye}
     help:
-      de: "0 Rote Bete (magenta), 1 Kurkuma (gelb), 2 Spinat (olivgrün), 3 Heidelbeere (violett); Zwischenwerte mischen zwei Säfte."
-      en: "0 beetroot (magenta), 1 turmeric (yellow), 2 spinach (olive green), 3 blueberry (violet); values in between mix two juices."
+      de: "0 Rote Bete (magenta), 1 Kurkuma (gelb), 2 Spinat (olivgrün), 3 Heidelbeere (violett), 4 Lichtpause (Diazo, blauviolett); Zwischenwerte mischen zwei Farbstoffe."
+      en: "0 beetroot (magenta), 1 turmeric (yellow), 2 spinach (olive green), 3 blueberry (violet), 4 diazo copy (blue-violet); values in between mix two dyes."
   sun:
     kind: number
     art: live
@@ -36,7 +38,7 @@ params:
     range: [1, 12]
     level: basic
     label: {de: Sonne, en: Sun}
-    help: {de: "Belichtung in der Sonne als Vielfaches der Dosis, die den Farbstoff unter klarem Film auf 1/e ausbleicht; länger gibt hellere Mitteltöne.", en: "Exposure in the sun as a multiple of the dose that bleaches the dye under clear film to 1/e; longer gives lighter midtones."}
+    help: {de: "Belichtung in der Sonne (Lichtpause: UV-Lampe) als Vielfaches der Dosis, die den Farbstoff unter klarem Film auf 1/e ausbleicht; länger gibt hellere Mitteltöne.", en: "Exposure in the sun (diazo copy: UV lamp) as a multiple of the dose that bleaches the dye under clear film to 1/e; longer gives lighter midtones."}
 viewfinder: same
 textures: []
 reads: []
@@ -48,3 +50,5 @@ parity:
       settings: {anthotype.amount: 1.0, anthotype.kind: 0.0, anthotype.sun: 4.0}
     - name: anthotype_spinach
       settings: {anthotype.amount: 0.8, anthotype.kind: 2.0, anthotype.sun: 8.0}
+    - name: anthotype_diazo
+      settings: {anthotype.amount: 1.0, anthotype.kind: 4.0, anthotype.sun: 6.0}
