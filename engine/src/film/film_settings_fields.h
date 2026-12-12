@@ -168,6 +168,9 @@
     X("posterize.soft", "posterize.soft", posterize_soft, posterize_soft, 0.3f, false)                                          \
     X("two_color.amount", "two_color.amount", two_color_amount, two_color_amount, 0.0f, false)                                  \
     X("two_color.balance", "two_color.balance", two_color_balance, two_color_balance, 0.0f, false)                              \
+    X("dye_transfer.amount", "dye_transfer.amount", dye_transfer_amount, dye_transfer_amount, 0.0f, false)                      \
+    X("dye_transfer.contrast", "dye_transfer.contrast", dye_transfer_contrast, dye_transfer_contrast, 1.15f, false)             \
+    X("dye_transfer.saturation", "dye_transfer.saturation", dye_transfer_saturation, dye_transfer_saturation, 1.5f, false)      \
     X("alt_print.amount", "alt_print.amount", alt_print_amount, alt_print_amount, 0.0f, false)                                  \
     X("alt_print.kind", "alt_print.kind", alt_print_kind, alt_print_kind, 0.0f, false)                                          \
     X("alt_print.contrast", "alt_print.contrast", alt_print_contrast, alt_print_contrast, 1.0f, false)                          \

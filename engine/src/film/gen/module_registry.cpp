@@ -56,6 +56,7 @@ void pack_matte(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lith(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_posterize(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_two_color(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_dye_transfer(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_anthotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -126,24 +127,25 @@ constexpr ModuleInfo kModules[] = {
     {"lith", 195, 1, &pack_lith, false, nullptr},
     {"posterize", 196, 2, &pack_posterize, false, nullptr},
     {"two_color", 198, 1, &pack_two_color, false, nullptr},
-    {"alt_print", 199, 3, &pack_alt_print, false, nullptr},
-    {"anthotype", 202, 3, &pack_anthotype, false, nullptr},
-    {"cyanotype", 205, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 208, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 214, 4, &pack_gravure, false, nullptr},
-    {"chromo_litho", 218, 1, &pack_chromo_litho, false, nullptr},
-    {"daguerreotype", 219, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 221, 1, &pack_autochrome, false, nullptr},
-    {"carrier_border", 222, 2, &pack_carrier_border, false, nullptr},
-    {"aging", 224, 3, &pack_aging, false, nullptr},
-    {"halftone", 227, 8, &pack_halftone, false, nullptr},
-    {"photocopy", 235, 1, &pack_photocopy, false, nullptr},
-    {"spirit_copy", 236, 1, &pack_spirit_copy, false, nullptr},
-    {"paper_texture", 237, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 238, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 240, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 243, 2, &pack_scanner, false, nullptr},
-    {"projector", 245, 3, &pack_projector, false, nullptr},
+    {"dye_transfer", 199, 1, &pack_dye_transfer, false, nullptr},
+    {"alt_print", 200, 3, &pack_alt_print, false, nullptr},
+    {"anthotype", 203, 3, &pack_anthotype, false, nullptr},
+    {"cyanotype", 206, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 209, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 215, 4, &pack_gravure, false, nullptr},
+    {"chromo_litho", 219, 1, &pack_chromo_litho, false, nullptr},
+    {"daguerreotype", 220, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 222, 1, &pack_autochrome, false, nullptr},
+    {"carrier_border", 223, 2, &pack_carrier_border, false, nullptr},
+    {"aging", 225, 3, &pack_aging, false, nullptr},
+    {"halftone", 228, 8, &pack_halftone, false, nullptr},
+    {"photocopy", 236, 1, &pack_photocopy, false, nullptr},
+    {"spirit_copy", 237, 1, &pack_spirit_copy, false, nullptr},
+    {"paper_texture", 238, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 239, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 241, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 244, 2, &pack_scanner, false, nullptr},
+    {"projector", 246, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -204,6 +206,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_lith(s, frame, u.lith);
     pack_posterize(s, frame, u.posterize);
     pack_two_color(s, frame, u.two_color);
+    pack_dye_transfer(s, frame, u.dye_transfer);
     pack_alt_print(s, frame, u.alt_print);
     pack_anthotype(s, frame, u.anthotype);
     pack_cyanotype(s, frame, u.cyanotype);
@@ -1101,6 +1104,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.two_color_balance = v;
         return true;
     }
+    if (name == "dye_transfer.amount") {
+        s.dye_transfer_amount = v;
+        return true;
+    }
+    if (name == "dye_transfer.contrast") {
+        s.dye_transfer_contrast = v;
+        return true;
+    }
+    if (name == "dye_transfer.saturation") {
+        s.dye_transfer_saturation = v;
+        return true;
+    }
     if (name == "alt_print.amount") {
         s.alt_print_amount = v;
         return true;
@@ -1491,6 +1506,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"posterize.soft", 0.0f, 1.0f, 0.3f},
     {"two_color.amount", 0.0f, 1.0f, 0.0f},
     {"two_color.balance", -1.0f, 1.0f, 0.0f},
+    {"dye_transfer.amount", 0.0f, 1.0f, 0.0f},
+    {"dye_transfer.contrast", 0.8f, 1.6f, 1.15f},
+    {"dye_transfer.saturation", 1.0f, 2.5f, 1.5f},
     {"alt_print.amount", 0.0f, 1.0f, 0.0f},
     {"alt_print.kind", 0.0f, 7.0f, 0.0f},
     {"alt_print.contrast", 0.5f, 2.0f, 1.0f},

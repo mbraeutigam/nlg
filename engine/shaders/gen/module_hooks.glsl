@@ -1471,6 +1471,30 @@ vec3 two_color_print_color(vec3 c, vec2 px) {
     return mix(c, pr, f.mod_two_color[0].y);
 }
 
+// Source: modules/dye_transfer/stage.glsl
+// Dye transfer: separations of the output (linear sRGB), density per record x = −log10 c (c ≥ 0.002). Matrices with the
+// slope k around middle grey: x' = M + k · (x − M), M = 0.745 (Y 0.18). Masked separations: x'' = m + s · (x' − m), m =
+// mean of the three records, s = saturation. Dye densities d = clamp(x'', 0, 3.2) of cyan, magenta, yellow; every dye
+// also absorbs a little outside its band. Density per channel D = K_C · d.r + K_M · d.g + K_Y · d.b; the K of a channel
+// sum to 1, so greys stay grey. Print = paper · 10^−D, mixed with amount.
+// mod_dye_transfer[0] = (on, amount, k, s)
+const float DYE_TRANSFER_MID = 0.745;
+const float DYE_TRANSFER_DMAX = 3.2;
+const vec3 DYE_TRANSFER_PAPER = vec3(0.93, 0.93, 0.91);
+const vec3 DYE_TRANSFER_CYAN = vec3(0.94, 0.10, 0.04);
+const vec3 DYE_TRANSFER_MAGENTA = vec3(0.05, 0.86, 0.12);
+const vec3 DYE_TRANSFER_YELLOW = vec3(0.01, 0.04, 0.84);
+
+vec3 dye_transfer_print_color(vec3 c, vec2 px) {
+    vec4 h = f.mod_dye_transfer[0];
+    vec3 x = -log2(max(c, vec3(0.002))) * 0.30102999566;
+    x = DYE_TRANSFER_MID + h.z * (x - DYE_TRANSFER_MID);
+    float m = (x.r + x.g + x.b) / 3.0;
+    vec3 d = clamp(m + h.w * (x - m), 0.0, DYE_TRANSFER_DMAX);
+    vec3 dens = d.r * DYE_TRANSFER_CYAN + d.g * DYE_TRANSFER_MAGENTA + d.b * DYE_TRANSFER_YELLOW;
+    return mix(c, DYE_TRANSFER_PAPER * exp2(-3.32192809489 * dens), h.y);
+}
+
 // Source: modules/alt_print/stage.glsl
 // Alternative print (platinum, palladium, salt, Van Dyke, kallitype, chrysotype, albumen, lumen): Y = luminance of the
 // output (linear sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print curve with a soft shoulder: s = 1 − exp(−k · x),
@@ -2311,6 +2335,7 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (NLG_ON_lith && f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
     if (NLG_ON_posterize && f.mod_posterize[0].x > 0.5) v = posterize_print_color(v, px);
     if (NLG_ON_two_color && f.mod_two_color[0].x > 0.5) v = two_color_print_color(v, px);
+    if (NLG_ON_dye_transfer && f.mod_dye_transfer[0].x > 0.5) v = dye_transfer_print_color(v, px);
     if (NLG_ON_alt_print && f.mod_alt_print[0].x > 0.5) v = alt_print_print_color(v, px);
     if (NLG_ON_anthotype && f.mod_anthotype[0].x > 0.5) v = anthotype_print_color(v, px);
     if (NLG_ON_cyanotype && f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);

@@ -219,6 +219,13 @@
     <string name="module_two_color_amount_help">Share of the two-colour film (0 = off, 1 = only two dyes).</string>
     <string name="module_two_color_balance_label">Balance</string>
     <string name="module_two_color_balance_help">Which dye prints denser: positive = more red-orange (warmer), negative = more blue-green (cooler).</string>
+    <string name="module_dye_transfer_title">Dye transfer</string>
+    <string name="module_dye_transfer_amount_label">Strength</string>
+    <string name="module_dye_transfer_amount_help">Share of the dye transfer (0 = off, 1 = full print).</string>
+    <string name="module_dye_transfer_contrast_label">Contrast</string>
+    <string name="module_dye_transfer_contrast_help">Slope of the matrices around middle grey; higher gives deeper shadows and clearer highlights.</string>
+    <string name="module_dye_transfer_saturation_label">Saturation</string>
+    <string name="module_dye_transfer_saturation_help">Gain of the differences between the three separations (1 = as the image, less the unwanted absorption of the dyes).</string>
     <string name="module_alt_print_title">Alternative print</string>
     <string name="module_alt_print_amount_label">Strength</string>
     <string name="module_alt_print_amount_help">Share of the alternative print (0 = off, 1 = full print).</string>

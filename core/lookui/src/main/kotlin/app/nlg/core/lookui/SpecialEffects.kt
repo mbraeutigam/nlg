@@ -78,6 +78,7 @@ object SpecialEffects {
         SpecialEffect("anthotype", P, mapOf("anthotype.amount" to 1f), listOf("kind", "sun")),
         SpecialEffect("gum_print", P, mapOf("gum_print.amount" to 1f), listOf("kind", "coats", "pigment")),
         SpecialEffect("gravure", P, mapOf("gravure.amount" to 1f), listOf("kind", "warmth", "plate_mark")),
+        SpecialEffect("dye_transfer", P, mapOf("dye_transfer.amount" to 1f), listOf("contrast", "saturation")),
         SpecialEffect("chromo_litho", P, mapOf("chromo_litho.amount" to 1f), listOf("tones", "saturation")),
         SpecialEffect("cyanotype", P, mapOf("cyanotype.amount" to 1f), listOf("contrast", "tea")),
         SpecialEffect("opalotype", P, mapOf("opalotype.amount" to 1f), listOf("soft", "spread_mm")),

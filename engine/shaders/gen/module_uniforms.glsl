@@ -47,21 +47,22 @@
     vec4 mod_lith[1];  // modules/lith, from vec4 195
     vec4 mod_posterize[2];  // modules/posterize, from vec4 196
     vec4 mod_two_color[1];  // modules/two_color, from vec4 198
-    vec4 mod_alt_print[3];  // modules/alt_print, from vec4 199
-    vec4 mod_anthotype[3];  // modules/anthotype, from vec4 202
-    vec4 mod_cyanotype[3];  // modules/cyanotype, from vec4 205
-    vec4 mod_gum_print[6];  // modules/gum_print, from vec4 208
-    vec4 mod_gravure[4];  // modules/gravure, from vec4 214
-    vec4 mod_chromo_litho[1];  // modules/chromo_litho, from vec4 218
-    vec4 mod_daguerreotype[2];  // modules/daguerreotype, from vec4 219
-    vec4 mod_autochrome[1];  // modules/autochrome, from vec4 221
-    vec4 mod_carrier_border[2];  // modules/carrier_border, from vec4 222
-    vec4 mod_aging[3];  // modules/aging, from vec4 224
-    vec4 mod_halftone[8];  // modules/halftone, from vec4 227
-    vec4 mod_photocopy[1];  // modules/photocopy, from vec4 235
-    vec4 mod_spirit_copy[1];  // modules/spirit_copy, from vec4 236
-    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 237
-    vec4 mod_dust[2];  // modules/dust, from vec4 238
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 240
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 243
-    vec4 mod_projector[3];  // modules/projector, from vec4 245
+    vec4 mod_dye_transfer[1];  // modules/dye_transfer, from vec4 199
+    vec4 mod_alt_print[3];  // modules/alt_print, from vec4 200
+    vec4 mod_anthotype[3];  // modules/anthotype, from vec4 203
+    vec4 mod_cyanotype[3];  // modules/cyanotype, from vec4 206
+    vec4 mod_gum_print[6];  // modules/gum_print, from vec4 209
+    vec4 mod_gravure[4];  // modules/gravure, from vec4 215
+    vec4 mod_chromo_litho[1];  // modules/chromo_litho, from vec4 219
+    vec4 mod_daguerreotype[2];  // modules/daguerreotype, from vec4 220
+    vec4 mod_autochrome[1];  // modules/autochrome, from vec4 222
+    vec4 mod_carrier_border[2];  // modules/carrier_border, from vec4 223
+    vec4 mod_aging[3];  // modules/aging, from vec4 225
+    vec4 mod_halftone[8];  // modules/halftone, from vec4 228
+    vec4 mod_photocopy[1];  // modules/photocopy, from vec4 236
+    vec4 mod_spirit_copy[1];  // modules/spirit_copy, from vec4 237
+    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 238
+    vec4 mod_dust[2];  // modules/dust, from vec4 239
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 241
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 244
+    vec4 mod_projector[3];  // modules/projector, from vec4 246

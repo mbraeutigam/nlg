@@ -1,0 +1,48 @@
+# Dye transfer (Farbstoff-Umdruck): three separations of the picture (red, green, blue record) are copied onto gelatin
+# relief matrices. Each matrix soaks up an acid dye (cyan, magenta, yellow) in proportion to its thickness and is rolled
+# in register onto mordanted paper, which takes the dye over. Clean dyes, a separate contrast for every matrix and no
+# limit by a paper emulsion give very saturated colours and deep shadows. Hook print.color on the output after
+# two_color (430), before alt_print (440). Deterministic, parity exact.
+id: dye_transfer
+version: 1
+stage: print
+ui: standard
+title: {de: Farbstoff-Umdruck, en: Dye transfer}
+hooks:
+  print.color: 435
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Farbstoff-Umdrucks (0 = aus, 1 = voller Abzug).", en: "Share of the dye transfer (0 = off, 1 = full print)."}
+  contrast:
+    kind: number
+    art: live
+    default: 1.15
+    range: [0.8, 1.6]
+    level: basic
+    label: {de: Kontrast, en: Contrast}
+    help: {de: "Steilheit der Matrizen um das mittlere Grau; höher gibt tiefere Schatten und klarere Lichter.", en: "Slope of the matrices around middle grey; higher gives deeper shadows and clearer highlights."}
+  saturation:
+    kind: number
+    art: live
+    default: 1.5
+    range: [1, 2.5]
+    level: basic
+    label: {de: Sättigung, en: Saturation}
+    help: {de: "Verstärkung der Unterschiede zwischen den drei Auszügen (1 = wie das Bild, abzüglich der Nebenabsorption der Farbstoffe).", en: "Gain of the differences between the three separations (1 = as the image, less the unwanted absorption of the dyes)."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: dye_transfer
+      settings: {dye_transfer.amount: 1.0, dye_transfer.contrast: 1.15, dye_transfer.saturation: 1.5}
+    - name: dye_transfer_strong
+      settings: {dye_transfer.amount: 0.8, dye_transfer.contrast: 1.6, dye_transfer.saturation: 2.5}

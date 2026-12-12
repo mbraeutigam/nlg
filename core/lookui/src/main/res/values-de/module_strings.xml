@@ -219,6 +219,13 @@
     <string name="module_two_color_amount_help">Anteil des Zweifarbenfilms (0 = aus, 1 = nur zwei Farbstoffe).</string>
     <string name="module_two_color_balance_label">Balance</string>
     <string name="module_two_color_balance_help">Welcher Farbstoff dichter druckt: positiv = mehr Rotorange (wärmer), negativ = mehr Blaugrün (kühler).</string>
+    <string name="module_dye_transfer_title">Farbstoff-Umdruck</string>
+    <string name="module_dye_transfer_amount_label">Stärke</string>
+    <string name="module_dye_transfer_amount_help">Anteil des Farbstoff-Umdrucks (0 = aus, 1 = voller Abzug).</string>
+    <string name="module_dye_transfer_contrast_label">Kontrast</string>
+    <string name="module_dye_transfer_contrast_help">Steilheit der Matrizen um das mittlere Grau; höher gibt tiefere Schatten und klarere Lichter.</string>
+    <string name="module_dye_transfer_saturation_label">Sättigung</string>
+    <string name="module_dye_transfer_saturation_help">Verstärkung der Unterschiede zwischen den drei Auszügen (1 = wie das Bild, abzüglich der Nebenabsorption der Farbstoffe).</string>
     <string name="module_alt_print_title">Edeldruck</string>
     <string name="module_alt_print_amount_label">Stärke</string>
     <string name="module_alt_print_amount_help">Anteil des Edeldrucks (0 = aus, 1 = voller Edeldruck).</string>
