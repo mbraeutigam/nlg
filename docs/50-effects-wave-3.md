@@ -319,7 +319,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 |---|---|---|---|---|
 | 20 | Kallitypie | Iron-silver print, brown-black, like platinum but with silver | `alt_print`, new kind | S. Built: alt_print (`kind` 4), this commit. |
 | 21 | Chrysotypie | Gold print from iron salts: purple to magenta | `alt_print`, new kind | S. Built: alt_print (`kind` 5), this commit. |
-| 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S |
+| 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S. Built: alt_print (`kind` 6; albumen paper is a printing-out silver paper like the salt print, so a kind instead of a new module), this commit. |
 | 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S |
 | 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M. Built: gum_print (`kind` 1), c666dd2. |
 | 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S |

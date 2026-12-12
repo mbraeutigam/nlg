@@ -181,7 +181,7 @@
     <string name="module_alt_print_amount_label">Strength</string>
     <string name="module_alt_print_amount_help">Share of the alternative print (0 = off, 1 = full print).</string>
     <string name="module_alt_print_kind_label">Process</string>
-    <string name="module_alt_print_kind_help">0 platinum (neutral cool), 1 palladium (warm brown-black), 2 salt print (red-brown), 3 Van Dyke (dark brown), 4 kallitype (brown-black), 5 chrysotype (purple); values in between mix two processes.</string>
+    <string name="module_alt_print_kind_help">0 platinum (neutral cool), 1 palladium (warm brown-black), 2 salt print (red-brown), 3 Van Dyke (dark brown), 4 kallitype (brown-black), 5 chrysotype (purple), 6 albumen print (purple-brown, yellowed white); values in between mix two processes.</string>
     <string name="module_alt_print_contrast_label">Contrast</string>
     <string name="module_alt_print_contrast_help">Slope of the print curve: higher gives denser midtones and reaches Dmax sooner.</string>
     <string name="module_cyanotype_title">Cyanotype</string>

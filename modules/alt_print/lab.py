@@ -8,15 +8,16 @@ import numpy as np
 __all__ = ["print_color", "colors", "dmax", "KINDS", "PAPER", "METAL"]
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
-KINDS = ("platinum", "palladium", "salt", "vandyke", "kallitype", "chrysotype")  # kind 0 … 5
-# Linear sRGB, own choices (README, no measured data): natural paper without optical brightener, slightly warm
+KINDS = ("platinum", "palladium", "salt", "vandyke", "kallitype", "chrysotype", "albumen")  # kind 0 … 6
+# Linear sRGB, own choices (README, no measured data): natural paper without optical brightener, slightly warm; the
+# albumen layer yellowed with age
 PAPER = np.array([
     [0.92, 0.90, 0.84], [0.92, 0.90, 0.84], [0.92, 0.89, 0.81],
-    [0.91, 0.88, 0.80], [0.92, 0.90, 0.83], [0.92, 0.90, 0.85]])
-# Metal (or silver, gold) at Dmax: luminance density over the paper 1.51, 1.39, 1.28, 1.57, 1.69, 1.33
+    [0.91, 0.88, 0.80], [0.92, 0.90, 0.83], [0.92, 0.90, 0.85], [0.90, 0.85, 0.68]])
+# Metal (or silver, gold) at Dmax: luminance density over the paper 1.51, 1.39, 1.28, 1.57, 1.69, 1.33, 1.79
 METAL = np.array([
     [0.026, 0.028, 0.034], [0.050, 0.034, 0.022], [0.085, 0.038, 0.022],
-    [0.040, 0.020, 0.010], [0.026, 0.017, 0.011], [0.070, 0.030, 0.085]])
+    [0.040, 0.020, 0.010], [0.026, 0.017, 0.011], [0.070, 0.030, 0.085], [0.022, 0.011, 0.016]])
 
 
 def dmax() -> np.ndarray:
@@ -27,7 +28,7 @@ def dmax() -> np.ndarray:
 
 
 def colors(kind: float) -> tuple[np.ndarray, np.ndarray, float]:
-    """Paper, log2(metal / paper) per channel and Dmax for kind 0 … 5; a fractional kind mixes the two neighbouring
+    """Paper, log2(metal / paper) per channel and Dmax for kind 0 … 6; a fractional kind mixes the two neighbouring
     processes linearly (like pack_alt_print)."""
     t = float(np.clip(kind, 0.0, len(KINDS) - 1.0))
     a = min(int(np.floor(t)), len(KINDS) - 2)
@@ -39,7 +40,7 @@ def colors(kind: float) -> tuple[np.ndarray, np.ndarray, float]:
 
 
 def print_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
-    """c (N, 3) output (linear sRGB); ctx: px (unused). u: amount (0 … 1, 0 = off), kind (0 … 5), contrast (0.5 … 2).
+    """c (N, 3) output (linear sRGB); ctx: px (unused). u: amount (0 … 1, 0 = off), kind (0 … 6), contrast (0.5 … 2).
 
     x = max(−log10 Y, 0), s = 1 − exp(−contrast / Dmax · x), print = paper · (metal / paper)^s, mixed with amount.
     """

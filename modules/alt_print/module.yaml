@@ -1,6 +1,7 @@
-# Alternative (noble-metal and iron-silver) prints: platinum, palladium, salt print, Van Dyke brown, kallitype and
-# chrysotype. The image is metal in the paper fibres: long tonal scale with a soft shoulder, low Dmax, matte surface.
-# Monochrome output from the luminance of the output, color by Beer-Lambert between paper white and the metal at Dmax.
+# Alternative (noble-metal and iron-silver) prints: platinum, palladium, salt print, Van Dyke brown, kallitype,
+# chrysotype and the gold-toned albumen print. The image is metal in the paper fibres: long tonal scale with a soft
+# shoulder, low Dmax, matte surface (albumen: silver in a glossy albumen layer, higher Dmax). Monochrome output from
+# the luminance of the output, color by Beer-Lambert between paper white and the metal at Dmax.
 id: alt_print
 version: 1
 stage: print
@@ -21,12 +22,12 @@ params:
     kind: number
     art: live
     default: 0.0
-    range: [0, 5]
+    range: [0, 6]
     level: basic
     label: {de: Verfahren, en: Process}
     help:
-      de: "0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur); Zwischenwerte mischen zwei Verfahren."
-      en: "0 platinum (neutral cool), 1 palladium (warm brown-black), 2 salt print (red-brown), 3 Van Dyke (dark brown), 4 kallitype (brown-black), 5 chrysotype (purple); values in between mix two processes."
+      de: "0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur), 6 Albuminabzug (purpurbraun, vergilbtes Weiß); Zwischenwerte mischen zwei Verfahren."
+      en: "0 platinum (neutral cool), 1 palladium (warm brown-black), 2 salt print (red-brown), 3 Van Dyke (dark brown), 4 kallitype (brown-black), 5 chrysotype (purple), 6 albumen print (purple-brown, yellowed white); values in between mix two processes."
   contrast:
     kind: number
     art: live
@@ -46,3 +47,5 @@ parity:
       settings: {alt_print.amount: 1.0, alt_print.kind: 0.0, alt_print.contrast: 1.0}
     - name: alt_print_chrysotype
       settings: {alt_print.amount: 0.8, alt_print.kind: 5.0, alt_print.contrast: 1.5}
+    - name: alt_print_albumen
+      settings: {alt_print.amount: 1.0, alt_print.kind: 6.0, alt_print.contrast: 1.2}

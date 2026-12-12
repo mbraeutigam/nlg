@@ -760,7 +760,7 @@ object ModuleCatalog {
             default = 0.0, range = 0.0..1.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("alt_print.kind", "alt_print", ParamArt.LIVE, ParamKind.NUMBER,
-            default = 0.0, range = 0.0..5.0, unit = null, expert = false,
+            default = 0.0, range = 0.0..6.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("alt_print.contrast", "alt_print", ParamArt.LIVE, ParamKind.NUMBER,
             default = 1.0, range = 0.5..2.0, unit = null, expert = false,

@@ -181,7 +181,7 @@
     <string name="module_alt_print_amount_label">Stärke</string>
     <string name="module_alt_print_amount_help">Anteil des Edeldrucks (0 = aus, 1 = voller Edeldruck).</string>
     <string name="module_alt_print_kind_label">Verfahren</string>
-    <string name="module_alt_print_kind_help">0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur); Zwischenwerte mischen zwei Verfahren.</string>
+    <string name="module_alt_print_kind_help">0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur), 6 Albuminabzug (purpurbraun, vergilbtes Weiß); Zwischenwerte mischen zwei Verfahren.</string>
     <string name="module_alt_print_contrast_label">Kontrast</string>
     <string name="module_alt_print_contrast_help">Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und erreicht Dmax früher.</string>
     <string name="module_cyanotype_title">Cyanotypie</string>

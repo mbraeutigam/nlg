@@ -1312,7 +1312,7 @@ vec3 two_color_print_color(vec3 c, vec2 px) {
 }
 
 // Source: modules/alt_print/stage.glsl
-// Alternative print (platinum, palladium, salt, Van Dyke, kallitype, chrysotype): Y = luminance of the output (linear
+// Alternative print (platinum, palladium, salt, Van Dyke, kallitype, chrysotype, albumen): Y = luminance of the output (linear
 // sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print curve with a soft shoulder: s = 1 − exp(−k · x),
 // k = contrast / Dmax (slope 1 in the highlights at contrast 1, shoulder toward the Dmax of the process). Color by
 // Beer-Lambert per channel: paper · (metal / paper)^s. Result mixed with amount.

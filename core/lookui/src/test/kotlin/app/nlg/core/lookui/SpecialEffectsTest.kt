@@ -85,7 +85,7 @@ class SpecialEffectsTest {
 
     @Test
     fun wholeNumberControlsAndValueTexts() {
-        assertEquals(4, SpecialEffects.steps("alt_print.kind"))  // 0 … 5
+        assertEquals(5, SpecialEffects.steps("alt_print.kind"))  // 0 … 6
         assertEquals(1, SpecialEffects.steps("gum_print.coats"))  // 1 … 3
         assertEquals(0, SpecialEffects.steps("screen_print.inks"))  // 2 … 3: no tick between, but it snaps
         assertTrue(SpecialEffects.isWhole("screen_print.inks"))

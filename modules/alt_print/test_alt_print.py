@@ -34,8 +34,10 @@ def test_off_is_identity():
 def test_dmax_low_and_paper_warm():
     lab = reg.LAB["alt_print"]
     d = -np.log10((lab.METAL @ LUMA) / (lab.PAPER @ LUMA))
-    assert np.all((d > 1.25) & (d < 1.75))  # low Dmax of a matte print in the paper fibres
+    assert np.all((d[:6] > 1.25) & (d[:6] < 1.75))  # low Dmax of a matte print in the paper fibres
+    assert 1.75 < d[6] < 2.0  # albumen: silver in a glossy layer on the paper, higher Dmax
     assert np.all(lab.PAPER[:, 0] > lab.PAPER[:, 2])  # paper slightly warm (no optical brightener)
+    assert lab.PAPER[6, 0] - lab.PAPER[6, 2] > 0.15  # yellowed albumen
     for kind in range(len(lab.KINDS)):
         out = _run(_gray([1.0, 2.0]), kind=float(kind))
         np.testing.assert_allclose(out, np.repeat(lab.PAPER[kind][None], 2, axis=0), rtol=1e-12)
@@ -73,6 +75,9 @@ def test_colors_by_kind():
     ch = dark["chrysotype"]
     assert ch[1] < ch[0] and ch[1] < ch[2]  # purple to magenta: green absorbed by the gold
     assert 270.0 < _hue(ch) < 330.0
+    al = dark["albumen"]
+    assert al[0] > al[2] > al[1]  # purple-brown: gold toning of the red-brown printed-out silver
+    assert _hue(al) > 330.0 or _hue(al) < 10.0
 
 
 def test_fractional_kind_mixes_neighbours_and_contrast():

@@ -14,7 +14,7 @@ sRGB), so the image becomes a monochrome print of the developed scene.
   x = 3 at about 0.85 · Dmax. Every tone stays separated, which is the long scale of these prints.
 - Color by Beer-Lambert per channel: print = paper · (metal / paper)^s. The ratio of the channel densities stays the
   same, so each process keeps its hue from the shadows to the highlights, and the saturation falls toward the paper.
-- `kind` 0 … 5 selects the process. A fractional value mixes paper, log2(metal / paper) and Dmax of the two neighbouring
+- `kind` 0 … 6 selects the process. A fractional value mixes paper, log2(metal / paper) and Dmax of the two neighbouring
   processes linearly (the live controls are numbers, so there is no enum; integer values are the pure processes).
 - The result is mixed with `amount`. Only the luminance of the input counts. Deterministic, exact parity.
 
@@ -31,27 +31,33 @@ color at Dmax follows from what the metal particles absorb:
 | 3 | vandyke (Van Dyke brown) | 0.91, 0.88, 0.80 | 0.040, 0.020, 0.010 | 1.57 | Silver from ferric ammonium citrate and silver nitrate, developed in the paper: dark brown |
 | 4 | kallitype | 0.92, 0.90, 0.83 | 0.026, 0.017, 0.011 | 1.69 | Silver from ferric oxalate, developed like platinum: brown-black, denser than platinum |
 | 5 | chrysotype | 0.92, 0.90, 0.85 | 0.070, 0.030, 0.085 | 1.33 | Colloidal gold absorbs green (surface plasmon of small gold particles near 520 to 530 nm): purple to magenta |
+| 6 | albumen (albumen print, gold-toned) | 0.90, 0.85, 0.68 | 0.022, 0.011, 0.016 | 1.79 | Printed-out silver in a layer of egg white on the paper, toned with gold: the gold replaces part of the fine red-brown silver and turns it purple-brown. The silver lies in the glossy albumen layer and not in the fibres, so Dmax is higher than in the matte prints. The albumen yellows with age and light (the highlights of nearly all surviving prints are yellow) |
 
 - Paper: natural paper without optical brightener, slightly warm (blue lower than red); a little warmer for the salt
-  print and Van Dyke, whose coating stains the paper slightly.
+  print and Van Dyke, whose coating stains the paper slightly; clearly yellow for the aged albumen layer.
+- The albumen print (docs/50 §11 #22) is a kind of this module and not a module of its own: like the salt print it is
+  a printing-out silver paper with a contact-printed tone scale, only with a binder layer and gold toning. Its gloss is
+  not simulated (no surface reflection), only the higher Dmax that it brings.
 - Dmax = −log10(Y_metal / Y_paper), computed from the table (test `test_dmax_low_and_paper_warm`).
 
 | Control | Default | Meaning |
 |---|---|---|
 | `alt_print.amount` | 0 | Share of the alternative print (0 = off) |
-| `alt_print.kind` | 0 | Process: 0 platinum, 1 palladium, 2 salt, 3 Van Dyke, 4 kallitype, 5 chrysotype |
+| `alt_print.kind` | 0 | Process: 0 platinum, 1 palladium, 2 salt, 3 Van Dyke, 4 kallitype, 5 chrysotype, 6 albumen |
 | `alt_print.contrast` | 1 | Slope of the print curve (0.5 … 2) |
 
 - Viewfinder: same computation (`viewfinder: same`).
-- Tests: `test_alt_print.py`, parity cases `alt_print` (platinum) and `alt_print_chrysotype` on the color chart.
+- Tests: `test_alt_print.py`, parity cases `alt_print` (platinum), `alt_print_chrysotype` and `alt_print_albumen` on the
+  color chart.
 - Limits: no paper fibre texture, no brush marks of the coating, no bleeding at the edge. The curve and the colors are
   an own analytic model; real prints vary with paper, coating, humidity and development.
 
 ## Source and License
 
 Platinum print (W. Willis, 1873), salt print (W. H. F. Talbot, 1839), chrysotype and the iron processes (Sir John
-Herschel, Phil. Trans. R. Soc. 132, 1842), kallitype (W. W. J. Nicol, 1889), Van Dyke brown print (late 19th century):
-public-domain history and chemistry of photography. Light absorption of colloidal gold by surface plasmons (Mie theory,
-G. Mie, 1908), Beer-Lambert law: textbook knowledge. The print curve and the colors are an own analytic model, no
-measured data. Own implementation based on general expertise. Method implemented independently, no code or text taken
-over. The code of the module is the project's own code and is under the repository's license.
+Herschel, Phil. Trans. R. Soc. 132, 1842), kallitype (W. W. J. Nicol, 1889), Van Dyke brown print (late 19th century),
+albumen print (L.-D. Blanquart-Evrard, 1850) and gold toning of printed-out silver: public-domain history and chemistry
+of photography. Light absorption of colloidal gold by surface plasmons (Mie theory, G. Mie, 1908), Beer-Lambert law:
+textbook knowledge. The print curve and the colors are an own analytic model, no measured data. Own implementation based
+on general expertise. Method implemented independently, no code or text taken over. The code of the module is the
+project's own code and is under the repository's license.

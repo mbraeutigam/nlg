@@ -312,6 +312,7 @@ PARITY_CASES: dict[str, dict] = {
     'two_color_warm': {'module': 'two_color', 'settings': {'two_color.amount': 0.8, 'two_color.balance': 0.6}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'alt_print': {'module': 'alt_print', 'settings': {'alt_print.amount': 1.0, 'alt_print.kind': 0.0, 'alt_print.contrast': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'alt_print_chrysotype': {'module': 'alt_print', 'settings': {'alt_print.amount': 0.8, 'alt_print.kind': 5.0, 'alt_print.contrast': 1.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'alt_print_albumen': {'module': 'alt_print', 'settings': {'alt_print.amount': 1.0, 'alt_print.kind': 6.0, 'alt_print.contrast': 1.2}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'cyanotype': {'module': 'cyanotype', 'settings': {'cyanotype.amount': 1.0, 'cyanotype.contrast': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'cyanotype_tea': {'module': 'cyanotype', 'settings': {'cyanotype.amount': 0.8, 'cyanotype.contrast': 1.5, 'cyanotype.tea': 0.6}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'gum_print': {'module': 'gum_print', 'settings': {'gum_print.amount': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
