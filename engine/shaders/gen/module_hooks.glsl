@@ -564,15 +564,14 @@ vec3 redscale_exposure_light(vec3 xyz, vec2 p, vec2 px) {
 // Wet-plate collodion: sensitivity S = dot(w, rgb) on linear sRGB, w = mix(blue only, blue + green, ortho), each w sums
 // to 1 (neutral gray stays). Output: neutral light (D65 white, Y = S), mixed with amount. Plate edge: light factor from
 // COLLODION_EDGE_MIN at the border of the image crop to 1 at the width W = 0.06 · edge · (1 + 0.6 · n) (long side = 1),
-// n = sum of three fixed sines (wavy, deterministic). Weights are analytic, not measured.
+// n = sum of three fixed sines (wavy, deterministic). Weights are analytic, not measured, and shared with the
+// daguerreotype (PLATE_W_BLUE, PLATE_W_ORTHO in film_common.glsl).
 // mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, 0, 0)
-const vec3 COLLODION_W_BLUE = vec3(0.00, 0.12, 0.88);
-const vec3 COLLODION_W_ORTHO = vec3(0.02, 0.48, 0.50);
 const vec3 COLLODION_WHITE = vec3(0.9505, 1.0, 1.089);  // SRGB_TO_XYZ_L * (1, 1, 1)
 const float COLLODION_EDGE_MIN = 0.1;
 
 vec3 collodion_exposure_light(vec3 xyz, vec2 p, vec2 px) {
-    vec3 w = mix(COLLODION_W_BLUE, COLLODION_W_ORTHO, f.mod_collodion[0].z);
+    vec3 w = mix(PLATE_W_BLUE, PLATE_W_ORTHO, f.mod_collodion[0].z);
     float s = max(dot(w, XYZ_TO_SRGB_L * xyz), 0.0);
     vec3 v = mix(xyz, s * COLLODION_WHITE, f.mod_collodion[0].y);
     if (f.mod_collodion[0].w > 0.0) {
@@ -1252,6 +1251,46 @@ vec3 gravure_print_color(vec3 c, vec2 px) {
     return mix(c, o, h.y);
 }
 
+// Source: modules/daguerreotype/stage.glsl
+// Daguerreotype. Sensitivity of the plate S = dot(PLATE_W_BLUE, c) (blue only, shared with collodion,
+// film_common.glsl). Image: mix(mirror, silver, clamp(S, 0, 1)); the bare mirror reflects a dark room (blue-black),
+// the silver-mercury particles scatter cool, neutral light.
+// Tarnish: a thin film grows from the edge of the mat. Thickness t = tarnish · exp(−e / 0.12) · (0.75 + 0.5 n), e =
+// distance to the frame edge over the short half side, n = value noise of 2.5 mm cells on the film (irregular front).
+// Optical path difference OPD = 0.4 µm · t; two-beam interference per channel R = 1 − 0.6 · sin²(π OPD / λ), mean
+// over λ · (0.95, 1, 1.05), λ = 0.610, 0.550, 0.465 µm; the film also absorbs (1 − 0.25 t).
+// mod_daguerreotype[0] = (on, amount, tarnish, 0), [1] = (frame_w, frame_h, 0, 0)
+const vec3 DAGUERREOTYPE_MIRROR = vec3(0.010, 0.013, 0.022);
+const vec3 DAGUERREOTYPE_SILVER = vec3(0.78, 0.80, 0.82);
+const vec3 DAGUERREOTYPE_LAMBDA_UM = vec3(0.610, 0.550, 0.465);
+const float DAGUERREOTYPE_OPD_UM = 0.4;
+const float DAGUERREOTYPE_BAND = 0.12;
+const float DAGUERREOTYPE_FRONT_UM = 2500.0;
+const float DAGUERREOTYPE_VIS = 0.6;
+const float DAGUERREOTYPE_ABSORB = 0.25;
+
+vec3 daguerreotype_print_color(vec3 c, vec2 px) {
+    vec4 h = f.mod_daguerreotype[0];
+    float s = clamp(dot(PLATE_W_BLUE, c), 0.0, 1.0);
+    vec3 o = mix(DAGUERREOTYPE_MIRROR, DAGUERREOTYPE_SILVER, s);
+    if (h.z > 0.0) {
+        vec2 hf = 0.5 * f.geo.xy * frame_turned(f.mod_daguerreotype[1].xy);
+        vec2 d = hf - abs(px - 0.5 * f.geo.xy);
+        float e = clamp(min(d.x, d.y) / max(min(hf.x, hf.y), 1.0), 0.0, 1.0);
+        float n = value_noise(px * f.geo.z / DAGUERREOTYPE_FRONT_UM, 101u);
+        float t = h.z * exp(-e / DAGUERREOTYPE_BAND) * (0.75 + 0.5 * n);
+        float opd = DAGUERREOTYPE_OPD_UM * t;
+        vec3 r = vec3(0.0);
+        for (int k = -1; k <= 1; ++k) {
+            vec3 ph = 3.14159265 * opd / (DAGUERREOTYPE_LAMBDA_UM * (1.0 + 0.05 * float(k)));
+            vec3 sn = sin(ph);
+            r += 1.0 - DAGUERREOTYPE_VIS * sn * sn;
+        }
+        o *= r / 3.0 * (1.0 - DAGUERREOTYPE_ABSORB * t);
+    }
+    return mix(c, o, h.y);
+}
+
 // Source: modules/autochrome/stage.glsl
 // Autochrome plate: random mosaic of dyed starch grains (orange-red, green, blue-violet) in front of a panchromatic
 // reversal emulsion. Behind grain k the plate transmits F_k · t_k, t_k = dot(F_k, c) / dot(F_k, 1). Mosaic: jittered
@@ -1709,6 +1748,7 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (NLG_ON_cyanotype && f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);
     if (NLG_ON_gum_print && f.mod_gum_print[0].x > 0.5) v = gum_print_print_color(v, px);
     if (NLG_ON_gravure && f.mod_gravure[0].x > 0.5) v = gravure_print_color(v, px);
+    if (NLG_ON_daguerreotype && f.mod_daguerreotype[0].x > 0.5) v = daguerreotype_print_color(v, px);
     if (NLG_ON_autochrome && f.mod_autochrome[0].x > 0.5) v = NLG_VIEWFINDER ? autochrome_print_color_viewfinder(v, px) : autochrome_print_color(v, px);
     return v;
 }

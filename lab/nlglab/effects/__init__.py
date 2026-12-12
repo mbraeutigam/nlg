@@ -6,6 +6,7 @@ modules_schema.ALLOWED_LAB_IMPORTS:
 
 - nlglab.effects.sabattier: development progress and Mackie lines (sabattier_film, sabattier_paper)
 - nlglab.effects.silver: retained silver in the dye model (silver_retention, silver_retention_print)
+- nlglab.effects.plate: spectral sensitivity of early plates (collodion, daguerreotype)
 
 Every name in __all__ of a family package is used by at least two files, otherwise it belongs in the one module
 (lab/tests/test_modkit.py::test_modkit_is_effect_neutral). Like modkit, the family packages import neither

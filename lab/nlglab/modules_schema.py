@@ -1921,6 +1921,7 @@ ALLOWED_LAB_IMPORTS: dict[str, tuple[str, ...] | None] = {
     # Family packages (Plan 5b, task 5): domain logic that several modules share (one entry per family)
     "nlglab.effects.sabattier": None,
     "nlglab.effects.silver": None,
+    "nlglab.effects.plate": None,
     # Light-source operations of the modules for scene_optics (module id -> scene_op); the registry is the only way
     # between modules. It loads all modules on import, so import late
     "nlglab.gen.modules": ("SCENE_OPS",),

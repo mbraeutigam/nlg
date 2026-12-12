@@ -296,7 +296,8 @@ def test_modkit_is_effect_neutral():
     repo = _repo()
     files = sorted(repo.glob("modules/*/lab.py")) + sorted((repo / "lab" / "nlglab").glob("*.py"))
     mods = _effect_modules()
-    assert {m.__name__ for m in mods} == {"nlglab.effects.sabattier", "nlglab.effects.silver"}
+    assert {m.__name__ for m in mods} == {"nlglab.effects.sabattier", "nlglab.effects.silver",
+                                            "nlglab.effects.plate"}
     for mod in mods:
         assert mod.__all__, mod.__name__
         own = Path(mod.__file__).resolve()

@@ -51,6 +51,7 @@ void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gum_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gravure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_daguerreotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halftone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -106,14 +107,15 @@ constexpr ModuleInfo kModules[] = {
     {"cyanotype", 188, 3, &pack_cyanotype, false, nullptr},
     {"gum_print", 191, 6, &pack_gum_print, false, nullptr},
     {"gravure", 197, 4, &pack_gravure, false, nullptr},
-    {"autochrome", 201, 1, &pack_autochrome, false, nullptr},
-    {"aging", 202, 3, &pack_aging, false, nullptr},
-    {"halftone", 205, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 213, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 214, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 216, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 219, 2, &pack_scanner, false, nullptr},
-    {"projector", 221, 3, &pack_projector, false, nullptr},
+    {"daguerreotype", 201, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 203, 1, &pack_autochrome, false, nullptr},
+    {"aging", 204, 3, &pack_aging, false, nullptr},
+    {"halftone", 207, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 215, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 216, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 218, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 221, 2, &pack_scanner, false, nullptr},
+    {"projector", 223, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -169,6 +171,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_cyanotype(s, frame, u.cyanotype);
     pack_gum_print(s, frame, u.gum_print);
     pack_gravure(s, frame, u.gravure);
+    pack_daguerreotype(s, frame, u.daguerreotype);
     pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
     pack_halftone(s, frame, u.halftone);
@@ -988,6 +991,14 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.gravure_plate_mark = v;
         return true;
     }
+    if (name == "daguerreotype.amount") {
+        s.daguerreotype_amount = v;
+        return true;
+    }
+    if (name == "daguerreotype.tarnish") {
+        s.daguerreotype_tarnish = v;
+        return true;
+    }
     if (name == "autochrome.amount") {
         s.autochrome_amount = v;
         return true;
@@ -1217,6 +1228,8 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"gravure.grain_um", 10.0f, 40.0f, 20.0f},
     {"gravure.warmth", 0.0f, 1.0f, 0.5f},
     {"gravure.plate_mark", 0.0f, 1.0f, 0.5f},
+    {"daguerreotype.amount", 0.0f, 1.0f, 0.0f},
+    {"daguerreotype.tarnish", 0.0f, 1.0f, 0.3f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
     {"halftone.amount", 0.0f, 1.0f, 0.0f},

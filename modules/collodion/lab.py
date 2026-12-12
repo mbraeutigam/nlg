@@ -5,20 +5,19 @@ from __future__ import annotations
 
 import numpy as np
 
+from nlglab.effects.plate import plate_weights
 from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB, aspect
 
 __all__ = ["exposure_light", "weights", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
 
-W_BLUE = np.array([0.00, 0.12, 0.88])  # collodion: blue only (analytic, not measured)
-W_ORTHO = np.array([0.02, 0.48, 0.50])  # orthochromatic: blue and green, blind to red
 WHITE = np.array([0.9505, 1.0, 1.089])  # SRGB_TO_XYZ_L · (1, 1, 1)
 EDGE_MIN = 0.1  # light factor at the border of the crop
 
 
 def weights(ortho: float) -> np.ndarray:
-    """Sensitivity weights on linear sRGB (sum 1) for ortho 0 (collodion) … 1 (orthochromatic)."""
-    o = float(np.clip(ortho, 0.0, 1.0))
-    return W_BLUE + (W_ORTHO - W_BLUE) * o
+    """Sensitivity weights on linear sRGB (sum 1) for ortho 0 (collodion) … 1 (orthochromatic), shared with the
+    daguerreotype (nlglab.effects.plate)."""
+    return plate_weights(ortho)
 
 
 def _smoothstep(e0, e1, x):

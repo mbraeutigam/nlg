@@ -76,6 +76,10 @@ layout(set = 1, binding = 18) uniform texture2D depth_map_t;
 const float LN10 = 2.302585093;
 const float LOG10_2 = 0.301029996;
 const float S_FORM = 0.30;  // brightness of the spectral shape, like lab/nlglab/upsampling.py SHAPE_S
+// Sensitivity of early plates on linear sRGB (sum 1), shared by the modules collodion and daguerreotype; like
+// lab/nlglab/effects/plate.py W_BLUE, W_ORTHO. Analytic, not measured.
+const vec3 PLATE_W_BLUE = vec3(0.00, 0.12, 0.88);   // silver halide without sensitizer: blue only
+const vec3 PLATE_W_ORTHO = vec3(0.02, 0.48, 0.50);  // orthochromatic: blue and green, blind to red
 
 // Sample point center: coordinate t ∈ [0, 1] over n values
 float tc(float t, float n) { return (clamp(t, 0.0, 1.0) * (n - 1.0) + 0.5) / n; }

@@ -7,7 +7,8 @@ white. Hook `exposure.light`, order 200, on the light before the exposure (after
 - Sensitivity on linear sRGB: S = dot(w, rgb), w = mix(w_blue, w_ortho, ortho) with w_blue = (0.00, 0.12, 0.88) and
   w_ortho = (0.02, 0.48, 0.50). Each w sums to 1, so neutral gray keeps its exposure. The weights are a simple analytic
   choice from the documented sensitivity ranges (collodion: blue; orthochromatic: blue and green, blind to red), not
-  measured spectral curves.
+  measured spectral curves. They are shared with the daguerreotype: `PLATE_W_BLUE`, `PLATE_W_ORTHO` in
+  `engine/shaders/film_common.glsl` and `plate_weights` in `lab/nlglab/effects/plate.py`.
 - The light becomes neutral light (D65 white) of luminance S, so the film renders it monochrome; mixed with `amount`.
 - Plate edge: the poured plate is thinner at its border. The light falls from 1 to 0.1 towards the border of the image
   crop over the width 0.06 · edge · (1 + 0.6 · n) of the long side; n is a fixed sum of three sines of the position, so the

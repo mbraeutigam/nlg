@@ -180,6 +180,11 @@
     <string name="module_gravure_warmth_help">Farbe der Druckfarbe: 0 kühl (Schwarz, beim Rakeltiefdruck Grün), 1 warm (Braunschwarz bis Sepia).</string>
     <string name="module_gravure_plate_mark_label">Plattenrand</string>
     <string name="module_gravure_plate_mark_help">Eingeprägter Rand der Druckplatte: Breite des freien Papierrands, Plattenton und Schattenlinie (0 = ohne).</string>
+    <string name="module_daguerreotype_title">Daguerreotypie</string>
+    <string name="module_daguerreotype_amount_label">Stärke</string>
+    <string name="module_daguerreotype_amount_help">Anteil der Daguerreotypie (0 = aus, 1 = volle Platte).</string>
+    <string name="module_daguerreotype_tarnish_label">Anlauffarben</string>
+    <string name="module_daguerreotype_tarnish_help">Anlaufen der Silberplatte: Schichtdicke der Farbsäume am Rand des Passepartouts (0 = blanke Platte).</string>
     <string name="module_autochrome_title">Autochrom</string>
     <string name="module_autochrome_amount_label">Stärke</string>
     <string name="module_autochrome_amount_help">Anteil der Autochrom-Platte (0 = aus).</string>

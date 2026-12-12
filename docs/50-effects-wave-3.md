@@ -86,7 +86,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - Ink density: a curve over Y, shaped by the grain.
   - Plate mark: a slightly darker paper tone and a fine shadow line `margin_mm` inside the frame edge.
 - Controls: `amount`, `grain_um` 10…40, `warmth` 0…1, `plate_mark` 0…1.
-- Built: gravure, this commit. `kind` 0 … 2 as a live number (0 photogravure, 1 collotype #28, 2 rotogravure #29; rounded). Ink density D = Dmax · tanh(x / Dmax), x = −log10 Y; Dmax 1.9 / 1.6 / 1.7 at 20 µm, scaled by (1 − exp(−grain / 10 µm)) / (1 − exp(−2)) (a coarser grain holds more ink, so `grain_um` also acts in small images). `grain_um` is µm on the film (35 mm scale). Grain: aquatint = value noise, collotype = ridges |2n − 1| of value noise at 0.6 × the cell, rotogravure = square cells at 45° whose walls take ink only in the shadows; amplitude faded in over 0.75 … 2 px per cell. Plate mark: bare paper outside 1.5 mm · `plate_mark` from the frame edge, plate tone 0.05 · m inside, shadow line 0.3 · m (exp(−(d / w)²), w = max(60 µm, 1 px)). Ink colour: cool/warm pair per process mixed by `warmth` (rotogravure green to sepia).
+- Built: gravure, f97e81e. `kind` 0 … 2 as a live number (0 photogravure, 1 collotype #28, 2 rotogravure #29; rounded). Ink density D = Dmax · tanh(x / Dmax), x = −log10 Y; Dmax 1.9 / 1.6 / 1.7 at 20 µm, scaled by (1 − exp(−grain / 10 µm)) / (1 − exp(−2)) (a coarser grain holds more ink, so `grain_um` also acts in small images). `grain_um` is µm on the film (35 mm scale). Grain: aquatint = value noise, collotype = ridges |2n − 1| of value noise at 0.6 × the cell, rotogravure = square cells at 45° whose walls take ink only in the shadows; amplitude faded in over 0.75 … 2 px per cell. Plate mark: bare paper outside 1.5 mm · `plate_mark` from the frame edge, plate tone 0.05 · m inside, shadow line 0.3 · m (exp(−(d / w)²), w = max(60 µm, 1 px)). Ink colour: cool/warm pair per process mixed by `warmth` (rotogravure green to sepia).
 
 **P4 `halftone` – halftone print (newspaper, magazine).**
 - Physics:
@@ -136,6 +136,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - Mirror reversal: `mirror` switch. Off by default, because a reversed photo confuses in the gallery.
   - Tarnish: thin-film colour from an optical path difference that grows towards the edge (formula of the interference colour of a thin film, own implementation). Only a narrow band at the edge, controlled by `tarnish`. Not as rings over the image: this is not a repeat of `newton`.
 - Controls: `amount`, `tarnish` 0…1, `mirror` bool.
+- Built: daguerreotype, this commit. Sensitivity S = dot(w, c) on the output with the blue weights of `collodion` (ortho 0) from the shared helper (`PLATE_W_BLUE` in `film_common.glsl`, `plate_weights` in `lab/nlglab/effects/plate.py`). Image mix(mirror (0.010, 0.013, 0.022), silver (0.78, 0.80, 0.82), S). Tarnish: relative film thickness t = `tarnish` · exp(−e / 0.12) · (0.75 + 0.5 n), e = distance to the frame edge over the short half side, n = value noise in 2.5 mm cells; OPD = 0.4 µm · t, R = 1 − 0.6 sin²(π OPD / λ), mean over λ · (0.95, 1, 1.05), λ = 0.610 / 0.550 / 0.465 µm, absorption 1 − 0.25 t. Controls `amount` (0 = off), `tarnish` (default 0.3). Open: the `mirror` switch is not built. A module cannot mirror the image (earlier remapping, bloom and depth effects would be misplaced); it belongs to the output orientation. The user decides whether and where (same question as F1 `redscale`).
 
 ### 3.2 Film and development
 
@@ -312,8 +313,8 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S |
 | 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S |
 | 27 | Lichtpause | Diazo copy: positive, blue-violet lines on a light ground | new `diazo`, `print.color` | S |
-| 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M. Built: gravure (`kind` 1), this commit. |
-| 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M. Built: gravure (`kind` 2), this commit. |
+| 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M. Built: gravure (`kind` 1), f97e81e. |
+| 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M. Built: gravure (`kind` 2), f97e81e. |
 | 30 | Farblichtdruck | Coloured lithographic print from a black-and-white negative (1890s): saturated, slightly unreal colours from few stones | new `chromo_litho`, `print.color` | M |
 | 31 | Farbstoff-Umdruck | Dye-transfer print: three separations, very saturated, deep shadows | new `dye_transfer`, `print.color` | M |
 | 32 | Linienraster-Farbplatte | Regular colour screen plate (line or grid réseau) instead of the random grains of autochrome | `autochrome`, new kind `reseau` | S |

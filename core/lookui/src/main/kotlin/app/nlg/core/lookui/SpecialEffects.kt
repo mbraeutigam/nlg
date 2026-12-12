@@ -37,6 +37,7 @@ object SpecialEffects {
         SpecialEffect("motion_blur", mapOf("motion_blur.length" to 0.02f)),
         SpecialEffect("zoom_burst", mapOf("zoom_burst.amount" to 0.15f)),
         SpecialEffect("collodion", mapOf("collodion.amount" to 1f)),
+        SpecialEffect("daguerreotype", mapOf("daguerreotype.amount" to 1f)),
         SpecialEffect("infrared", mapOf("infrared.amount" to 1f)),
         SpecialEffect("redscale", mapOf("redscale.amount" to 1f)),
         SpecialEffect("solarization", mapOf("solarization.amount" to 1f)),

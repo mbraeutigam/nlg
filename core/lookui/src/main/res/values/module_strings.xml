@@ -180,6 +180,11 @@
     <string name="module_gravure_warmth_help">Colour of the ink: 0 cool (black, green for rotogravure), 1 warm (brown-black to sepia).</string>
     <string name="module_gravure_plate_mark_label">Plate mark</string>
     <string name="module_gravure_plate_mark_help">Embossed edge of the printing plate: width of the bare paper margin, plate tone and shadow line (0 = none).</string>
+    <string name="module_daguerreotype_title">Daguerreotype</string>
+    <string name="module_daguerreotype_amount_label">Strength</string>
+    <string name="module_daguerreotype_amount_help">Share of the daguerreotype (0 = off, 1 = full plate).</string>
+    <string name="module_daguerreotype_tarnish_label">Tarnish</string>
+    <string name="module_daguerreotype_tarnish_help">Tarnish of the silver plate: thickness of the coloured fringe at the edge of the mat (0 = clean plate).</string>
     <string name="module_autochrome_title">Autochrome</string>
     <string name="module_autochrome_amount_label">Strength</string>
     <string name="module_autochrome_amount_help">Share of the Autochrome plate (0 = off).</string>

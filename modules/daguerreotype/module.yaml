@@ -1,0 +1,42 @@
+# Daguerreotype (Daguerreotypie): a silver-mercury image on a polished silvered copper plate. The plate is sensitive
+# mainly to blue (the same weighting as the collodion plate, shared helper PLATE_W_BLUE / nlglab.effects.plate). The
+# highlights are fine diffuse silver-mercury particles, the shadows are the bare mirror, which reflects a dark room
+# and looks blue-black. Old plates show tarnish: thin-film interference colours in a band that grows from the edge of
+# the mat. The mirror reversal of the image is not part of the module (open: it needs an output orientation).
+# Deterministic (integer hash of the core value noise), parity exact.
+id: daguerreotype
+version: 1
+stage: print
+ui: standard
+title: {de: Daguerreotypie, en: Daguerreotype}
+hooks:
+  print.color: 480
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Daguerreotypie (0 = aus, 1 = volle Platte).", en: "Share of the daguerreotype (0 = off, 1 = full plate)."}
+  tarnish:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Anlauffarben, en: Tarnish}
+    help: {de: "Anlaufen der Silberplatte: Schichtdicke der Farbsäume am Rand des Passepartouts (0 = blanke Platte).", en: "Tarnish of the silver plate: thickness of the coloured fringe at the edge of the mat (0 = clean plate)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: daguerreotype
+      settings: {daguerreotype.amount: 1.0, daguerreotype.tarnish: 1.0}
+    - name: daguerreotype_crop
+      settings: {daguerreotype.amount: 0.7, daguerreotype.tarnish: 0.5}
+      frame: {frame_w: 0.8, frame_h: 1.0}
