@@ -16,6 +16,7 @@ void pack_ground_fog(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_motion_blur(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_zoom_burst(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_prism(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_bas_relief(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_misregister(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_fringe(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lens_ghosts(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -75,53 +76,54 @@ constexpr ModuleInfo kModules[] = {
     {"motion_blur", 8, 2, &pack_motion_blur, false, nullptr},
     {"zoom_burst", 10, 2, &pack_zoom_burst, false, nullptr},
     {"prism", 12, 2, &pack_prism, false, nullptr},
-    {"misregister", 14, 2, &pack_misregister, false, nullptr},
-    {"fringe", 16, 3, &pack_fringe, false, nullptr},
-    {"lens_ghosts", 19, 6, &pack_lens_ghosts, false, nullptr},
-    {"coma", 25, 1, &pack_coma, false, nullptr},
-    {"anamorphic", 26, 2, &pack_anamorphic, false, nullptr},
-    {"distortion", 28, 1, &pack_distortion, false, nullptr},
-    {"screen_print", 29, 6, &pack_screen_print, false, nullptr},
-    {"hand_color", 35, 1, &pack_hand_color, false, nullptr},
-    {"lateral_ca", 36, 102, &pack_lateral_ca, false, nullptr},
-    {"vignette", 138, 2, &pack_vignette, false, nullptr},
-    {"redscale", 140, 2, &pack_redscale, false, nullptr},
-    {"collodion", 142, 2, &pack_collodion, false, nullptr},
-    {"infrared", 144, 1, &pack_infrared, false, nullptr},
-    {"graduated", 145, 2, &pack_graduated, true, "graduated"},
-    {"multi_exposure", 147, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"trichrome", 151, 1, &pack_trichrome, false, nullptr},
-    {"preflash", 152, 2, &pack_preflash, false, nullptr},
-    {"light_leak", 154, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 155, 3, &pack_halation, false, "halation"},
-    {"solarization", 158, 1, &pack_solarization, false, nullptr},
-    {"sabattier_film", 159, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 162, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 164, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 165, 8, &pack_grain, false, "grain"},
-    {"reticulation", 173, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 174, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 176, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 177, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 180, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 181, 3, &pack_split_tone, false, nullptr},
-    {"matte", 184, 1, &pack_matte, false, nullptr},
-    {"lith", 185, 1, &pack_lith, false, nullptr},
-    {"posterize", 186, 2, &pack_posterize, false, nullptr},
-    {"two_color", 188, 1, &pack_two_color, false, nullptr},
-    {"alt_print", 189, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 192, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 195, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 201, 4, &pack_gravure, false, nullptr},
-    {"daguerreotype", 205, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 207, 1, &pack_autochrome, false, nullptr},
-    {"aging", 208, 3, &pack_aging, false, nullptr},
-    {"halftone", 211, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 219, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 220, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 222, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 225, 2, &pack_scanner, false, nullptr},
-    {"projector", 227, 3, &pack_projector, false, nullptr},
+    {"bas_relief", 14, 1, &pack_bas_relief, false, nullptr},
+    {"misregister", 15, 2, &pack_misregister, false, nullptr},
+    {"fringe", 17, 3, &pack_fringe, false, nullptr},
+    {"lens_ghosts", 20, 6, &pack_lens_ghosts, false, nullptr},
+    {"coma", 26, 1, &pack_coma, false, nullptr},
+    {"anamorphic", 27, 2, &pack_anamorphic, false, nullptr},
+    {"distortion", 29, 1, &pack_distortion, false, nullptr},
+    {"screen_print", 30, 6, &pack_screen_print, false, nullptr},
+    {"hand_color", 36, 1, &pack_hand_color, false, nullptr},
+    {"lateral_ca", 37, 102, &pack_lateral_ca, false, nullptr},
+    {"vignette", 139, 2, &pack_vignette, false, nullptr},
+    {"redscale", 141, 2, &pack_redscale, false, nullptr},
+    {"collodion", 143, 2, &pack_collodion, false, nullptr},
+    {"infrared", 145, 1, &pack_infrared, false, nullptr},
+    {"graduated", 146, 2, &pack_graduated, true, "graduated"},
+    {"multi_exposure", 148, 4, &pack_multi_exposure, true, "multi-exposure"},
+    {"trichrome", 152, 1, &pack_trichrome, false, nullptr},
+    {"preflash", 153, 2, &pack_preflash, false, nullptr},
+    {"light_leak", 155, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 156, 3, &pack_halation, false, "halation"},
+    {"solarization", 159, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 160, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 163, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 165, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 166, 8, &pack_grain, false, "grain"},
+    {"reticulation", 174, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 175, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 177, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 178, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 181, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 182, 3, &pack_split_tone, false, nullptr},
+    {"matte", 185, 1, &pack_matte, false, nullptr},
+    {"lith", 186, 1, &pack_lith, false, nullptr},
+    {"posterize", 187, 2, &pack_posterize, false, nullptr},
+    {"two_color", 189, 1, &pack_two_color, false, nullptr},
+    {"alt_print", 190, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 193, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 196, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 202, 4, &pack_gravure, false, nullptr},
+    {"daguerreotype", 206, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 208, 1, &pack_autochrome, false, nullptr},
+    {"aging", 209, 3, &pack_aging, false, nullptr},
+    {"halftone", 212, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 220, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 221, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 223, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 226, 2, &pack_scanner, false, nullptr},
+    {"projector", 228, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -142,6 +144,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_motion_blur(s, frame, u.motion_blur);
     pack_zoom_burst(s, frame, u.zoom_burst);
     pack_prism(s, frame, u.prism);
+    pack_bas_relief(s, frame, u.bas_relief);
     pack_misregister(s, frame, u.misregister);
     pack_fringe(s, frame, u.fringe);
     pack_lens_ghosts(s, frame, u.lens_ghosts);
@@ -650,6 +653,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "prism.dispersion") {
         s.prism_dispersion = v;
+        return true;
+    }
+    if (name == "bas_relief.amount") {
+        s.bas_relief_amount = v;
+        return true;
+    }
+    if (name == "bas_relief.shift_mm") {
+        s.bas_relief_shift_mm = v;
+        return true;
+    }
+    if (name == "bas_relief.angle") {
+        s.bas_relief_angle = v;
         return true;
     }
     if (name == "misregister.r_x_um") {
@@ -1225,6 +1240,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"prism.angle", 0.0f, 360.0f, 0.0f},
     {"prism.coverage", 0.0f, 1.0f, 0.5f},
     {"prism.dispersion", 0.0f, 1.0f, 0.5f},
+    {"bas_relief.amount", 0.0f, 1.0f, 0.0f},
+    {"bas_relief.shift_mm", 0.0f, 0.6f, 0.15f},
+    {"bas_relief.angle", 0.0f, 360.0f, 225.0f},
     {"lens_ghosts.amount", 0.0f, 1.0f, 0.0f},
     {"lens_ghosts.coating", 0.0f, 1.0f, 0.0f},
     {"lens_ghosts.blur", 0.0f, 1.0f, 0.5f},

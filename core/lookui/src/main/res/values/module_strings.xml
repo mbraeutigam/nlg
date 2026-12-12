@@ -50,6 +50,13 @@
     <string name="module_prism_coverage_help">Share of the frame behind the facet, from the edge in the direction of deflection.</string>
     <string name="module_prism_dispersion_label">Rainbow</string>
     <string name="module_prism_dispersion_help" formatted="false">Dispersion of the glass: blue is deflected up to 25 % more than green, red less.</string>
+    <string name="module_bas_relief_title">Bas-relief</string>
+    <string name="module_bas_relief_amount_label">Strength</string>
+    <string name="module_bas_relief_amount_help">Contrast of the positive against the negative (0 = off, 1 = relief only).</string>
+    <string name="module_bas_relief_shift_mm_label">Offset</string>
+    <string name="module_bas_relief_shift_mm_help">Offset of negative and positive in mm on the film (35 mm scale); wider gives wider edges.</string>
+    <string name="module_bas_relief_angle_label">Light direction</string>
+    <string name="module_bas_relief_angle_help">Direction of the offset in degrees (225 = light from the upper left, 45 = from the lower right).</string>
     <string name="module_lens_ghosts_title">Lens ghosts</string>
     <string name="module_lens_ghosts_amount_label">Strength</string>
     <string name="module_lens_ghosts_amount_help">Factor on the reflection of the lens surfaces (0 = off). Only very bright light makes visible ghosts.</string>

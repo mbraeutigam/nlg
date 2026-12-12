@@ -50,6 +50,13 @@
     <string name="module_prism_coverage_help">Anteil des Bildes hinter der Facette, von der Kante in Ablenkrichtung.</string>
     <string name="module_prism_dispersion_label">Regenbogen</string>
     <string name="module_prism_dispersion_help" formatted="false">Farbzerlegung des Glases: Blau wird bis zu 25 % stärker abgelenkt als Grün, Rot schwächer.</string>
+    <string name="module_bas_relief_title">Bas-Relief</string>
+    <string name="module_bas_relief_amount_label">Stärke</string>
+    <string name="module_bas_relief_amount_help">Kontrast des Positivs gegenüber dem Negativ (0 = aus, 1 = nur noch Relief).</string>
+    <string name="module_bas_relief_shift_mm_label">Versatz</string>
+    <string name="module_bas_relief_shift_mm_help">Versatz von Negativ und Positiv in mm auf dem Film (Kleinbild-Maßstab); breiter gibt breitere Kanten.</string>
+    <string name="module_bas_relief_angle_label">Lichtrichtung</string>
+    <string name="module_bas_relief_angle_help">Richtung des Versatzes in Grad (225 = Licht von links oben, 45 = von rechts unten).</string>
     <string name="module_lens_ghosts_title">Blendenflecke</string>
     <string name="module_lens_ghosts_amount_label">Stärke</string>
     <string name="module_lens_ghosts_amount_help">Faktor auf die Reflexion der Linsenflächen (0 = aus). Nur sehr helles Licht erzeugt sichtbare Flecke.</string>

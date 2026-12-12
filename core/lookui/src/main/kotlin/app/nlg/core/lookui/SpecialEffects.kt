@@ -70,6 +70,7 @@ object SpecialEffects {
         SpecialEffect("uneven_dev", F, mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f), listOf("surge")),
         SpecialEffect("lith", P, mapOf("lith.amount" to 1f), listOf("contrast", "warmth")),
         SpecialEffect("posterize", P, mapOf("posterize.amount" to 1f), listOf("tones", "soft")),
+        SpecialEffect("bas_relief", P, mapOf("bas_relief.amount" to 0.8f), listOf("shift_mm", "angle")),
         SpecialEffect("alt_print", P, mapOf("alt_print.amount" to 1f), listOf("kind", "contrast")),
         SpecialEffect("gum_print", P, mapOf("gum_print.amount" to 1f), listOf("kind", "coats", "pigment")),
         SpecialEffect("gravure", P, mapOf("gravure.amount" to 1f), listOf("kind", "warmth", "plate_mark")),

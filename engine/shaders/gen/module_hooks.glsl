@@ -171,6 +171,22 @@ vec3 prism_scene_light(vec3 xyz, vec2 p, vec2 px) {
     return SRGB_TO_XYZ_L * (rgb * (1.0 - 0.5 * m) + 0.5 * m * ghost);
 }
 
+// Source: modules/bas_relief/stage.glsl
+// Bas-relief: sandwich of the negative and a black-and-white contact positive, shifted by d on the film. The print of
+// the sandwich is the light xyz at p times the transmission of the positive at p + d, which is inverse to the
+// luminance there: xyz · ((M + ε) / (Y(p + d) + ε))^w. Even areas go to the middle grey M = 0.18 (w = 1), edges get a
+// light and a dark side. ε = 0.01: toe of the positive (it cannot become clearer than its base). w = amount (contrast
+// of the positive relative to the negative).
+// mod_bas_relief[0] = (on, w, d.x, d.y in µm on the film)
+const float BAS_RELIEF_MID = 0.18;
+const float BAS_RELIEF_TOE = 0.01;
+
+vec3 bas_relief_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    vec2 d = f.mod_bas_relief[0].zw / (36000.0 * lens_aspect());
+    float ys = max(scene_xyz(p + d).y, 0.0);
+    return xyz * pow((BAS_RELIEF_MID + BAS_RELIEF_TOE) / (ys + BAS_RELIEF_TOE), f.mod_bas_relief[0].y);
+}
+
 // Source: modules/misregister/stage.glsl
 // Misregistration (docs/33 F2): red and blue shifted against green. In linear sRGB red (or blue) gets the difference
 // between the scene at the shifted position and the scene at the image point; this preserves the light before it (light
@@ -1863,6 +1879,7 @@ vec3 hook_scene_light(vec3 v, vec2 p, vec2 px) {
     if (NLG_ON_motion_blur && f.mod_motion_blur[0].x > 0.5) v = NLG_VIEWFINDER ? motion_blur_scene_light_viewfinder(v, p, px) : motion_blur_scene_light(v, p, px);
     if (NLG_ON_zoom_burst && f.mod_zoom_burst[0].x > 0.5) v = NLG_VIEWFINDER ? zoom_burst_scene_light_viewfinder(v, p, px) : zoom_burst_scene_light(v, p, px);
     if (NLG_ON_prism && f.mod_prism[0].x > 0.5) v = prism_scene_light(v, p, px);
+    if (NLG_ON_bas_relief && f.mod_bas_relief[0].x > 0.5) v = bas_relief_scene_light(v, p, px);
     if (NLG_ON_misregister && f.mod_misregister[0].x > 0.5) v = misregister_scene_light(v, p, px);
     if (NLG_ON_fringe && f.mod_fringe[0].x > 0.5) v = fringe_scene_light(v, p, px);
     if (NLG_ON_lens_ghosts && f.mod_lens_ghosts[0].x > 0.5) v = NLG_VIEWFINDER ? lens_ghosts_scene_light_viewfinder(v, p, px) : lens_ghosts_scene_light(v, p, px);

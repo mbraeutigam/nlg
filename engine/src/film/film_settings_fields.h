@@ -64,6 +64,9 @@
     X("prism.angle", "prism.angle", prism_angle, prism_angle, 0.0f, false)                                                      \
     X("prism.coverage", "prism.coverage", prism_coverage, prism_coverage, 0.5f, false)                                          \
     X("prism.dispersion", "prism.dispersion", prism_dispersion, prism_dispersion, 0.5f, false)                                  \
+    X("bas_relief.amount", "bas_relief.amount", bas_relief_amount, bas_relief_amount, 0.0f, false)                              \
+    X("bas_relief.shift_mm", "bas_relief.shift_mm", bas_relief_shift_mm, bas_relief_shift_mm, 0.15f, false)                     \
+    X("bas_relief.angle", "bas_relief.angle", bas_relief_angle, bas_relief_angle, 225.0f, false)                                \
     X("misregRxUm", "misregister.r_x_um", misreg_r_x_um, misreg_r_x_um, 0.0f, false)                                            \
     X("misregRyUm", "misregister.r_y_um", misreg_r_y_um, misreg_r_y_um, 0.0f, false)                                            \
     X("misregBxUm", "misregister.b_x_um", misreg_b_x_um, misreg_b_x_um, 0.0f, false)                                            \

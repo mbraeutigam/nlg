@@ -1,0 +1,52 @@
+# Bas-relief (Bas-Relief): a contact positive of the negative on film is laid onto the negative, slightly out of
+# register, and the sandwich is printed. In even areas negative and positive cancel to a middle grey; at the edges the
+# shift leaves a light line on one side and a dark line on the other, as if the image were lit from the side. The
+# positive is a black-and-white film, so the colours of the negative stay. Hook scene.light early in the chain (after
+# prism 40), so the later lens modules act on the relief image; the positive needs the scene at the shifted place
+# (scene_xyz). Deterministic, parity exact.
+id: bas_relief
+version: 1
+stage: scene
+ui: standard
+title: {de: Bas-Relief, en: Bas-relief}
+hooks:
+  scene.light: 50
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Kontrast des Positivs gegenüber dem Negativ (0 = aus, 1 = nur noch Relief).", en: "Contrast of the positive against the negative (0 = off, 1 = relief only)."}
+  shift_mm:
+    kind: number
+    art: live
+    default: 0.15
+    range: [0, 0.6]
+    unit: mm
+    level: basic
+    label: {de: Versatz, en: Offset}
+    help: {de: "Versatz von Negativ und Positiv in mm auf dem Film (Kleinbild-Maßstab); breiter gibt breitere Kanten.", en: "Offset of negative and positive in mm on the film (35 mm scale); wider gives wider edges."}
+  angle:
+    kind: number
+    art: live
+    default: 225.0
+    range: [0, 360]
+    unit: °
+    level: basic
+    label: {de: Lichtrichtung, en: Light direction}
+    help: {de: "Richtung des Versatzes in Grad (225 = Licht von links oben, 45 = von rechts unten).", en: "Direction of the offset in degrees (225 = light from the upper left, 45 = from the lower right)."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: bas_relief
+      settings: {bas_relief.amount: 1.0, bas_relief.shift_mm: 0.3, bas_relief.angle: 225.0}
+    - name: bas_relief_soft
+      settings: {bas_relief.amount: 0.6, bas_relief.shift_mm: 0.5, bas_relief.angle: 30.0}
+      frame: {frame_w: 0.8, frame_h: 1.0}

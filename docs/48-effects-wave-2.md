@@ -59,7 +59,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 31 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print` and `posterize` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 32 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize` and `bas_relief` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
 
 | # | Row | Sub-heading | Extra controls when on |
 |---|---|---|---|
@@ -84,16 +84,17 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 19 | `uneven_dev` | Film | `surge` |
 | 20 | `lith` | Abzug & Druck | `contrast`, `warmth` |
 | 21 | `posterize` (docs/50 #9) | Abzug & Druck | `tones`, `soft` |
-| 22 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
-| 23 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
-| 24 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
-| 25 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
-| 26 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
-| 27 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
-| 28 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
-| 29 | `instant_chem` | Abzug & Druck | `cast` |
-| 30 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
-| 31 | `projector` | Präsentation | `hotspot`, `warmth` |
+| 22 | `bas_relief` (docs/50 #11) | Abzug & Druck | `shift_mm`, `angle` |
+| 23 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
+| 24 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
+| 25 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
+| 26 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
+| 27 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
+| 28 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
+| 29 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
+| 30 | `instant_chem` | Abzug & Druck | `cast` |
+| 31 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
+| 32 | `projector` | Präsentation | `hotspot`, `warmth` |
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
 - **Extra controls:** range, label and default come from the generated `ModuleCatalog` and `ModuleStrings`; "Zurück" (back) returns to the module default. `kind`, `coats` and `inks` snap to whole numbers. A `kind` slider shows the name of the process as its value; the names are read from the help text of the control ("0 Platin (…), 1 Palladium (…); …"). Test tags `special_<module>_<control>`.
