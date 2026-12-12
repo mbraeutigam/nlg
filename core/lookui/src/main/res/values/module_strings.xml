@@ -136,6 +136,15 @@
     <string name="module_opalotype_soft_help">Share of the light that spreads sideways in the milk glass before it comes back (0 = sharp).</string>
     <string name="module_opalotype_spread_mm_label">Spread</string>
     <string name="module_opalotype_spread_mm_help">Sideways spread in the milk glass in mm on the film (35 mm scale); wider gives broader halos.</string>
+    <string name="module_mordancage_title">Mordançage</string>
+    <string name="module_mordancage_amount_label">Strength</string>
+    <string name="module_mordancage_amount_help">Share of the mordançage (0 = off, 1 = full print).</string>
+    <string name="module_mordancage_lift_label">Lifting</string>
+    <string name="module_mordancage_lift_help">How far the lifting reaches into the midtones (0 = only the deepest shadows, 1 = up to the light midtones).</string>
+    <string name="module_mordancage_shift_mm_label">Drift</string>
+    <string name="module_mordancage_shift_mm_help">Largest drift of the veils on the film (35 mm scale); more gives wider light tears.</string>
+    <string name="module_mordancage_veil_mm_label">Veil size</string>
+    <string name="module_mordancage_veil_mm_help">Size of the single veils on the film (35 mm scale).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Strength</string>
     <string name="module_redscale_amount_help">Blend between normally and reversely loaded film (0 = off, 1 = fully exposed through the base).</string>

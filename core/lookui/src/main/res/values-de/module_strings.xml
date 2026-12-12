@@ -136,6 +136,15 @@
     <string name="module_opalotype_soft_help">Anteil des Lichts, das sich im Milchglas seitlich ausbreitet, bevor es zurückkommt (0 = scharf).</string>
     <string name="module_opalotype_spread_mm_label">Streuweite</string>
     <string name="module_opalotype_spread_mm_help">Seitliche Ausbreitung im Milchglas in mm auf dem Film (Kleinbild-Maßstab); weiter gibt breitere Lichthöfe.</string>
+    <string name="module_mordancage_title">Mordançage</string>
+    <string name="module_mordancage_amount_label">Stärke</string>
+    <string name="module_mordancage_amount_help">Anteil der Mordançage (0 = aus, 1 = voller Abzug).</string>
+    <string name="module_mordancage_lift_label">Ablösung</string>
+    <string name="module_mordancage_lift_help">Wie weit die Ablösung in die Mitteltöne reicht (0 = nur tiefste Schatten, 1 = bis in die hellen Mitteltöne).</string>
+    <string name="module_mordancage_shift_mm_label">Verschiebung</string>
+    <string name="module_mordancage_shift_mm_help">Größte Verschiebung der Schleier auf dem Film (Kleinbild-Maßstab); mehr gibt breitere helle Risse.</string>
+    <string name="module_mordancage_veil_mm_label">Schleiergröße</string>
+    <string name="module_mordancage_veil_mm_help">Größe der einzelnen Schleier auf dem Film (Kleinbild-Maßstab).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Stärke</string>
     <string name="module_redscale_amount_help">Überblendung zwischen normal und verkehrt eingelegtem Film (0 = aus, 1 = ganz durch die Unterlage belichtet).</string>

@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 196
+#define NLG_FILM_SETTING_COUNT 200
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -86,6 +86,10 @@ float hand_color_bleed_mm;  // hand_color.bleed_mm: Verlaufen
 float opalotype_amount;  // opalotype.amount: Stärke
 float opalotype_soft;  // opalotype.soft: Weichheit
 float opalotype_spread_mm;  // opalotype.spread_mm: Streuweite
+float mordancage_amount;  // mordancage.amount: Stärke
+float mordancage_lift;  // mordancage.lift: Ablösung
+float mordancage_shift_mm;  // mordancage.shift_mm: Verschiebung
+float mordancage_veil_mm;  // mordancage.veil_mm: Schleiergröße
 float lateral_ca;  // lateral_ca.strength: Querfarbfehler
 float lateral_ca_center;  // lateral_ca.center: Dezentriertes Glied
 float lateral_ca_color_inner;  // lateral_ca.color_inner: Farbstärke innen (ohne Wirkung)

@@ -111,6 +111,10 @@
     X("opalotype.amount", "opalotype.amount", opalotype_amount, opalotype_amount, 0.0f, false)                                  \
     X("opalotype.soft", "opalotype.soft", opalotype_soft, opalotype_soft, 0.5f, false)                                          \
     X("opalotype.spread_mm", "opalotype.spread_mm", opalotype_spread_mm, opalotype_spread_mm, 0.4f, false)                      \
+    X("mordancage.amount", "mordancage.amount", mordancage_amount, mordancage_amount, 0.0f, false)                              \
+    X("mordancage.lift", "mordancage.lift", mordancage_lift, mordancage_lift, 0.5f, false)                                      \
+    X("mordancage.shift_mm", "mordancage.shift_mm", mordancage_shift_mm, mordancage_shift_mm, 0.6f, false)                      \
+    X("mordancage.veil_mm", "mordancage.veil_mm", mordancage_veil_mm, mordancage_veil_mm, 2.0f, false)                          \
     X("lateralCa", "lateral_ca.strength", lateral_ca, lateral_ca, 0.0f, false)                                                  \
     X("lateralCaCenter", "lateral_ca.center", lateral_ca_center, lateral_ca_center, 0.0f, false)                                \
     X("lateralCaColorInner", "lateral_ca.color_inner", lateral_ca_color_inner, lateral_ca_color_inner, 0.75f, false)            \
