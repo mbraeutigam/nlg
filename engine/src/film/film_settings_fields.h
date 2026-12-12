@@ -171,6 +171,9 @@
     X("autochrome.amount", "autochrome.amount", autochrome_amount, autochrome_amount, 0.0f, false)                              \
     X("autochrome.grain_um", "autochrome.grain_um", autochrome_grain_um, autochrome_grain_um, 12.0f, false)                     \
     X("autochrome.kind", "autochrome.kind", autochrome_kind, autochrome_kind, 0.0f, false)                                      \
+    X("carrier_border.amount", "carrier_border.amount", carrier_border_amount, carrier_border_amount, 0.0f, false)              \
+    X("carrier_border.width_mm", "carrier_border.width_mm", carrier_border_width_mm, carrier_border_width_mm, 1.2f, false)      \
+    X("carrier_border.rough", "carrier_border.rough", carrier_border_rough, carrier_border_rough, 0.5f, false)                  \
     X("fade", "aging.fade", fade, fade, 0.0f, false)                                                                            \
     X("fadeLight", "aging.fade_light", fade_light, fade_light, 0.0f, false)                                                     \
     X("yellowing", "aging.yellowing", yellowing, yellowing, 0.0f, false)                                                        \

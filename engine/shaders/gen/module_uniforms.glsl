@@ -49,10 +49,11 @@
     vec4 mod_gravure[4];  // modules/gravure, from vec4 203
     vec4 mod_daguerreotype[2];  // modules/daguerreotype, from vec4 207
     vec4 mod_autochrome[1];  // modules/autochrome, from vec4 209
-    vec4 mod_aging[3];  // modules/aging, from vec4 210
-    vec4 mod_halftone[8];  // modules/halftone, from vec4 213
-    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 221
-    vec4 mod_dust[2];  // modules/dust, from vec4 222
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 224
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 227
-    vec4 mod_projector[3];  // modules/projector, from vec4 229
+    vec4 mod_carrier_border[2];  // modules/carrier_border, from vec4 210
+    vec4 mod_aging[3];  // modules/aging, from vec4 212
+    vec4 mod_halftone[8];  // modules/halftone, from vec4 215
+    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 223
+    vec4 mod_dust[2];  // modules/dust, from vec4 224
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 226
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 229
+    vec4 mod_projector[3];  // modules/projector, from vec4 231

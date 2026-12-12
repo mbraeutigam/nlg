@@ -305,7 +305,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 10 | Tonlinie | Tone-line process: positive and negative in register, exposed under oblique light, gives an outline drawing | new `tone_line`, `scene.light` (needs neighbour samples) | M |
 | 11 | Bas-Relief | Negative and positive slightly shifted against each other: relief look with light and dark edges | new `bas_relief`, `scene.light` | S. Built: bas_relief, this commit. |
 | 12 | Strukturraster | Texture screen in contact with the paper during printing: canvas, linen or etching structure in the exposure | new `texture_screen`, `print.ev` | S. Built: texture_screen, this commit. |
-| 13 | Gefeilter Negativhalter | Filed-out negative carrier: irregular black border around the print | new `carrier_border`, `aging.color` | S |
+| 13 | Gefeilter Negativhalter | Filed-out negative carrier: irregular black border around the print | new `carrier_border`, `aging.color` | S. Built: carrier_border, this commit. |
 | 14 | Mordançage | Bleaching that lifts the dark gelatin into veils; the veils shift and leave light, ragged lines | new `mordancage`, `print.color` | M |
 | 15 | Unscharfe Maske (Labor) | Unsharp mask on film in the darkroom: blurred positive mask in register raises local contrast | later, needs a texture slot (§6) | M |
 | 16 | Goldtonung | Gold toner: blue-black on neutral paper | `toning`, new toner `gold` | S |

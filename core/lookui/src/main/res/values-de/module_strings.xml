@@ -227,6 +227,13 @@
     <string name="module_autochrome_grain_um_help">Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner). Beim Linien- und Gitterraster die Breite einer Farblinie.</string>
     <string name="module_autochrome_kind_label">Raster</string>
     <string name="module_autochrome_kind_help">0 Stärkekörner (zufälliges Mosaik), 1 Linienraster (rot, grün, blau im Wechsel, schräg), 2 Gitterraster (rote Linien, dazwischen grüne und blaue Quadrate); regelmäßige Raster haben keine Rußlücken.</string>
+    <string name="module_carrier_border_title">Gefeilter Negativhalter</string>
+    <string name="module_carrier_border_amount_label">Stärke</string>
+    <string name="module_carrier_border_amount_help">Deckung des Rands (0 = aus, 1 = schwarzer Rand und weißes Papier).</string>
+    <string name="module_carrier_border_width_mm_label">Randbreite</string>
+    <string name="module_carrier_border_width_mm_help">Breite des Rands vom Bildrand nach innen, in mm auf dem Film (Kleinbild-Maßstab).</string>
+    <string name="module_carrier_border_rough_label">Feilspuren</string>
+    <string name="module_carrier_border_rough_help">Unregelmäßigkeit der gefeilten Kante (0 = gerade Kante).</string>
     <string name="module_halftone_title">Rasterdruck</string>
     <string name="module_halftone_amount_label">Stärke</string>
     <string name="module_halftone_amount_help">Anteil des Rasterdrucks (0 = aus, 1 = voller Druck).</string>

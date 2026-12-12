@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 169
+#define NLG_FILM_SETTING_COUNT 172
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -146,6 +146,9 @@ float daguerreotype_tarnish;  // daguerreotype.tarnish: Anlauffarben
 float autochrome_amount;  // autochrome.amount: Stärke
 float autochrome_grain_um;  // autochrome.grain_um: Korngröße
 float autochrome_kind;  // autochrome.kind: Raster
+float carrier_border_amount;  // carrier_border.amount: Stärke
+float carrier_border_width_mm;  // carrier_border.width_mm: Randbreite
+float carrier_border_rough;  // carrier_border.rough: Feilspuren
 float fade;  // aging.fade: Ausbleichen
 float fade_light;  // aging.fade_light: Im Licht gelagert
 float yellowing;  // aging.yellowing: Vergilbung

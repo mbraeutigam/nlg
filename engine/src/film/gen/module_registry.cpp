@@ -58,6 +58,7 @@ void pack_gum_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gravure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_daguerreotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_carrier_border(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halftone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -119,13 +120,14 @@ constexpr ModuleInfo kModules[] = {
     {"gravure", 203, 4, &pack_gravure, false, nullptr},
     {"daguerreotype", 207, 2, &pack_daguerreotype, false, nullptr},
     {"autochrome", 209, 1, &pack_autochrome, false, nullptr},
-    {"aging", 210, 3, &pack_aging, false, nullptr},
-    {"halftone", 213, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 221, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 222, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 224, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 227, 2, &pack_scanner, false, nullptr},
-    {"projector", 229, 3, &pack_projector, false, nullptr},
+    {"carrier_border", 210, 2, &pack_carrier_border, false, nullptr},
+    {"aging", 212, 3, &pack_aging, false, nullptr},
+    {"halftone", 215, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 223, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 224, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 226, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 229, 2, &pack_scanner, false, nullptr},
+    {"projector", 231, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -188,6 +190,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_gravure(s, frame, u.gravure);
     pack_daguerreotype(s, frame, u.daguerreotype);
     pack_autochrome(s, frame, u.autochrome);
+    pack_carrier_border(s, frame, u.carrier_border);
     pack_aging(s, frame, u.aging);
     pack_halftone(s, frame, u.halftone);
     pack_paper_texture(s, frame, u.paper_texture);
@@ -1086,6 +1089,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.autochrome_kind = v;
         return true;
     }
+    if (name == "carrier_border.amount") {
+        s.carrier_border_amount = v;
+        return true;
+    }
+    if (name == "carrier_border.width_mm") {
+        s.carrier_border_width_mm = v;
+        return true;
+    }
+    if (name == "carrier_border.rough") {
+        s.carrier_border_rough = v;
+        return true;
+    }
     if (name == "aging.fade") {
         s.fade = v;
         return true;
@@ -1331,6 +1346,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
     {"autochrome.kind", 0.0f, 2.0f, 0.0f},
+    {"carrier_border.amount", 0.0f, 1.0f, 0.0f},
+    {"carrier_border.width_mm", 0.3f, 3.0f, 1.2f},
+    {"carrier_border.rough", 0.0f, 1.0f, 0.5f},
     {"halftone.amount", 0.0f, 1.0f, 0.0f},
     {"halftone.kind", 0.0f, 5.0f, 0.0f},
     {"halftone.lpi", 0.0f, 200.0f, 0.0f},

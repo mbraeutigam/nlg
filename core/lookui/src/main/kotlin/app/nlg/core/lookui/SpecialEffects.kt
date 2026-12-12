@@ -80,6 +80,7 @@ object SpecialEffects {
         SpecialEffect("halftone", P, mapOf("halftone.amount" to 1f), listOf("kind", "lpi")),
         SpecialEffect("screen_print", P, mapOf("screen_print.amount" to 1f), listOf("inks", "hue_first", "hue_second")),
         SpecialEffect("instant_chem", P, mapOf("instant_chem.amount" to 0.5f), listOf("cast")),
+        SpecialEffect("carrier_border", P, mapOf("carrier_border.amount" to 1f), listOf("width_mm", "rough")),
         SpecialEffect("scanner", S, mapOf("scanner.amount" to 1f), listOf("streaks", "shadow_noise")),
         SpecialEffect("projector", S, mapOf("projector.amount" to 1f), listOf("hotspot", "warmth")),
     ).filter { e -> ModuleCatalog.MODULES.any { it.id == e.id } }

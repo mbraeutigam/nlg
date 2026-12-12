@@ -227,6 +227,13 @@
     <string name="module_autochrome_grain_um_help">Size of the starch grains on the film in µm (real plates 10–15 µm; larger = clumps of grains of one color). For the line and grid screen the width of one colour line.</string>
     <string name="module_autochrome_kind_label">Screen</string>
     <string name="module_autochrome_kind_help">0 starch grains (random mosaic), 1 line screen (red, green, blue in turn, diagonal), 2 grid screen (red lines with green and blue squares between them); regular screens have no carbon gaps.</string>
+    <string name="module_carrier_border_title">Filed carrier</string>
+    <string name="module_carrier_border_amount_label">Strength</string>
+    <string name="module_carrier_border_amount_help">Coverage of the border (0 = off, 1 = black border and white paper).</string>
+    <string name="module_carrier_border_width_mm_label">Border width</string>
+    <string name="module_carrier_border_width_mm_help">Width of the border from the edge of the image inwards, in mm on the film (35 mm scale).</string>
+    <string name="module_carrier_border_rough_label">File marks</string>
+    <string name="module_carrier_border_rough_help">Irregularity of the filed edge (0 = straight edge).</string>
     <string name="module_halftone_title">Halftone print</string>
     <string name="module_halftone_amount_label">Strength</string>
     <string name="module_halftone_amount_help">Share of the halftone print (0 = off, 1 = full print).</string>

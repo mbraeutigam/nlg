@@ -1,0 +1,51 @@
+# Filed negative carrier (Gefeilter Negativhalter): the window of the negative carrier is filed out larger than the
+# frame, so the clear film around the frame prints black. The print gets a black border with the straight edge of the
+# film gate on the inside and the rough, filed edge of the carrier on the outside, then white paper that the easel
+# covered. The border lies over the edge of the image crop (the module cannot move the image inwards). Hook aging.color
+# before aging (100), so aging yellows and fades the border with the print. Deterministic (integer hash of the core
+# value noise), parity exact.
+id: carrier_border
+version: 1
+stage: aging
+ui: standard
+title: {de: Gefeilter Negativhalter, en: Filed carrier}
+hooks:
+  aging.color: 90
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Deckung des Rands (0 = aus, 1 = schwarzer Rand und weißes Papier).", en: "Coverage of the border (0 = off, 1 = black border and white paper)."}
+  width_mm:
+    kind: number
+    art: live
+    default: 1.2
+    range: [0.3, 3.0]
+    unit: mm
+    level: basic
+    label: {de: Randbreite, en: Border width}
+    help: {de: "Breite des Rands vom Bildrand nach innen, in mm auf dem Film (Kleinbild-Maßstab).", en: "Width of the border from the edge of the image inwards, in mm on the film (35 mm scale)."}
+  rough:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Feilspuren, en: File marks}
+    help: {de: "Unregelmäßigkeit der gefeilten Kante (0 = gerade Kante).", en: "Irregularity of the filed edge (0 = straight edge)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: carrier_border
+      settings: {carrier_border.amount: 1.0, carrier_border.width_mm: 2.0, carrier_border.rough: 0.7}
+      frame: {frame_w: 0.9, frame_h: 1.0}
+    - name: carrier_border_straight
+      settings: {carrier_border.amount: 0.8, carrier_border.width_mm: 1.0, carrier_border.rough: 0.0}
