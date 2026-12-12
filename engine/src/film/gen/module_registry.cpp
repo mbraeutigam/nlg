@@ -725,6 +725,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.distortion_amount = v;
         return true;
     }
+    if (name == "distortion.kind") {
+        s.distortion_kind = v;
+        return true;
+    }
     if (name == "screen_print.amount") {
         s.screen_print_amount = v;
         return true;
@@ -1208,6 +1212,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"anamorphic.hue", 0.0f, 360.0f, 220.0f},
     {"anamorphic.saturation", 0.0f, 1.0f, 0.8f},
     {"distortion.amount", -1.0f, 1.0f, 0.0f},
+    {"distortion.kind", 0.0f, 3.0f, 0.0f},
     {"screen_print.amount", 0.0f, 1.0f, 0.0f},
     {"screen_print.inks", 2.0f, 3.0f, 2.0f},
     {"screen_print.hue_first", 0.0f, 360.0f, 45.0f},

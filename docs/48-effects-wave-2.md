@@ -43,7 +43,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 | `ground_fog` | `thickness` (0.5, range 0.1 … 3, scale height in units of the camera height), `horizon` (0.45, 0 = top, 1 = bottom of the upright frame), `brightness` (2 EV over middle grey, range −3 … 5, expert); input `orientation` (EXIF code 1, 3, 6, 8, default 1) |
 | `zoom_burst` | `dolly` (0, range 0 … 1: 0 = zoom, 1 = far objects keep their scale; reads `scene.depth`, `depth_when: dolly`); `protect` (0, range 0 … 0.9, level basic, added 9.12.2026: 0 = off; label „Mitte schützen“ / Protect center); `center_x`, `center_y` as before |
 | `coma` | `length` (0.03, range 0.01 … 0.06, comet length in the corner at amount 1 in half diagonals, expert) |
-| `distortion` | none (`amount` −1 … 1) |
+| `distortion` | `kind` (0, range 0 … 3, added 12.12.2026 in docs/50 wave 3: 0 lens, 1 fisheye, 2 circular fisheye, 3 swing-lens cylinder; for 1 … 3 `amount` sets the field angle, `modules/distortion/README.md`) |
 | `solarization` | `threshold` (turnover, 4 EV over middle grey of the film, range 1 … 10) |
 | `cyanotype` | `contrast` (1, range 0.5 … 2), `tea` (0, range 0 … 1, tannin toning) |
 | `scanner` | `streaks` (0.5), `shadow_noise` (0.5) |
@@ -68,7 +68,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 3 | `prism` | Optik | `offset`, `angle` |
 | 4 | `lens_ghosts` | Optik | `coating` |
 | 5 | `anamorphic` | Optik | `length` |
-| 6 | `distortion` | Optik | – |
+| 6 | `distortion` | Optik | `kind` |
 | 7 | `coma` | Optik | `length` |
 | 8 | `motion_blur` | Optik | `angle`, `parallax` |
 | 9 | `zoom_burst` | Optik | `protect`, `dolly` |

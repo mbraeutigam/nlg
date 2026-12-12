@@ -55,6 +55,7 @@ float anamorphic_length = 0.4f;  // anamorphic.length: Länge
 float anamorphic_hue = 220.0f;  // anamorphic.hue: Farbton
 float anamorphic_saturation = 0.8f;  // anamorphic.saturation: Sättigung
 float distortion_amount = 0.0f;  // distortion.amount: Verzeichnung
+float distortion_kind = 0.0f;  // distortion.kind: Art
 float screen_print_amount = 0.0f;  // screen_print.amount: Stärke
 float screen_print_inks = 2.0f;  // screen_print.inks: Farben
 float screen_print_hue_first = 45.0f;  // screen_print.hue_first: Farbton 1

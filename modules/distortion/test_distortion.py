@@ -112,3 +112,103 @@ def test_keeps_earlier_changes_and_does_not_blur():
     col = ref[:, W // 2, 1]
     assert np.count_nonzero(col > 1e-3) <= 3
     assert col.sum() == pytest.approx(10.0, rel=0.35)
+
+
+# --- kind 1 to 3: fisheye, circular fisheye, swing-lens cylinder ---------------------------------------------------
+
+def _border(n=401):
+    t = np.linspace(0.0, 1.0, n)
+    return np.concatenate([np.stack([t, np.zeros_like(t)], -1), np.stack([t, np.ones_like(t)], -1),
+                           np.stack([np.zeros_like(t), t], -1), np.stack([np.ones_like(t), t], -1)])
+
+
+def test_kind_zero_is_the_radial_lens():
+    p, px = _grid()
+    scene = _hline(140)
+    lab = reg.LAB["distortion"]
+    a = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=-0.6))
+    b = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=-0.6, kind=0.0))
+    assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("w,h", [(240, 160), (160, 240), (200, 200)])
+@pytest.mark.parametrize("kind", [1, 3])
+@pytest.mark.parametrize("amount", [0.2, 0.6, 1.0])
+def test_wide_kinds_fill_the_frame(w, h, kind, amount):
+    lab = reg.LAB["distortion"]
+    asp = np.array([w, h]) / max(w, h)
+    q, cov = lab.wide_source(_border(), kind, lab.field_angle(amount), asp)
+    assert (cov == 1.0).all()
+    assert q.min() >= -1e-6 and q.max() <= 1.0 + 1e-6
+    assert np.abs(q - 0.5).max() > 0.5 - 1e-5  # tight: some border point samples the scene edge
+
+
+def test_fisheye_is_equisolid_and_keeps_the_corner():
+    lab = reg.LAB["distortion"]
+    asp = np.array([1.0, H / W])
+    th = lab.field_angle(0.7)
+    big_r = np.linalg.norm(0.5 * asp)
+    fs = big_r / np.tan(th)
+    p = np.stack([np.linspace(0.5, 1.0, 50), np.linspace(0.5, 1.0, 50)], -1)[1:]
+    q, _ = lab.wide_source(p, 1, th, asp)
+    rho = np.linalg.norm((p - 0.5) * asp, axis=-1) / big_r  # output radius, corner = 1
+    theta = np.arctan(np.linalg.norm((q - 0.5) * asp, axis=-1) / fs)  # angle of the scene point
+    np.testing.assert_allclose(np.sin(theta / 2) / np.sin(th / 2), rho, atol=1e-9)
+    np.testing.assert_allclose(q[-1], [1.0, 1.0], atol=1e-9)
+
+
+def test_circular_fisheye_is_black_outside_the_circle():
+    lab = reg.LAB["distortion"]
+    p, px = _grid()
+    scene = np.ones((H, W, 3), np.float32)
+    out = lab.scene_light(scene, {"p": p, "px": px}, _u(scene, amount=0.6, kind=2.0))
+    r = np.linalg.norm((p - 0.5) * [1.0, H / W], axis=-1) / (0.5 * H / W)
+    assert np.all(out[r > 1.0 + 2.0 / (0.5 * H)] == 0.0)  # beyond the edge ramp of one scene pixel
+    np.testing.assert_allclose(out[r < 0.98], 1.0, atol=1e-5)
+    # the middle of the long edge (circle edge) samples the scene edge
+    q, cov = lab.wide_source(np.array([[0.5, 0.0], [0.5, 1.0]]), 2, lab.field_angle(0.6), np.array([1.0, H / W]))
+    assert (cov == 1.0).all()
+    np.testing.assert_allclose(q, [[0.5, 0.0], [0.5, 1.0]], atol=1e-9)
+
+
+@pytest.mark.parametrize("w,h", [(240, 160), (160, 240)])
+def test_cylinder_keeps_verticals_and_bends_horizontals(w, h):
+    lab = reg.LAB["distortion"]
+    wide = w >= h
+    p, px = _grid(w, h)
+    # a line across the long axis (vertical for landscape) stays a straight line across
+    s = np.zeros((h, w, 3), np.float32)
+    if wide:
+        s[:, 40] = 10.0
+    else:
+        s[40, :] = 10.0
+    out = lab.scene_light(s, {"p": p, "px": px}, _u(s, amount=0.8, kind=3.0))
+    prof = out[..., 1]
+    if not wide:
+        prof = prof.T
+    cols = [float((prof[y] * np.arange(prof.shape[1])).sum() / prof[y].sum()) for y in range(5, prof.shape[0] - 5, 9)]
+    assert np.ptp(cols) < 1e-6
+    # a line along the long axis, off the centre, bends towards the centre at the ends
+    s = np.zeros((h, w, 3), np.float32)
+    if wide:
+        s[h // 4, :] = 10.0
+    else:
+        s[:, w // 4] = 10.0
+    out = lab.scene_light(s, {"p": p, "px": px}, _u(s, amount=0.8, kind=3.0))
+    prof = out[..., 1] if wide else out[..., 1].T
+    n = prof.shape[1]
+
+    def row(x):
+        c = prof[:, x].astype(np.float64)
+        return float((c * np.arange(len(c))).sum() / c.sum())
+    mid, end = row(n // 2), row(n // 10)
+    assert abs(mid - prof.shape[0] / 2) > abs(end - prof.shape[0] / 2) + 2.0  # the ends move towards the centre line
+
+
+def test_cylinder_corner_samples_the_scene_edge():
+    lab = reg.LAB["distortion"]
+    asp = np.array([1.0, H / W])
+    for amount in (0.3, 1.0):
+        q, _ = lab.wide_source(np.array([[1.0, 1.0], [1.0, 0.5]]), 3, lab.field_angle(amount), asp)
+        assert q[0, 1] == pytest.approx(1.0, abs=1e-6)  # corner: top/bottom edge of the scene
+        assert 0.5 < q[1, 0] < 1.0  # middle of the short edge: inside the scene

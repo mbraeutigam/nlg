@@ -292,8 +292,8 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 2 | Didymium-Filter | Rare-earth glass with a notch near 580 nm: reds and oranges get cleaner ("autumn filter") | `filter`, new kind `didymium` (transmission from the absorption bands, own curve) | S |
 | 3 | Infrarot S/W | Black-and-white infrared film: foliage white (Wood effect), sky black, glow without anti-halation layer | `infrared`, new kind `bw`; glow via `halation` with `anti_halation` off | M |
 | 4 | Lichtstrahlen | Crepuscular rays: light scattered in haze along rays from a bright source; radial streaks of the highlights only | new `light_rays`, `scene.light`, reads `scene.depth` for the haze | M |
-| 5 | Fischauge | Fisheye projection (equisolid), circular image with a black outside or full-frame crop | `distortion`, new kind `fisheye` | S |
-| 6 | Schwenkobjektiv-Panorama | Swing-lens panorama camera: cylindrical projection, straight horizontals bend | `distortion`, new kind `cylinder` | S |
+| 5 | Fischauge | Fisheye projection (equisolid), circular image with a black outside or full-frame crop | `distortion`, new kind `fisheye` | S. Built: distortion (`kind` 1 full frame, 2 circular), this commit. |
+| 6 | Schwenkobjektiv-Panorama | Swing-lens panorama camera: cylindrical projection, straight horizontals bend | `distortion`, new kind `cylinder` | S. Built: distortion (`kind` 3), this commit. |
 | 7 | Shift | View-camera shift: verticals made parallel (manual keystone, no automatic line detection) | `distortion`, new controls `shift_v`, `shift_h` | S |
 | 8 | Stereo / Anaglyphe | Stereo pair from the depth map, printed as red-cyan anaglyph or as a stereo card | new `stereo`, `scene.light` + presentation | M ⚖ (depth-based view synthesis) |
 

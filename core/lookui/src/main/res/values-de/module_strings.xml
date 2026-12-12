@@ -73,7 +73,9 @@
     <string name="module_anamorphic_saturation_help">0 = weißer Streifen, 1 = volle Farbe.</string>
     <string name="module_distortion_title">Verzeichnung</string>
     <string name="module_distortion_amount_label">Verzeichnung</string>
-    <string name="module_distortion_amount_help">Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt.</string>
+    <string name="module_distortion_amount_help">Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt. Bei Art 1 bis 3 gibt der Betrag den Bildwinkel an, den das Bild abdecken soll (1 = 160° diagonal): größer = stärker gekrümmt.</string>
+    <string name="module_distortion_kind_label">Art</string>
+    <string name="module_distortion_kind_help">0 Objektiv (Tonne oder Kissen), 1 Fischauge (füllt das Bild), 2 Fischauge rund (Bildkreis, außen schwarz), 3 Schwenkpanorama (Zylinder: Waagrechte biegen sich); die Schwenkrichtung ist die lange Bildseite.</string>
     <string name="module_screen_print_title">Siebdruck</string>
     <string name="module_screen_print_amount_label">Stärke</string>
     <string name="module_screen_print_amount_help">Anteil des Siebdrucks (0 = aus, 1 = voller Druck).</string>

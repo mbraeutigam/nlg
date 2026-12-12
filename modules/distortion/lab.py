@@ -7,10 +7,18 @@ import numpy as np
 
 from nlglab.scene_sample import aspect, keep_light, scene_at
 
-__all__ = ["scene_light", "fill_scale", "source_position"]
+__all__ = ["scene_light", "fill_scale", "source_position", "wide_source", "field_angle"]
 
 K_MAX = 0.25  # k = K_MAX · amount
 NEWTON_STEPS = 4
+KINDS = 3  # 0 lens, 1 fisheye (full frame), 2 circular fisheye, 3 swing-lens cylinder
+TH_MAX_DEG = 80.0  # half-diagonal field angle of the scene at |amount| = 1 (kind > 0)
+CYL_STEPS = 6
+
+
+def field_angle(amount: float) -> float:
+    """Half-diagonal field angle th (rad) of the scene for kind > 0, like pack_distortion (float32)."""
+    return float(np.float32(abs(amount)) * np.float32(TH_MAX_DEG) * np.float32(3.14159265) / np.float32(180.0))
 
 
 def fill_scale(k: float, asp: np.ndarray) -> float:
@@ -33,12 +41,62 @@ def source_position(p: np.ndarray, k: float, asp: np.ndarray) -> np.ndarray:
     return 0.5 + (p - 0.5) * (m * u)[..., None]
 
 
+def wide_source(p: np.ndarray, kind: int, th: float, asp: np.ndarray, n_long: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Scene position q (..., 2) in uv for the output position p (..., 2) and the coverage (...) 0 … 1 (below 1 only at
+    and outside the circle of kind 2: ramp of one scene pixel, n_long = long side of the scene in pixels; 0 = hard
+    edge), like distortion_wide in stage.glsl. The scene is a rectilinear image
+    whose half diagonal R covers the angle th, focal length fs = R / tan th (in the axes of asp)."""
+    p = np.asarray(p, np.float64)
+    d = (p - 0.5) * asp
+    big_r = float(np.linalg.norm(0.5 * asp))
+    t = np.tan(th)
+    fs = big_r / t
+    if kind == 3:
+        wide = asp[0] >= asp[1]
+        half_long = 0.5 * float(max(asp))
+        big_t = half_long / fs
+        ph = np.arctan(big_t)
+        for _ in range(CYL_STEPS):  # Phi / cos Phi = T (the corner samples the scene edge)
+            cp = np.cos(ph)
+            ph -= (ph / cp - big_t) * cp * cp / (cp + ph * np.sin(ph))
+        fc = half_long / ph
+        a = (d[..., 0] if wide else d[..., 1]) / fc
+        xs = fs * np.tan(a)
+        ys = fs * ((d[..., 1] if wide else d[..., 0]) / fc) / np.cos(a)
+        q = 0.5 + (np.stack([xs, ys], -1) if wide else np.stack([ys, xs], -1)) / asp
+        return q, np.ones(p.shape[:-1])
+    re = big_r if kind == 1 else 0.5 * float(min(asp))
+    te = th if kind == 1 else np.arctan(re / big_r * t)
+    ra = np.linalg.norm(d, axis=-1)
+    rho = ra / re
+    if kind != 2:
+        cov = np.ones(rho.shape)
+    elif n_long > 0:
+        cov = np.clip((re - ra) * n_long + 0.5, 0.0, 1.0)
+    else:
+        cov = (rho <= 1.0).astype(float)
+    se = np.sin(0.5 * te)
+    x = np.minimum(rho, 1.0) * se  # sin(theta / 2); tan theta / ra = 2 se sqrt(1 - x²) / (re (1 - 2x²))
+    s = 2.0 * se * fs * np.sqrt(1.0 - x * x) / (re * (1.0 - 2.0 * x * x))
+    q = 0.5 + d * s[..., None] / asp
+    return q, cov
+
+
 def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """xyz (h, w, 3) light after the lens; ctx: p (h, w, 2) position in uv. u: amount (−1 … 1, 0 = off, negative
-    barrel, positive pincushion), width, height (aspect ratio like lens_aspect()), scene (unshifted scene)."""
+    barrel, positive pincushion; for kind > 0 the magnitude sets the field angle), kind (0 … 3, rounded), width, height
+    (aspect ratio like lens_aspect()), scene (unshifted scene)."""
     amount = float(np.clip(u["amount"], -1.0, 1.0))
     if amount == 0.0:  # off: like mod_distortion[0].x = 0
         return xyz
+    kind = int(np.floor(float(np.clip(u.get("kind", 0.0), 0.0, KINDS)) + 0.5))
+    if kind > 0:
+        asp = aspect(u)
+        p = np.asarray(ctx["p"], np.float64)
+        scene = u["scene"]
+        q, cov = wide_source(p, kind, field_angle(amount), asp, max(scene.shape[:2]))
+        out = cov[..., None] * keep_light(xyz, scene_at(scene, q), scene_at(scene, p))
+        return out.astype(np.result_type(xyz, np.float32), copy=False)
     k = K_MAX * amount
     asp = aspect(u)
     p = np.asarray(ctx["p"], np.float64)

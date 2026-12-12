@@ -53,7 +53,7 @@ object SpecialEffects {
         SpecialEffect("prism", O, mapOf("prism.amount" to 0.7f), listOf("offset", "angle")),
         SpecialEffect("lens_ghosts", O, mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f), listOf("coating")),
         SpecialEffect("anamorphic", O, mapOf("anamorphic.amount" to 0.5f), listOf("length")),
-        SpecialEffect("distortion", O, mapOf("distortion.amount" to -0.3f)),
+        SpecialEffect("distortion", O, mapOf("distortion.amount" to -0.3f), listOf("kind")),
         SpecialEffect("coma", O, mapOf("coma.amount" to 0.5f), listOf("length")),
         SpecialEffect("motion_blur", O, mapOf("motion_blur.length" to 0.02f), listOf("angle", "parallax")),
         SpecialEffect("zoom_burst", O, mapOf("zoom_burst.amount" to 0.15f), listOf("protect", "dolly")),

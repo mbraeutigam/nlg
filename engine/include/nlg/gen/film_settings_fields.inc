@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 157
+#define NLG_FILM_SETTING_COUNT 158
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -58,6 +58,7 @@ float anamorphic_length;  // anamorphic.length: Länge
 float anamorphic_hue;  // anamorphic.hue: Farbton
 float anamorphic_saturation;  // anamorphic.saturation: Sättigung
 float distortion_amount;  // distortion.amount: Verzeichnung
+float distortion_kind;  // distortion.kind: Art
 float screen_print_amount;  // screen_print.amount: Stärke
 float screen_print_inks;  // screen_print.inks: Farben
 float screen_print_hue_first;  // screen_print.hue_first: Farbton 1

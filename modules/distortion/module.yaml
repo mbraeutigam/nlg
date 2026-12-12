@@ -1,5 +1,7 @@
 # Radial distortion of the lens (Brown–Conrady, one coefficient): an image point at radius r is imaged at
 # r · (1 + k · r²). Purely geometric remap of the scene, no blur. The image is scaled so that the frame stays filled.
+# kind 1 to 3 reproject the scene (taken as a rectilinear image) onto other projections: fisheye (equisolid, full frame
+# or circular image) and the cylinder of a swing-lens panorama camera.
 id: distortion
 version: 1
 stage: scene
@@ -15,7 +17,17 @@ params:
     range: [-1, 1]
     level: basic
     label: {de: Verzeichnung, en: Distortion}
-    help: {de: "Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt.", en: "Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame."}
+    help: {de: "Negativ = tonnenförmig (gerade Linien am Rand wölben sich nach außen), positiv = kissenförmig (sie biegen sich zur Mitte); 0 = aus. Das Bild wird so skaliert, dass es den Rahmen füllt. Bei Art 1 bis 3 gibt der Betrag den Bildwinkel an, den das Bild abdecken soll (1 = 160° diagonal): größer = stärker gekrümmt.", en: "Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame. For kind 1 to 3 the magnitude sets the field of view the image is taken to cover (1 = 160° diagonal): larger = more curved."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 3]
+    level: basic
+    label: {de: Art, en: Kind}
+    help:
+      de: "0 Objektiv (Tonne oder Kissen), 1 Fischauge (füllt das Bild), 2 Fischauge rund (Bildkreis, außen schwarz), 3 Schwenkpanorama (Zylinder: Waagrechte biegen sich); die Schwenkrichtung ist die lange Bildseite."
+      en: "0 lens (barrel or pincushion), 1 fisheye (fills the frame), 2 circular fisheye (image circle, black outside), 3 swing-lens panorama (cylinder: horizontals bend); the swing runs along the long side of the image."
 viewfinder: same
 textures: []
 reads: [scene.xyz]
