@@ -23,6 +23,15 @@ namespace nlg::preview {
 // descriptor write).
 void bind_multi_exposure(FilmPass& film, VkImageView view, int count, bool rebind);
 
+// Weights of the further exposure number index (0 = first further one) for MultiExposure::record_add (docs/50 C1). While
+// the multiple exposure is selected (1, 1, 1, 0): every exposure into all layers, with its own time. Otherwise the further
+// exposures are the frames of a burst (trichrome): frame index + 2 only into layer index + 1 (green from frame 2, blue
+// from frame 3, nothing from later frames), with the time of the main exposure (w[3] = 1).
+void burst_frame_weights(const FilmPass& film, int index, float w[4]);
+// Burst frames (multiple exposure not selected) are developed with the meter scale of the main exposure, not metered
+// on their own: a different metering per frame would tint the image (docs/50 C1).
+bool burst_shares_meter(const FilmPass& film);
+
 // Multiple exposure (docs/13 §4.1): sum H of the further partial exposures at output size (multi_exposure_src, accumulated).
 // In the viewfinder the ghost image of the previous capture(s), in development the further captures. Survives
 // film changes (set_film).
@@ -37,9 +46,10 @@ public:
     // Create the target for the output size. With a new size an existing sum is scaled into the new target
     // (synchronous GPU job), so the count stays; if that is not possible, the sum starts over.
     bool prepare(uint32_t width, uint32_t height, std::string& error);
-    // Add one further exposure from the input image (set0, uv mapping push).
+    // Add one further exposure from the input image (set0, uv mapping push). weights: layer weights and time flag of
+    // multi_exposure_src (burst_frame_weights); nullptr = (1, 1, 1, 0), the multiple exposure.
     bool record_add(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet set0, const float push[8],
-                    std::string& error);
+                    std::string& error, const float* weights = nullptr);
     void clear();
     // Like clear, and also free the target (viewfinder: about 21 MB that are only needed for a ghost image)
     void release();

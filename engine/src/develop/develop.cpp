@@ -1,4 +1,5 @@
 #include "develop/develop.h"
+#include "multi_exposure/prepass/multi_exposure.h"
 #include "util/parallel.h"
 #include "util/activity.h"
 
@@ -14,6 +15,14 @@
 namespace nlg::develop {
 
 namespace {
+// Burst frame with the meter scale of the main exposure instead of its own (burst_shares_meter)
+void rescale_meter(Scene& sc, double main_scale) {
+    if (sc.meter_scale <= 0.0) return;
+    const float k = float(main_scale / sc.meter_scale);
+    for (float& v : sc.xyz) v *= k;
+    sc.meter_scale = main_scale;
+}
+
 // Strips. Always in strips: one GPU job for a whole 11 MP image ran ≈ 1 s (Pixel, 2026-11-15) and
 // blocked the viewfinder and the system's screen for that long; ≈ 90 ms per MP, so ≈ 0.15 s per strip.
 // While the viewfinder is running (docs/38 §13): smaller strips, so a viewfinder image waits at most one strip on
@@ -248,8 +257,16 @@ void DarkroomSession::apply_inputs() {
 
 // Attach partial exposures to the (new) renderer, set weighting and position
 bool DarkroomSession::apply_multi(std::string& error) {
-    for (const Scene& sc : extras_)
-        if (!renderer_->add_exposure(sc.xyz, sc.width, sc.height, error)) return false;
+    const bool shared = pass_ && preview::burst_shares_meter(*pass_);
+    for (const Scene& sc : extras_) {
+        if (!shared) {
+            if (!renderer_->add_exposure(sc.xyz, sc.width, sc.height, error)) return false;
+            continue;
+        }
+        Scene copy = sc;  // burst frame: meter scale of the main exposure (the stored frame keeps its own)
+        rescale_meter(copy, scene_.meter_scale);
+        if (!renderer_->add_exposure(copy.xyz, copy.width, copy.height, error)) return false;
+    }
     apply_inputs();
     return true;
 }
@@ -573,6 +590,7 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
         if (!read_dng(path, extra_raw, error) || !develop_scene(extra_raw, req.meter, extra, error)) return false;
         extra_raw = RawImage{};
         if (extra.orientation != scene.orientation) return error = "further exposure: different orientation", false;
+        if (preview::burst_shares_meter(pass)) rescale_meter(extra, scene.meter_scale);
         if (!renderer.add_exposure(extra.xyz, extra.width, extra.height, error)) return false;
     }
     const bool plain = oo.format == OutputFormat::Rgba8 && oo.aspect <= 0.0 && oo.megapixels <= 0.0 && oo.zoom <= 1.0;

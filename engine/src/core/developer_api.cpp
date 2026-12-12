@@ -381,6 +381,33 @@ nlg_result nlg_merge_dngs(const char* const* paths, int n, int ref, const char* 
     });
 }
 
+nlg_result nlg_align_burst_dngs(const char* const* paths, int n, int ref, int* shifts, char* message,
+                                int message_size) {
+    return guarded(message, message_size, [&]() -> nlg_result {
+        if (!paths || n <= 0) return NLG_ERROR_INVALID;
+        std::vector<std::string> list;
+        for (int i = 0; i < n; ++i) {
+            if (!paths[i]) return NLG_ERROR_INVALID;
+            list.emplace_back(paths[i]);
+        }
+        std::vector<std::pair<int, int>> sh;
+        std::string error;
+        const nlg::develop::ScopedLowPriority low;  // viewfinder and UI first (docs/38 §13)
+        nlg::activity::DevelopScope developing;
+        nlg::activity::PhaseScope phase(nlg::activity::kMerge, "nlg.dev.merge");
+        if (!nlg::develop::align_burst_dngs(list, ref, sh, error)) {
+            copy_text(error, message, message_size);
+            return NLG_ERROR_INVALID;
+        }
+        if (shifts)
+            for (int i = 0; i < n; ++i) {
+                shifts[2 * i] = sh[size_t(i)].first;
+                shifts[2 * i + 1] = sh[size_t(i)].second;
+            }
+        return NLG_OK;
+    });
+}
+
 nlg_result nlg_merge_bracket_dngs(const char* const* paths, const double* exposures, int n, int ref, int blend_ref,
                                       const char* out_path, nlg_bracket_info* info, char* message, int message_size) {
     return guarded(message, message_size, [&]() -> nlg_result {

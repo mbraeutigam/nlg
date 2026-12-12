@@ -1,7 +1,9 @@
 // Long exposure (docs/25 §7): mean, light trails and alignment via the public LongStack API.
 // The basis is a real DNG (structure and texture of a scene); the frames are derived from it with black 0, white 65535.
+#include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <iterator>
 #include <random>
 
 #include "develop/merge.h"
@@ -213,6 +215,55 @@ TEST(stack_align) {
         std::printf("    mean deviation inside %.2e\n", mean);
         CHECK(mean < 1e-4);
     }
+}
+
+// Burst modes (docs/50 C1): a shifted frame is moved back onto the first in whole quads and rewritten in place; a frame
+// without a shift stays byte for byte the same file
+TEST(burst_align) {
+    const int w = 256, h = 256;
+    // Value noise: random values on a 6-pixel grid, interpolated bilinearly (no period, so no false match)
+    constexpr int kCell = 6, kGrid = 64;
+    std::vector<float> grid(size_t(kGrid) * kGrid);
+    std::mt19937 rng(7);
+    std::uniform_real_distribution<float> uni(0.15f, 0.65f);
+    for (float& g : grid) g = uni(rng);
+    auto texture = [&](float y, float x) {
+        const float gy = std::clamp(y + 64.0f, 0.0f, float(kGrid * kCell - kCell - 1)) / kCell;
+        const float gx = std::clamp(x + 64.0f, 0.0f, float(kGrid * kCell - kCell - 1)) / kCell;
+        const int iy = int(gy), ix = int(gx);
+        const float fy = gy - float(iy), fx = gx - float(ix);
+        auto at = [&](int j, int i) { return grid[size_t(j) * kGrid + i]; };
+        return (at(iy, ix) * (1 - fx) + at(iy, ix + 1) * fx) * (1 - fy) +
+               (at(iy + 1, ix) * (1 - fx) + at(iy + 1, ix + 1) * fx) * fy;
+    };
+    const int dy = 6, dx = -10;  // the frame shows the scene moved by (dy, dx) raw pixels
+    const std::string a = "/data/local/tmp/nlg_burst_a.dng", b = "/data/local/tmp/nlg_burst_b.dng",
+                      c = "/data/local/tmp/nlg_burst_c.dng";
+    write_dng(a, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y), float(x)); });
+    write_dng(b, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y - dy), float(x - dx)); });
+    write_dng(c, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y), float(x)); });
+    auto bytes = [](const std::string& p) {
+        std::ifstream f(p, std::ios::binary);
+        return std::vector<char>(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    };
+    const std::vector<char> c_before = bytes(c);
+    std::vector<std::pair<int, int>> shifts;
+    std::string err;
+    CHECK_MSG(align_burst_dngs({a, b, c}, 0, shifts, err), err);
+    std::printf("    shifts (%d, %d) (%d, %d) (%d, %d)\n", shifts[0].first, shifts[0].second, shifts[1].first,
+                shifts[1].second, shifts[2].first, shifts[2].second);
+    CHECK(shifts[0] == std::make_pair(0, 0));
+    CHECK(shifts[1] == std::make_pair(dy, dx));
+    CHECK(shifts[2] == std::make_pair(0, 0));
+    CHECK(bytes(c) == c_before);
+    RawImage ra, rb;
+    CHECK_MSG(read_dng(a, ra, err) && read_dng(b, rb, err), err);
+    double worst = 0.0;
+    for (int y = 32; y < h - 32; ++y)
+        for (int x = 32; x < w - 32; ++x)
+            worst = std::max(worst, std::fabs(double(rb.cfa[size_t(y) * w + x]) - ra.cfa[size_t(y) * w + x]));
+    std::printf("    largest deviation inside after the alignment %.2e\n", worst);
+    CHECK(worst < 1e-3);  // 16-bit rounding of both files
 }
 
 // Frames of another size or another CFA pattern are rejected: burst merge in memory and frame by frame, HDR bracket

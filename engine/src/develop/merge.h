@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace nlg::develop {
@@ -55,6 +56,12 @@ constexpr bool merge_in_memory(size_t frames, size_t pixels, int max_frames) {
 bool merge_dngs(const std::vector<std::string>& paths, int ref, const std::string& out_path, MergeInfo& info,
                 std::string& error, int max_in_memory = kMergeInMemory);
 
+
+// Burst modes (docs/50 C1): shift every frame except ref globally onto frame ref (global_shift of the merge, whole quads,
+// so the Bayer phase stays) and rewrite it in place as a 16-bit DNG with its own metadata. A frame without a shift stays
+// unchanged. shifts receives the shift per frame in raw pixels (dy, dx; (0, 0) for ref).
+bool align_burst_dngs(const std::vector<std::string>& paths, int ref_index, std::vector<std::pair<int, int>>& shifts,
+                      std::string& error);
 
 // Long exposure (docs/25): many short frames of the same exposure into one image. Unlike merge_dngs without
 // weights, because the motion is intended. Handheld, every frame is aligned globally to the first.

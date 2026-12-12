@@ -2,6 +2,8 @@
 // multi_exposure.h. bind_multi_exposure lives in modules/multi_exposure/engine.cpp.
 #include "multi_exposure.h"
 
+#include <algorithm>
+
 #include "film/passes.h"
 #include "multi_exposure_src_frag.h"
 #include "viewfinder_vert.h"
@@ -130,7 +132,7 @@ void MultiExposure::release() {
 }
 
 bool MultiExposure::record_add(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet set0,
-                               const float push[8], std::string& error) {
+                               const float push[8], std::string& error, const float* weights) {
     if (!target_.image) return error = "Multiple exposure: no target", false;
     if (film_layout_ != film_->set_layout()) {  // new film: pipelines for the new layout
         destroy_pipelines();
@@ -139,7 +141,7 @@ bool MultiExposure::record_add(VkCommandBuffer cmd, VkDescriptorSetLayout set0_l
     Pipe& p = pipes_[set0_layout];
     if (!p.first) {
         VkDescriptorSetLayout layouts[2] = {set0_layout, film_->set_layout()};
-        VkPushConstantRange pcr{kStages, 0, 32};
+        VkPushConstantRange pcr{kStages, 0, 48};  // uv mapping (vertex shader), weights (multi_exposure_src)
         VkPipelineLayoutCreateInfo plci{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
         plci.setLayoutCount = 2;
         plci.pSetLayouts = layouts;
@@ -154,7 +156,11 @@ bool MultiExposure::record_add(VkCommandBuffer cmd, VkDescriptorSetLayout set0_l
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, count_ == 0 ? p.first : p.add);
     VkDescriptorSet sets[2] = {set0, film_->set()};
     vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p.layout, 0, 2, sets, 0, nullptr);
-    vkCmdPushConstants(cmd, p.layout, kStages, 0, 32, push);
+    static const float kAll[4] = {1.0f, 1.0f, 1.0f, 0.0f};
+    float pc[12];
+    std::copy(push, push + 8, pc);
+    std::copy(weights ? weights : kAll, (weights ? weights : kAll) + 4, pc + 8);
+    vkCmdPushConstants(cmd, p.layout, kStages, 0, 48, pc);
     vkCmdDraw(cmd, 3, 1, 0, 0);
     end_pass(cmd);  // splitting long jobs (docs/38 §13)
     ++count_;

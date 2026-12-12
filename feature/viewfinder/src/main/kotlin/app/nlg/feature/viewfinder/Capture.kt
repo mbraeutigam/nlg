@@ -195,6 +195,8 @@ class Capture(context: Context, private val secureSince: Long? = null) {
         val bracket: List<ViewfinderCamera.Shot> = emptyList(),
         /** Long exposure (docs/25): already stacked to [file]. */
         val long: RecipeLong? = null,
+        /** Burst (docs/50 C1): the frames in the order of the capture, the first one is the photo. */
+        val burst: List<ViewfinderCamera.Shot> = emptyList(),
         /** Time of the shutter release (not of computing). */
         val capturedAt: String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.ROOT).format(Date()),
     )
@@ -215,6 +217,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
                                multiEv: Pair<Double, Double>? = null,
                                multiPose: app.nlg.core.media.ExposurePose? = null,
                                bokeh: app.nlg.core.media.RecipeBokeh? = null,
+                               burst: BurstPlan? = null,
                                onCaptured: (() -> Unit)? = null): Uri? {
         inWorkCount.update { it + 1 }
         // Start already at the release while the app is in the foreground: after the camera phase (long exposure, series) it can
@@ -237,7 +240,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
                         withContext(NonCancellable) {
                             _state.value = CaptureState.Capturing
                             if (long != null) captureLong(camera, info, long, deviceOrientation)
-                            else captureFrames(camera, info, hdr, deviceOrientation)
+                            else captureFrames(camera, info, hdr, deviceOrientation, burst)
                         }
                     } finally {
                         _cameraBusy.value = false
@@ -355,7 +358,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
 
     /** Phase 1: the camera only. Writes the raw frames as DNGs; nothing is computed yet. */
     private suspend fun captureFrames(camera: ViewfinderCamera, info: CameraCapabilities, hdr: HdrPlan?,
-                                      deviceOrientation: Int): Captured {
+                                      deviceOrientation: Int, burst: BurstPlan? = null): Captured {
         check(camera.canCaptureRaw) { "camera delivers no RAW" }
         val appSettings = service.settings.current
         val placeAsync = placeAsync(appSettings)
@@ -366,6 +369,28 @@ class Capture(context: Context, private val secureSince: Long? = null) {
         val dir = File(file.parentFile, file.nameWithoutExtension + ".burst")
         try {
             return when {
+                // Burst (docs/50 C1): trigger frame from the ring, then the further frames from the raw stream at the interval
+                burst != null && burst.frames > 1 && camera.zslActive -> {
+                    val frames = camera.captureBurst(dir, orientation, 1, place?.second, extra = burst.frames - 1,
+                        extraIntervalNs = (burst.intervalS * 1e9).toLong())
+                    check(frames.isNotEmpty()) { "ring buffer empty" }
+                    Log.i("nlg.capture", "Burst: ${frames.size} of ${burst.frames} frames, interval ${burst.intervalS} s")
+                    Captured(file, dir, HdrPlan(HdrMethod.SINGLE, frames = 1), orientation, place, appSettings,
+                        burst = frames.sortedBy { it.timestampNs })
+                }
+                // Burst without a ring buffer (raw only on request, e.g. emulator): single raw captures at the interval
+                burst != null && burst.frames > 1 -> {
+                    val intervalMs = (burst.intervalS * 1000).toLong()
+                    var last = 0L
+                    val frames = (0 until burst.frames).map { k ->
+                        if (k > 0) kotlinx.coroutines.delay((last + intervalMs - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+                        last = android.os.SystemClock.elapsedRealtime()
+                        camera.captureDng(File(dir, "frame$k.dng"), orientation, place?.second)
+                    }
+                    Log.i("nlg.capture", "Burst: ${frames.size} single frames, interval ${burst.intervalS} s")
+                    Captured(file, dir, HdrPlan(HdrMethod.SINGLE, frames = 1), orientation, place, appSettings,
+                        burst = frames.sortedBy { it.timestampNs })
+                }
                 // Exposure bracket with fixed times (docs/16 M2)
                 plan.method == HdrMethod.BRACKET && camera.canBracket -> {
                     val frames = camera.captureBracket(dir, orientation, plan.evs, place?.second)
@@ -431,8 +456,28 @@ class Capture(context: Context, private val secureSince: Long? = null) {
         val plan = c.plan
         var merged: Developer.Companion.MergeResult? = null
         var hdrInfo: RecipeHdr? = null
+        var burstParts: List<File> = emptyList()  // further frames of a burst next to the DNG (docs/50 C1)
         val shot = try {
             when {
+                c.burst.isNotEmpty() -> {  // burst: align, first frame = photo, the others stay as parts
+                    val frames = c.burst
+                    if (frames.size > 1) {
+                        try {
+                            val shifts = withContext(Dispatchers.Default) { Developer.alignBurst(frames.map { it.file.absolutePath }, 0) }
+                            Log.i("nlg.capture", "Burst aligned, shifts $shifts")
+                        } catch (t: Throwable) {
+                            if (t is CancellationException) throw t
+                            Log.w("nlg.capture", "Burst cannot be aligned, frames as captured: ${t.message}")
+                        }
+                    }
+                    burstParts = frames.drop(1).mapIndexed { k, f ->
+                        File(file.parentFile, file.nameWithoutExtension + "_t${k + 2}.exp").also { part ->
+                            check(f.file.renameTo(part)) { "cannot keep burst frame" }
+                        }
+                    }
+                    check(frames[0].file.renameTo(file)) { "cannot move DNG" }
+                    frames[0].copy(file = file)
+                }
                 c.single != null -> {  // single image from the .burst folder to the final file (long exposure, bracket: already there)
                     if (c.single.file != file) check(c.single.file.renameTo(file)) { "cannot move DNG" }
                     c.single.copy(file = file)
@@ -500,6 +545,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
                 }
             }
         } catch (t: Throwable) {
+            burstParts.forEach { it.delete() }
             dropDir(c)
             throw t
         }
@@ -531,7 +577,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
                 exposures = parts.map { p ->  // position only with exactly one earlier exposure (docs/26 §6)
                     (multiPose?.takeIf { parts.size == 1 } ?: app.nlg.core.media.ExposurePose())
                         .toRecipe(p.file.name, multiEv?.second, source = p.source)
-                },
+                } + burstParts.map { app.nlg.core.media.RecipeExposure(it.name) },
                 exposureEv = multiEv?.first?.takeIf { parts.isNotEmpty() },
                 roll = rollId,
                 frame = frame,
@@ -569,6 +615,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
             c.dir.deleteRecursively()
             return Processed(file, exposed)
         } catch (t: Throwable) {
+            burstParts.forEach { it.delete() }
             dropDir(c)
             throw t
         }
@@ -619,6 +666,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
                            bokeh: app.nlg.core.media.RecipeBokeh?) {
         runCatching {
             val (shot, frames) = when {
+                c.burst.isNotEmpty() -> c.burst[0] to listOf(c.burst[0].file)  // burst: first frame alone
                 c.single != null -> c.single to listOf(c.single.file)
                 c.series.isEmpty() -> {  // exposure bracket: frame with 0 EV
                     val ref = c.plan.evs.indexOfFirst { it == 0.0 }.coerceAtLeast(0)
@@ -674,6 +722,12 @@ class Capture(context: Context, private val secureSince: Long? = null) {
 
 /** Long exposure (docs/25): duration in s, light trails, tripod (without alignment). */
 data class LongPlan(val durationS: Double, val trails: Boolean = false, val tripod: Boolean = false)
+
+/**
+ * Burst (docs/50 C1): [frames] raw frames at least [intervalS] apart, aligned onto the first. The first is the photo, the
+ * others go to the engine as further exposures (`exposures` of the recipe). Shared by the burst modes (trichrome).
+ */
+data class BurstPlan(val frames: Int, val intervalS: Double)
 
 /**
  * Multiple exposure: the partial exposures leave pending.json ([takeOff]) before the recipe that uses them is written

@@ -637,6 +637,49 @@ bool merge_dngs(const std::vector<std::string>& paths, int ref_index, const std:
     return ok;
 }
 
+// --- Burst alignment (docs/50 C1) ----------------------------------------------------------------------------------
+
+bool align_burst_dngs(const std::vector<std::string>& paths, int ref_index, std::vector<std::pair<int, int>>& shifts,
+                      std::string& error) {
+    shifts.assign(paths.size(), {0, 0});
+    if (paths.empty() || ref_index < 0 || ref_index >= int(paths.size())) return error = "no frames", false;
+    RawImage ref;
+    if (!read_dng(paths[size_t(ref_index)], ref, error)) return false;
+    if (ref.cfa.empty()) return error = "Alignment needs CFA raw images (no LinearRaw)", false;
+    if (ref.width < kMinSide || ref.height < kMinSide) return error = "Image too small (at least 32 × 32)", false;
+    const int w = ref.width, h = ref.height;
+    const std::vector<Plane> ref_pyr = pyramid(quads(ref.cfa, w, h));
+    ref = RawImage{};
+    for (size_t k = 0; k < paths.size(); ++k) {
+        if (int(k) == ref_index) continue;
+        RawImage alt;
+        if (!read_dng(paths[k], alt, error)) return false;
+        if (alt.cfa.empty() || alt.width != w || alt.height != h)
+            return error = "Burst frames differ in size or are not CFA raw images", false;
+        const Shift q = global_shift(ref_pyr, pyramid(quads(alt.cfa, w, h)));
+        const int dy = 2 * q.dy, dx = 2 * q.dx;  // whole quads: the Bayer phase stays
+        shifts[k] = {dy, dx};
+        if (dy == 0 && dx == 0) continue;  // already in place: file unchanged
+        std::vector<uint16_t> out(size_t(w) * h);
+        parallel_rows(h, [&](int y0, int y1) {
+            for (int y = y0; y < y1; ++y)
+                for (int x = 0; x < w; ++x)
+                    out[size_t(y) * w + x] = encode_merged(
+                        double(alt.cfa[size_t(clamp_same_phase(y + dy, h)) * w + clamp_same_phase(x + dx, w)]));
+        });
+        double s = 0, o = 0;
+        std::vector<double> pairs;
+        frame_noise(alt, s, o, &pairs);
+        const std::string tmp = paths[k] + ".tmp";
+        if (!write_merged(tmp, out, alt, pairs, error)) return false;
+        if (std::rename(tmp.c_str(), paths[k].c_str()) != 0) {
+            std::remove(tmp.c_str());
+            return error = "cannot replace " + paths[k], false;
+        }
+    }
+    return true;
+}
+
 // --- HDR merge of an exposure bracket (lab hdr.bracket_merge / bracket_merge_dngs) --------------------------------
 
 bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector<double>& exposures, int ref,

@@ -278,6 +278,10 @@ typedef struct nlg_merge_info {
 nlg_result nlg_merge_dngs(const char* const* paths, int n, int ref, const char* out_path, nlg_merge_info* info,
                               char* message, int message_size);
 
+// --- Burst modes (docs/50 C1): align the frames globally onto frame ref, in place ----------------------------------
+// shifts (optional, 2 · n ints): shift per frame in raw pixels (dy, dx). No GPU needed.
+nlg_result nlg_align_burst_dngs(const char* const* paths, int n, int ref, int* shifts, char* message, int message_size);
+
 // --- HDR merge of an exposure bracket (docs/16 M2/M3) ----------------------------------------------------------
 // exposures: exposure per frame (time × gain); blend_ref ≠ 0: M3 (frame ref is the merged series, the
 // others count only near their white level). Writes a 16-bit DNG with BaselineExposure.

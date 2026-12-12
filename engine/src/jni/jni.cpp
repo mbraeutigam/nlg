@@ -726,6 +726,29 @@ extern "C" JNIEXPORT jdoubleArray JNICALL Java_app_nlg_core_engine_Developer_nat
     return arr;
 }
 
+// --- Burst alignment (docs/50 C1): shifts per frame [dy0, dx0, dy1, dx1, …] in raw pixels; error in error[0] ------
+extern "C" JNIEXPORT jintArray JNICALL Java_app_nlg_core_engine_Developer_nativeAlignBurst(
+    JNIEnv* env, jclass, jobjectArray paths, jint ref, jobjectArray error) {
+    const jsize n = env->GetArrayLength(paths);
+    std::vector<std::string> owned;
+    std::vector<const char*> ptrs;
+    if (!strings_of(env, paths, owned, ptrs)) {
+        env->SetObjectArrayElement(error, 0, env->NewStringUTF("not enough memory"));
+        return nullptr;
+    }
+    std::vector<jint> shifts(size_t(n) * 2);
+    char message[512] = {};
+    if (nlg_align_burst_dngs(ptrs.data(), int(n), ref, reinterpret_cast<int*>(shifts.data()), message,
+                             sizeof(message)) != NLG_OK) {
+        env->SetObjectArrayElement(error, 0, env->NewStringUTF(message));
+        return nullptr;
+    }
+    jintArray arr = env->NewIntArray(jsize(shifts.size()));
+    if (!arr) return nullptr;
+    env->SetIntArrayRegion(arr, 0, jsize(shifts.size()), shifts.data());
+    return arr;
+}
+
 // --- HDR merge (docs/16): [width, height, frames, N_eff, scale, BaselineExposure, smallest ghost factor] ------
 extern "C" JNIEXPORT jdoubleArray JNICALL Java_app_nlg_core_engine_Developer_nativeMergeBracket(
     JNIEnv* env, jclass, jobjectArray paths, jdoubleArray exposures, jint ref, jboolean blend_ref, jstring out,

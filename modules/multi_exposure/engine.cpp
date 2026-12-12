@@ -83,4 +83,17 @@ void bind_multi_exposure(FilmPass& film, VkImageView view, int count, bool rebin
     film.set_module_inputs(kId, "count", &n, 1);
 }
 
+// Burst modes (docs/50 C1): the further exposures are frames of a burst while the multiple exposure is not selected
+void burst_frame_weights(const FilmPass& film, int index, float w[4]) {
+    if (film.tables().modules[kModule_multi_exposure].selected) {
+        w[0] = w[1] = w[2] = 1.0f;
+        w[3] = 0.0f;
+        return;
+    }
+    for (int i = 0; i < 3; ++i) w[i] = i == index + 1 ? 1.0f : 0.0f;
+    w[3] = 1.0f;
+}
+
+bool burst_shares_meter(const FilmPass& film) { return !film.tables().modules[kModule_multi_exposure].selected; }
+
 }  // namespace nlg::preview

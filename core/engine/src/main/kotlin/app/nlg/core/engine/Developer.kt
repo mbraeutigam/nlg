@@ -272,6 +272,16 @@ class Developer private constructor(private var handle: Long) : AutoCloseable {
             return MergeResult(v[0].toInt(), v[1].toInt(), v[2].toInt(), v[3], v[4])
         }
 
+        /**
+         * Burst modes (docs/50 C1): shift every frame except [ref] globally onto frame [ref] and rewrite it in place.
+         * Returns the shift per frame in raw pixels (dy, dx). CPU, blocking.
+         */
+        fun alignBurst(paths: List<String>, ref: Int): List<Pair<Int, Int>> {
+            val error = arrayOfNulls<String>(1)
+            val v = nativeAlignBurst(paths.toTypedArray(), ref, error) ?: throw IllegalStateException("burst alignment: ${error[0]}")
+            return paths.indices.map { v[2 * it] to v[2 * it + 1] }
+        }
+
         /** Result of an HDR merge (docs/16). */
         data class BracketResult(val width: Int, val height: Int, val frames: Int, val nEff: Double, val scale: Double,
                                  val baselineEv: Double, val minGhost: Double)
@@ -308,6 +318,7 @@ class Developer private constructor(private var handle: Long) : AutoCloseable {
         @JvmStatic private external fun nativeCopyEncodedDirect(handle: Long, buffer: ByteBuffer): Boolean
         @JvmStatic private external fun nativeCopyEncodedBitmap(handle: Long, bitmap: Bitmap): Boolean
         @JvmStatic private external fun nativeMerge(paths: Array<String>, ref: Int, out: String, error: Array<String?>): DoubleArray?
+        @JvmStatic private external fun nativeAlignBurst(paths: Array<String>, ref: Int, error: Array<String?>): IntArray?
         @JvmStatic private external fun nativeMergeBracket(paths: Array<String>, exposures: DoubleArray, ref: Int, blendRef: Boolean,
                                                            out: String, error: Array<String?>): DoubleArray?
     }

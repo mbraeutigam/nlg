@@ -732,7 +732,7 @@ class ViewfinderCamera(
      * the last one is the frame at the time of the trigger. While writing, the viewfinder keeps running without raw.
      */
     private suspend fun captureBurstImpl(dir: File, orientation: Int, count: Int, location: android.location.Location? = null,
-                             extra: Int = 0): List<Shot> {
+                             extra: Int = 0, extraIntervalNs: Long = 0L): List<Shot> {
         check(zslRunning) { "no RAW ring buffer" }
         val s = session ?: throw IllegalStateException("camera not started")
         val dev = device ?: throw IllegalStateException("camera not started")
@@ -767,6 +767,8 @@ class ViewfinderCamera(
         val want = if (rr != null) extra.coerceIn(0, MAX_TRAILING) else 0
         val trailing = ArrayList<Image>()
         val trailingDone = CompletableDeferred<Unit>()
+        // Burst (docs/50 C1): start time of the last kept frame; a trailing frame needs extraIntervalNs after it (camera thread)
+        var lastKept = 0L
         fun stopRaw() {  // camera thread: viewfinder without raw, so that the camera stream does not wait for free raw buffers
             zslRunning = false
             // Also runs in the ImageReader listener: after close(), startRepeating throws on the closed device
@@ -779,6 +781,11 @@ class ViewfinderCamera(
                     if (trailing.size < want) {
                         // All buffers occupied: frame stays in the queue until ring frames are written
                         runCatching { ir.acquireNextImage() }.getOrNull()?.let { img ->
+                            if (extraIntervalNs > 0 && img.timestamp - lastKept < extraIntervalNs) {
+                                img.close()
+                                return@let
+                            }
+                            lastKept = img.timestamp
                             noteModule(img.timestamp, m)
                             if (trailing.isEmpty()) protectTs = img.timestamp
                             trailing.add(img)
@@ -800,6 +807,7 @@ class ViewfinderCamera(
                 val keep = pick.keep.toSet()
                 all.forEachIndexed { k, img -> if (k !in keep) img.close() }
                 val same = pick.keep.map { all[it] }
+                lastKept = same.maxOfOrNull { it.timestamp } ?: 0L
                 // Take the capture data in the same step: If the camera thread stalls afterwards, new
                 // viewfinder frames would otherwise evict the entries before they are read
                 same to same.map { results[it.timestamp] }
@@ -829,7 +837,7 @@ class ViewfinderCamera(
             }
             if (want > 0) {
                 val frameMs = (lastExposureNs / 1_000_000).coerceIn(33L, 250L)
-                withTimeoutOrNull(want * frameMs + TRAILING_SLACK_MS) { trailingDone.await() }
+                withTimeoutOrNull(want * (frameMs + extraIntervalNs / 1_000_000) + TRAILING_SLACK_MS) { trailingDone.await() }
                 // After close() the ended camera thread rejects the block and aborts: then continue without trailing
                 // frames, the ring frames already written remain the photo (cleanup in the finally)
                 val none = emptyList<Image>() to emptyList<TotalCaptureResult?>()
@@ -884,9 +892,13 @@ class ViewfinderCamera(
         }
     }
 
-    /** [captureBurstImpl] as a running capture (see [capturing]). */
+    /**
+     * [captureBurstImpl] as a running capture (see [capturing]). [extraIntervalNs] > 0: the [extra] trailing frames are
+     * spaced at least this far apart in time, starting from the newest ring frame (burst modes, docs/50 C1).
+     */
     suspend fun captureBurst(dir: File, orientation: Int, count: Int, location: android.location.Location? = null,
-                             extra: Int = 0): List<Shot> = capturing { captureBurstImpl(dir, orientation, count, location, extra) }
+                             extra: Int = 0, extraIntervalNs: Long = 0L): List<Shot> =
+        capturing { captureBurstImpl(dir, orientation, count, location, extra, extraIntervalNs) }
 
     /** [captureBracketImpl] as a running capture. */
     suspend fun captureBracket(dir: File, orientation: Int, evs: List<Double>, location: android.location.Location? = null): List<Shot> =

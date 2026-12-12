@@ -705,6 +705,9 @@ constexpr int64_t kYieldNs = 34'000'000;
 struct OffscreenRenderer::State {
     explicit State(const vk::Context& c) : o(c) {}
     ~State() {
+        // Unbind the sum from the film pass first: the pass can outlive this renderer (one pass for several renders),
+        // and a later one must not read a freed texture or a stale count (burst frames, docs/50 C1)
+        if (multi) multi->release();
         multi.reset();
         vk::destroy_image(o.ctx, extra);
     }
@@ -912,7 +915,9 @@ bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, i
     VkCommandBuffer cmd = shot.begin(error);
     if (!cmd) return false;
     const float identity[8] = {1, 0, 0, 0, 0, 1, 0, 0};
-    if (!st.multi->record_add(cmd, st.o.set0_layout, st.set_extra, identity, error)) return false;
+    float weights[4];
+    burst_frame_weights(pass_, st.multi->count(), weights);  // multiple exposure or burst frame (docs/50 C1)
+    if (!st.multi->record_add(cmd, st.o.set0_layout, st.set_extra, identity, error, weights)) return false;
     if (!shot.submit_and_wait(error)) return false;
     st.multi->bind();
     return true;
@@ -1033,6 +1038,7 @@ void OffscreenRenderer::release_gpu_inputs() {
     if (!st_ || st_->released || ctx_.hung) return;
     State& st = *st_;
     // Every draw waited for its jobs (submit_and_wait): nothing on the GPU uses these objects any more
+    if (st.multi) st.multi->release();  // unbind from the film pass before the target goes
     st.multi.reset();
     st.extras.reset();
     vk::destroy_image(ctx_, st.extra);
