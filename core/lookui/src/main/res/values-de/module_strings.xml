@@ -195,9 +195,9 @@
     <string name="module_gum_print_amount_label">Stärke</string>
     <string name="module_gum_print_amount_help">Anteil des Gummidrucks (0 = aus, 1 = voller Druck).</string>
     <string name="module_gum_print_kind_label">Verfahren</string>
-    <string name="module_gum_print_kind_help">0 Gummidruck (Pigment in Gummi arabicum, 1 bis 3 Schichten), 1 Bromöldruck (eine Schicht Fettfarbe mit dem Pinsel, Farbkorn); über 0,5 Bromöldruck.</string>
+    <string name="module_gum_print_kind_help">0 Gummidruck (Pigment in Gummi arabicum, 1 bis 3 Schichten), 1 Bromöldruck (eine Schicht Fettfarbe mit dem Pinsel, Farbkorn), 2 Kohledruck (Pigment in Gelatine, durchgehende Töne, tiefe Schatten); über 0,5 Bromöldruck, über 1,5 Kohledruck.</string>
     <string name="module_gum_print_coats_label">Schichten</string>
-    <string name="module_gum_print_coats_help">Zahl der Pigmentschichten (1 bis 3, nur Gummidruck); jede trägt einen kurzen Tonbereich.</string>
+    <string name="module_gum_print_coats_help">Zahl der Pigmentschichten (1 bis 3); beim Gummidruck trägt jede einen kurzen Tonbereich, beim Kohledruck vertiefen weitere Pigmentpapiere die Schatten.</string>
     <string name="module_gum_print_pigment_label">Pigment</string>
     <string name="module_gum_print_pigment_help">Farbton des Pigments (20 = gebrannte Siena).</string>
     <string name="module_gum_print_brush_label">Pinselspuren</string>

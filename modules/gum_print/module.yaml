@@ -1,7 +1,8 @@
-# Gum print (Gummidruck): gum bichromate and bromoil. Gum bichromate: pigment in gum arabic, hardened by light; each
-# coat holds only a short tonal range, so 1 to 3 coats give a short scale with a few steps; the unhardened gum washes
-# off unevenly with brush marks and ragged edges. Bromoil: a bleached silver print whose gelatin takes greasy ink
-# where the silver was, inked with a brush: one soft ink layer with ink grain. Monochrome from the lightness of the
+# Gum print (Gummidruck): gum bichromate, bromoil and carbon print. Gum bichromate: pigment in gum arabic, hardened by
+# light; each coat holds only a short tonal range, so 1 to 3 coats give a short scale with a few steps; the unhardened
+# gum washes off unevenly with brush marks and ragged edges. Bromoil: a bleached silver print whose gelatin takes
+# greasy ink where the silver was, inked with a brush: one soft ink layer with ink grain. Carbon: pigment in gelatin
+# hardened by light and transferred, one smooth layer with continuous tones and deep shadows. Monochrome from the
 # output, pigment by Beer-Lambert on the paper. Deterministic (integer hash of the core value noise), parity exact.
 id: gum_print
 version: 1
@@ -23,12 +24,12 @@ params:
     kind: number
     art: live
     default: 0.0
-    range: [0, 1]
+    range: [0, 2]
     level: basic
     label: {de: Verfahren, en: Process}
     help:
-      de: "0 Gummidruck (Pigment in Gummi arabicum, 1 bis 3 Schichten), 1 Bromöldruck (eine Schicht Fettfarbe mit dem Pinsel, Farbkorn); über 0,5 Bromöldruck."
-      en: "0 gum bichromate (pigment in gum arabic, 1 to 3 coats), 1 bromoil (one layer of greasy ink applied with a brush, ink grain); above 0.5 bromoil."
+      de: "0 Gummidruck (Pigment in Gummi arabicum, 1 bis 3 Schichten), 1 Bromöldruck (eine Schicht Fettfarbe mit dem Pinsel, Farbkorn), 2 Kohledruck (Pigment in Gelatine, durchgehende Töne, tiefe Schatten); über 0,5 Bromöldruck, über 1,5 Kohledruck."
+      en: "0 gum bichromate (pigment in gum arabic, 1 to 3 coats), 1 bromoil (one layer of greasy ink applied with a brush, ink grain), 2 carbon print (pigment in gelatin, continuous tones, deep shadows); above 0.5 bromoil, above 1.5 carbon."
   coats:
     kind: number
     art: live
@@ -36,7 +37,7 @@ params:
     range: [1, 3]
     level: basic
     label: {de: Schichten, en: Coats}
-    help: {de: "Zahl der Pigmentschichten (1 bis 3, nur Gummidruck); jede trägt einen kurzen Tonbereich.", en: "Number of pigment coats (1 to 3, gum bichromate only); each one holds a short tonal range."}
+    help: {de: "Zahl der Pigmentschichten (1 bis 3); beim Gummidruck trägt jede einen kurzen Tonbereich, beim Kohledruck vertiefen weitere Pigmentpapiere die Schatten.", en: "Number of pigment coats (1 to 3); in gum bichromate each one holds a short tonal range, in the carbon print further tissues deepen the shadows."}
   pigment:
     kind: number
     art: live
@@ -76,3 +77,5 @@ parity:
       settings: {gum_print.amount: 0.8, gum_print.kind: 1.0, gum_print.pigment: 250.0, gum_print.brush: 1.0}
     - name: gum_print_three
       settings: {gum_print.amount: 1.0, gum_print.coats: 3.0, gum_print.angle_deg: 120.0}
+    - name: gum_print_carbon
+      settings: {gum_print.amount: 1.0, gum_print.kind: 2.0, gum_print.pigment: 0.0}

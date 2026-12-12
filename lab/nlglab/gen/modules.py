@@ -318,6 +318,7 @@ PARITY_CASES: dict[str, dict] = {
     'gum_print': {'module': 'gum_print', 'settings': {'gum_print.amount': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'gum_print_bromoil': {'module': 'gum_print', 'settings': {'gum_print.amount': 0.8, 'gum_print.kind': 1.0, 'gum_print.pigment': 250.0, 'gum_print.brush': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'gum_print_three': {'module': 'gum_print', 'settings': {'gum_print.amount': 1.0, 'gum_print.coats': 3.0, 'gum_print.angle_deg': 120.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'gum_print_carbon': {'module': 'gum_print', 'settings': {'gum_print.amount': 1.0, 'gum_print.kind': 2.0, 'gum_print.pigment': 0.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'gravure': {'module': 'gravure', 'settings': {'gravure.amount': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'gravure_grain': {'module': 'gravure', 'settings': {'gravure.amount': 1.0, 'gravure.warmth': 1.0, 'gravure.plate_mark': 0.1}, 'frame': {'um_per_px': 8.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'gravure_collotype': {'module': 'gravure', 'settings': {'gravure.amount': 0.8, 'gravure.kind': 1.0, 'gravure.grain_um': 40.0}, 'frame': {'um_per_px': 10.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},

@@ -778,7 +778,7 @@ object ModuleCatalog {
             default = 0.0, range = 0.0..1.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("gum_print.kind", "gum_print", ParamArt.LIVE, ParamKind.NUMBER,
-            default = 0.0, range = 0.0..1.0, unit = null, expert = false,
+            default = 0.0, range = 0.0..2.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("gum_print.coats", "gum_print", ParamArt.LIVE, ParamKind.NUMBER,
             default = 2.0, range = 1.0..3.0, unit = null, expert = false,

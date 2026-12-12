@@ -1347,9 +1347,13 @@ vec3 cyanotype_print_color(vec3 c, vec2 px) {
 // unevenly washed-off gum).
 // Bromoil: one ink layer, tone a = 1 − v + 0.25 · brush · s, ink grain: a · (1 + 0.4 (2g − 1)) with value noise g
 // of 40 µm cells, faded in over 1 … 2 px per cell.
+// Carbon: one continuous pigment layer, tone = clamp(max(−log10 Y, 0) / 2.2, 0, 1) (the gelatin relief is as thick as
+// the exposure through the negative), brush 0 (smooth transfer); further tissues in register (coats > 1) add
+// 0.25 · (coats − 1) · tone² (multiple carbon: deeper shadows).
 // Pigment by Beer-Lambert: paper · exp2(Σ tone_k · layer_k · log2 T_k), layer_k = 1 + brush · (0.6 s + 0.5 b).
-// mod_gum_print[0] = (on, amount, bromoil 0/1, n), [1] = (paper rgb, brush), [2] = (cos, sin of the stroke direction,
-// half width of the tone step, 0), [3 + k] = (log2 transmission of coat k rgb, threshold t_k)
+// mod_gum_print[0] = (on, amount, mode 0 gum / 1 bromoil / 2 carbon, n), [1] = (paper rgb, brush),
+// [2] = (cos, sin of the stroke direction, half width of the tone step, carbon extra), [3 + k] = (log2 transmission
+// of coat k rgb, threshold t_k)
 const float GUM_PRINT_ALONG_UM = 6000.0;
 const float GUM_PRINT_ACROSS_UM = 600.0;
 const float GUM_PRINT_BRISTLE_ALONG_UM = 2000.0;
@@ -1359,6 +1363,7 @@ const float GUM_PRINT_LAYER = 0.6;
 const float GUM_PRINT_BRISTLE = 0.5;
 const float GUM_PRINT_GRAIN_UM = 40.0;
 const float GUM_PRINT_GRAIN = 0.4;
+const float GUM_PRINT_CARBON_RANGE = 2.2;
 
 vec3 gum_print_print_color(vec3 c, vec2 px) {
     vec4 h = f.mod_gum_print[0];
@@ -1379,7 +1384,10 @@ vec3 gum_print_print_color(vec3 c, vec2 px) {
         float b = wb * (value_noise(q / vec2(GUM_PRINT_BRISTLE_ALONG_UM, GUM_PRINT_BRISTLE_ACROSS_UM), 75u + uint(k)) - 0.5);
         vec4 pg = f.mod_gum_print[3 + k];
         float tone;
-        if (h.z > 0.5) {
+        if (h.z > 1.5) {
+            tone = clamp(max(-log2(max(y, 1e-4)) * 0.30102999566, 0.0) / GUM_PRINT_CARBON_RANGE, 0.0, 1.0);
+            tone += f.mod_gum_print[2].w * tone * tone;
+        } else if (h.z > 0.5) {
             float a = clamp(1.0 - v + GUM_PRINT_EDGE * brush * s, 0.0, 1.0);
             float g = value_noise(um / GUM_PRINT_GRAIN_UM, 81u);
             tone = clamp(a * (1.0 + wg * GUM_PRINT_GRAIN * (2.0 * g - 1.0)), 0.0, 1.0);

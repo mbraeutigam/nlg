@@ -1331,7 +1331,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"cyanotype.contrast", 0.5f, 2.0f, 1.0f},
     {"cyanotype.tea", 0.0f, 1.0f, 0.0f},
     {"gum_print.amount", 0.0f, 1.0f, 0.0f},
-    {"gum_print.kind", 0.0f, 1.0f, 0.0f},
+    {"gum_print.kind", 0.0f, 2.0f, 0.0f},
     {"gum_print.coats", 1.0f, 3.0f, 2.0f},
     {"gum_print.pigment", 0.0f, 360.0f, 20.0f},
     {"gum_print.brush", 0.0f, 1.0f, 0.5f},

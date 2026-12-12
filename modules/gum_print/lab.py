@@ -8,9 +8,11 @@ import numpy as np
 __all__ = ["print_color", "pack", "hsl_linear", "value_noise", "PAPER"]
 
 PAPER = np.array([0.86, 0.85, 0.80])  # watercolour paper without optical brightener
-# HSL (saturation, lightness) of the coats by rank for 1, 2, 3 coats; key 0: bromoil ink
+# HSL (saturation, lightness) of the coats by rank for 1, 2, 3 coats; key 0: bromoil ink, key -1: carbon tissue
 COATS = {1: ((0.55, 0.25),), 2: ((0.60, 0.50), (0.50, 0.36)), 3: ((0.60, 0.60), (0.50, 0.46), (0.40, 0.38)),
-         0: ((0.35, 0.12),)}
+         0: ((0.35, 0.12),), -1: ((0.45, 0.05),)}
+CARBON_RANGE = 2.2  # density of the positive that gives the full pigment layer of the carbon print
+CARBON_EXTRA = 0.25  # each further tissue in register adds 0.25 · tone² (multiple carbon: deeper shadows)
 ALONG_UM, ACROSS_UM = 6000.0, 600.0
 BRISTLE_ALONG_UM, BRISTLE_ACROSS_UM = 2000.0, 120.0
 EDGE = 0.25
@@ -37,19 +39,24 @@ def hsl_linear(hue_deg: float, sat: float, light: float) -> np.ndarray:
 
 
 def pack(u: dict) -> dict:
-    """Values of pack_gum_print: bromoil (kind > 0.5), n = round(c), brush, direction (cos, sin), half width
-    w = 0.5 / (c + 1), log2 transmission (n, 3) and thresholds 1 − (k + 1) / (c + 1) (n,); c = coats (unrounded),
-    1 for bromoil."""
-    bromoil = float(np.clip(u.get("kind", 0.0), 0.0, 1.0)) > 0.5
-    cf = 1.0 if bromoil else float(np.clip(u.get("coats", 2.0), 1.0, 3.0))
+    """Values of pack_gum_print: mode (0 gum bichromate, 1 bromoil for kind in (0.5, 1.5], 2 carbon above 1.5),
+    n = round(c), brush (0 for carbon), direction (cos, sin), half width w = 0.5 / (c + 1), log2 transmission (n, 3)
+    and thresholds 1 − (k + 1) / (c + 1) (n,); c = coats (unrounded), 1 for bromoil and carbon. extra = 0.25 · (coats − 1)
+    for carbon (further tissues in register), else 0."""
+    kind = float(np.clip(u.get("kind", 0.0), 0.0, 2.0))
+    mode = 2 if kind > 1.5 else 1 if kind > 0.5 else 0
+    bromoil, carbon = mode == 1, mode == 2
+    cf = 1.0 if mode else float(np.clip(u.get("coats", 2.0), 1.0, 3.0))
     n = int(np.floor(cf + 0.5))
     hue = float(np.clip(u.get("pigment", 20.0), 0.0, 360.0))
     a = float(np.clip(u.get("angle_deg", 30.0), 0.0, 180.0)) * np.pi / 180.0
-    coats = COATS[0 if bromoil else n]
-    return {"bromoil": bromoil, "n": n, "brush": float(np.clip(u.get("brush", 0.5), 0.0, 1.0)),
+    coats = COATS[-1 if carbon else 0 if bromoil else n]
+    return {"bromoil": bromoil, "carbon": carbon, "n": n,
+            "brush": 0.0 if carbon else float(np.clip(u.get("brush", 0.5), 0.0, 1.0)),
             "dir": (np.cos(a), np.sin(a)), "w": 0.5 / (cf + 1.0),
             "lt": np.array([np.log2(hsl_linear(hue, sa, li)) for sa, li in coats]),
-            "t": np.array([1.0 - (k + 1) / (cf + 1.0) for k in range(n)])}
+            "t": np.array([1.0 - (k + 1) / (cf + 1.0) for k in range(n)]),
+            "extra": CARBON_EXTRA * (float(np.clip(u.get("coats", 2.0), 1.0, 3.0)) - 1.0) if carbon else 0.0}
 
 
 def _hash(x: np.ndarray) -> np.ndarray:
@@ -92,7 +99,7 @@ def _smoothstep(e0, e1, x):
 
 def print_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """c (N, 3) output (linear sRGB); ctx: px (N, 2) pixel centers. u: amount (0 = off), kind (0 gum bichromate,
-    1 bromoil), coats (1 … 3), pigment (hue), brush (0 … 1), angle_deg, um_per_px (like f.geo.z)."""
+    1 bromoil, 2 carbon), coats (1 … 3), pigment (hue), brush (0 … 1), angle_deg, um_per_px (like f.geo.z)."""
     amount = float(np.clip(u["amount"], 0.0, 1.0))
     if not amount > 0.0:  # off: like mod_gum_print[0].x = 0
         return c
@@ -111,7 +118,10 @@ def print_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     for k in range(p["n"]):
         s = value_noise(q / [ALONG_UM, ACROSS_UM], 71 + k) - 0.5
         b = wb * (value_noise(q / [BRISTLE_ALONG_UM, BRISTLE_ACROSS_UM], 75 + k) - 0.5)
-        if p["bromoil"]:
+        if p["carbon"]:
+            tone = np.clip(np.maximum(-np.log10(np.maximum(y, 1e-4)), 0.0) / CARBON_RANGE, 0.0, 1.0)
+            tone = tone + p["extra"] * tone * tone
+        elif p["bromoil"]:
             a = np.clip(1.0 - v + EDGE * brush * s, 0.0, 1.0)
             g = value_noise(um / GRAIN_UM, 81)
             tone = np.clip(a * (1.0 + wg * GRAIN * (2.0 * g - 1.0)), 0.0, 1.0)

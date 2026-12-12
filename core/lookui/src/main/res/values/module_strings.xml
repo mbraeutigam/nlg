@@ -195,9 +195,9 @@
     <string name="module_gum_print_amount_label">Strength</string>
     <string name="module_gum_print_amount_help">Share of the gum print (0 = off, 1 = full print).</string>
     <string name="module_gum_print_kind_label">Process</string>
-    <string name="module_gum_print_kind_help">0 gum bichromate (pigment in gum arabic, 1 to 3 coats), 1 bromoil (one layer of greasy ink applied with a brush, ink grain); above 0.5 bromoil.</string>
+    <string name="module_gum_print_kind_help">0 gum bichromate (pigment in gum arabic, 1 to 3 coats), 1 bromoil (one layer of greasy ink applied with a brush, ink grain), 2 carbon print (pigment in gelatin, continuous tones, deep shadows); above 0.5 bromoil, above 1.5 carbon.</string>
     <string name="module_gum_print_coats_label">Coats</string>
-    <string name="module_gum_print_coats_help">Number of pigment coats (1 to 3, gum bichromate only); each one holds a short tonal range.</string>
+    <string name="module_gum_print_coats_help">Number of pigment coats (1 to 3); in gum bichromate each one holds a short tonal range, in the carbon print further tissues deepen the shadows.</string>
     <string name="module_gum_print_pigment_label">Pigment</string>
     <string name="module_gum_print_pigment_help">Hue of the pigment (20 = burnt sienna).</string>
     <string name="module_gum_print_brush_label">Brush marks</string>
