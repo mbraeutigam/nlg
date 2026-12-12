@@ -27,6 +27,11 @@
     <string name="look_section_tone">Tone</string>
     <string name="look_section_effects">Effects</string>
     <string name="look_section_special">Special effects</string>
+    <string name="look_special_optics">Optics</string>
+    <string name="look_special_film">Film</string>
+    <string name="look_special_print">Print &amp; press</string>
+    <string name="look_special_presentation">Presentation</string>
+    <string name="look_special_mono_only">Black-and-white film or paper only</string>
     <string name="look_film">Film</string>
     <string name="look_speed">Speed</string>
     <string name="look_strength">Strength</string>
@@ -228,6 +233,7 @@
     <string name="modules_dust">Dust</string>
     <string name="modules_dust_size">Dust size</string>
     <string name="modules_scratches">Scratches</string>
+    <string name="modules_silvering">Silvering</string>
     <string name="factory_type_all">All</string>
     <string name="factory_type_negative">Color negative</string>
     <string name="factory_type_reversal">Slide</string>

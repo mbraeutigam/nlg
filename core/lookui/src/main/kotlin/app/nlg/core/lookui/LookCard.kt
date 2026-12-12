@@ -1,6 +1,7 @@
 package app.nlg.core.lookui
 
 import app.nlg.core.engine.Viewfinder
+import app.nlg.core.engine.get
 import app.nlg.core.presets.OutputKind
 import app.nlg.core.presets.OutputKind.ColorControl
 import kotlin.math.abs
@@ -210,7 +211,7 @@ object LookSteps {
     fun filmChanged(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings) =
         differs(s.strength, d.strength) || differs(s.push, d.push)
 
-    /** Whether in the Tone section a value deviates from the film [d] (brightness, contrast, warmth, tint); for the collapsed section. */
+    /** Whether in the Tone section a value deviates from the film [d] (brightness, contrast, warmth, tint, pre-exposure); for the collapsed section. */
     fun toneChanged(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, kind: OutputKind): Boolean {
         val toned = s.splitShadow > 0f || s.splitHigh > 0f
         return differs(s.ev, d.ev) || differs(s.contrast, d.contrast) || differs(s.highlights, d.highlights) ||
@@ -218,7 +219,8 @@ object LookSteps {
             differs(s.splitShadow, d.splitShadow) || differs(s.splitHigh, d.splitHigh) ||
             (s.splitShadow > 0f && differs(s.splitShadowHue, d.splitShadowHue)) ||
             (s.splitHigh > 0f && differs(s.splitHighHue, d.splitHighHue)) ||
-            (toned && differs(s.splitBalance, d.splitBalance))
+            (toned && differs(s.splitBalance, d.splitBalance)) ||
+            SpecialEffects.PREFLASH.any { differs(s[it] ?: 0f, d[it] ?: 0f) }
     }
 
     /** Whether in the Effects section a value deviates from the film [d] (grain, halation, vignette, character); for the collapsed section. */

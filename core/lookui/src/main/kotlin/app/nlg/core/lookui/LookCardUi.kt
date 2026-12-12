@@ -169,6 +169,12 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
             StepRow(LookRow.BRIGHTNESS, stringResource(R.string.look_brightness), b.indices.map(LookSteps::brightness),
                 LookSteps.brightnessIndex(s, d), neutral = b.size / 2, tag = "exposure",
                 swatch = { k, _ -> drawGray(k, b.size) }) { onSettings(LookSteps.withBrightness(s, d, it)) }
+            // Pre-exposure (docs/50 F2): share of the flash, its exposure only while it is on
+            if (SpecialEffects.PREFLASH.size == 2) {
+                val (amount, ev) = SpecialEffects.PREFLASH
+                ModuleSlider(amount, s, onSettings, title = ModuleStrings.title("preflash"), format = "%.0f %%", display = 100f)
+                if ((s[amount] ?: 0f) > 0f) ModuleSlider(ev, s, onSettings)
+            }
             val ct = LookSteps.CONTRAST
             StepRow(LookRow.CONTRAST, stringResource(MediaR.string.look_contrast), ct.indices.map { LookSteps.signed(it, ct) },
                 LookSteps.contrastIndex(s, d), neutral = ct.size / 2, swatch = { k, _ -> drawContrast(k, ct.size) }) {
@@ -256,7 +262,17 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
         // --- Special effects: optical and process modules, each switched on by a checkbox ---
         if (SpecialEffects.ALL.isNotEmpty()) Section(stringResource(R.string.look_section_special), "special",
             { drawSparkIcon(it) }, changed = SpecialEffects.changed(s, d)) {
-            for (e in SpecialEffects.ALL) SpecialEffectRow(e, s, onSettings)
+            // Black-and-white image: black-and-white film or black-and-white paper; unknown film = no lock
+            val currentFilm = film?.let { library.carouselFilmFor(it) }
+            val mono = currentFilm == null || currentFilm.type == "bw" || kind == OutputKind.PAPER
+            var group: EffectGroup? = null
+            for (e in SpecialEffects.ALL) {
+                if (e.group != group) {
+                    group = e.group
+                    SpecialGroupTitle(stringResource(e.group.label), e.group.name.lowercase())
+                }
+                SpecialEffectRow(e, s, onSettings, locked = e.monoOnly && !mono && !e.isOn(s))
+            }
         }
 
         if (onPro != null) {
@@ -808,32 +824,62 @@ private fun DrawScope.drawSparkIcon(color: Color) {
 }
 
 /**
- * Row of a special effect: checkbox with the module title, below it (only when on) the strength of the effect. Test tags
- * `special_<id>` (checkbox) and `special_<id>_amount` (slider).
+ * Row of a special effect: checkbox, and while it is on the strength slider and the extra controls of the effect
+ * ([SpecialEffect.extras]). [locked]: the checkbox cannot be switched on (effect for black-and-white only on a colour film);
+ * a hint says why. Test tags `special_<id>` (checkbox), `special_<id>_amount` (strength) and `special_<module>_<control>`
+ * (extra controls).
  */
 @Composable
-private fun SpecialEffectRow(e: SpecialEffect, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit) {
+private fun SpecialEffectRow(e: SpecialEffect, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit,
+                             locked: Boolean = false) {
     val title = ModuleStrings.title(e.id)?.let { stringResource(it) } ?: e.id
     val on = e.isOn(s)
+    val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(NlgShapes.M)
-        .toggleable(value = on, role = Role.Checkbox) { onSettings(e.set(s, it)) }.testTag("special_${e.id}"),
+        .toggleable(value = on, enabled = !locked, role = Role.Checkbox) { onSettings(e.set(s, it)) }.testTag("special_${e.id}"),
         verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = on, onCheckedChange = null)
+        Checkbox(checked = on, onCheckedChange = null, enabled = !locked)
         Spacer(Modifier.width(8.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-    }
-    if (on) {
-        val info = ModuleCatalog.param(e.main)
-        val range = info?.range?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
-        val label = ModuleStrings.label(e.main)?.let { stringResource(it) } ?: e.main
-        var value by androidx.compose.runtime.remember(e.id) { androidx.compose.runtime.mutableFloatStateOf(s[e.main] ?: 0f) }
-        androidx.compose.runtime.LaunchedEffect(s[e.main]) { value = s[e.main] ?: 0f }
-        Box(Modifier.padding(start = 40.dp)) {
-            ValueSlider(label, value, e.on.getValue(e.main), range, "%.2f", onValue = { value = it },
-                onDone = { onSettings(s.with(e.main, value)) },
-                onReset = { onSettings(s.with(e.main, e.on.getValue(e.main))) },
-                modifier = Modifier.testTag("special_${e.id}_amount"))
+        Column {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (locked) cs.onSurface.copy(alpha = 0.38f) else cs.onSurface)
+            if (locked) Text(stringResource(R.string.look_special_mono_only), style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant, modifier = Modifier.testTag("special_${e.id}_hint"))
         }
     }
+    if (on) Column(Modifier.padding(start = 40.dp)) {
+        ModuleSlider(e.main, s, onSettings, reset = e.on.getValue(e.main), format = "%.2f", tag = "special_${e.id}_amount")
+        for (n in e.extraNames) ModuleSlider(n, s, onSettings, tag = "special_${n.replace('.', '_')}")
+    }
+}
+
+/** Sub-heading inside the special-effects section (docs/50 §4). */
+@Composable
+private fun SpecialGroupTitle(text: String, tag: String) {
+    Text(text, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() }.testTag("special_group_$tag"))
+}
+
+/**
+ * Slider for the module control [name] with range, label and value text from the generated catalog and strings: whole
+ * numbers snap ([SpecialEffects.isWhole]), a process kind shows its name. "Zurück" (back) returns to [reset] (default:
+ * the module default). [title] replaces the label of the control.
+ */
+@Composable
+private fun ModuleSlider(name: String, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit,
+                         reset: Float? = null, title: Int? = null, format: String = SpecialEffects.format(name),
+                         display: Float = 1f, tag: String = "module_slider_$name") {
+    val info = ModuleCatalog.param(name)
+    val range = info?.range?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
+    val back = reset ?: (info?.default as? Number)?.toFloat() ?: range.start
+    val label = (title ?: ModuleStrings.label(name))?.let { stringResource(it) } ?: name
+    val whole = SpecialEffects.isWhole(name)
+    val kinds = if (SpecialEffects.isKind(name)) ModuleStrings.help(name)?.let { SpecialEffects.kindNames(stringResource(it)) }
+        .orEmpty() else emptyList()
+    var value by androidx.compose.runtime.remember(name) { androidx.compose.runtime.mutableFloatStateOf(s[name] ?: back) }
+    androidx.compose.runtime.LaunchedEffect(s[name]) { value = s[name] ?: back }
+    ValueSlider(label, value, back, range, format, display, onValue = { value = if (whole) it.roundToInt().toFloat() else it },
+        onDone = { onSettings(s.with(name, value)) }, onReset = { onSettings(s.with(name, back)) },
+        modifier = Modifier.testTag(tag), steps = SpecialEffects.steps(name),
+        text = kinds.getOrNull(value.roundToInt() - range.start.roundToInt()))
 }
 

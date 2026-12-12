@@ -27,6 +27,11 @@
     <string name="look_section_tone">Ton</string>
     <string name="look_section_effects">Effekte</string>
     <string name="look_section_special">Spezialeffekte</string>
+    <string name="look_special_optics">Optik</string>
+    <string name="look_special_film">Film</string>
+    <string name="look_special_print">Abzug &amp; Druck</string>
+    <string name="look_special_presentation">Präsentation</string>
+    <string name="look_special_mono_only">Nur mit Schwarzweißfilm oder -papier</string>
     <string name="look_film">Film</string>
     <string name="look_speed">Empfindlichkeit</string>
     <string name="look_strength">Stärke</string>
@@ -228,6 +233,7 @@
     <string name="modules_dust">Staub</string>
     <string name="modules_dust_size">Größe der Körner</string>
     <string name="modules_scratches">Kratzer</string>
+    <string name="modules_silvering">Silberspiegel</string>
     <string name="factory_type_all">Alle</string>
     <string name="factory_type_negative">Farbnegativ</string>
     <string name="factory_type_reversal">Dia</string>

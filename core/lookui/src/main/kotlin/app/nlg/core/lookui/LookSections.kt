@@ -350,13 +350,14 @@ internal fun LookSlider(label: String, value: Float, film: Float, range: ClosedF
 
 /**
  * Control like [LookSlider], but without [SettingsEdit]: [onValue] during the drag, [onDone] at its end, [onReset]
- * on "Zurück" (back) (to [film]). [modifier] goes to the slider (e.g. a test tag).
+ * on "Zurück" (back) (to [film]). [modifier] goes to the slider (e.g. a test tag). [steps]: tick marks between the ends;
+ * [text]: value text instead of [format] (e.g. the name of a process kind).
  */
 @Composable
 internal fun ValueSlider(label: String, value: Float, film: Float, range: ClosedFloatingPointRange<Float>, format: String,
                          display: Float = 1f, centered: Boolean = false, onValue: (Float) -> Unit, onDone: () -> Unit,
-                         onReset: () -> Unit, modifier: Modifier = Modifier) {
-    val shown = String.format(Locale.getDefault(), format, value * display)
+                         onReset: () -> Unit, modifier: Modifier = Modifier, steps: Int = 0, text: String? = null) {
+    val shown = text ?: String.format(Locale.getDefault(), format, value * display)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // TalkBack reads label and value on the control (one stop), not once more here
@@ -378,7 +379,7 @@ internal fun ValueSlider(label: String, value: Float, film: Float, range: Closed
                 }
             }
             NeutralSlider(value = value.coerceIn(range), valueRange = range, neutral = film.takeIf { centered },
-                onValueChange = onValue, onValueChangeFinished = onDone,
+                onValueChange = onValue, onValueChangeFinished = onDone, steps = steps,
                 modifier = modifier.sliderSemantics(label, shown))
         }
     }

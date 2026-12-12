@@ -1,19 +1,35 @@
 package app.nlg.core.lookui
 
+import androidx.annotation.StringRes
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
 import app.nlg.core.engine.with
 import app.nlg.core.presets.gen.ModuleCatalog
 import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Sub-heading of the "Spezialeffekte" section (docs/50 §4); the rows of [SpecialEffects.ALL] follow this order. */
+enum class EffectGroup(@StringRes val label: Int) {
+    OPTICS(R.string.look_special_optics),
+    FILM(R.string.look_special_film),
+    PRINT(R.string.look_special_print),
+    PRESENTATION(R.string.look_special_presentation),
+}
 
 /**
  * Special effects of the look card: optical and process modules that a checkbox switches on and off. [on] holds the
  * controls that the switch sets (qualified name → value when switched on, 0 when off); the first entry is the strength
- * that the slider below the checkbox changes. All other controls of the module keep their values.
+ * that the slider below the checkbox changes. All other controls of the module keep their values. [extras]: further
+ * controls of the module (short names) shown as sliders below the strength while the effect is on. [monoOnly]: the
+ * effect needs a black-and-white image (the checkbox cannot be switched on for a colour film).
  */
-data class SpecialEffect(val id: String, val on: Map<String, Float>) {
+data class SpecialEffect(val id: String, val group: EffectGroup, val on: Map<String, Float>,
+                         val extras: List<String> = emptyList(), val monoOnly: Boolean = false) {
     /** The control that the strength slider changes. */
     val main: String get() = on.keys.first()
+
+    /** Qualified names of the extra controls. */
+    val extraNames: List<String> get() = extras.map { "$id.$it" }
 
     /** Qualified names of all controls of the module. */
     val names: List<String> get() = ModuleCatalog.MODULES.firstOrNull { it.id == id }?.params.orEmpty()
@@ -25,47 +41,100 @@ data class SpecialEffect(val id: String, val on: Map<String, Float>) {
 }
 
 object SpecialEffects {
-    /** Order of the rows: lens and filters, then capture, process, darkroom and lab. */
+    private val O = EffectGroup.OPTICS
+    private val F = EffectGroup.FILM
+    private val P = EffectGroup.PRINT
+    private val S = EffectGroup.PRESENTATION
+
+    /** Rows grouped by [EffectGroup]: lens and filters, film and plate, print and press, presentation. */
     val ALL: List<SpecialEffect> = listOf(
-        SpecialEffect("haze", mapOf("haze.density" to 0.1f)),
-        SpecialEffect("ground_fog", mapOf("ground_fog.density" to 0.6f)),
-        SpecialEffect("prism", mapOf("prism.amount" to 0.7f)),
-        SpecialEffect("lens_ghosts", mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f)),
-        SpecialEffect("anamorphic", mapOf("anamorphic.amount" to 0.5f)),
-        SpecialEffect("distortion", mapOf("distortion.amount" to -0.3f)),
-        SpecialEffect("coma", mapOf("coma.amount" to 0.5f)),
-        SpecialEffect("motion_blur", mapOf("motion_blur.length" to 0.02f)),
-        SpecialEffect("zoom_burst", mapOf("zoom_burst.amount" to 0.15f)),
-        SpecialEffect("collodion", mapOf("collodion.amount" to 1f)),
-        SpecialEffect("daguerreotype", mapOf("daguerreotype.amount" to 1f)),
-        SpecialEffect("infrared", mapOf("infrared.amount" to 1f)),
-        SpecialEffect("redscale", mapOf("redscale.amount" to 1f)),
-        SpecialEffect("solarization", mapOf("solarization.amount" to 1f)),
-        SpecialEffect("autochrome", mapOf("autochrome.amount" to 1f)),
-        SpecialEffect("two_color", mapOf("two_color.amount" to 1f)),
-        SpecialEffect("lith", mapOf("lith.amount" to 1f)),
-        SpecialEffect("alt_print", mapOf("alt_print.amount" to 1f)),
-        SpecialEffect("gum_print", mapOf("gum_print.amount" to 1f)),
-        SpecialEffect("gravure", mapOf("gravure.amount" to 1f)),
-        SpecialEffect("cyanotype", mapOf("cyanotype.amount" to 1f)),
-        SpecialEffect("hand_color", mapOf("hand_color.amount" to 0.7f)),
-        SpecialEffect("halftone", mapOf("halftone.amount" to 1f)),
-        SpecialEffect("screen_print", mapOf("screen_print.amount" to 1f)),
-        SpecialEffect("reticulation", mapOf("reticulation.amount" to 0.5f)),
-        SpecialEffect("uneven_dev", mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f)),
-        SpecialEffect("instant_chem", mapOf("instant_chem.amount" to 0.5f)),
-        SpecialEffect("scanner", mapOf("scanner.amount" to 1f)),
-        SpecialEffect("projector", mapOf("projector.amount" to 1f)),
+        SpecialEffect("haze", O, mapOf("haze.density" to 0.1f), listOf("horizon")),
+        SpecialEffect("ground_fog", O, mapOf("ground_fog.density" to 0.6f), listOf("thickness", "horizon")),
+        SpecialEffect("prism", O, mapOf("prism.amount" to 0.7f), listOf("offset", "angle")),
+        SpecialEffect("lens_ghosts", O, mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f), listOf("coating")),
+        SpecialEffect("anamorphic", O, mapOf("anamorphic.amount" to 0.5f), listOf("length")),
+        SpecialEffect("distortion", O, mapOf("distortion.amount" to -0.3f)),
+        SpecialEffect("coma", O, mapOf("coma.amount" to 0.5f), listOf("length")),
+        SpecialEffect("motion_blur", O, mapOf("motion_blur.length" to 0.02f), listOf("angle", "parallax")),
+        SpecialEffect("zoom_burst", O, mapOf("zoom_burst.amount" to 0.15f), listOf("protect", "dolly")),
+        SpecialEffect("collodion", F, mapOf("collodion.amount" to 1f), listOf("ortho", "edge")),
+        SpecialEffect("daguerreotype", F, mapOf("daguerreotype.amount" to 1f), listOf("tarnish")),
+        SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("foliage")),
+        SpecialEffect("redscale", F, mapOf("redscale.amount" to 1f), listOf("ev")),
+        SpecialEffect("solarization", F, mapOf("solarization.amount" to 1f), listOf("threshold")),
+        SpecialEffect("autochrome", F, mapOf("autochrome.amount" to 1f), listOf("grain_um")),
+        SpecialEffect("two_color", F, mapOf("two_color.amount" to 1f), listOf("balance")),
+        SpecialEffect("reticulation", F, mapOf("reticulation.amount" to 0.5f), listOf("cell_um")),
+        SpecialEffect("uneven_dev", F, mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f), listOf("surge")),
+        SpecialEffect("lith", P, mapOf("lith.amount" to 1f), listOf("contrast", "warmth")),
+        SpecialEffect("alt_print", P, mapOf("alt_print.amount" to 1f), listOf("kind", "contrast")),
+        SpecialEffect("gum_print", P, mapOf("gum_print.amount" to 1f), listOf("kind", "coats", "pigment")),
+        SpecialEffect("gravure", P, mapOf("gravure.amount" to 1f), listOf("kind", "warmth", "plate_mark")),
+        SpecialEffect("cyanotype", P, mapOf("cyanotype.amount" to 1f), listOf("contrast", "tea")),
+        SpecialEffect("hand_color", P, mapOf("hand_color.amount" to 0.7f), listOf("saturation"), monoOnly = true),
+        SpecialEffect("halftone", P, mapOf("halftone.amount" to 1f), listOf("kind", "lpi")),
+        SpecialEffect("screen_print", P, mapOf("screen_print.amount" to 1f), listOf("inks", "hue_first", "hue_second")),
+        SpecialEffect("instant_chem", P, mapOf("instant_chem.amount" to 0.5f), listOf("cast")),
+        SpecialEffect("scanner", S, mapOf("scanner.amount" to 1f), listOf("streaks", "shadow_noise")),
+        SpecialEffect("projector", S, mapOf("projector.amount" to 1f), listOf("hotspot", "warmth")),
     ).filter { e -> ModuleCatalog.MODULES.any { it.id == e.id } }
 
     /** All controls of the special effects (the look card owns them like its other values). */
     val NAMES: List<String> get() = ALL.flatMap { it.names }
 
+    /** Controls of the pre-exposure slider in the tone section (docs/50 F2); the card owns them too. */
+    val PREFLASH: List<String> = listOf("preflash.amount", "preflash.ev").filter { ModuleCatalog.param(it) != null }
+
     /** Whether a special effect differs from the film [d] (title "geändert" (changed) of the collapsed section). */
     fun changed(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings): Boolean =
         NAMES.any { abs((s[it] ?: 0f) - (d[it] ?: 0f)) > 1e-3f }
 
-    /** [s] with all special-effect controls taken from [card]. */
+    /** [s] with all special-effect controls and the pre-exposure taken from [card]. */
     fun copyFrom(s: Viewfinder.FilmSettings, card: Viewfinder.FilmSettings): Viewfinder.FilmSettings =
-        NAMES.fold(s) { acc, n -> card[n]?.let { acc.with(n, it) } ?: acc }
+        (NAMES + PREFLASH).fold(s) { acc, n -> card[n]?.let { acc.with(n, it) } ?: acc }
+
+    /** Short names of controls that take whole numbers only (process kinds, number of coats or inks). */
+    private val STEPPED = setOf("kind", "coats", "inks")
+
+    /** Whether the slider for [name] snaps to whole numbers. */
+    fun isWhole(name: String): Boolean = name.substringAfter('.') in STEPPED
+
+    /** Intermediate steps (tick marks) of the slider for [name]; 0 = none (also for a range of one step, e.g. 2…3). */
+    fun steps(name: String): Int {
+        val r = ModuleCatalog.param(name)?.range ?: return 0
+        if (!isWhole(name)) return 0
+        return ((r.endInclusive - r.start).roundToInt() - 1).coerceAtLeast(0)
+    }
+
+    /** Whether [name] is a process kind whose names come from its help text ([kindNames]). */
+    fun isKind(name: String): Boolean = name.substringAfter('.') == "kind"
+
+    /** Units that the slider shows after the value; other units of the catalog are words, not symbols. */
+    private val UNITS = setOf("°", "µm", "mm", "EV", "lpi", "K")
+
+    /** Value text of a slider for [name]: whole numbers for steps and wide ranges, two decimals otherwise. */
+    fun format(name: String): String {
+        val p = ModuleCatalog.param(name)
+        val span = p?.range?.let { it.endInclusive - it.start } ?: 1.0
+        val number = if (isWhole(name) || span >= 20.0) "%.0f" else if (p?.unit == "EV") "%.1f" else "%.2f"
+        return when (val u = p?.unit?.takeIf { it in UNITS }) {
+            null -> number
+            "°" -> "$number°"
+            else -> "$number $u"
+        }
+    }
+
+    /**
+     * Names of the kinds from the help text of a `kind` control, e.g. "0 Platin (neutral kühl), 1 Palladium (…); …"
+     * → ["Platin", "Palladium"]. Text in brackets and after the first ";" is dropped. Empty if the text does not follow
+     * this pattern.
+     */
+    fun kindNames(help: String): List<String> {
+        val plain = help.replace(Regex("\\([^)]*\\)"), "").substringBefore(';').trim().trimEnd('.')
+        val parts = plain.split(',').map { it.trim() }
+        val names = parts.mapIndexedNotNull { i, part ->
+            Regex("^$i (.+)$").find(part)?.groupValues?.get(1)?.trim()?.replaceFirstChar { it.uppercase() }
+        }
+        return if (names.size == parts.size) names else emptyList()
+    }
 }

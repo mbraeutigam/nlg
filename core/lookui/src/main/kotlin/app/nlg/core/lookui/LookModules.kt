@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.engine.Viewfinder
+import app.nlg.core.engine.get
+import app.nlg.core.engine.with
 import app.nlg.core.lookui.gen.ModuleOwnCards
 import app.nlg.core.presets.gen.ModuleCatalog
 import kotlin.math.roundToInt
@@ -169,6 +171,9 @@ fun ModuleControls(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, edit:
         { it.copy(dustUm = v) }
     }
     LookSlider(stringResource(R.string.modules_scratches), s.scratches, 0f, 0f..1f, "%.0f %%", edit, display = 100f) { v -> { it.copy(scratches = v) } }
+    // Silver mirroring of aged prints (docs/50 F4): control of aging without its own field in the settings
+    LookSlider(stringResource(R.string.modules_silvering), s["aging.silvering"] ?: 0f, d["aging.silvering"] ?: 0f, 0f..1f, "%.0f %%",
+        edit, display = 100f) { v -> { it.with("aging.silvering", v) } }
     // Standard cards of the non-selectable modules with ui: standard (Plan 4b, scope cut 4); none today
     ModuleCards(ModuleCatalog.MODULES.filter { it.ui == "standard" && !it.selectable }, s, d, edit)
     // Own cards of the non-selectable modules with a ui/ folder (Plan 5b, task 7); none today

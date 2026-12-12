@@ -3,11 +3,13 @@ package app.nlg.core.lookui
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
+import app.nlg.core.engine.with
 import app.nlg.core.presets.gen.ModuleCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** Special effects of the look card: checkbox on/off, carried values, change marker. */
 class SpecialEffectsTest {
@@ -49,5 +51,69 @@ class SpecialEffectsTest {
         val t = SpecialEffects.copyFrom(film, card)
         for (e in SpecialEffects.ALL) assertTrue(e.id, e.isOn(t))
         assertFalse(SpecialEffects.changed(SpecialEffects.copyFrom(card, film), film))
+    }
+
+    @Test
+    fun rowsAreGroupedUnderTheFourSubHeadings() {
+        val groups = SpecialEffects.ALL.map { it.group }
+        // each group once, in the order of the enum, none empty
+        assertEquals(EffectGroup.entries.toList(), groups.distinct())
+        assertEquals(groups.sortedBy { it.ordinal }, groups)
+    }
+
+    @Test
+    fun extraControlsAreControlsOfTheModule() {
+        for (e in SpecialEffects.ALL) {
+            assertTrue(e.id, e.extras.size <= 3)
+            for (n in e.extraNames) {
+                val p = ModuleCatalog.param(n)
+                assertTrue(n, p != null && n in e.names && n != e.main && p.range != null)
+            }
+        }
+        val zoom = SpecialEffects.ALL.single { it.id == "zoom_burst" }
+        assertEquals(listOf("zoom_burst.protect", "zoom_burst.dolly"), zoom.extraNames)
+        assertEquals(listOf("hand_color"), SpecialEffects.ALL.filter { it.monoOnly }.map { it.id })
+    }
+
+    @Test
+    fun wholeNumberControlsAndValueTexts() {
+        assertEquals(4, SpecialEffects.steps("alt_print.kind"))  // 0 … 5
+        assertEquals(1, SpecialEffects.steps("gum_print.coats"))  // 1 … 3
+        assertEquals(0, SpecialEffects.steps("screen_print.inks"))  // 2 … 3: no tick between, but it snaps
+        assertTrue(SpecialEffects.isWhole("screen_print.inks"))
+        assertFalse(SpecialEffects.isWhole("zoom_burst.protect"))
+        assertEquals("%.2f", SpecialEffects.format("zoom_burst.protect"))
+        assertEquals("%.0f°", SpecialEffects.format("prism.angle"))
+        assertEquals("%.0f µm", SpecialEffects.format("reticulation.cell_um"))
+        assertEquals("%.1f EV", SpecialEffects.format("redscale.ev"))
+    }
+
+    @Test
+    fun kindNamesComeFromTheHelpTextsInBothLanguages() {
+        assertEquals(listOf("Platin", "Palladium"), SpecialEffects.kindNames("0 Platin (kühl, neutral), 1 Palladium (warm); Rest."))
+        assertTrue(SpecialEffects.kindNames("Zahl der Schichten (1 bis 3).").isEmpty())
+        val kinds = SpecialEffects.ALL.flatMap { it.extraNames }.filter { SpecialEffects.isKind(it) }
+        assertTrue(kinds.isNotEmpty())
+        for (dir in listOf("values", "values-de")) {
+            val xml = File("src/main/res/$dir/module_strings.xml").readText()
+            for (n in kinds) {
+                val key = "module_${n.replace('.', '_')}_help"
+                val help = Regex("<string name=\"$key\">([^<]*)</string>").find(xml)!!.groupValues[1]
+                val r = ModuleCatalog.param(n)!!.range!!
+                val count = (r.endInclusive - r.start).toInt() + 1
+                assertEquals("$dir $n", count, SpecialEffects.kindNames(help).size)
+            }
+        }
+    }
+
+    @Test
+    fun preflashBelongsToTheCard() {
+        assertEquals(listOf("preflash.amount", "preflash.ev"), SpecialEffects.PREFLASH)
+        val card = film.with("preflash.amount", 0.5f).with("preflash.ev", -2f)
+        val t = SpecialEffects.copyFrom(film, card)
+        assertEquals(0.5f, t["preflash.amount"])
+        assertEquals(-2f, t["preflash.ev"])
+        assertTrue(LookSteps.toneChanged(card, film, app.nlg.core.presets.OutputKind.PRINT))
+        assertFalse(LookSteps.toneChanged(film, film, app.nlg.core.presets.OutputKind.PRINT))
     }
 }
