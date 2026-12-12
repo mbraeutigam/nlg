@@ -288,7 +288,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 
 | # | German label | What it simulates | Where | Size |
 |---|---|---|---|---|
-| 1 | Vaselinerand | Grease smeared on a filter, centre clear: the edge smears in the direction of the strokes; optional colour (spot filter) | new `edge_smear`, `scene.light` | M |
+| 1 | Vaselinerand | Grease smeared on a filter, centre clear: the edge smears in the direction of the strokes; optional colour (spot filter) | new `edge_smear`, `scene.light` | M. Built: edge_smear, this commit. |
 | 2 | Didymium-Filter | Rare-earth glass with a notch near 580 nm: reds and oranges get cleaner ("autumn filter") | `filter`, new kind `didymium` (transmission from the absorption bands, own curve) | S |
 | 3 | Infrarot S/W | Black-and-white infrared film: foliage white (Wood effect), sky black, glow without anti-halation layer | `infrared`, new kind `bw`; glow via `halation` with `anti_halation` off | M |
 | 4 | Lichtstrahlen | Crepuscular rays: light scattered in haze along rays from a bright source; radial streaks of the highlights only | new `light_rays`, `scene.light`, reads `scene.depth` for the haze | M |

@@ -1,0 +1,76 @@
+# Vaseline edge (Vaselinerand): grease smeared on a clear filter in front of the lens, the centre left clean. The ridges
+# of the grease act as many small cylinder lenses and spread the light of the edge into streaks; the centre stays sharp.
+# The direction of the streaks (radial or around the centre) follows the strokes. Optional tinted glass at the edge
+# (spot filter). Hook scene.light after prism (40): a filter in front of the lens. Line blur of the scene at the image
+# point (scene_xyz), earlier changes of the light kept with keep_light. Deterministic (integer R2 dither), parity exact.
+id: edge_smear
+version: 1
+stage: scene
+ui: standard
+title: {de: Vaselinerand, en: Vaseline edge}
+hooks:
+  scene.light: 45
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Lichts, den das Fett am Rand streut (0 = aus, 1 = alles).", en: "Share of the light that the grease at the edge scatters (0 = off, 1 = all)."}
+  clear:
+    kind: number
+    art: live
+    default: 0.4
+    range: [0, 0.9]
+    level: basic
+    label: {de: Freie Mitte, en: Clear centre}
+    help: {de: "Radius der fettfreien Mitte als Anteil der halben Bilddiagonale; nach außen nimmt das Fett weich zu.", en: "Radius of the grease-free centre as a share of the half image diagonal; the grease builds up softly outwards."}
+  length_mm:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0.1, 3]
+    unit: mm
+    level: basic
+    label: {de: Schlierenlänge, en: Streak length}
+    help: {de: "Länge der Schlieren auf dem Film (Kleinbild-Maßstab) bei voller Fettschicht.", en: "Length of the streaks on the film (35 mm scale) under the full layer of grease."}
+  angle:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 90]
+    unit: °
+    level: basic
+    label: {de: Richtung, en: Direction}
+    help: {de: "Richtung der Schlieren: 0 = strahlenförmig von der Mitte weg, 90 = im Kreis um die Mitte.", en: "Direction of the streaks: 0 = radial from the centre, 90 = in circles around the centre."}
+  color:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: expert
+    label: {de: Randfarbe, en: Edge colour}
+    help: {de: "Stärke der Färbung des Rands (Spotfilter mit farbigem Glas und klarer Mitte, 0 = farblos).", en: "Strength of the tint at the edge (spot filter with tinted glass and a clear centre, 0 = colourless)."}
+  hue:
+    kind: number
+    art: live
+    default: 30.0
+    range: [0, 360]
+    unit: °
+    level: expert
+    label: {de: Farbton, en: Hue}
+    help: {de: "Farbton des Randglases (0 rot, 60 gelb, 120 grün, 240 blau).", en: "Hue of the edge glass (0 red, 60 yellow, 120 green, 240 blue)."}
+viewfinder: approx
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: edge_smear
+      settings: {edge_smear.amount: 0.8, edge_smear.clear: 0.2, edge_smear.length_mm: 2.0, edge_smear.angle: 0.0}
+    - name: edge_smear_tinted
+      settings: {edge_smear.amount: 1.0, edge_smear.clear: 0.3, edge_smear.length_mm: 1.5, edge_smear.angle: 70.0, edge_smear.color: 0.7, edge_smear.hue: 200.0}
+      frame: {frame_w: 0.8, frame_h: 1.0}

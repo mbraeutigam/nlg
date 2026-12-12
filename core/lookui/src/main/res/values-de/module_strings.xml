@@ -50,6 +50,19 @@
     <string name="module_prism_coverage_help">Anteil des Bildes hinter der Facette, von der Kante in Ablenkrichtung.</string>
     <string name="module_prism_dispersion_label">Regenbogen</string>
     <string name="module_prism_dispersion_help" formatted="false">Farbzerlegung des Glases: Blau wird bis zu 25 % stärker abgelenkt als Grün, Rot schwächer.</string>
+    <string name="module_edge_smear_title">Vaselinerand</string>
+    <string name="module_edge_smear_amount_label">Stärke</string>
+    <string name="module_edge_smear_amount_help">Anteil des Lichts, den das Fett am Rand streut (0 = aus, 1 = alles).</string>
+    <string name="module_edge_smear_clear_label">Freie Mitte</string>
+    <string name="module_edge_smear_clear_help">Radius der fettfreien Mitte als Anteil der halben Bilddiagonale; nach außen nimmt das Fett weich zu.</string>
+    <string name="module_edge_smear_length_mm_label">Schlierenlänge</string>
+    <string name="module_edge_smear_length_mm_help">Länge der Schlieren auf dem Film (Kleinbild-Maßstab) bei voller Fettschicht.</string>
+    <string name="module_edge_smear_angle_label">Richtung</string>
+    <string name="module_edge_smear_angle_help">Richtung der Schlieren: 0 = strahlenförmig von der Mitte weg, 90 = im Kreis um die Mitte.</string>
+    <string name="module_edge_smear_color_label">Randfarbe</string>
+    <string name="module_edge_smear_color_help">Stärke der Färbung des Rands (Spotfilter mit farbigem Glas und klarer Mitte, 0 = farblos).</string>
+    <string name="module_edge_smear_hue_label">Farbton</string>
+    <string name="module_edge_smear_hue_help">Farbton des Randglases (0 rot, 60 gelb, 120 grün, 240 blau).</string>
     <string name="module_bas_relief_title">Bas-Relief</string>
     <string name="module_bas_relief_amount_label">Stärke</string>
     <string name="module_bas_relief_amount_help">Kontrast des Positivs gegenüber dem Negativ (0 = aus, 1 = nur noch Relief).</string>

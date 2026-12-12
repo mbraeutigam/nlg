@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 184
+#define NLG_FILM_SETTING_COUNT 190
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -39,6 +39,12 @@ float prism_offset;  // prism.offset: Versatz
 float prism_angle;  // prism.angle: Richtung
 float prism_coverage;  // prism.coverage: Facette
 float prism_dispersion;  // prism.dispersion: Regenbogen
+float edge_smear_amount;  // edge_smear.amount: Stärke
+float edge_smear_clear;  // edge_smear.clear: Freie Mitte
+float edge_smear_length_mm;  // edge_smear.length_mm: Schlierenlänge
+float edge_smear_angle;  // edge_smear.angle: Richtung
+float edge_smear_color;  // edge_smear.color: Randfarbe
+float edge_smear_hue;  // edge_smear.hue: Farbton
 float bas_relief_amount;  // bas_relief.amount: Stärke
 float bas_relief_shift_mm;  // bas_relief.shift_mm: Versatz
 float bas_relief_angle;  // bas_relief.angle: Lichtrichtung

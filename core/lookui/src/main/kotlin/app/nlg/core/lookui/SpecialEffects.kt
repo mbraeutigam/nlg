@@ -51,6 +51,7 @@ object SpecialEffects {
         SpecialEffect("haze", O, mapOf("haze.density" to 0.1f), listOf("horizon")),
         SpecialEffect("ground_fog", O, mapOf("ground_fog.density" to 0.6f), listOf("thickness", "horizon")),
         SpecialEffect("prism", O, mapOf("prism.amount" to 0.7f), listOf("offset", "angle")),
+        SpecialEffect("edge_smear", O, mapOf("edge_smear.amount" to 1f), listOf("clear", "length_mm", "angle")),
         SpecialEffect("lens_ghosts", O, mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f), listOf("coating")),
         SpecialEffect("anamorphic", O, mapOf("anamorphic.amount" to 0.5f), listOf("length")),
         SpecialEffect("distortion", O, mapOf("distortion.amount" to -0.3f), listOf("kind")),

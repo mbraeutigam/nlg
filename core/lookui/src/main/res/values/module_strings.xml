@@ -50,6 +50,19 @@
     <string name="module_prism_coverage_help">Share of the frame behind the facet, from the edge in the direction of deflection.</string>
     <string name="module_prism_dispersion_label">Rainbow</string>
     <string name="module_prism_dispersion_help" formatted="false">Dispersion of the glass: blue is deflected up to 25 % more than green, red less.</string>
+    <string name="module_edge_smear_title">Vaseline edge</string>
+    <string name="module_edge_smear_amount_label">Strength</string>
+    <string name="module_edge_smear_amount_help">Share of the light that the grease at the edge scatters (0 = off, 1 = all).</string>
+    <string name="module_edge_smear_clear_label">Clear centre</string>
+    <string name="module_edge_smear_clear_help">Radius of the grease-free centre as a share of the half image diagonal; the grease builds up softly outwards.</string>
+    <string name="module_edge_smear_length_mm_label">Streak length</string>
+    <string name="module_edge_smear_length_mm_help">Length of the streaks on the film (35 mm scale) under the full layer of grease.</string>
+    <string name="module_edge_smear_angle_label">Direction</string>
+    <string name="module_edge_smear_angle_help">Direction of the streaks: 0 = radial from the centre, 90 = in circles around the centre.</string>
+    <string name="module_edge_smear_color_label">Edge colour</string>
+    <string name="module_edge_smear_color_help">Strength of the tint at the edge (spot filter with tinted glass and a clear centre, 0 = colourless).</string>
+    <string name="module_edge_smear_hue_label">Hue</string>
+    <string name="module_edge_smear_hue_help">Hue of the edge glass (0 red, 60 yellow, 120 green, 240 blue).</string>
     <string name="module_bas_relief_title">Bas-relief</string>
     <string name="module_bas_relief_amount_label">Strength</string>
     <string name="module_bas_relief_amount_help">Contrast of the positive against the negative (0 = off, 1 = relief only).</string>

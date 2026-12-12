@@ -64,6 +64,12 @@
     X("prism.angle", "prism.angle", prism_angle, prism_angle, 0.0f, false)                                                      \
     X("prism.coverage", "prism.coverage", prism_coverage, prism_coverage, 0.5f, false)                                          \
     X("prism.dispersion", "prism.dispersion", prism_dispersion, prism_dispersion, 0.5f, false)                                  \
+    X("edge_smear.amount", "edge_smear.amount", edge_smear_amount, edge_smear_amount, 0.0f, false)                              \
+    X("edge_smear.clear", "edge_smear.clear", edge_smear_clear, edge_smear_clear, 0.4f, false)                                  \
+    X("edge_smear.length_mm", "edge_smear.length_mm", edge_smear_length_mm, edge_smear_length_mm, 1.0f, false)                  \
+    X("edge_smear.angle", "edge_smear.angle", edge_smear_angle, edge_smear_angle, 0.0f, false)                                  \
+    X("edge_smear.color", "edge_smear.color", edge_smear_color, edge_smear_color, 0.0f, false)                                  \
+    X("edge_smear.hue", "edge_smear.hue", edge_smear_hue, edge_smear_hue, 30.0f, false)                                         \
     X("bas_relief.amount", "bas_relief.amount", bas_relief_amount, bas_relief_amount, 0.0f, false)                              \
     X("bas_relief.shift_mm", "bas_relief.shift_mm", bas_relief_shift_mm, bas_relief_shift_mm, 0.15f, false)                     \
     X("bas_relief.angle", "bas_relief.angle", bas_relief_angle, bas_relief_angle, 225.0f, false)                                \
