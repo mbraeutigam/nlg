@@ -1,5 +1,5 @@
-// Alternative print (platinum, palladium, salt, Van Dyke, kallitype, chrysotype, albumen): Y = luminance of the output (linear
-// sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print curve with a soft shoulder: s = 1 − exp(−k · x),
+// Alternative print (platinum, palladium, salt, Van Dyke, kallitype, chrysotype, albumen, lumen): Y = luminance of the
+// output (linear sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print curve with a soft shoulder: s = 1 − exp(−k · x),
 // k = contrast / Dmax (slope 1 in the highlights at contrast 1, shoulder toward the Dmax of the process). Color by
 // Beer-Lambert per channel: paper · (metal / paper)^s. Result mixed with amount.
 // mod_alt_print[0] = (on, amount, k, 0), [1] = (paper r, g, b, 0), [2] = (log2(metal / paper) r, g, b, 0)

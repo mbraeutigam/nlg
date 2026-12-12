@@ -1340,7 +1340,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"two_color.amount", 0.0f, 1.0f, 0.0f},
     {"two_color.balance", -1.0f, 1.0f, 0.0f},
     {"alt_print.amount", 0.0f, 1.0f, 0.0f},
-    {"alt_print.kind", 0.0f, 6.0f, 0.0f},
+    {"alt_print.kind", 0.0f, 7.0f, 0.0f},
     {"alt_print.contrast", 0.5f, 2.0f, 1.0f},
     {"anthotype.amount", 0.0f, 1.0f, 0.0f},
     {"anthotype.kind", 0.0f, 3.0f, 0.0f},

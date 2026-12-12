@@ -14,7 +14,7 @@ sRGB), so the image becomes a monochrome print of the developed scene.
   x = 3 at about 0.85 · Dmax. Every tone stays separated, which is the long scale of these prints.
 - Color by Beer-Lambert per channel: print = paper · (metal / paper)^s. The ratio of the channel densities stays the
   same, so each process keeps its hue from the shadows to the highlights, and the saturation falls toward the paper.
-- `kind` 0 … 6 selects the process. A fractional value mixes paper, log2(metal / paper) and Dmax of the two neighbouring
+- `kind` 0 … 7 selects the process. A fractional value mixes paper, log2(metal / paper) and Dmax of the two neighbouring
   processes linearly (the live controls are numbers, so there is no enum; integer values are the pure processes).
 - The result is mixed with `amount`. Only the luminance of the input counts. Deterministic, exact parity.
 
@@ -32,23 +32,29 @@ color at Dmax follows from what the metal particles absorb:
 | 4 | kallitype | 0.92, 0.90, 0.83 | 0.026, 0.017, 0.011 | 1.69 | Silver from ferric oxalate, developed like platinum: brown-black, denser than platinum |
 | 5 | chrysotype | 0.92, 0.90, 0.85 | 0.070, 0.030, 0.085 | 1.33 | Colloidal gold absorbs green (surface plasmon of small gold particles near 520 to 530 nm): purple to magenta |
 | 6 | albumen (albumen print, gold-toned) | 0.90, 0.85, 0.68 | 0.022, 0.011, 0.016 | 1.79 | Printed-out silver in a layer of egg white on the paper, toned with gold: the gold replaces part of the fine red-brown silver and turns it purple-brown. The silver lies in the glossy albumen layer and not in the fibres, so Dmax is higher than in the matte prints. The albumen yellows with age and light (the highlights of nearly all surviving prints are yellow) |
+| 7 | lumen (lumen print) | 0.92, 0.91, 0.89 | 0.19, 0.07, 0.10 | 0.97 | A modern gelatin silver paper laid in the sun under objects or a negative and not developed: the light alone prints out silver in very small particles. Their surface plasmons absorb green most and then blue, so the image is pink in the light tones and plum (dark purple) in the shadows; the printed-out silver is thin, so Dmax is low |
 
 - Paper: natural paper without optical brightener, slightly warm (blue lower than red); a little warmer for the salt
   print and Van Dyke, whose coating stains the paper slightly; clearly yellow for the aged albumen layer.
 - The albumen print (docs/50 §11 #22) is a kind of this module and not a module of its own: like the salt print it is
   a printing-out silver paper with a contact-printed tone scale, only with a binder layer and gold toning. Its gloss is
   not simulated (no surface reflection), only the higher Dmax that it brings.
+- The lumen print (docs/50 §11 #26) is a kind of this module for the same reason: it is printed-out silver like the salt
+  print, only in the gelatin of a modern developing-out paper that is used without developer. Its colors depend on the
+  paper and on whether the print is fixed; the table shows an unfixed print of a neutral paper. Beer-Lambert keeps the
+  hue from the highlights to the shadows, so the peach tones of some papers (a hue shift with the growing particles)
+  are not simulated.
 - Dmax = −log10(Y_metal / Y_paper), computed from the table (test `test_dmax_low_and_paper_warm`).
 
 | Control | Default | Meaning |
 |---|---|---|
 | `alt_print.amount` | 0 | Share of the alternative print (0 = off) |
-| `alt_print.kind` | 0 | Process: 0 platinum, 1 palladium, 2 salt, 3 Van Dyke, 4 kallitype, 5 chrysotype, 6 albumen |
+| `alt_print.kind` | 0 | Process: 0 platinum, 1 palladium, 2 salt, 3 Van Dyke, 4 kallitype, 5 chrysotype, 6 albumen, 7 lumen |
 | `alt_print.contrast` | 1 | Slope of the print curve (0.5 … 2) |
 
 - Viewfinder: same computation (`viewfinder: same`).
-- Tests: `test_alt_print.py`, parity cases `alt_print` (platinum), `alt_print_chrysotype` and `alt_print_albumen` on the
-  color chart.
+- Tests: `test_alt_print.py`, parity cases `alt_print` (platinum), `alt_print_chrysotype`, `alt_print_albumen` and
+  `alt_print_lumen` on the color chart.
 - Limits: no paper fibre texture, no brush marks of the coating, no bleeding at the edge. The curve and the colors are
   an own analytic model; real prints vary with paper, coating, humidity and development.
 
@@ -56,7 +62,8 @@ color at Dmax follows from what the metal particles absorb:
 
 Platinum print (W. Willis, 1873), salt print (W. H. F. Talbot, 1839), chrysotype and the iron processes (Sir John
 Herschel, Phil. Trans. R. Soc. 132, 1842), kallitype (W. W. J. Nicol, 1889), Van Dyke brown print (late 19th century),
-albumen print (L.-D. Blanquart-Evrard, 1850) and gold toning of printed-out silver: public-domain history and chemistry
+albumen print (L.-D. Blanquart-Evrard, 1850), the lumen print (printing-out of
+gelatin silver paper without developer, 20th-century darkroom practice) and gold toning of printed-out silver: public-domain history and chemistry
 of photography. Light absorption of colloidal gold by surface plasmons (Mie theory, G. Mie, 1908), Beer-Lambert law:
 textbook knowledge. The print curve and the colors are an own analytic model, no measured data. Own implementation based
 on general expertise. Method implemented independently, no code or text taken over. The code of the module is the

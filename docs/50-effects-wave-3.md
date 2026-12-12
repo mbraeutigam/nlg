@@ -323,7 +323,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S. Built: gum_print (`kind` 2; a dichromated colloid pigment print like the gum print, so a kind instead of a new module), this commit. |
 | 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M. Built: gum_print (`kind` 1), c666dd2. |
 | 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S. Built: anthotype, this commit. |
-| 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S |
+| 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S. Built: alt_print (`kind` 7; the lumen print is printed-out silver like the salt print, so a kind instead of a new module), this commit. |
 | 27 | Lichtpause | Diazo copy: positive, blue-violet lines on a light ground | new `diazo`, `print.color` | S |
 | 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M. Built: gravure (`kind` 1), f97e81e. |
 | 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M. Built: gravure (`kind` 2), f97e81e. |

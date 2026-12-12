@@ -36,6 +36,7 @@ def test_dmax_low_and_paper_warm():
     d = -np.log10((lab.METAL @ LUMA) / (lab.PAPER @ LUMA))
     assert np.all((d[:6] > 1.25) & (d[:6] < 1.75))  # low Dmax of a matte print in the paper fibres
     assert 1.75 < d[6] < 2.0  # albumen: silver in a glossy layer on the paper, higher Dmax
+    assert 0.8 < d[7] < 1.2  # lumen: thin printed-out silver, no developer
     assert np.all(lab.PAPER[:, 0] > lab.PAPER[:, 2])  # paper slightly warm (no optical brightener)
     assert lab.PAPER[6, 0] - lab.PAPER[6, 2] > 0.15  # yellowed albumen
     for kind in range(len(lab.KINDS)):
@@ -78,6 +79,10 @@ def test_colors_by_kind():
     al = dark["albumen"]
     assert al[0] > al[2] > al[1]  # purple-brown: gold toning of the red-brown printed-out silver
     assert _hue(al) > 330.0 or _hue(al) < 10.0
+    lu = dark["lumen"]
+    assert lu[0] > lu[2] > lu[1] and 300.0 < _hue(lu) < 350.0  # purple in the shadows
+    light = _run(_gray([0.6]), kind=7.0)[0]
+    assert light[0] > light[2] > light[1] and light[1] > 0.5  # pink in the light tones
 
 
 def test_fractional_kind_mixes_neighbours_and_contrast():
