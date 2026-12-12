@@ -115,6 +115,9 @@
     X("mordancage.lift", "mordancage.lift", mordancage_lift, mordancage_lift, 0.5f, false)                                      \
     X("mordancage.shift_mm", "mordancage.shift_mm", mordancage_shift_mm, mordancage_shift_mm, 0.6f, false)                      \
     X("mordancage.veil_mm", "mordancage.veil_mm", mordancage_veil_mm, mordancage_veil_mm, 2.0f, false)                          \
+    X("image_transfer.amount", "image_transfer.amount", image_transfer_amount, image_transfer_amount, 0.0f, false)              \
+    X("image_transfer.bleed", "image_transfer.bleed", image_transfer_bleed, image_transfer_bleed, 0.5f, false)                  \
+    X("image_transfer.dropout", "image_transfer.dropout", image_transfer_dropout, image_transfer_dropout, 0.3f, false)          \
     X("lateralCa", "lateral_ca.strength", lateral_ca, lateral_ca, 0.0f, false)                                                  \
     X("lateralCaCenter", "lateral_ca.center", lateral_ca_center, lateral_ca_center, 0.0f, false)                                \
     X("lateralCaColorInner", "lateral_ca.color_inner", lateral_ca_color_inner, lateral_ca_color_inner, 0.75f, false)            \

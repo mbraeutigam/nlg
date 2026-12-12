@@ -145,6 +145,13 @@
     <string name="module_mordancage_shift_mm_help">Größte Verschiebung der Schleier auf dem Film (Kleinbild-Maßstab); mehr gibt breitere helle Risse.</string>
     <string name="module_mordancage_veil_mm_label">Schleiergröße</string>
     <string name="module_mordancage_veil_mm_help">Größe der einzelnen Schleier auf dem Film (Kleinbild-Maßstab).</string>
+    <string name="module_image_transfer_title">Sofortbild-Transfer</string>
+    <string name="module_image_transfer_amount_label">Stärke</string>
+    <string name="module_image_transfer_amount_help">Anteil des Transfers (0 = aus, 1 = volles Bild auf Aquarellpapier).</string>
+    <string name="module_image_transfer_bleed_label">Verlaufen</string>
+    <string name="module_image_transfer_bleed_help">Wie weit die Farbstoffe im feuchten Papier verlaufen (0 = scharf).</string>
+    <string name="module_image_transfer_dropout_label">Fehlstellen</string>
+    <string name="module_image_transfer_dropout_help">Anteil der Stellen, an denen kein Farbstoff ankommt (0 = keine).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Stärke</string>
     <string name="module_redscale_amount_help">Überblendung zwischen normal und verkehrt eingelegtem Film (0 = aus, 1 = ganz durch die Unterlage belichtet).</string>

@@ -1,0 +1,51 @@
+# Instant image transfer (Sofortbild-Transfer): the negative of a peel-apart instant film is pulled off too early and
+# rolled onto damp watercolour paper. The dyes that have not yet reached the instant positive move into the paper. They
+# spread sideways along the wet fibres (colours bleed), part of them stays in the negative (lower density, yellow
+# weakest), and where the negative does not touch the rough paper nothing arrives: pale, ragged patches. Hook
+# aging.color after instant_chem (500), before scanner (620). A hook sees one point only, so the hook scene.light
+# averages the scene around the point and hands the ratio on (docs/46 §7.4). Deterministic (integer hash of the core
+# value noise), parity exact.
+id: image_transfer
+version: 1
+stage: aging
+ui: standard
+title: {de: Sofortbild-Transfer, en: Instant image transfer}
+hooks:
+  scene.light: 930
+  aging.color: 510
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Transfers (0 = aus, 1 = volles Bild auf Aquarellpapier).", en: "Share of the transfer (0 = off, 1 = full image on watercolour paper)."}
+  bleed:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Verlaufen, en: Bleeding}
+    help: {de: "Wie weit die Farbstoffe im feuchten Papier verlaufen (0 = scharf).", en: "How far the dyes spread in the damp paper (0 = sharp)."}
+  dropout:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Fehlstellen, en: Bare patches}
+    help: {de: "Anteil der Stellen, an denen kein Farbstoff ankommt (0 = keine).", en: "Share of the places where no dye arrives (0 = none)."}
+viewfinder: same
+textures: []
+reads: [scene.xyz, frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: image_transfer
+      settings: {image_transfer.amount: 1.0, image_transfer.bleed: 0.5, image_transfer.dropout: 0.4}
+    - name: image_transfer_strong
+      settings: {image_transfer.amount: 0.9, image_transfer.bleed: 1.0, image_transfer.dropout: 1.0}

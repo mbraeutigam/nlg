@@ -29,6 +29,7 @@ void pack_screen_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_hand_color(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_opalotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_mordancage(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_image_transfer(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_lateral_ca(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_vignette(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_redscale(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -100,52 +101,53 @@ constexpr ModuleInfo kModules[] = {
     {"hand_color", 41, 1, &pack_hand_color, false, nullptr},
     {"opalotype", 42, 1, &pack_opalotype, false, nullptr},
     {"mordancage", 43, 2, &pack_mordancage, false, nullptr},
-    {"lateral_ca", 45, 102, &pack_lateral_ca, false, nullptr},
-    {"vignette", 147, 2, &pack_vignette, false, nullptr},
-    {"redscale", 149, 2, &pack_redscale, false, nullptr},
-    {"collodion", 151, 2, &pack_collodion, false, nullptr},
-    {"infrared", 153, 1, &pack_infrared, false, nullptr},
-    {"graduated", 154, 2, &pack_graduated, true, "graduated"},
-    {"multi_exposure", 156, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"trichrome", 160, 1, &pack_trichrome, false, nullptr},
-    {"preflash", 161, 2, &pack_preflash, false, nullptr},
-    {"light_leak", 163, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 164, 3, &pack_halation, false, "halation"},
-    {"solarization", 167, 1, &pack_solarization, false, nullptr},
-    {"sabattier_film", 168, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 171, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 173, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 174, 8, &pack_grain, false, "grain"},
-    {"reticulation", 182, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 183, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 185, 1, &pack_dodge, true, "dodge-burn"},
-    {"texture_screen", 186, 1, &pack_texture_screen, false, nullptr},
-    {"sabattier_paper", 187, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 190, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 191, 3, &pack_split_tone, false, nullptr},
-    {"matte", 194, 1, &pack_matte, false, nullptr},
-    {"lith", 195, 1, &pack_lith, false, nullptr},
-    {"posterize", 196, 2, &pack_posterize, false, nullptr},
-    {"two_color", 198, 1, &pack_two_color, false, nullptr},
-    {"dye_transfer", 199, 1, &pack_dye_transfer, false, nullptr},
-    {"alt_print", 200, 3, &pack_alt_print, false, nullptr},
-    {"anthotype", 203, 3, &pack_anthotype, false, nullptr},
-    {"cyanotype", 206, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 209, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 215, 4, &pack_gravure, false, nullptr},
-    {"chromo_litho", 219, 1, &pack_chromo_litho, false, nullptr},
-    {"daguerreotype", 220, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 222, 1, &pack_autochrome, false, nullptr},
-    {"carrier_border", 223, 2, &pack_carrier_border, false, nullptr},
-    {"aging", 225, 3, &pack_aging, false, nullptr},
-    {"halftone", 228, 8, &pack_halftone, false, nullptr},
-    {"photocopy", 236, 1, &pack_photocopy, false, nullptr},
-    {"spirit_copy", 237, 1, &pack_spirit_copy, false, nullptr},
-    {"paper_texture", 238, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 239, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 241, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 244, 2, &pack_scanner, false, nullptr},
-    {"projector", 246, 3, &pack_projector, false, nullptr},
+    {"image_transfer", 45, 1, &pack_image_transfer, false, nullptr},
+    {"lateral_ca", 46, 102, &pack_lateral_ca, false, nullptr},
+    {"vignette", 148, 2, &pack_vignette, false, nullptr},
+    {"redscale", 150, 2, &pack_redscale, false, nullptr},
+    {"collodion", 152, 2, &pack_collodion, false, nullptr},
+    {"infrared", 154, 1, &pack_infrared, false, nullptr},
+    {"graduated", 155, 2, &pack_graduated, true, "graduated"},
+    {"multi_exposure", 157, 4, &pack_multi_exposure, true, "multi-exposure"},
+    {"trichrome", 161, 1, &pack_trichrome, false, nullptr},
+    {"preflash", 162, 2, &pack_preflash, false, nullptr},
+    {"light_leak", 164, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 165, 3, &pack_halation, false, "halation"},
+    {"solarization", 168, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 169, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 172, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 174, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 175, 8, &pack_grain, false, "grain"},
+    {"reticulation", 183, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 184, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 186, 1, &pack_dodge, true, "dodge-burn"},
+    {"texture_screen", 187, 1, &pack_texture_screen, false, nullptr},
+    {"sabattier_paper", 188, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 191, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 192, 3, &pack_split_tone, false, nullptr},
+    {"matte", 195, 1, &pack_matte, false, nullptr},
+    {"lith", 196, 1, &pack_lith, false, nullptr},
+    {"posterize", 197, 2, &pack_posterize, false, nullptr},
+    {"two_color", 199, 1, &pack_two_color, false, nullptr},
+    {"dye_transfer", 200, 1, &pack_dye_transfer, false, nullptr},
+    {"alt_print", 201, 3, &pack_alt_print, false, nullptr},
+    {"anthotype", 204, 3, &pack_anthotype, false, nullptr},
+    {"cyanotype", 207, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 210, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 216, 4, &pack_gravure, false, nullptr},
+    {"chromo_litho", 220, 1, &pack_chromo_litho, false, nullptr},
+    {"daguerreotype", 221, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 223, 1, &pack_autochrome, false, nullptr},
+    {"carrier_border", 224, 2, &pack_carrier_border, false, nullptr},
+    {"aging", 226, 3, &pack_aging, false, nullptr},
+    {"halftone", 229, 8, &pack_halftone, false, nullptr},
+    {"photocopy", 237, 1, &pack_photocopy, false, nullptr},
+    {"spirit_copy", 238, 1, &pack_spirit_copy, false, nullptr},
+    {"paper_texture", 239, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 240, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 242, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 245, 2, &pack_scanner, false, nullptr},
+    {"projector", 247, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -179,6 +181,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_hand_color(s, frame, u.hand_color);
     pack_opalotype(s, frame, u.opalotype);
     pack_mordancage(s, frame, u.mordancage);
+    pack_image_transfer(s, frame, u.image_transfer);
     pack_lateral_ca(s, frame, u.lateral_ca);
     pack_vignette(s, frame, u.vignette);
     pack_redscale(s, frame, u.redscale);
@@ -892,6 +895,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.mordancage_veil_mm = v;
         return true;
     }
+    if (name == "image_transfer.amount") {
+        s.image_transfer_amount = v;
+        return true;
+    }
+    if (name == "image_transfer.bleed") {
+        s.image_transfer_bleed = v;
+        return true;
+    }
+    if (name == "image_transfer.dropout") {
+        s.image_transfer_dropout = v;
+        return true;
+    }
     if (name == "lateral_ca.strength") {
         s.lateral_ca = v;
         return true;
@@ -1475,6 +1490,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"mordancage.lift", 0.0f, 1.0f, 0.5f},
     {"mordancage.shift_mm", 0.0f, 2.0f, 0.6f},
     {"mordancage.veil_mm", 0.5f, 6.0f, 2.0f},
+    {"image_transfer.amount", 0.0f, 1.0f, 0.0f},
+    {"image_transfer.bleed", 0.0f, 1.0f, 0.5f},
+    {"image_transfer.dropout", 0.0f, 1.0f, 0.3f},
     {"redscale.amount", 0.0f, 1.0f, 0.0f},
     {"redscale.ev", 0.0f, 3.0f, 1.0f},
     {"collodion.amount", 0.0f, 1.0f, 0.0f},

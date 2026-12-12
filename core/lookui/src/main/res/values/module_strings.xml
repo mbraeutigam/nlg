@@ -145,6 +145,13 @@
     <string name="module_mordancage_shift_mm_help">Largest drift of the veils on the film (35 mm scale); more gives wider light tears.</string>
     <string name="module_mordancage_veil_mm_label">Veil size</string>
     <string name="module_mordancage_veil_mm_help">Size of the single veils on the film (35 mm scale).</string>
+    <string name="module_image_transfer_title">Instant image transfer</string>
+    <string name="module_image_transfer_amount_label">Strength</string>
+    <string name="module_image_transfer_amount_help">Share of the transfer (0 = off, 1 = full image on watercolour paper).</string>
+    <string name="module_image_transfer_bleed_label">Bleeding</string>
+    <string name="module_image_transfer_bleed_help">How far the dyes spread in the damp paper (0 = sharp).</string>
+    <string name="module_image_transfer_dropout_label">Bare patches</string>
+    <string name="module_image_transfer_dropout_help">Share of the places where no dye arrives (0 = none).</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Strength</string>
     <string name="module_redscale_amount_help">Blend between normally and reversely loaded film (0 = off, 1 = fully exposed through the base).</string>
