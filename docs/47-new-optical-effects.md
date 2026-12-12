@@ -51,7 +51,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 | `lens_ghosts` | `coating` (0 = modern coating, 1 = uncoated), `blur` (0.5) |
 | `anamorphic` | `length` (0.4 of the image width), `hue` (220°), `saturation` (0.8) |
 | `collodion` | `ortho` (0 = blue only, 1 = orthochromatic), `edge` (0.5, plate border; acts only with `amount > 0`) |
-| `infrared` | `foliage` (1, extra estimated infrared of green foliage) |
+| `infrared` | `foliage` (1, extra estimated infrared of green foliage); `kind` (0, range 0 … 1, added 12.12.2026 in docs/50 wave 3: 0 color, 1 black-and-white infrared, `modules/infrared/README.md`) |
 | `lith` | `contrast` (infectious development, 1, range 0 … 2), `warmth` (0.7) |
 | `autochrome` | `grain_um` (12 µm, range 5 … 300) |
 | `reticulation` | `cell_um` (120 µm, range 30 … 400) |

@@ -927,6 +927,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.infrared_foliage = v;
         return true;
     }
+    if (name == "infrared.kind") {
+        s.infrared_kind = v;
+        return true;
+    }
     if (name == "trichrome.amount") {
         s.trichrome_amount = v;
         return true;
@@ -1425,6 +1429,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"collodion.edge", 0.0f, 1.0f, 0.5f},
     {"infrared.amount", 0.0f, 1.0f, 0.0f},
     {"infrared.foliage", 0.0f, 2.0f, 1.0f},
+    {"infrared.kind", 0.0f, 1.0f, 0.0f},
     {"trichrome.amount", 0.0f, 1.0f, 0.0f},
     {"trichrome.interval_s", 0.2f, 2.0f, 0.5f},
     {"preflash.amount", 0.0f, 1.0f, 0.0f},

@@ -1,4 +1,5 @@
-// Uniforms of the color infrared film (modules/infrared/stage.glsl): [0] = (on = amount > 0, amount, foliage, 0).
+// Uniforms of the color infrared film (modules/infrared/stage.glsl): [0] = (on = amount > 0, amount, foliage, kind:
+// 0 color, 1 black-and-white).
 #include <algorithm>
 
 #include "film/film_pass.h"
@@ -13,6 +14,7 @@ void pack_infrared(const FilmSettings& s, const ModuleFrame&, float (*v)[4]) {
     v[0][0] = 1.0f;
     v[0][1] = amount;
     v[0][2] = std::clamp(s.infrared_foliage, kMin_infrared_foliage, kMax_infrared_foliage);
+    v[0][3] = std::clamp(s.infrared_kind, kMin_infrared_kind, kMax_infrared_kind);
 }
 
 }  // namespace nlg::preview

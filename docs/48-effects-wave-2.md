@@ -76,7 +76,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 11 | `zoom_burst` | Optik | `protect`, `dolly` |
 | 12 | `collodion` | Film | `ortho`, `edge` |
 | 13 | `daguerreotype` (docs/50 P7) | Film | `tarnish` |
-| 14 | `infrared` | Film | `foliage` |
+| 14 | `infrared` | Film | `kind`, `foliage` |
 | 15 | `redscale` (docs/50 F1) | Film | `ev` |
 | 16 | `solarization` | Film | `threshold` |
 | 17 | `autochrome` | Film | `kind`, `grain_um` |

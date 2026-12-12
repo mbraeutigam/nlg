@@ -1,6 +1,8 @@
 # Color infrared film (false color like Kodak Aerochrome): near infrared → red, red → green, green → blue (blue blocked by
 # the yellow filter). The phone sensor sees no infrared (IR-cut filter); the module estimates it from the visible light,
-# with extra infrared for green foliage (red edge of chlorophyll). A creative estimate, not a measurement.
+# with extra infrared for green foliage (red edge of chlorophyll). A creative estimate, not a measurement. Kind 1:
+# black-and-white infrared film behind a deep red filter: only the near infrared is recorded (grey image), foliage
+# turns white and the clear blue sky dark (skylight holds little infrared).
 id: infrared
 version: 1
 stage: exposure
@@ -24,7 +26,17 @@ params:
     range: [0, 2]
     level: basic
     label: {de: Laub, en: Foliage}
-    help: {de: "Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot.", en: "Estimated infrared of green foliage: higher = foliage redder."}
+    help: {de: "Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot (Schwarzweiß: heller).", en: "Estimated infrared of green foliage: higher = foliage redder (black-and-white: lighter)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Film, en: Film}
+    help:
+      de: "0 Farbe (Falschfarben), 1 Schwarzweiß (nur Infrarot, dunkler Himmel); Zwischenwerte mischen."
+      en: "0 colour (false colour), 1 black-and-white (infrared only, dark sky); values in between mix."
 viewfinder: same
 textures: []
 reads: []

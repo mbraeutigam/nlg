@@ -152,7 +152,9 @@
     <string name="module_infrared_amount_label">Strength</string>
     <string name="module_infrared_amount_help">Share of the false colors (0 = off, 1 = full infrared film).</string>
     <string name="module_infrared_foliage_label">Foliage</string>
-    <string name="module_infrared_foliage_help">Estimated infrared of green foliage: higher = foliage redder.</string>
+    <string name="module_infrared_foliage_help">Estimated infrared of green foliage: higher = foliage redder (black-and-white: lighter).</string>
+    <string name="module_infrared_kind_label">Film</string>
+    <string name="module_infrared_kind_help">0 colour (false colour), 1 black-and-white (infrared only, dark sky); values in between mix.</string>
     <string name="module_trichrome_title">Three-colour separation</string>
     <string name="module_trichrome_amount_label">Strength</string>
     <string name="module_trichrome_amount_help">Share of the separate colour records (0 = off, 1 = each layer only from its own frame). On: the shutter takes three frames.</string>

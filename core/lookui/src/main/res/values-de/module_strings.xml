@@ -152,7 +152,9 @@
     <string name="module_infrared_amount_label">Stärke</string>
     <string name="module_infrared_amount_help">Anteil der Falschfarben (0 = aus, 1 = voller Infrarotfilm).</string>
     <string name="module_infrared_foliage_label">Laub</string>
-    <string name="module_infrared_foliage_help">Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot.</string>
+    <string name="module_infrared_foliage_help">Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot (Schwarzweiß: heller).</string>
+    <string name="module_infrared_kind_label">Film</string>
+    <string name="module_infrared_kind_help">0 Farbe (Falschfarben), 1 Schwarzweiß (nur Infrarot, dunkler Himmel); Zwischenwerte mischen.</string>
     <string name="module_trichrome_title">Dreifarbenauszug</string>
     <string name="module_trichrome_amount_label">Stärke</string>
     <string name="module_trichrome_amount_help">Anteil der getrennten Farbauszüge (0 = aus, 1 = jede Schicht nur aus ihrer eigenen Aufnahme). Ein: der Auslöser macht drei Aufnahmen.</string>

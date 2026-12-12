@@ -37,3 +37,18 @@ def test_foliage_control_only_acts_on_green():
     strong = _run([[0.05, 0.10, 0.03], [0.5, 0.05, 0.05]], foliage=2.0)
     assert strong[0, 0] > 3.0 * weak[0, 0]
     np.testing.assert_allclose(strong[1], weak[1], atol=1e-9)
+
+
+def test_black_and_white_kind():
+    # kind 1: grey image of the infrared; foliage light, blue sky dark, gray stays gray
+    foliage, sky, gray = _run([[0.05, 0.10, 0.03], [0.10, 0.20, 0.50], [0.2, 0.2, 0.2]], kind=1.0)
+    for c in (foliage, sky, gray):
+        np.testing.assert_allclose(c, c[0], atol=2e-3)
+    np.testing.assert_allclose(gray, 0.2, atol=2e-3)
+    y = np.array([0.2126, 0.7152, 0.0722])
+    assert foliage[0] > 3.0 * (np.array([0.05, 0.10, 0.03]) @ y)  # foliage much lighter than its luminance
+    assert sky[0] < 0.25 * (np.array([0.10, 0.20, 0.50]) @ y)  # clear sky more than 2 EV darker
+    half = _run([[0.05, 0.10, 0.03]], kind=0.5)[0]
+    np.testing.assert_allclose(half, 0.5 * (_run([[0.05, 0.10, 0.03]], kind=0.0)[0] + foliage), atol=1e-9)
+    # foliage still acts in the black-and-white kind
+    assert _run([[0.05, 0.10, 0.03]], kind=1.0, foliage=2.0)[0, 0] > 1.5 * _run([[0.05, 0.10, 0.03]], kind=1.0, foliage=0.5)[0, 0]

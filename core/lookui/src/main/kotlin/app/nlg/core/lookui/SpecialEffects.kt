@@ -61,7 +61,7 @@ object SpecialEffects {
         SpecialEffect("zoom_burst", O, mapOf("zoom_burst.amount" to 0.15f), listOf("protect", "dolly")),
         SpecialEffect("collodion", F, mapOf("collodion.amount" to 1f), listOf("ortho", "edge")),
         SpecialEffect("daguerreotype", F, mapOf("daguerreotype.amount" to 1f), listOf("tarnish")),
-        SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("foliage")),
+        SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("kind", "foliage")),
         SpecialEffect("redscale", F, mapOf("redscale.amount" to 1f), listOf("ev")),
         SpecialEffect("solarization", F, mapOf("solarization.amount" to 1f), listOf("threshold")),
         SpecialEffect("autochrome", F, mapOf("autochrome.amount" to 1f), listOf("kind", "grain_um")),
