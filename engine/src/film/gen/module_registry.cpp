@@ -1037,6 +1037,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.autochrome_grain_um = v;
         return true;
     }
+    if (name == "autochrome.kind") {
+        s.autochrome_kind = v;
+        return true;
+    }
     if (name == "aging.fade") {
         s.fade = v;
         return true;
@@ -1268,6 +1272,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"daguerreotype.tarnish", 0.0f, 1.0f, 0.3f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
+    {"autochrome.kind", 0.0f, 2.0f, 0.0f},
     {"halftone.amount", 0.0f, 1.0f, 0.0f},
     {"halftone.kind", 0.0f, 5.0f, 0.0f},
     {"halftone.lpi", 0.0f, 200.0f, 0.0f},

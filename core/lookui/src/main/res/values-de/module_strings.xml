@@ -203,7 +203,9 @@
     <string name="module_autochrome_amount_label">Stärke</string>
     <string name="module_autochrome_amount_help">Anteil der Autochrom-Platte (0 = aus).</string>
     <string name="module_autochrome_grain_um_label">Korngröße</string>
-    <string name="module_autochrome_grain_um_help">Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner).</string>
+    <string name="module_autochrome_grain_um_help">Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner). Beim Linien- und Gitterraster die Breite einer Farblinie.</string>
+    <string name="module_autochrome_kind_label">Raster</string>
+    <string name="module_autochrome_kind_help">0 Stärkekörner (zufälliges Mosaik), 1 Linienraster (rot, grün, blau im Wechsel, schräg), 2 Gitterraster (rote Linien, dazwischen grüne und blaue Quadrate); regelmäßige Raster haben keine Rußlücken.</string>
     <string name="module_halftone_title">Rasterdruck</string>
     <string name="module_halftone_amount_label">Stärke</string>
     <string name="module_halftone_amount_help">Anteil des Rasterdrucks (0 = aus, 1 = voller Druck).</string>

@@ -4,7 +4,18 @@
 // jitter from an integer hash (exact in GLSL and lab). Gaps (d2 − d1 small) are carbon black; AUTOCHROME_CARBON = 1 / mean
 // coverage. AUTOCHROME_WHITE per channel keeps the mosaic average of white white. Grains below ~2 output pixels blend to
 // the average Σ F_k F_kᵀ c / (3 · dot(F_k, 1)) (no aliasing); the viewfinder uses only the average.
-// mod_autochrome[0] = (on, amount, grain_um, 0)
+// kind 1, 2 (réseau): regular screen of the same filters, each filter a third of the area, no gaps (README). Line
+// screen: lines of width grain_um at 45°, filter (index of the line) mod 3. Grid screen: rows of red lines (width w)
+// and rows of green and blue squares (2w × 2w), period 3w across the lines.
+// mod_autochrome[0] = (on, amount, grain_um, kind)
+int autochrome_screen(vec2 q, int kind) {
+    if (kind == 1) return int(floor((q.x + q.y) * 0.70710678)) % 3;
+    // phase (0.371, 0.618): rational image sizes otherwise put cell edges exactly on pixel centers, where GPU and lab
+    // round to different sides
+    vec2 g = q + vec2(0.371, 0.618);
+    return int(floor(g.y)) % 3 == 0 ? 0 : 1 + int(floor(g.x * 0.5)) % 2;  // integer row index: no division by 3
+}
+
 const vec3 AUTOCHROME_F[3] = vec3[3](vec3(0.85, 0.35, 0.10), vec3(0.25, 0.75, 0.25), vec3(0.30, 0.20, 0.85));
 const vec3 AUTOCHROME_WHITE = vec3(3.0 / 1.40, 3.0 / 1.30, 3.0 / 1.20);  // 1 / mean of the filters
 const float AUTOCHROME_CARBON = 1.24;
@@ -33,6 +44,12 @@ vec3 autochrome_print_color(vec3 c, vec2 px) {
     float b = grey_reference ? 0.0 : smoothstep(1.5, 3.0, cell / f.geo.z);  // gray reference: average (MOD-05)
     if (b > 0.0) {
         vec2 q = px * f.geo.z / cell;
+        int kind = int(f.mod_autochrome[0].w);
+        if (kind > 0) {
+            vec3 F = AUTOCHROME_F[autochrome_screen(q, kind)];
+            vec3 line = AUTOCHROME_WHITE * F * (dot(F, c) / dot(F, vec3(1.0)));
+            return mix(c, mix(ac, line, b), f.mod_autochrome[0].y);
+        }
         ivec2 ci = ivec2(floor(q));
         float d1 = 1e9, d2 = 1e9;
         int k1 = 0;

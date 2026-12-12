@@ -20,18 +20,44 @@ Broad, overlapping filters give the soft pastel colors. Hook `print.color`, orde
   4000 px) they are below two pixels; larger values show the clumps of grains of one color seen on real plates. The
   parity chart has ~79 µm per pixel and needs 300 µm to compare the full mosaic.
 
+## Kinds 1 and 2: regular screen plates (réseau, docs/50 §11 #32)
+
+Besides the random grain plates there were additive screen plates and films with a regular, ruled screen of the same
+three filter colours (line screens and grid screens). `kind` (0 … 2, rounded) selects the screen:
+
+- **1 line screen:** parallel lines of width `grain_um`, red, green and blue in turn, at 45° to the image edges (so that
+  they do not run along the edges). Filter index = floor((x + y) · cos 45° / w) mod 3, x and y in µm on the film.
+- **2 grid screen:** rows of red lines of width w alternate with rows of green and blue squares of 2w × 2w; period 3w
+  across the lines. The red line covers 1/3 of the area, each square colour 1/3 as well.
+- Every filter covers a third of the area in both screens, as in the grain mosaic, so the mosaic average (white gain,
+  `autochrome_average`, the viewfinder and the blend for screens below ~2 output pixels) is the same as for kind 0. A
+  ruled screen has no gaps, so there is no carbon black and no carbon gain.
+- The screen is a pure function of the position (no hash), the same in shader and lab (float32). The grid screen uses
+  the integer row index (no division by 3) and a fixed phase of (0.371, 0.618) cells: without it, a rational image
+  size put cell edges exactly on pixel centers (row 113 of the parity chart at 300 µm), where GPU and lab rounded to
+  different sides.
+- Kind 0 is unchanged; `[0].w` (the kind) is 0 there as before, so the existing outputs are bit-identical (lab output
+  digest unchanged).
+- No permanent parity case: the frozen list of parity cases (`lab/tests/test_module_parity.py`) does not accept new
+  cases of existing modules. Temporary cases (`amount` 1, `grain_um` 300, kinds 1 and 2) matched on the emulator and
+  were removed again.
+
 | Control | Default | Meaning |
 |---|---|---|
 | `autochrome.amount` | 0 | Share of the Autochrome plate (0 = off) |
-| `autochrome.grain_um` | 12 µm | Grain size on the film (5 … 300 µm) |
+| `autochrome.grain_um` | 12 µm | Grain size on the film (5 … 300 µm); for the screens the width of one colour line |
+| `autochrome.kind` | 0 | 0 starch grains, 1 line screen, 2 grid screen |
 
-- Tests: `test_autochrome.py`, parity case `autochrome`.
+- Tests: `test_autochrome.py` (also: kind 0 equals the default, each screen colour covers a third without gaps, the line
+  screen runs at 45° with the set line width, the grid screen has red lines and alternating squares, the screens change
+  the image, the viewfinder stays the average), parity case `autochrome`.
 
 ## Source and License
 
 Autochrome process of Auguste and Louis Lumière (patent 1903, long expired; product 1907): additive color screen of
 dyed starch grains on a panchromatic reversal emulsion, general history of photography. The filter colors are an own
-analytic approximation, no measured data. Hash finalizer after MurmurHash3 by Austin Appleby (public domain). The cell hash first mixes the inputs with the
+analytic approximation, no measured data. Regular line and grid screens for additive colour plates are general history
+of photography (early 20th century); the geometry used here is own work. Hash finalizer after MurmurHash3 by Austin Appleby (public domain). The cell hash first mixes the inputs with the
 multipliers 0x9E3779B1, 0x85EBCA77 and 0xC2B2AE3D, the 32-bit primes PRIME32_1 to PRIME32_3 of xxHash (Yann Collet,
 BSD-2-Clause); only the constants are used, no code. Own
 implementation based on general expertise. Method implemented independently, no code or text taken over. The code of

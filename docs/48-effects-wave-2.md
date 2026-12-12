@@ -77,7 +77,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 12 | `infrared` | Film | `foliage` |
 | 13 | `redscale` (docs/50 F1) | Film | `ev` |
 | 14 | `solarization` | Film | `threshold` |
-| 15 | `autochrome` | Film | `grain_um` |
+| 15 | `autochrome` | Film | `kind`, `grain_um` |
 | 16 | `two_color` (docs/50 F3) | Film | `balance` |
 | 17 | `trichrome` (docs/50 C1) | Film | `interval_s` |
 | 18 | `reticulation` | Film | `cell_um` |

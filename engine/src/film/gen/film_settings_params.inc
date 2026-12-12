@@ -133,6 +133,7 @@ float daguerreotype_amount = 0.0f;  // daguerreotype.amount: Stärke
 float daguerreotype_tarnish = 0.3f;  // daguerreotype.tarnish: Anlauffarben
 float autochrome_amount = 0.0f;  // autochrome.amount: Stärke
 float autochrome_grain_um = 12.0f;  // autochrome.grain_um: Korngröße
+float autochrome_kind = 0.0f;  // autochrome.kind: Raster
 float fade = 0.0f;  // aging.fade: Ausbleichen
 float fade_light = 0.0f;  // aging.fade_light: Im Licht gelagert
 float yellowing = 0.0f;  // aging.yellowing: Vergilbung

@@ -1,6 +1,7 @@
 # Autochrome Lumière (1907): random mosaic of dyed potato-starch grains (orange-red, green, blue-violet) in front of a
 # panchromatic black-and-white reversal emulsion, gaps filled with carbon black. Pastel colors from broad filters; the
 # grain mosaic shows where a grain covers at least ~2 output pixels, otherwise (and in the viewfinder) only its average.
+# kind 1 and 2: regular screen plates (réseau) with ruled lines or a grid of the same three filters instead of grains.
 id: autochrome
 version: 1
 stage: print
@@ -25,7 +26,17 @@ params:
     unit: µm
     level: basic
     label: {de: Korngröße, en: Grain size}
-    help: {de: "Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner).", en: "Size of the starch grains on the film in µm (real plates 10–15 µm; larger = clumps of grains of one color)."}
+    help: {de: "Größe der Stärkekörner auf dem Film in µm (echte Platten 10–15 µm; größer = Klumpen gleichfarbiger Körner). Beim Linien- und Gitterraster die Breite einer Farblinie.", en: "Size of the starch grains on the film in µm (real plates 10–15 µm; larger = clumps of grains of one color). For the line and grid screen the width of one colour line."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 2]
+    level: basic
+    label: {de: Raster, en: Screen}
+    help:
+      de: "0 Stärkekörner (zufälliges Mosaik), 1 Linienraster (rot, grün, blau im Wechsel, schräg), 2 Gitterraster (rote Linien, dazwischen grüne und blaue Quadrate); regelmäßige Raster haben keine Rußlücken."
+      en: "0 starch grains (random mosaic), 1 line screen (red, green, blue in turn, diagonal), 2 grid screen (red lines with green and blue squares between them); regular screens have no carbon gaps."
 viewfinder: approx
 textures: []
 reads: [frame.geo]

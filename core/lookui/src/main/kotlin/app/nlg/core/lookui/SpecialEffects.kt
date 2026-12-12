@@ -62,7 +62,7 @@ object SpecialEffects {
         SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("foliage")),
         SpecialEffect("redscale", F, mapOf("redscale.amount" to 1f), listOf("ev")),
         SpecialEffect("solarization", F, mapOf("solarization.amount" to 1f), listOf("threshold")),
-        SpecialEffect("autochrome", F, mapOf("autochrome.amount" to 1f), listOf("grain_um")),
+        SpecialEffect("autochrome", F, mapOf("autochrome.amount" to 1f), listOf("kind", "grain_um")),
         SpecialEffect("two_color", F, mapOf("two_color.amount" to 1f), listOf("balance")),
         // Three-colour separation (docs/50 C1): on = the shutter takes a burst of three frames
         SpecialEffect("trichrome", F, mapOf("trichrome.amount" to 1f), listOf("interval_s")),

@@ -329,7 +329,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M. Built: gravure (`kind` 2), f97e81e. |
 | 30 | Farblichtdruck | Coloured lithographic print from a black-and-white negative (1890s): saturated, slightly unreal colours from few stones | new `chromo_litho`, `print.color` | M |
 | 31 | Farbstoff-Umdruck | Dye-transfer print: three separations, very saturated, deep shadows | new `dye_transfer`, `print.color` | M |
-| 32 | Linienraster-Farbplatte | Regular colour screen plate (line or grid réseau) instead of the random grains of autochrome | `autochrome`, new kind `reseau` | S |
+| 32 | Linienraster-Farbplatte | Regular colour screen plate (line or grid réseau) instead of the random grains of autochrome | `autochrome`, new kind `reseau` | S. Built: autochrome (`kind` 1 line screen, 2 grid screen), this commit. |
 | 33 | Opalotypie | Photo on milk glass: creamy, translucent whites, soft | new `opalotype`, `print.color` | S |
 | 34 | Duplexdruck | Duotone offset print: black plus a grey or brown ink, as in photo books | `halftone`, new kind `duotone` | S. Built: halftone (`kind` 2), 9b14f6c. |
 | 35 | Mezzotinto-Raster | Mezzotint screen: random worm-shaped grain instead of dots | `halftone`, new kind `mezzotint` | S. Built: halftone (`kind` 3), 9b14f6c. |

@@ -161,6 +161,7 @@
     X("daguerreotype.tarnish", "daguerreotype.tarnish", daguerreotype_tarnish, daguerreotype_tarnish, 0.3f, false)              \
     X("autochrome.amount", "autochrome.amount", autochrome_amount, autochrome_amount, 0.0f, false)                              \
     X("autochrome.grain_um", "autochrome.grain_um", autochrome_grain_um, autochrome_grain_um, 12.0f, false)                     \
+    X("autochrome.kind", "autochrome.kind", autochrome_kind, autochrome_kind, 0.0f, false)                                      \
     X("fade", "aging.fade", fade, fade, 0.0f, false)                                                                            \
     X("fadeLight", "aging.fade_light", fade_light, fade_light, 0.0f, false)                                                     \
     X("yellowing", "aging.yellowing", yellowing, yellowing, 0.0f, false)                                                        \
