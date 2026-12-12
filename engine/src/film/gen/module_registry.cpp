@@ -1085,6 +1085,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.texture_um = v;
         return true;
     }
+    if (name == "paper_texture.kind") {
+        s.paper_texture_kind = v;
+        return true;
+    }
     if (name == "dust.amount") {
         s.dust = v;
         return true;

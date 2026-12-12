@@ -173,6 +173,7 @@
     X("halftone.register_um", "halftone.register_um", halftone_register_um, halftone_register_um, 40.0f, false)                 \
     X("paperTexture", "paper_texture.amount", paper_texture, paper_texture, 0.0f, false)                                        \
     X("textureUm", "paper_texture.size_um", texture_um, texture_um, 80.0f, false)                                               \
+    X("paper_texture.kind", "paper_texture.kind", paper_texture_kind, paper_texture_kind, 0.0f, false)                          \
     X("dust", "dust.amount", dust, dust, 0.0f, false)                                                                           \
     X("dustUm", "dust.size_um", dust_um, dust_um, 40.0f, false)                                                                 \
     X("scratches", "dust.scratches", scratches, scratches, 0.0f, false)                                                         \

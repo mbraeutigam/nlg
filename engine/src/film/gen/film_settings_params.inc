@@ -145,6 +145,7 @@ float halftone_dot_gain = 0.15f;  // halftone.dot_gain: Punktzuwachs
 float halftone_register_um = 40.0f;  // halftone.register_um: Passerfehler
 float paper_texture = 0.0f;  // paper_texture.amount: Papierstruktur
 float texture_um = 80.0f;  // paper_texture.size_um: Strukturgröße
+float paper_texture_kind = 0.0f;  // paper_texture.kind: Papier
 float dust = 0.0f;  // dust.amount: Staub
 float dust_um = 40.0f;  // dust.size_um: Staubgröße
 float scratches = 0.0f;  // dust.scratches: Kratzer

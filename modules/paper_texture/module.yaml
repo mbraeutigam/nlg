@@ -1,6 +1,7 @@
 # Paper texture (wave N2, docs/33 L3): relief of the paper surface under incident light from the top left, as a factor
 # on the output. Runs in the hook aging.color after fading and yellowing (modules/aging) and before dust (modules/dust).
 # Randomness via hash12/vnoise of the core (sine hash): parity with the lab only statistical.
+# kind 1 to 3: watercolour paper, Japanese fibre paper and canvas (docs/50 §11 #48 to #50).
 id: paper_texture
 version: 1
 stage: aging
@@ -33,6 +34,16 @@ params:
       name: textureUm
       c_field: texture_um
       p_field: texture_um
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 3]
+    level: basic
+    label: {de: Papier, en: Paper}
+    help:
+      de: "0 Fotopapier (feines Relief), 1 Aquarellpapier (grobes Korn, Farbe sammelt sich in den Mulden), 2 Japanpapier (lange Fasern, leicht durchscheinend), 3 Leinwand (Gewebe); die Strukturgröße ist Korn, Faserbreite oder Fadenabstand."
+      en: "0 photo paper (fine relief), 1 watercolour paper (coarse grain, ink collects in the hollows), 2 Japanese paper (long fibres, slightly translucent), 3 canvas (weave); the texture size is the grain, the fibre width or the thread spacing."
 viewfinder: same
 textures: []
 reads: [frame.geo]

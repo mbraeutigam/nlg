@@ -355,9 +355,9 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 |---|---|---|---|---|
 | 46 | Bild über Perforation | Image exposed across the sprocket holes (special back), perforation in the image | film border (docs/31), new kind | M |
 | 47 | Laternbild | Glass lantern slide: paper mask, binding tape at the edge, often hand-tinted | presentation, combines with `hand_color` | M |
-| 48 | Aquarellpapier | Print on watercolour paper: coarse grain, ink sinks into the hollows | `paper_texture`, new kind | S |
-| 49 | Japanpapier | Thin fibre paper: visible long fibres, slightly translucent | `paper_texture`, new kind | S |
-| 50 | Leinwand | Photo emulsion on canvas: weave structure, slight relief | `paper_texture`, new kind | S |
+| 48 | Aquarellpapier | Print on watercolour paper: coarse grain, ink sinks into the hollows | `paper_texture`, new kind | S. Built: paper_texture (`kind` 1), this commit. |
+| 49 | Japanpapier | Thin fibre paper: visible long fibres, slightly translucent | `paper_texture`, new kind | S. Built: paper_texture (`kind` 2), this commit. |
+| 50 | Leinwand | Photo emulsion on canvas: weave structure, slight relief | `paper_texture`, new kind | S. Built: paper_texture (`kind` 3), this commit. |
 
 ### 11.6 Checked and dropped
 

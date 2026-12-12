@@ -58,3 +58,94 @@ def test_statistics_match_engine_formula():
             # Control checks: wrong size on one side, mirrored direction of the relief
             assert "Autocorrelation 0" in lab.stats_mismatch(_stats_f64(80.0), st_lab, tol_sd, tol_ac)
             assert "Autocorrelation 2" in lab.stats_mismatch(_stats_f64(size, (-0.3, 0.3)), st_lab, tol_sd, tol_ac)
+
+
+# --- kind 1 to 3: watercolour paper, Japanese paper, canvas -----------------------------------------------------
+
+def _apply(c, kind, size=80.0, amount=1.0, um=UM):
+    return reg.LAB["paper_texture"].aging_color(c, {"px": _px()}, {"amount": amount, "size_um": size, "kind": kind,
+                                                                     "um_per_px": um})
+
+
+def test_kind_zero_is_the_photo_paper():
+    c = np.full((H * W, 3), 0.3, np.float32)
+    lab = reg.LAB["paper_texture"]
+    a = lab.aging_color(c, {"px": _px()}, {"amount": 0.8, "size_um": 80.0, "um_per_px": UM})
+    assert np.array_equal(a, _apply(c, 0.0, amount=0.8))
+
+
+def test_fibre_mean():
+    um = (np.random.default_rng(0).random((200000, 2)) * 1e5).astype(np.float32)
+    lab = reg.LAB["paper_texture"]
+    for s in (80.0, 400.0):
+        assert abs(float(lab.fibres(um, s).mean()) - lab.FIBRE_MEAN) < 0.005
+
+
+def test_each_kind_changes_a_192_px_image_and_keeps_the_mean():
+    lab = reg.LAB["paper_texture"]
+    c = np.full((H * W, 3), 0.3, np.float32)
+    base = _apply(c, 0.0, size=900.0)
+    for kind in (1.0, 2.0, 3.0):
+        out = _apply(c, kind, size=900.0)  # about 11 px per feature at the parity chart scale (79 µm per pixel)
+        assert np.abs(out - base).mean() > 2e-3, kind
+        st = lab.factor_stats(out, c, H, W)
+        assert st["sd"] > 0.01 and abs(st["mean"] - 1.0) <= 0.1 * st["sd"], (kind, st)
+
+
+def test_watercolour_ink_collects_in_the_hollows():
+    lab = reg.LAB["paper_texture"]
+    um = _px() * np.float32(UM)
+    h = lab.height(um, np.float32(900.0), 1)
+    dark = _apply(np.full((H * W, 3), 0.05, np.float32), 1.0, size=900.0)[:, 1]
+    white = _apply(np.ones((H * W, 3), np.float32), 1.0, size=900.0)[:, 1]
+    ink = np.log(dark / 0.05) - np.log(white)  # change of the ink alone, without the relief
+    assert np.corrcoef(ink, h)[0, 1] > 0.95  # darker where h is low
+    assert ink.min() < -0.1 and ink.max() > 0.1
+
+
+def test_japanese_paper_has_long_fibres_in_several_directions():
+    lab = reg.LAB["paper_texture"]
+    yy, xx = np.mgrid[0:400, 0:400]
+    um = np.stack([xx.ravel(), yy.ravel()], 1).astype(np.float32) * np.float32(10.0)
+    f = lab.fibres(um, 80.0).reshape(400, 400)
+    assert 0.1 < f.mean() < 0.3 and (f > 0.9).mean() > 0.05
+    # along a fibre (direction 0.3 rad) the cover stays correlated far longer than across it
+    d = f - f.mean()
+
+    def corr(dx, dy):  # autocorrelation of the cover at the offset (dx, dy) in pixels
+        a = d[max(0, -dy):400 - max(0, dy), max(0, -dx):400 - max(0, dx)]
+        b = d[max(0, dy):400 + min(0, dy), max(0, dx):400 + min(0, dx)]
+        return float((a * b).mean() / d.var())
+    assert corr(19, 6) > corr(-6, 19) + 0.1
+
+
+def test_canvas_is_a_regular_weave():
+    lab = reg.LAB["paper_texture"]
+    yy, xx = np.mgrid[0:200, 0:200]
+    um = np.stack([xx.ravel() + 0.5, yy.ravel() + 0.5], 1).astype(np.float32) * np.float32(10.0)
+    h = lab.weave(um, 80.0).reshape(200, 200)  # 8 px per thread
+    period = np.abs(h[:, 16:] - h[:, :-16]).mean()  # two threads: the same over/under state
+    half = np.abs(h[:, 8:] - h[:, :-8]).mean()  # one thread: the other thread on top
+    assert period < 0.3 * half
+
+
+def test_new_kinds_statistics_match_in_float64():
+    """Like test_statistics_match_engine_formula: the float64 formula (other sine-hash values, like the GPU) gives the
+    same statistics of the factor for the new kinds (tolerance as in the coarse parity case)."""
+    lab = reg.LAB["paper_texture"]
+    px = _px()
+    c = np.full((len(px), 3), 0.3, np.float32)
+    for kind, size in ((1, 900.0), (2, 300.0), (3, 900.0)):  # fibres: smaller, so that the chart holds many
+        out = _apply(c, float(kind), size=size)
+        st32 = lab.factor_stats(out, c, H, W)
+        um = px.astype(np.float64) * UM
+        h0 = lab.height(um, size, kind, np.float64)
+        h1 = lab.height(um - 0.3 * size, size, kind, np.float64)
+        if kind == 1:
+            f = 0.3 ** (0.4 * (0.5 - h0)) * (1 + 0.18 * (h0 - h1))
+        elif kind == 2:
+            f = (1 + 0.12 * (h0 - h1)) * (1 + 0.15 * (h0 - lab.FIBRE_MEAN))
+        else:
+            f = 1 + 0.3 * (h0 - h1)
+        st64 = lab.factor_stats(np.repeat(f[:, None], 3, 1) * 0.3, c, H, W)
+        assert lab.stats_mismatch(st64, st32, 0.1, 0.08) == [], (kind, st64, st32)
