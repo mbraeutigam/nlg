@@ -259,6 +259,13 @@
     <string name="module_halftone_dot_gain_help" formatted="false">The ink spreads into the paper: growth of the dot area at 50 % and the typical ruling.</string>
     <string name="module_halftone_register_um_label">Register error</string>
     <string name="module_halftone_register_um_help">Offset of the ink screens against each other in µm on the print.</string>
+    <string name="module_photocopy_title">Photocopy</string>
+    <string name="module_photocopy_amount_label">Strength</string>
+    <string name="module_photocopy_amount_help">Share of the photocopy (0 = off, 1 = full copy).</string>
+    <string name="module_photocopy_contrast_label">Contrast</string>
+    <string name="module_photocopy_contrast_help">Toner per charge: higher gives harder copies with black midtones.</string>
+    <string name="module_photocopy_streaks_label">Streaks</string>
+    <string name="module_photocopy_streaks_help">Grey streaks along the feed direction from scratches on the drum (0 = none).</string>
     <string name="module_instant_chem_title">Instant film chemistry</string>
     <string name="module_instant_chem_amount_label">Strength</string>
     <string name="module_instant_chem_amount_help">Undeveloped patches at the far edge and roller marks (0 = off).</string>

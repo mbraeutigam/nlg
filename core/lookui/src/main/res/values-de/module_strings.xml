@@ -259,6 +259,13 @@
     <string name="module_halftone_dot_gain_help" formatted="false">Die Farbe läuft ins Papier: Zuwachs der Punktfläche bei 50 % und der typischen Rasterweite.</string>
     <string name="module_halftone_register_um_label">Passerfehler</string>
     <string name="module_halftone_register_um_help">Versatz der Farbraster gegeneinander in µm auf dem Druck.</string>
+    <string name="module_photocopy_title">Fotokopie</string>
+    <string name="module_photocopy_amount_label">Stärke</string>
+    <string name="module_photocopy_amount_help">Anteil der Fotokopie (0 = aus, 1 = volle Kopie).</string>
+    <string name="module_photocopy_contrast_label">Kontrast</string>
+    <string name="module_photocopy_contrast_help">Tonermenge je Ladung: höher gibt härtere Kopien mit schwarzen Mitteltönen.</string>
+    <string name="module_photocopy_streaks_label">Streifen</string>
+    <string name="module_photocopy_streaks_help">Graue Streifen in Laufrichtung von Kratzern auf der Trommel (0 = keine).</string>
     <string name="module_instant_chem_title">Sofortbild-Chemie</string>
     <string name="module_instant_chem_amount_label">Stärke</string>
     <string name="module_instant_chem_amount_help">Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).</string>

@@ -189,6 +189,9 @@
     X("halftone.lpi", "halftone.lpi", halftone_lpi, halftone_lpi, 0.0f, false)                                                  \
     X("halftone.dot_gain", "halftone.dot_gain", halftone_dot_gain, halftone_dot_gain, 0.15f, false)                             \
     X("halftone.register_um", "halftone.register_um", halftone_register_um, halftone_register_um, 40.0f, false)                 \
+    X("photocopy.amount", "photocopy.amount", photocopy_amount, photocopy_amount, 0.0f, false)                                  \
+    X("photocopy.contrast", "photocopy.contrast", photocopy_contrast, photocopy_contrast, 2.0f, false)                          \
+    X("photocopy.streaks", "photocopy.streaks", photocopy_streaks, photocopy_streaks, 0.3f, false)                              \
     X("paperTexture", "paper_texture.amount", paper_texture, paper_texture, 0.0f, false)                                        \
     X("textureUm", "paper_texture.size_um", texture_um, texture_um, 80.0f, false)                                               \
     X("paper_texture.kind", "paper_texture.kind", paper_texture_kind, paper_texture_kind, 0.0f, false)                          \

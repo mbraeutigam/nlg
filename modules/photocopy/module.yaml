@@ -1,0 +1,48 @@
+# Photocopy (Fotokopie): an electrostatic copy of the print. The charged photoconductor drum discharges where light from
+# the original falls on it (light parts of the print); the charge that stays attracts toner, and the developer bias
+# keeps toner off the drum where little charge is left. The copy has hard contrast, white light tones, toner grain and
+# grey streaks along the feed direction from scratches on the drum. Hook aging.color after screen_print (160), before
+# paper_texture (200). Monochrome. Deterministic (integer hash of the core value noise), parity exact.
+id: photocopy
+version: 1
+stage: aging
+ui: standard
+title: {de: Fotokopie, en: Photocopy}
+hooks:
+  aging.color: 170
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Fotokopie (0 = aus, 1 = volle Kopie).", en: "Share of the photocopy (0 = off, 1 = full copy)."}
+  contrast:
+    kind: number
+    art: live
+    default: 2.0
+    range: [1, 4]
+    level: basic
+    label: {de: Kontrast, en: Contrast}
+    help: {de: "Tonermenge je Ladung: höher gibt härtere Kopien mit schwarzen Mitteltönen.", en: "Toner per charge: higher gives harder copies with black midtones."}
+  streaks:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Streifen, en: Streaks}
+    help: {de: "Graue Streifen in Laufrichtung von Kratzern auf der Trommel (0 = keine).", en: "Grey streaks along the feed direction from scratches on the drum (0 = none)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: photocopy
+      settings: {photocopy.amount: 1.0, photocopy.contrast: 2.0, photocopy.streaks: 0.3}
+    - name: photocopy_hard
+      settings: {photocopy.amount: 0.9, photocopy.contrast: 4.0, photocopy.streaks: 1.0}

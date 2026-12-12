@@ -335,7 +335,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 35 | Mezzotinto-Raster | Mezzotint screen: random worm-shaped grain instead of dots | `halftone`, new kind `mezzotint` | S. Built: halftone (`kind` 3), 9b14f6c. |
 | 36 | Linienraster | Line screen: parallel lines of varying width | `halftone`, new kind `lines` | S. Built: halftone (`kind` 4), 9b14f6c. |
 | 37 | Comicdruck | Uniform dots in flat colour areas, as in printed comics | `halftone`, new kind `comic` | S. Built: halftone (`kind` 5), 9b14f6c. |
-| 38 | Fotokopie | Electrostatic copy: hard contrast, toner grain, grey streaks of the drum | new `photocopy`, `aging.color` | S |
+| 38 | Fotokopie | Electrostatic copy: hard contrast, toner grain, grey streaks of the drum | new `photocopy`, `aging.color` | S. Built: photocopy, this commit. |
 | 39 | Spiritusumdruck | Spirit duplicator copy: violet ink, fading towards the end of the sheet | new `spirit_copy`, `aging.color` | S |
 | 40 | Sofortbild-Transfer | Instant film image transferred onto watercolour paper: colours bleed, patches stay empty | new `image_transfer`, `aging.color` | M |
 
