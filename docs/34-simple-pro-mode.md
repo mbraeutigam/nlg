@@ -112,7 +112,7 @@ The plan defines settings, design, interface, operation and the switch. The user
 | | Kontrast (contrast) | −2 … +2 (factor 0.7 · 0.85 · 1 · 1.2 · 1.4) | always | `contrast` |
 | | Lichter (highlights) | −5 … +5 (0.6 each, ±5 = engine limit ±3; shoulder toward the film: − more detail, + earlier into white) | always | `highlights` |
 | | Schatten (shadows) | −5 … +5 (0.5 each, −2.5 … +2.5) | always | `shadows` |
-| | Wärme (warmth) | −2 … +2 (50 mired each), at the ends "kühler" (cooler) and "wärmer" (warmer) | not for B&W paper | Lab filtration or printing light (`withWarmth`). For slide film, color filter in the light of light table or projector |
+| | Wärme (warmth) | −5 … +5 (20 mired each, ±100 mired), at the ends "kühler" (cooler) and "wärmer" (warmer) | not for B&W paper | Lab filtration or printing light (`withWarmth`). For slide film, color filter in the light of light table or projector |
 | | Tonung Schatten (toning shadows) | Aus · Blau · Cyan · Grün · Gold · Orange · Rot · Magenta | always | `splitShadow`, `splitShadowHue` |
 | | Tonung Lichter (toning highlights) | like Tonung Schatten | always | `splitHigh`, `splitHighHue` |
 | | Balance Schatten/Lichter | −2.5 … +2.5 (share of the shadows 100 … 0 %) | only if a toning is selected | `splitBalance` |

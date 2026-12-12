@@ -134,8 +134,8 @@ object LookSteps {
     val HIGHLIGHTS = (-5..5).map { it * 0.6f }
     /** Relative to the film's black point, −5 … +5 in steps of 0.5. */
     val SHADOWS = (-5..5).map { it * 0.5f }
-    /** Mired relative to the film (+ = warmer). */
-    val WARMTH = listOf(-100f, -50f, 0f, 50f, 100f)
+    /** Mired relative to the film (+ = warmer), −100 … +100 in steps of 20. */
+    val WARMTH = (-5..5).map { it * 20f }
     val GRAIN = listOf(0f, 0.5f, 1f, 1.5f, 2f)
     val GLOW = listOf(0f, 0.5f, 1f, 2f, 3f)
     /** Push/pull in steps (development). */

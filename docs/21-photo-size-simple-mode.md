@@ -49,7 +49,7 @@ One card instead of five tabs (rebuilt on 05.11.2026 on request: compact, a few 
 |---|---|---|---|
 | Film | Film | one per simulation (family name) | Film with default output (`switchFilm`: light, filter, blocks stay) |
 | | Empfindlichkeit (sensitivity) | e.g. 160 · 400 · 800, only for families | Member of the family |
-| | Wärme (warmth) | −2 … +2 (50 mired each). Not for black-and-white paper. | Scan: lab filtration yellow (0.35 CC per mired). Print: blue printing light (0.14 points per mired). Slide: the same filtration as a color filter in the light of light table or projector (result per channel times 10^(0.01·CC)). It takes effect without rebaking, like the quick access. |
+| | Wärme (warmth) | −5 … +5 (20 mired each, ±100 mired). Not for black-and-white paper. | Scan: lab filtration yellow (0.35 CC per mired). Print: blue printing light (0.14 points per mired). Slide: the same filtration as a color filter in the light of light table or projector (result per channel times 10^(0.01·CC)). It takes effect without rebaking, like the quick access. |
 | Korn und Licht (grain and light) | Korn (grain) | Aus (off) · Wenig (little) · Normal · Mehr (more) · Stark (strong) (0 · 0.5 · 1 · 1.5 · 2) | `grain` (relative to the base strength 3, docs/20) |
 | | Leuchten (light sources) | Aus · Wenig · Normal · Mehr · Stark (0 · 0.5 · 1 · 2 · 3) | `halation` |
 | Ton (tone) | Helligkeit (brightness) | −1 · −⅔ · −⅓ · 0 · +⅓ · +⅔ · +1 stop | `ev` |
