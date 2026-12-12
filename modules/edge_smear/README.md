@@ -23,7 +23,7 @@ Hook `scene.light`, order 45 (after `prism` 40, before `bas_relief` 50): a filte
 | Control | Default | Meaning |
 |---|---|---|
 | `edge_smear.amount` | 0 | Share of the light the grease scatters at the full layer (0 = off) |
-| `edge_smear.clear` | 0.4 | Radius of the clean centre, share of the half diagonal of the crop (0 … 0.9) |
+| `edge_smear.clear` | 0.4 | Radius of the clean centre, share of the half diagonal of the crop (0 … 0.75; above that the grease would lie almost outside the crop) |
 | `edge_smear.length_mm` | 1 | Streak length on the film under the full layer, mm (0.1 … 3) |
 | `edge_smear.angle` | 0 | Direction of the streaks, 0 radial … 90 around the centre |
 | `edge_smear.color` | 0 | Strength of the tint of the edge glass (0 = colourless) |

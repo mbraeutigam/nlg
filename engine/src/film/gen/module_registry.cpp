@@ -1358,7 +1358,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"prism.coverage", 0.0f, 1.0f, 0.5f},
     {"prism.dispersion", 0.0f, 1.0f, 0.5f},
     {"edge_smear.amount", 0.0f, 1.0f, 0.0f},
-    {"edge_smear.clear", 0.0f, 0.9f, 0.4f},
+    {"edge_smear.clear", 0.0f, 0.75f, 0.4f},
     {"edge_smear.length_mm", 0.1f, 3.0f, 1.0f},
     {"edge_smear.angle", 0.0f, 90.0f, 0.0f},
     {"edge_smear.color", 0.0f, 1.0f, 0.0f},

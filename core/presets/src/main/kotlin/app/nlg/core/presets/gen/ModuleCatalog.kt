@@ -337,7 +337,7 @@ object ModuleCatalog {
             default = 0.0, range = 0.0..1.0, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("edge_smear.clear", "edge_smear", ParamArt.LIVE, ParamKind.NUMBER,
-            default = 0.4, range = 0.0..0.9, unit = null, expert = false,
+            default = 0.4, range = 0.0..0.75, unit = null, expert = false,
             packKey = null, kotlinName = null, choices = emptyList(), group = null),
         ParamInfo("edge_smear.length_mm", "edge_smear", ParamArt.LIVE, ParamKind.NUMBER,
             default = 1.0, range = 0.1..3.0, unit = "mm", expert = false,

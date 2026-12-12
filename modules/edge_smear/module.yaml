@@ -1,8 +1,9 @@
 # Vaseline edge (Vaselinerand): grease smeared on a clear filter in front of the lens, the centre left clean. The ridges
 # of the grease act as many small cylinder lenses and spread the light of the edge into streaks; the centre stays sharp.
-# The direction of the streaks (radial or around the centre) follows the strokes. Optional tinted glass at the edge
-# (spot filter). Hook scene.light after prism (40): a filter in front of the lens. Line blur of the scene at the image
-# point (scene_xyz), earlier changes of the light kept with keep_light. Deterministic (integer R2 dither), parity exact.
+# The direction of the streaks (radial or around the centre) is set by the control angle. Optional tinted glass at the
+# edge (spot filter). Hook scene.light after prism (40): a filter in front of the lens. Line blur of the scene at the
+# image point (scene_xyz), earlier changes of the light kept with keep_light. Deterministic (integer R2 dither), parity
+# exact.
 id: edge_smear
 version: 1
 stage: scene
@@ -23,7 +24,7 @@ params:
     kind: number
     art: live
     default: 0.4
-    range: [0, 0.9]
+    range: [0, 0.75]
     level: basic
     label: {de: Freie Mitte, en: Clear centre}
     help: {de: "Radius der fettfreien Mitte als Anteil der halben Bilddiagonale; nach außen nimmt das Fett weich zu.", en: "Radius of the grease-free centre as a share of the half image diagonal; the grease builds up softly outwards."}

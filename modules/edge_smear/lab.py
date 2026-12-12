@@ -44,7 +44,7 @@ def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     amount = float(np.float32(np.clip(u["amount"], 0.0, 1.0)))
     if not amount > 0.0:  # off: like mod_edge_smear[0].x = 0
         return xyz
-    clear = float(np.float32(np.clip(u["clear"], 0.0, 0.9)))
+    clear = float(np.float32(np.clip(u["clear"], 0.0, 0.75)))
     um = float(np.float32(1000.0) * np.float32(np.clip(u["length_mm"], 0.1, 3.0)))
     a = float(np.float32(np.clip(u["angle"], 0.0, 90.0)) * np.float32(np.pi / 180.0))
     frame = np.array([np.clip(u.get("frame_w", 1.0), 1e-3, 1.0), np.clip(u.get("frame_h", 1.0), 1e-3, 1.0)])
