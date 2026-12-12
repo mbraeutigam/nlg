@@ -105,6 +105,13 @@
     <string name="module_hand_color_saturation_help">Farbkonzentration der Lasur (1 = Farbe des Motivs, 0 = farblos).</string>
     <string name="module_hand_color_bleed_mm_label">Verlaufen</string>
     <string name="module_hand_color_bleed_mm_help">Wie weit die Farbe neben den Umriss gerät, in mm auf dem Film (Kleinbild-Maßstab).</string>
+    <string name="module_opalotype_title">Opalotypie</string>
+    <string name="module_opalotype_amount_label">Stärke</string>
+    <string name="module_opalotype_amount_help">Anteil der Opalotypie (0 = aus, 1 = volles Bild auf Milchglas).</string>
+    <string name="module_opalotype_soft_label">Weichheit</string>
+    <string name="module_opalotype_soft_help">Anteil des Lichts, das sich im Milchglas seitlich ausbreitet, bevor es zurückkommt (0 = scharf).</string>
+    <string name="module_opalotype_spread_mm_label">Streuweite</string>
+    <string name="module_opalotype_spread_mm_help">Seitliche Ausbreitung im Milchglas in mm auf dem Film (Kleinbild-Maßstab); weiter gibt breitere Lichthöfe.</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Stärke</string>
     <string name="module_redscale_amount_help">Überblendung zwischen normal und verkehrt eingelegtem Film (0 = aus, 1 = ganz durch die Unterlage belichtet).</string>

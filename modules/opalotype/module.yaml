@@ -1,0 +1,53 @@
+# Opalotype (Opalotypie): a photographic positive (carbon or silver) on milk glass. The light passes the thin image
+# layer, is scattered back by the opal glass and passes the image layer a second time. Part of it spreads sideways in
+# the glass before it comes back, so it leaves through a neighbouring part of the image: highlights next to dark parts
+# lose a little light, dark parts next to highlights gain some. The result is a soft, luminous print with creamy,
+# translucent whites. Hook print.color after daguerreotype (480); the sideways spread needs the image around the point:
+# the hook scene.light samples the scene on two rings and passes the ratio of the luminances on (docs/46 §7.4).
+# Monochrome output from the luminance of the output. Deterministic, parity exact.
+id: opalotype
+version: 1
+stage: print
+ui: standard
+title: {de: Opalotypie, en: Opalotype}
+hooks:
+  scene.light: 920
+  print.color: 485
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Opalotypie (0 = aus, 1 = volles Bild auf Milchglas).", en: "Share of the opalotype (0 = off, 1 = full image on milk glass)."}
+  soft:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Weichheit, en: Softness}
+    help: {de: "Anteil des Lichts, das sich im Milchglas seitlich ausbreitet, bevor es zurückkommt (0 = scharf).", en: "Share of the light that spreads sideways in the milk glass before it comes back (0 = sharp)."}
+  spread_mm:
+    kind: number
+    art: live
+    default: 0.4
+    range: [0.1, 1.5]
+    unit: mm
+    level: basic
+    label: {de: Streuweite, en: Spread}
+    help: {de: "Seitliche Ausbreitung im Milchglas in mm auf dem Film (Kleinbild-Maßstab); weiter gibt breitere Lichthöfe.", en: "Sideways spread in the milk glass in mm on the film (35 mm scale); wider gives broader halos."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: opalotype
+      settings: {opalotype.amount: 1.0, opalotype.soft: 0.5, opalotype.spread_mm: 0.4}
+    - name: opalotype_wide
+      settings: {opalotype.amount: 0.8, opalotype.soft: 0.9, opalotype.spread_mm: 1.2}
+      frame: {frame_w: 0.8, frame_h: 1.0}

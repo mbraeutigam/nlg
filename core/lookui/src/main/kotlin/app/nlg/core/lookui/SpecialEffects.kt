@@ -76,6 +76,7 @@ object SpecialEffects {
         SpecialEffect("gum_print", P, mapOf("gum_print.amount" to 1f), listOf("kind", "coats", "pigment")),
         SpecialEffect("gravure", P, mapOf("gravure.amount" to 1f), listOf("kind", "warmth", "plate_mark")),
         SpecialEffect("cyanotype", P, mapOf("cyanotype.amount" to 1f), listOf("contrast", "tea")),
+        SpecialEffect("opalotype", P, mapOf("opalotype.amount" to 1f), listOf("soft", "spread_mm")),
         SpecialEffect("hand_color", P, mapOf("hand_color.amount" to 0.7f), listOf("saturation"), monoOnly = true),
         SpecialEffect("texture_screen", P, mapOf("texture_screen.amount" to 0.7f), listOf("kind", "pitch_mm")),
         SpecialEffect("halftone", P, mapOf("halftone.amount" to 1f), listOf("kind", "lpi")),

@@ -105,6 +105,13 @@
     <string name="module_hand_color_saturation_help">Paint concentration of the glaze (1 = colour of the subject, 0 = colourless).</string>
     <string name="module_hand_color_bleed_mm_label">Bleed</string>
     <string name="module_hand_color_bleed_mm_help">How far the paint strays from the outline, in mm on the film (35 mm scale).</string>
+    <string name="module_opalotype_title">Opalotype</string>
+    <string name="module_opalotype_amount_label">Strength</string>
+    <string name="module_opalotype_amount_help">Share of the opalotype (0 = off, 1 = full image on milk glass).</string>
+    <string name="module_opalotype_soft_label">Softness</string>
+    <string name="module_opalotype_soft_help">Share of the light that spreads sideways in the milk glass before it comes back (0 = sharp).</string>
+    <string name="module_opalotype_spread_mm_label">Spread</string>
+    <string name="module_opalotype_spread_mm_help">Sideways spread in the milk glass in mm on the film (35 mm scale); wider gives broader halos.</string>
     <string name="module_redscale_title">Redscale</string>
     <string name="module_redscale_amount_label">Strength</string>
     <string name="module_redscale_amount_help">Blend between normally and reversely loaded film (0 = off, 1 = fully exposed through the base).</string>
