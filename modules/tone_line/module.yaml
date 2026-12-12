@@ -1,0 +1,51 @@
+# Tone line (Tonlinie): a negative and a positive of the same contrast are laid together in exact register, with the
+# film base between them, and exposed onto line film under oblique light while the sandwich turns. In even areas the two
+# densities add up to one opaque tone; only at the edges of the subject the oblique light slips past, so the line film
+# records an outline drawing. The output is the final print: black lines on white paper. Hook scene.light after
+# bas_relief (50), before misregister (100); the sandwich needs neighbour samples of the scene (scene_xyz).
+# Deterministic, parity exact.
+id: tone_line
+version: 1
+stage: scene
+ui: standard
+title: {de: Tonlinie, en: Tone line}
+hooks:
+  scene.light: 55
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Strichzeichnung (0 = aus, 1 = nur Linien auf Weiß).", en: "Share of the line drawing (0 = off, 1 = only lines on white)."}
+  width_mm:
+    kind: number
+    art: live
+    default: 0.12
+    range: [0.02, 0.4]
+    unit: mm
+    level: basic
+    label: {de: Linienbreite, en: Line width}
+    help: {de: "Breite der Linien auf dem Film (Kleinbild-Maßstab): Dicke des Trägers mal Schräge des Lichts.", en: "Width of the lines on the film (35 mm scale): thickness of the base times the slant of the light."}
+  threshold:
+    kind: number
+    art: live
+    default: 0.4
+    range: [0.2, 2]
+    unit: EV
+    level: basic
+    label: {de: Schwelle, en: Threshold}
+    help: {de: "Helligkeitssprung, ab dem der Strichfilm eine Linie zeigt; niedriger gibt mehr Einzelheiten.", en: "Brightness step from which the line film shows a line; lower gives more detail."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+selectable: false
+uniforms: 2
+parity:
+  cases:
+    - name: tone_line
+      settings: {tone_line.amount: 1.0, tone_line.width_mm: 0.15, tone_line.threshold: 0.6}
+    - name: tone_line_soft
+      settings: {tone_line.amount: 0.6, tone_line.width_mm: 0.3, tone_line.threshold: 0.3}

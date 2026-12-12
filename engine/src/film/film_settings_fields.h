@@ -78,6 +78,9 @@
     X("bas_relief.amount", "bas_relief.amount", bas_relief_amount, bas_relief_amount, 0.0f, false)                              \
     X("bas_relief.shift_mm", "bas_relief.shift_mm", bas_relief_shift_mm, bas_relief_shift_mm, 0.15f, false)                     \
     X("bas_relief.angle", "bas_relief.angle", bas_relief_angle, bas_relief_angle, 225.0f, false)                                \
+    X("tone_line.amount", "tone_line.amount", tone_line_amount, tone_line_amount, 0.0f, false)                                  \
+    X("tone_line.width_mm", "tone_line.width_mm", tone_line_width_mm, tone_line_width_mm, 0.12f, false)                         \
+    X("tone_line.threshold", "tone_line.threshold", tone_line_threshold, tone_line_threshold, 0.4f, false)                      \
     X("misregRxUm", "misregister.r_x_um", misreg_r_x_um, misreg_r_x_um, 0.0f, false)                                            \
     X("misregRyUm", "misregister.r_y_um", misreg_r_y_um, misreg_r_y_um, 0.0f, false)                                            \
     X("misregBxUm", "misregister.b_x_um", misreg_b_x_um, misreg_b_x_um, 0.0f, false)                                            \

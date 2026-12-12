@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 209
+#define NLG_FILM_SETTING_COUNT 212
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -53,6 +53,9 @@ float edge_smear_hue;  // edge_smear.hue: Farbton
 float bas_relief_amount;  // bas_relief.amount: Stärke
 float bas_relief_shift_mm;  // bas_relief.shift_mm: Versatz
 float bas_relief_angle;  // bas_relief.angle: Lichtrichtung
+float tone_line_amount;  // tone_line.amount: Stärke
+float tone_line_width_mm;  // tone_line.width_mm: Linienbreite
+float tone_line_threshold;  // tone_line.threshold: Schwelle
 float misreg_r_x_um;  // misregister.r_x_um: Registerversatz
 float misreg_r_y_um;  // misregister.r_y_um: Registerversatz Rot senkrecht
 float misreg_b_x_um;  // misregister.b_x_um: Registerversatz Blau waagrecht

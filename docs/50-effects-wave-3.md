@@ -302,7 +302,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | # | German label | What it simulates | Where | Size |
 |---|---|---|---|---|
 | 9 | Tontrennung | Tone separation with line film: 2 to 4 flat tones (isohelie), with 2 tones pure line film | new `posterize`, `print.color` | S. Built: posterize, this commit. |
-| 10 | Tonlinie | Tone-line process: positive and negative in register, exposed under oblique light, gives an outline drawing | new `tone_line`, `scene.light` (needs neighbour samples) | M |
+| 10 | Tonlinie | Tone-line process: positive and negative in register, exposed under oblique light, gives an outline drawing | new `tone_line`, `scene.light` (needs neighbour samples) | M. Built: tone_line, this commit. |
 | 11 | Bas-Relief | Negative and positive slightly shifted against each other: relief look with light and dark edges | new `bas_relief`, `scene.light` | S. Built: bas_relief, this commit. |
 | 12 | Strukturraster | Texture screen in contact with the paper during printing: canvas, linen or etching structure in the exposure | new `texture_screen`, `print.ev` | S. Built: texture_screen, this commit. |
 | 13 | Gefeilter Negativhalter | Filed-out negative carrier: irregular black border around the print | new `carrier_border`, `aging.color` | S. Built: carrier_border, this commit. |

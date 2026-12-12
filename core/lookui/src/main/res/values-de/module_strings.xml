@@ -81,6 +81,13 @@
     <string name="module_bas_relief_shift_mm_help">Versatz von Negativ und Positiv in mm auf dem Film (Kleinbild-Maßstab); breiter gibt breitere Kanten.</string>
     <string name="module_bas_relief_angle_label">Lichtrichtung</string>
     <string name="module_bas_relief_angle_help">Richtung des Versatzes in Grad (225 = Licht von links oben, 45 = von rechts unten).</string>
+    <string name="module_tone_line_title">Tonlinie</string>
+    <string name="module_tone_line_amount_label">Stärke</string>
+    <string name="module_tone_line_amount_help">Anteil der Strichzeichnung (0 = aus, 1 = nur Linien auf Weiß).</string>
+    <string name="module_tone_line_width_mm_label">Linienbreite</string>
+    <string name="module_tone_line_width_mm_help">Breite der Linien auf dem Film (Kleinbild-Maßstab): Dicke des Trägers mal Schräge des Lichts.</string>
+    <string name="module_tone_line_threshold_label">Schwelle</string>
+    <string name="module_tone_line_threshold_help">Helligkeitssprung, ab dem der Strichfilm eine Linie zeigt; niedriger gibt mehr Einzelheiten.</string>
     <string name="module_lens_ghosts_title">Blendenflecke</string>
     <string name="module_lens_ghosts_amount_label">Stärke</string>
     <string name="module_lens_ghosts_amount_help">Faktor auf die Reflexion der Linsenflächen (0 = aus). Nur sehr helles Licht erzeugt sichtbare Flecke.</string>

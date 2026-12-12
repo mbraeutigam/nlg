@@ -81,6 +81,13 @@
     <string name="module_bas_relief_shift_mm_help">Offset of negative and positive in mm on the film (35 mm scale); wider gives wider edges.</string>
     <string name="module_bas_relief_angle_label">Light direction</string>
     <string name="module_bas_relief_angle_help">Direction of the offset in degrees (225 = light from the upper left, 45 = from the lower right).</string>
+    <string name="module_tone_line_title">Tone line</string>
+    <string name="module_tone_line_amount_label">Strength</string>
+    <string name="module_tone_line_amount_help">Share of the line drawing (0 = off, 1 = only lines on white).</string>
+    <string name="module_tone_line_width_mm_label">Line width</string>
+    <string name="module_tone_line_width_mm_help">Width of the lines on the film (35 mm scale): thickness of the base times the slant of the light.</string>
+    <string name="module_tone_line_threshold_label">Threshold</string>
+    <string name="module_tone_line_threshold_help">Brightness step from which the line film shows a line; lower gives more detail.</string>
     <string name="module_lens_ghosts_title">Lens ghosts</string>
     <string name="module_lens_ghosts_amount_label">Strength</string>
     <string name="module_lens_ghosts_amount_help">Factor on the reflection of the lens surfaces (0 = off). Only very bright light makes visible ghosts.</string>

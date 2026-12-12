@@ -73,6 +73,7 @@ object SpecialEffects {
         SpecialEffect("lith", P, mapOf("lith.amount" to 1f), listOf("contrast", "warmth")),
         SpecialEffect("posterize", P, mapOf("posterize.amount" to 1f), listOf("tones", "soft")),
         SpecialEffect("bas_relief", P, mapOf("bas_relief.amount" to 0.8f), listOf("shift_mm", "angle")),
+        SpecialEffect("tone_line", P, mapOf("tone_line.amount" to 1f), listOf("width_mm", "threshold")),
         SpecialEffect("mordancage", P, mapOf("mordancage.amount" to 1f), listOf("lift", "shift_mm", "veil_mm")),
         SpecialEffect("alt_print", P, mapOf("alt_print.amount" to 1f), listOf("kind", "contrast")),
         SpecialEffect("anthotype", P, mapOf("anthotype.amount" to 1f), listOf("kind", "sun")),
