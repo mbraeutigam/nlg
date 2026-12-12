@@ -1,0 +1,49 @@
+# Spirit duplicator copy (Spiritusumdruck): a master sheet carries a layer of violet aniline dye where the image is dark
+# (made from the print by thermal copying: dark parts absorb infrared, warm up and take the dye over). In the
+# duplicator each sheet is moistened with spirit and pressed against the master; the spirit dissolves a little of the
+# dye and the sheet takes it. Violet ink on a light ground; the dye load falls over the run of copies and from the
+# leading edge to the end of a sheet, and uneven moistening leaves clouds. Hook aging.color after photocopy (170),
+# before paper_texture (200). Deterministic (integer hash of the core value noise), parity exact.
+id: spirit_copy
+version: 1
+stage: aging
+ui: standard
+title: {de: Spiritusumdruck, en: Spirit duplicator copy}
+hooks:
+  aging.color: 180
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Spiritusumdrucks (0 = aus, 1 = voller Umdruck).", en: "Share of the spirit duplicator copy (0 = off, 1 = full copy)."}
+  run:
+    kind: number
+    art: live
+    default: 0.3
+    range: [0, 1]
+    level: basic
+    label: {de: Auflage, en: Run}
+    help: {de: "Stelle in der Auflage (0 = erster Abzug, 1 = Ende der Matrize): späte Abzüge sind blasser und wolkiger.", en: "Place in the run (0 = first copy, 1 = end of the master): late copies are paler and cloudier."}
+  fade:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Auslaufen, en: Fade}
+    help: {de: "Abnahme der Farbe vom Anfang zum Ende des Blatts (oben nach unten; 0 = gleichmäßig).", en: "Loss of dye from the start to the end of the sheet (top to bottom; 0 = even)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: spirit_copy
+      settings: {spirit_copy.amount: 1.0, spirit_copy.run: 0.3, spirit_copy.fade: 0.5}
+    - name: spirit_copy_late
+      settings: {spirit_copy.amount: 0.9, spirit_copy.run: 0.9, spirit_copy.fade: 1.0}

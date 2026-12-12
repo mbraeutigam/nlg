@@ -1804,6 +1804,28 @@ vec3 photocopy_aging_color(vec3 c, vec2 px) {
     return mix(c, vec3(o), h.y);
 }
 
+// Source: modules/spirit_copy/stage.glsl
+// Spirit duplicator copy: x = max(−log10 Y, 0) density of the print (Y = luminance of the output). Thermal master: dye
+// layer m = smoothstep(0.3, 1.2, x) (dark parts heat up and take the dye over), plus 0.015 tint of the whole sheet.
+// Dye load of the copy L = (1 − 0.75 · run) · (1 − 0.6 · fade · v) · (1 + 0.25 · (1 + run) · (2 n − 1)),
+// v = px.y / height (0 at the leading edge, 1 at the end of the sheet), n = value noise on 1.5 mm (uneven moistening).
+// Color by Beer-Lambert: paper · (dye / paper)^(L · (m + 0.015)), dye = full violet layer. Mixed with amount.
+// mod_spirit_copy[0] = (on, amount, run, fade)
+const vec3 SPIRIT_COPY_PAPER = vec3(0.86, 0.85, 0.80);
+const vec3 SPIRIT_COPY_DYE = vec3(0.20, 0.04, 0.45);
+
+vec3 spirit_copy_aging_color(vec3 c, vec2 px) {
+    vec4 h = f.mod_spirit_copy[0];
+    float y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    float x = max(-log2(y) * 0.30102999566, 0.0);
+    float m = smoothstep(0.3, 1.2, x) + 0.015;
+    float v = clamp(px.y / f.geo.y, 0.0, 1.0);
+    float n = value_noise(px * f.geo.z / 1500.0, 91u);
+    float l = (1.0 - 0.75 * h.z) * (1.0 - 0.6 * h.w * v) * (1.0 + 0.25 * (1.0 + h.z) * (2.0 * n - 1.0));
+    vec3 pr = SPIRIT_COPY_PAPER * pow(SPIRIT_COPY_DYE / SPIRIT_COPY_PAPER, vec3(l * m));
+    return mix(c, pr, h.y);
+}
+
 // Source: modules/paper_texture/stage.glsl
 // Paper texture (wave N2, docs/33 L3): relief of the paper surface, light from the top left. Height h from two layers of
 // value noise (vnoise of the core, size s and 0.37 · s); factor 1 + 0.12 · strength · (h(um) − h(um − 0.3 · s)).
@@ -2149,6 +2171,7 @@ vec3 hook_aging_color(vec3 v, vec2 px) {
     if (NLG_ON_halftone && f.mod_halftone[0].x > 0.5) v = halftone_aging_color(v, px);
     if (NLG_ON_screen_print && f.mod_screen_print[0].x > 0.5) v = screen_print_aging_color(v, px);
     if (NLG_ON_photocopy && f.mod_photocopy[0].x > 0.5) v = photocopy_aging_color(v, px);
+    if (NLG_ON_spirit_copy && f.mod_spirit_copy[0].x > 0.5) v = spirit_copy_aging_color(v, px);
     if (NLG_ON_paper_texture && f.mod_paper_texture[0].x > 0.5) v = paper_texture_aging_color(v, px);
     if (NLG_ON_dust && f.mod_dust[0].x > 0.5) v = dust_aging_color(v, px);
     if (NLG_ON_instant_chem && f.mod_instant_chem[0].x > 0.5) v = instant_chem_aging_color(v, px);

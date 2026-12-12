@@ -266,6 +266,13 @@
     <string name="module_photocopy_contrast_help">Tonermenge je Ladung: höher gibt härtere Kopien mit schwarzen Mitteltönen.</string>
     <string name="module_photocopy_streaks_label">Streifen</string>
     <string name="module_photocopy_streaks_help">Graue Streifen in Laufrichtung von Kratzern auf der Trommel (0 = keine).</string>
+    <string name="module_spirit_copy_title">Spiritusumdruck</string>
+    <string name="module_spirit_copy_amount_label">Stärke</string>
+    <string name="module_spirit_copy_amount_help">Anteil des Spiritusumdrucks (0 = aus, 1 = voller Umdruck).</string>
+    <string name="module_spirit_copy_run_label">Auflage</string>
+    <string name="module_spirit_copy_run_help">Stelle in der Auflage (0 = erster Abzug, 1 = Ende der Matrize): späte Abzüge sind blasser und wolkiger.</string>
+    <string name="module_spirit_copy_fade_label">Auslaufen</string>
+    <string name="module_spirit_copy_fade_help">Abnahme der Farbe vom Anfang zum Ende des Blatts (oben nach unten; 0 = gleichmäßig).</string>
     <string name="module_instant_chem_title">Sofortbild-Chemie</string>
     <string name="module_instant_chem_amount_label">Stärke</string>
     <string name="module_instant_chem_amount_help">Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).</string>

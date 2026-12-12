@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 181
+#define NLG_FILM_SETTING_COUNT 184
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -167,6 +167,9 @@ float halftone_register_um;  // halftone.register_um: Passerfehler
 float photocopy_amount;  // photocopy.amount: Stärke
 float photocopy_contrast;  // photocopy.contrast: Kontrast
 float photocopy_streaks;  // photocopy.streaks: Streifen
+float spirit_copy_amount;  // spirit_copy.amount: Stärke
+float spirit_copy_run;  // spirit_copy.run: Auflage
+float spirit_copy_fade;  // spirit_copy.fade: Auslaufen
 float paper_texture;  // paper_texture.amount: Papierstruktur
 float texture_um;  // paper_texture.size_um: Strukturgröße
 float paper_texture_kind;  // paper_texture.kind: Papier

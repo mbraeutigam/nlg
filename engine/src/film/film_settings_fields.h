@@ -192,6 +192,9 @@
     X("photocopy.amount", "photocopy.amount", photocopy_amount, photocopy_amount, 0.0f, false)                                  \
     X("photocopy.contrast", "photocopy.contrast", photocopy_contrast, photocopy_contrast, 2.0f, false)                          \
     X("photocopy.streaks", "photocopy.streaks", photocopy_streaks, photocopy_streaks, 0.3f, false)                              \
+    X("spirit_copy.amount", "spirit_copy.amount", spirit_copy_amount, spirit_copy_amount, 0.0f, false)                          \
+    X("spirit_copy.run", "spirit_copy.run", spirit_copy_run, spirit_copy_run, 0.3f, false)                                      \
+    X("spirit_copy.fade", "spirit_copy.fade", spirit_copy_fade, spirit_copy_fade, 0.5f, false)                                  \
     X("paperTexture", "paper_texture.amount", paper_texture, paper_texture, 0.0f, false)                                        \
     X("textureUm", "paper_texture.size_um", texture_um, texture_um, 80.0f, false)                                               \
     X("paper_texture.kind", "paper_texture.kind", paper_texture_kind, paper_texture_kind, 0.0f, false)                          \

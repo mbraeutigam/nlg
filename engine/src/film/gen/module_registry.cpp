@@ -64,6 +64,7 @@ void pack_carrier_border(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halftone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_photocopy(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_spirit_copy(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dust(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_instant_chem(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -129,11 +130,12 @@ constexpr ModuleInfo kModules[] = {
     {"aging", 216, 3, &pack_aging, false, nullptr},
     {"halftone", 219, 8, &pack_halftone, false, nullptr},
     {"photocopy", 227, 1, &pack_photocopy, false, nullptr},
-    {"paper_texture", 228, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 229, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 231, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 234, 2, &pack_scanner, false, nullptr},
-    {"projector", 236, 3, &pack_projector, false, nullptr},
+    {"spirit_copy", 228, 1, &pack_spirit_copy, false, nullptr},
+    {"paper_texture", 229, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 230, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 232, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 235, 2, &pack_scanner, false, nullptr},
+    {"projector", 237, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -202,6 +204,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_aging(s, frame, u.aging);
     pack_halftone(s, frame, u.halftone);
     pack_photocopy(s, frame, u.photocopy);
+    pack_spirit_copy(s, frame, u.spirit_copy);
     pack_paper_texture(s, frame, u.paper_texture);
     pack_dust(s, frame, u.dust);
     pack_instant_chem(s, frame, u.instant_chem);
@@ -1182,6 +1185,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.photocopy_streaks = v;
         return true;
     }
+    if (name == "spirit_copy.amount") {
+        s.spirit_copy_amount = v;
+        return true;
+    }
+    if (name == "spirit_copy.run") {
+        s.spirit_copy_run = v;
+        return true;
+    }
+    if (name == "spirit_copy.fade") {
+        s.spirit_copy_fade = v;
+        return true;
+    }
     if (name == "paper_texture.amount") {
         s.paper_texture = v;
         return true;
@@ -1408,6 +1423,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"photocopy.amount", 0.0f, 1.0f, 0.0f},
     {"photocopy.contrast", 1.0f, 4.0f, 2.0f},
     {"photocopy.streaks", 0.0f, 1.0f, 0.3f},
+    {"spirit_copy.amount", 0.0f, 1.0f, 0.0f},
+    {"spirit_copy.run", 0.0f, 1.0f, 0.3f},
+    {"spirit_copy.fade", 0.0f, 1.0f, 0.5f},
     {"instant_chem.amount", 0.0f, 1.0f, 0.0f},
     {"instant_chem.cast", -1.0f, 1.0f, 0.0f},
     {"scanner.amount", 0.0f, 1.0f, 0.0f},

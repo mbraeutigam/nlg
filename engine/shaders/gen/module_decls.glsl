@@ -81,11 +81,12 @@ layout(constant_id = 50) const bool NLG_ON_carrier_border = true;
 layout(constant_id = 51) const bool NLG_ON_aging = true;
 layout(constant_id = 52) const bool NLG_ON_halftone = true;
 layout(constant_id = 53) const bool NLG_ON_photocopy = true;
-layout(constant_id = 54) const bool NLG_ON_paper_texture = true;
-layout(constant_id = 55) const bool NLG_ON_dust = true;
-layout(constant_id = 56) const bool NLG_ON_instant_chem = true;
-layout(constant_id = 57) const bool NLG_ON_scanner = true;
-layout(constant_id = 58) const bool NLG_ON_projector = true;
+layout(constant_id = 54) const bool NLG_ON_spirit_copy = true;
+layout(constant_id = 55) const bool NLG_ON_paper_texture = true;
+layout(constant_id = 56) const bool NLG_ON_dust = true;
+layout(constant_id = 57) const bool NLG_ON_instant_chem = true;
+layout(constant_id = 58) const bool NLG_ON_scanner = true;
+layout(constant_id = 59) const bool NLG_ON_projector = true;
 
 // Dispatcher per hook (call order)
 vec3 hook_scene_source(vec2 p, vec2 px);
