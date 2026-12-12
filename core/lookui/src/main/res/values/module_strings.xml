@@ -169,6 +169,17 @@
     <string name="module_gum_print_brush_help">Strength of the brush marks and of the unevenly washed-off edges.</string>
     <string name="module_gum_print_angle_deg_label">Brush direction</string>
     <string name="module_gum_print_angle_deg_help">Direction of the brush strokes (0 = horizontal).</string>
+    <string name="module_gravure_title">Photogravure</string>
+    <string name="module_gravure_amount_label">Strength</string>
+    <string name="module_gravure_amount_help">Share of the print (0 = off, 1 = full print).</string>
+    <string name="module_gravure_kind_label">Process</string>
+    <string name="module_gravure_kind_help">0 photogravure (aquatint grain, velvety shadows), 1 collotype (reticulated gelatin grain, soft), 2 rotogravure (square cell screen, sepia or green).</string>
+    <string name="module_gravure_grain_um_label">Grain</string>
+    <string name="module_gravure_grain_um_help">Size of the ink grain in µm on the film (35 mm scale). A coarser grain holds more ink: deeper shadows.</string>
+    <string name="module_gravure_warmth_label">Warmth</string>
+    <string name="module_gravure_warmth_help">Colour of the ink: 0 cool (black, green for rotogravure), 1 warm (brown-black to sepia).</string>
+    <string name="module_gravure_plate_mark_label">Plate mark</string>
+    <string name="module_gravure_plate_mark_help">Embossed edge of the printing plate: width of the bare paper margin, plate tone and shadow line (0 = none).</string>
     <string name="module_autochrome_title">Autochrome</string>
     <string name="module_autochrome_amount_label">Strength</string>
     <string name="module_autochrome_amount_help">Share of the Autochrome plate (0 = off).</string>

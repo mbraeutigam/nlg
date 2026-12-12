@@ -50,6 +50,7 @@ void pack_two_color(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gum_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_gravure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_aging(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halftone(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -104,14 +105,15 @@ constexpr ModuleInfo kModules[] = {
     {"alt_print", 185, 3, &pack_alt_print, false, nullptr},
     {"cyanotype", 188, 3, &pack_cyanotype, false, nullptr},
     {"gum_print", 191, 6, &pack_gum_print, false, nullptr},
-    {"autochrome", 197, 1, &pack_autochrome, false, nullptr},
-    {"aging", 198, 3, &pack_aging, false, nullptr},
-    {"halftone", 201, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 209, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 210, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 212, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 215, 2, &pack_scanner, false, nullptr},
-    {"projector", 217, 3, &pack_projector, false, nullptr},
+    {"gravure", 197, 4, &pack_gravure, false, nullptr},
+    {"autochrome", 201, 1, &pack_autochrome, false, nullptr},
+    {"aging", 202, 3, &pack_aging, false, nullptr},
+    {"halftone", 205, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 213, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 214, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 216, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 219, 2, &pack_scanner, false, nullptr},
+    {"projector", 221, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -166,6 +168,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_alt_print(s, frame, u.alt_print);
     pack_cyanotype(s, frame, u.cyanotype);
     pack_gum_print(s, frame, u.gum_print);
+    pack_gravure(s, frame, u.gravure);
     pack_autochrome(s, frame, u.autochrome);
     pack_aging(s, frame, u.aging);
     pack_halftone(s, frame, u.halftone);
@@ -965,6 +968,26 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.gum_print_angle_deg = v;
         return true;
     }
+    if (name == "gravure.amount") {
+        s.gravure_amount = v;
+        return true;
+    }
+    if (name == "gravure.kind") {
+        s.gravure_kind = v;
+        return true;
+    }
+    if (name == "gravure.grain_um") {
+        s.gravure_grain_um = v;
+        return true;
+    }
+    if (name == "gravure.warmth") {
+        s.gravure_warmth = v;
+        return true;
+    }
+    if (name == "gravure.plate_mark") {
+        s.gravure_plate_mark = v;
+        return true;
+    }
     if (name == "autochrome.amount") {
         s.autochrome_amount = v;
         return true;
@@ -1189,6 +1212,11 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"gum_print.pigment", 0.0f, 360.0f, 20.0f},
     {"gum_print.brush", 0.0f, 1.0f, 0.5f},
     {"gum_print.angle_deg", 0.0f, 180.0f, 30.0f},
+    {"gravure.amount", 0.0f, 1.0f, 0.0f},
+    {"gravure.kind", 0.0f, 2.0f, 0.0f},
+    {"gravure.grain_um", 10.0f, 40.0f, 20.0f},
+    {"gravure.warmth", 0.0f, 1.0f, 0.5f},
+    {"gravure.plate_mark", 0.0f, 1.0f, 0.5f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},
     {"autochrome.grain_um", 5.0f, 300.0f, 12.0f},
     {"halftone.amount", 0.0f, 1.0f, 0.0f},

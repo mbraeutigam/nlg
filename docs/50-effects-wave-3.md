@@ -77,7 +77,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - `pigment` hue
   - `brush` 0…1
   - `angle_deg`
-- Built: gum_print, this commit. `kind` 0 … 1 as a live number (0 gum bichromate, above 0.5 bromoil #24). Coat k of n = round(c) carries pigment where L*/100 + 0.25 · brush · s < 1 − (k + 1) / (c + 1), soft step ± 0.5 / (c + 1), c = `coats` unrounded (the steps move smoothly, so the standard-card device test sees the control at 2.25); s = value noise of the core in stroke coordinates (6 mm × 0.6 mm on the film, rotated by `angle_deg`), plus bristle streaks (2 mm × 0.12 mm, faded below ~2 px). Pigment by Beer–Lambert from HSL (`pigment` hue, saturation and lightness by rank), layer thickness 1 + brush · (0.6 s + 0.5 b). Bromoil: one layer, tone 1 − L*/100 with ink grain ± 40 % (40 µm cells, faded in over 1 … 2 px).
+- Built: gum_print, c666dd2. `kind` 0 … 1 as a live number (0 gum bichromate, above 0.5 bromoil #24). Coat k of n = round(c) carries pigment where L*/100 + 0.25 · brush · s < 1 − (k + 1) / (c + 1), soft step ± 0.5 / (c + 1), c = `coats` unrounded (the steps move smoothly, so the standard-card device test sees the control at 2.25); s = value noise of the core in stroke coordinates (6 mm × 0.6 mm on the film, rotated by `angle_deg`), plus bristle streaks (2 mm × 0.12 mm, faded below ~2 px). Pigment by Beer–Lambert from HSL (`pigment` hue, saturation and lightness by rank), layer thickness 1 + brush · (0.6 s + 0.5 b). Bromoil: one layer, tone 1 − L*/100 with ink grain ± 40 % (40 µm cells, faded in over 1 … 2 px).
 
 **P3 `gravure` – photogravure.**
 - Physics: an etched copper plate with aquatint grain, printed in warm black ink on soft paper. Fine irregular ink grain; deep, velvety shadows; the plate mark (the embossed rim of the plate) around the image.
@@ -86,6 +86,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - Ink density: a curve over Y, shaped by the grain.
   - Plate mark: a slightly darker paper tone and a fine shadow line `margin_mm` inside the frame edge.
 - Controls: `amount`, `grain_um` 10…40, `warmth` 0…1, `plate_mark` 0…1.
+- Built: gravure, this commit. `kind` 0 … 2 as a live number (0 photogravure, 1 collotype #28, 2 rotogravure #29; rounded). Ink density D = Dmax · tanh(x / Dmax), x = −log10 Y; Dmax 1.9 / 1.6 / 1.7 at 20 µm, scaled by (1 − exp(−grain / 10 µm)) / (1 − exp(−2)) (a coarser grain holds more ink, so `grain_um` also acts in small images). `grain_um` is µm on the film (35 mm scale). Grain: aquatint = value noise, collotype = ridges |2n − 1| of value noise at 0.6 × the cell, rotogravure = square cells at 45° whose walls take ink only in the shadows; amplitude faded in over 0.75 … 2 px per cell. Plate mark: bare paper outside 1.5 mm · `plate_mark` from the frame edge, plate tone 0.05 · m inside, shadow line 0.3 · m (exp(−(d / w)²), w = max(60 µm, 1 px)). Ink colour: cool/warm pair per process mixed by `warmth` (rotogravure green to sepia).
 
 **P4 `halftone` – halftone print (newspaper, magazine).**
 - Physics:
@@ -307,12 +308,12 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 21 | Chrysotypie | Gold print from iron salts: purple to magenta | `alt_print`, new kind | S. Built: alt_print (`kind` 5), this commit. |
 | 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S |
 | 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S |
-| 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M. Built: gum_print (`kind` 1), this commit. |
+| 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M. Built: gum_print (`kind` 1), c666dd2. |
 | 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S |
 | 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S |
 | 27 | Lichtpause | Diazo copy: positive, blue-violet lines on a light ground | new `diazo`, `print.color` | S |
-| 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M |
-| 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M |
+| 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M. Built: gravure (`kind` 1), this commit. |
+| 29 | Rakeltiefdruck | Rotogravure of magazines in the 1930s: square cell screen, sepia or green ink | `gravure`, new kind `roto` | M. Built: gravure (`kind` 2), this commit. |
 | 30 | Farblichtdruck | Coloured lithographic print from a black-and-white negative (1890s): saturated, slightly unreal colours from few stones | new `chromo_litho`, `print.color` | M |
 | 31 | Farbstoff-Umdruck | Dye-transfer print: three separations, very saturated, deep shadows | new `dye_transfer`, `print.color` | M |
 | 32 | Linienraster-Farbplatte | Regular colour screen plate (line or grid réseau) instead of the random grains of autochrome | `autochrome`, new kind `reseau` | S |

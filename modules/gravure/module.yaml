@@ -1,0 +1,76 @@
+# Photomechanical intaglio and gelatin prints (Heliogravüre): photogravure, collotype and rotogravure. Ink in etched
+# wells or on a gelatin relief, printed on soft paper: long tonal scale with deep, velvety shadows (density curve with
+# a soft shoulder toward Dmax), a fine irregular ink grain (aquatint, reticulated gelatin or a square cell screen) and
+# the plate mark around the image. Monochrome from the luminance of the output, ink by Beer-Lambert on the paper.
+# Deterministic (integer hash of the core value noise), parity exact.
+id: gravure
+version: 1
+stage: print
+ui: standard
+title: {de: Heliogravüre, en: Photogravure}
+hooks:
+  print.color: 470
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Drucks (0 = aus, 1 = voller Druck).", en: "Share of the print (0 = off, 1 = full print)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 2]
+    level: basic
+    label: {de: Verfahren, en: Process}
+    help:
+      de: "0 Heliogravüre (Aquatintakorn, samtige Tiefen), 1 Lichtdruck (Runzelkorn der Gelatine, weich), 2 Rakeltiefdruck (quadratisches Näpfchenraster, Sepia oder Grün)."
+      en: "0 photogravure (aquatint grain, velvety shadows), 1 collotype (reticulated gelatin grain, soft), 2 rotogravure (square cell screen, sepia or green)."
+  grain_um:
+    kind: number
+    art: live
+    default: 20.0
+    range: [10, 40]
+    unit: µm
+    level: expert
+    label: {de: Korn, en: Grain}
+    help: {de: "Größe des Druckkorns in µm auf dem Film (Kleinbild-Maßstab). Gröberes Korn hält mehr Farbe: tiefere Schatten.", en: "Size of the ink grain in µm on the film (35 mm scale). A coarser grain holds more ink: deeper shadows."}
+  warmth:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Wärme, en: Warmth}
+    help: {de: "Farbe der Druckfarbe: 0 kühl (Schwarz, beim Rakeltiefdruck Grün), 1 warm (Braunschwarz bis Sepia).", en: "Colour of the ink: 0 cool (black, green for rotogravure), 1 warm (brown-black to sepia)."}
+  plate_mark:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Plattenrand, en: Plate mark}
+    help: {de: "Eingeprägter Rand der Druckplatte: Breite des freien Papierrands, Plattenton und Schattenlinie (0 = ohne).", en: "Embossed edge of the printing plate: width of the bare paper margin, plate tone and shadow line (0 = none)."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 4
+parity:
+  cases:
+    - name: gravure
+      settings: {gravure.amount: 1.0}
+    # Small pixels: the grain is resolved (2.5 and 4 px per cell). The chart is only 3.6 mm (8 µm per px) or 4.5 mm
+    # wide there, so the plate margin must stay narrow (1.5 mm · plate_mark from each edge)
+    - name: gravure_grain
+      settings: {gravure.amount: 1.0, gravure.warmth: 1.0, gravure.plate_mark: 0.1}
+      frame: {um_per_px: 8.0}
+    - name: gravure_collotype
+      settings: {gravure.amount: 0.8, gravure.kind: 1.0, gravure.grain_um: 40.0}
+      frame: {um_per_px: 10.0}
+    - name: gravure_roto
+      settings: {gravure.amount: 1.0, gravure.kind: 2.0, gravure.grain_um: 40.0, gravure.warmth: 0.0}
+      frame: {um_per_px: 10.0, frame_w: 0.8, frame_h: 1.0}

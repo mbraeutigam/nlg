@@ -146,6 +146,11 @@
     X("gum_print.pigment", "gum_print.pigment", gum_print_pigment, gum_print_pigment, 20.0f, false)                             \
     X("gum_print.brush", "gum_print.brush", gum_print_brush, gum_print_brush, 0.5f, false)                                      \
     X("gum_print.angle_deg", "gum_print.angle_deg", gum_print_angle_deg, gum_print_angle_deg, 30.0f, false)                     \
+    X("gravure.amount", "gravure.amount", gravure_amount, gravure_amount, 0.0f, false)                                          \
+    X("gravure.kind", "gravure.kind", gravure_kind, gravure_kind, 0.0f, false)                                                  \
+    X("gravure.grain_um", "gravure.grain_um", gravure_grain_um, gravure_grain_um, 20.0f, false)                                 \
+    X("gravure.warmth", "gravure.warmth", gravure_warmth, gravure_warmth, 0.5f, false)                                          \
+    X("gravure.plate_mark", "gravure.plate_mark", gravure_plate_mark, gravure_plate_mark, 0.5f, false)                          \
     X("autochrome.amount", "autochrome.amount", autochrome_amount, autochrome_amount, 0.0f, false)                              \
     X("autochrome.grain_um", "autochrome.grain_um", autochrome_grain_um, autochrome_grain_um, 12.0f, false)                     \
     X("fade", "aging.fade", fade, fade, 0.0f, false)                                                                            \
