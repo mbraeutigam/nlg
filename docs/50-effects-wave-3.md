@@ -210,6 +210,7 @@ Also present and therefore not in this plan: wet plate (`collodion`), cyanotype,
   - **Lab.** The frame sequence is the existing input `render(exposures=…)` (`u["extra_scenes"]`), exposed with the time of the first frame. Parity: cases with two further frames (the chart moved sideways by 6 and 12 px, written per case as `exposures` in parity.json; `check_parity` adds them before the set's own), and the single-frame case (no further frames: identity, exact).
   - **Viewfinder.** `approx`: the live image is the static scene (identity, `trichrome_exposure_sum_viewfinder`). A static scene looks the same in the photo; the fringes come only from motion between the frames. The hook system has no history of live frames and there is no free texture for one.
   - **Texture budget.** 19/19, unchanged.
+- Built: trichrome, infrastructure 82b5941, module this commit. 3 frames, `interval_s` 0.5 s by default. Parity frames: the chart moved right by 6 and 12 px. On the emulator (no ring buffer) the burst is 3 single raw captures; a static scene gives the same image as a single frame.
 
 ## 4. Look card
 

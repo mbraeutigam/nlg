@@ -113,6 +113,11 @@
     <string name="module_infrared_amount_help">Share of the false colors (0 = off, 1 = full infrared film).</string>
     <string name="module_infrared_foliage_label">Foliage</string>
     <string name="module_infrared_foliage_help">Estimated infrared of green foliage: higher = foliage redder.</string>
+    <string name="module_trichrome_title">Three-colour separation</string>
+    <string name="module_trichrome_amount_label">Strength</string>
+    <string name="module_trichrome_amount_help">Share of the separate colour records (0 = off, 1 = each layer only from its own frame). On: the shutter takes three frames.</string>
+    <string name="module_trichrome_interval_s_label">Interval</string>
+    <string name="module_trichrome_interval_s_help">Time between the three frames. Longer = wider colour fringes on everything that moves.</string>
     <string name="module_preflash_title">Pre-exposure</string>
     <string name="module_preflash_amount_label">Strength</string>
     <string name="module_preflash_amount_help">Share of the pre-exposure (0 = off, 1 = full exposure as set by EV).</string>

@@ -1,0 +1,44 @@
+# Three-colour separation (docs/50 C1): three black-and-white exposures one after another through a red, a green and a
+# blue filter, combined into one colour image. Here the camera takes a burst (trigger frame and two further frames at
+# interval_s); each film layer takes its exposure from its own frame: red from frame 1, green from frame 2, blue from
+# frame 3. Static parts stay in correct colour, anything that moved between the frames shows colour fringes. Hook
+# exposure.sum: the further frames come in the texture multi_exposure.sum (frame 2 in its green layer, frame 3 in its
+# blue layer, burst_frame_weights in modules/multi_exposure), the main exposure gives the red layer.
+id: trichrome
+version: 1
+stage: exposure
+ui: standard
+title: {de: Dreifarbenauszug, en: Three-colour separation}
+hooks:
+  exposure.sum: 120
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der getrennten Farbauszüge (0 = aus, 1 = jede Schicht nur aus ihrer eigenen Aufnahme). Ein: der Auslöser macht drei Aufnahmen.", en: "Share of the separate colour records (0 = off, 1 = each layer only from its own frame). On: the shutter takes three frames."}
+  interval_s:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0.2, 2]
+    unit: s
+    level: basic
+    label: {de: Abstand, en: Interval}
+    help: {de: "Zeit zwischen den drei Aufnahmen. Länger = breitere Farbsäume an allem, was sich bewegt.", en: "Time between the three frames. Longer = wider colour fringes on everything that moves."}
+viewfinder: approx
+textures: []
+reads: [multi_exposure.sum]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: trichrome
+      settings: {trichrome.amount: 1.0}
+    - name: trichrome_half
+      settings: {trichrome.amount: 0.5, trichrome.interval_s: 2.0}
+    - name: trichrome_single
+      settings: {trichrome.amount: 1.0}

@@ -64,6 +64,8 @@ object SpecialEffects {
         SpecialEffect("solarization", F, mapOf("solarization.amount" to 1f), listOf("threshold")),
         SpecialEffect("autochrome", F, mapOf("autochrome.amount" to 1f), listOf("grain_um")),
         SpecialEffect("two_color", F, mapOf("two_color.amount" to 1f), listOf("balance")),
+        // Three-colour separation (docs/50 C1): on = the shutter takes a burst of three frames
+        SpecialEffect("trichrome", F, mapOf("trichrome.amount" to 1f), listOf("interval_s")),
         SpecialEffect("reticulation", F, mapOf("reticulation.amount" to 0.5f), listOf("cell_um")),
         SpecialEffect("uneven_dev", F, mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f), listOf("surge")),
         SpecialEffect("lith", P, mapOf("lith.amount" to 1f), listOf("contrast", "warmth")),
@@ -110,7 +112,7 @@ object SpecialEffects {
     fun isKind(name: String): Boolean = name.substringAfter('.') == "kind"
 
     /** Units that the slider shows after the value; other units of the catalog are words, not symbols. */
-    private val UNITS = setOf("°", "µm", "mm", "EV", "lpi", "K")
+    private val UNITS = setOf("°", "µm", "mm", "EV", "lpi", "K", "s")
 
     /** Value text of a slider for [name]: whole numbers for steps and wide ranges, two decimals otherwise. */
     fun format(name: String): String {

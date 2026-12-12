@@ -31,6 +31,7 @@ void pack_collodion(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_infrared(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_graduated(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_multi_exposure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_trichrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_preflash(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_light_leak(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_halation(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -88,36 +89,37 @@ constexpr ModuleInfo kModules[] = {
     {"infrared", 144, 1, &pack_infrared, false, nullptr},
     {"graduated", 145, 2, &pack_graduated, true, "graduated"},
     {"multi_exposure", 147, 4, &pack_multi_exposure, true, "multi-exposure"},
-    {"preflash", 151, 2, &pack_preflash, false, nullptr},
-    {"light_leak", 153, 1, &pack_light_leak, true, "light-leak"},
-    {"halation", 154, 3, &pack_halation, false, "halation"},
-    {"solarization", 157, 1, &pack_solarization, false, nullptr},
-    {"sabattier_film", 158, 3, &pack_sabattier_film, true, "second-exposure"},
-    {"crossover", 161, 2, &pack_crossover, false, nullptr},
-    {"adjacency", 163, 1, &pack_adjacency, false, "adjacency"},
-    {"grain", 164, 8, &pack_grain, false, "grain"},
-    {"reticulation", 172, 1, &pack_reticulation, false, nullptr},
-    {"uneven_dev", 173, 2, &pack_uneven_dev, false, nullptr},
-    {"dodge", 175, 1, &pack_dodge, true, "dodge-burn"},
-    {"sabattier_paper", 176, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
-    {"highlights", 179, 1, &pack_highlights, false, nullptr},
-    {"split_tone", 180, 3, &pack_split_tone, false, nullptr},
-    {"matte", 183, 1, &pack_matte, false, nullptr},
-    {"lith", 184, 1, &pack_lith, false, nullptr},
-    {"two_color", 185, 1, &pack_two_color, false, nullptr},
-    {"alt_print", 186, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 189, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 192, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 198, 4, &pack_gravure, false, nullptr},
-    {"daguerreotype", 202, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 204, 1, &pack_autochrome, false, nullptr},
-    {"aging", 205, 3, &pack_aging, false, nullptr},
-    {"halftone", 208, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 216, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 217, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 219, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 222, 2, &pack_scanner, false, nullptr},
-    {"projector", 224, 3, &pack_projector, false, nullptr},
+    {"trichrome", 151, 1, &pack_trichrome, false, nullptr},
+    {"preflash", 152, 2, &pack_preflash, false, nullptr},
+    {"light_leak", 154, 1, &pack_light_leak, true, "light-leak"},
+    {"halation", 155, 3, &pack_halation, false, "halation"},
+    {"solarization", 158, 1, &pack_solarization, false, nullptr},
+    {"sabattier_film", 159, 3, &pack_sabattier_film, true, "second-exposure"},
+    {"crossover", 162, 2, &pack_crossover, false, nullptr},
+    {"adjacency", 164, 1, &pack_adjacency, false, "adjacency"},
+    {"grain", 165, 8, &pack_grain, false, "grain"},
+    {"reticulation", 173, 1, &pack_reticulation, false, nullptr},
+    {"uneven_dev", 174, 2, &pack_uneven_dev, false, nullptr},
+    {"dodge", 176, 1, &pack_dodge, true, "dodge-burn"},
+    {"sabattier_paper", 177, 3, &pack_sabattier_paper, true, "second-exposure-paper"},
+    {"highlights", 180, 1, &pack_highlights, false, nullptr},
+    {"split_tone", 181, 3, &pack_split_tone, false, nullptr},
+    {"matte", 184, 1, &pack_matte, false, nullptr},
+    {"lith", 185, 1, &pack_lith, false, nullptr},
+    {"two_color", 186, 1, &pack_two_color, false, nullptr},
+    {"alt_print", 187, 3, &pack_alt_print, false, nullptr},
+    {"cyanotype", 190, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 193, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 199, 4, &pack_gravure, false, nullptr},
+    {"daguerreotype", 203, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 205, 1, &pack_autochrome, false, nullptr},
+    {"aging", 206, 3, &pack_aging, false, nullptr},
+    {"halftone", 209, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 217, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 218, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 220, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 223, 2, &pack_scanner, false, nullptr},
+    {"projector", 225, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -153,6 +155,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_infrared(s, frame, u.infrared);
     pack_graduated(s, frame, u.graduated);
     pack_multi_exposure(s, frame, u.multi_exposure);
+    pack_trichrome(s, frame, u.trichrome);
     pack_preflash(s, frame, u.preflash);
     pack_light_leak(s, frame, u.light_leak);
     pack_halation(s, frame, u.halation);
@@ -822,6 +825,14 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.infrared_foliage = v;
         return true;
     }
+    if (name == "trichrome.amount") {
+        s.trichrome_amount = v;
+        return true;
+    }
+    if (name == "trichrome.interval_s") {
+        s.trichrome_interval_s = v;
+        return true;
+    }
     if (name == "preflash.amount") {
         s.preflash_amount = v;
         return true;
@@ -1214,6 +1225,8 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"collodion.edge", 0.0f, 1.0f, 0.5f},
     {"infrared.amount", 0.0f, 1.0f, 0.0f},
     {"infrared.foliage", 0.0f, 2.0f, 1.0f},
+    {"trichrome.amount", 0.0f, 1.0f, 0.0f},
+    {"trichrome.interval_s", 0.2f, 2.0f, 0.5f},
     {"preflash.amount", 0.0f, 1.0f, 0.0f},
     {"preflash.ev", -6.0f, 0.0f, -3.0f},
     {"preflash.light_cct_k", 2500.0f, 6500.0f, 5500.0f},

@@ -113,6 +113,11 @@
     <string name="module_infrared_amount_help">Anteil der Falschfarben (0 = aus, 1 = voller Infrarotfilm).</string>
     <string name="module_infrared_foliage_label">Laub</string>
     <string name="module_infrared_foliage_help">Geschätztes Infrarot von grünem Laub: höher = Laub kräftiger rot.</string>
+    <string name="module_trichrome_title">Dreifarbenauszug</string>
+    <string name="module_trichrome_amount_label">Stärke</string>
+    <string name="module_trichrome_amount_help">Anteil der getrennten Farbauszüge (0 = aus, 1 = jede Schicht nur aus ihrer eigenen Aufnahme). Ein: der Auslöser macht drei Aufnahmen.</string>
+    <string name="module_trichrome_interval_s_label">Abstand</string>
+    <string name="module_trichrome_interval_s_help">Zeit zwischen den drei Aufnahmen. Länger = breitere Farbsäume an allem, was sich bewegt.</string>
     <string name="module_preflash_title">Vorbelichtung</string>
     <string name="module_preflash_amount_label">Stärke</string>
     <string name="module_preflash_amount_help">Anteil der Vorbelichtung (0 = aus, 1 = volle Belichtung nach EV).</string>

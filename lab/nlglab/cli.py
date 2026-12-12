@@ -332,6 +332,23 @@ def _parity_second_exposure(manifest: dict) -> bool:
                for mid, v in (manifest.get("modules") or {}).items())
 
 
+PARITY_BURST_SHIFT_PX = 6  # burst cases: further frame k shows the scene moved k · 6 px to the right
+
+
+def _parity_burst(scene: np.ndarray, n: int) -> list[np.ndarray]:
+    """Further frames of a burst case (parity_info of a module: burst_frames = n, e.g. trichrome): the scene moved to the
+    right by k · PARITY_BURST_SHIFT_PX px (k = 1 … n), the left edge repeated, like a subject that moves between the
+    frames."""
+    out = []
+    for k in range(1, n + 1):
+        s = k * PARITY_BURST_SHIFT_PX
+        f = np.empty_like(scene)
+        f[:, s:] = scene[:, :-s]
+        f[:, :s] = scene[:, :1]
+        out.append(f)
+    return out
+
+
 def _parity_input(kind: str, scene: np.ndarray, illuminant_label: str) -> np.ndarray:
     """Input of a case other than the color chart, in the size of the color chart and the light color."""
     from .spectral import cmfs, white_xyz
@@ -385,13 +402,24 @@ def _write_parity(tables, directory: Path, illuminant_label: str) -> list[Path]:
             np.ascontiguousarray(inputs[kind], dtype="<f4").tofile(out_dir / PARITY_INPUT_FILES[kind])
             files.append(out_dir / PARITY_INPUT_FILES[kind])
     for name, c in cases.items():
-        out = PreviewRenderer(tables).render(inputs[c["input"]], **extra, settings=dict(c["uniforms"]), **c["frame"])
+        ex = extra
+        burst = []
+        if c.get("burst_frames"):  # own further frames of the case (burst modes): replace those of the set
+            frames = _parity_burst(inputs[c["input"]], int(c["burst_frames"]))
+            ex = {"exposures": frames}
+            for k, f in enumerate(frames):
+                burst.append(out_dir / f"burst_{name}_{k}.bin")
+                np.ascontiguousarray(f, dtype="<f4").tofile(burst[-1])
+        out = PreviewRenderer(tables).render(inputs[c["input"]], **ex, settings=dict(c["uniforms"]), **c["frame"])
         path = out_dir / f"expected_{name}.bin"
         np.ascontiguousarray(out, dtype="<f4").tofile(path)
         e = {"uniforms": c["uniforms"], "file": path.name}
         if c["frame"]:
             e["frame"] = c["frame"]
-        e.update({k: v for k, v in c.items() if k not in ("module", "uniforms", "frame", "input")})
+        e.update({k: v for k, v in c.items() if k not in ("module", "uniforms", "frame", "input", "burst_frames")})
+        if burst:
+            e["exposures"] = [b.name for b in burst]
+            files += burst
         if c["input"] != "chart":
             e["input"] = PARITY_INPUT_FILES[c["input"]]
         info["cases"][name] = e

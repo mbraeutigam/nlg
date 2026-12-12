@@ -59,7 +59,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 29 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `halftone` and `screen_print` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 30 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone` and `screen_print` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
 
 | # | Row | Sub-heading | Extra controls when on |
 |---|---|---|---|
@@ -79,22 +79,24 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 14 | `solarization` | Film | `threshold` |
 | 15 | `autochrome` | Film | `grain_um` |
 | 16 | `two_color` (docs/50 F3) | Film | `balance` |
-| 17 | `reticulation` | Film | `cell_um` |
-| 18 | `uneven_dev` | Film | `surge` |
-| 19 | `lith` | Abzug & Druck | `contrast`, `warmth` |
-| 20 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
-| 21 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
-| 22 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
-| 23 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
-| 24 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
-| 25 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
-| 26 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
-| 27 | `instant_chem` | Abzug & Druck | `cast` |
-| 28 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
-| 29 | `projector` | Präsentation | `hotspot`, `warmth` |
+| 17 | `trichrome` (docs/50 C1) | Film | `interval_s` |
+| 18 | `reticulation` | Film | `cell_um` |
+| 19 | `uneven_dev` | Film | `surge` |
+| 20 | `lith` | Abzug & Druck | `contrast`, `warmth` |
+| 21 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
+| 22 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
+| 23 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
+| 24 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
+| 25 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
+| 26 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
+| 27 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
+| 28 | `instant_chem` | Abzug & Druck | `cast` |
+| 29 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
+| 30 | `projector` | Präsentation | `hotspot`, `warmth` |
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
 - **Extra controls:** range, label and default come from the generated `ModuleCatalog` and `ModuleStrings`; "Zurück" (back) returns to the module default. `kind`, `coats` and `inks` snap to whole numbers. A `kind` slider shows the name of the process as its value; the names are read from the help text of the control ("0 Platin (…), 1 Palladium (…); …"). Test tags `special_<module>_<control>`.
+- **Burst:** `trichrome` (docs/50 C1) is the only row that changes the capture: while it is on, the shutter takes three frames at `interval_s` (0.2 … 2 s, shown in s). The interval acts only on the capture, not on the image of the viewfinder.
 - **Black-and-white only:** `hand_color` (`monoOnly`) cannot be switched on while the film is a colour film and the output is not black-and-white paper. The row then shows the hint "Nur mit Schwarzweißfilm oder -papier". A switched-on row stays switchable off.
 - **Not in the card:** all other controls in §2.1 (reachable in Pro). They keep their values.
 - Dice, factory and the marker "geändert" work as in docs/47 §3.

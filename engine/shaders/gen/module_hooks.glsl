@@ -706,6 +706,25 @@ vec3 multi_exposure_exposure_sum(vec3 log_h, vec2 px) {
     return log(max(lin * f.mod_multi_exposure[0].y, 1e-12)) / LN10;
 }
 
+// Source: modules/trichrome/stage.glsl
+// Three-colour separation (docs/50 C1): each layer from its own frame of the burst. multi_exposure_sum holds the
+// further frames (frame 2 in the green layer, frame 3 in the blue layer, burst_frame_weights), the main exposure gives
+// the red layer. H' = mix(H, (H_r, sum_g, sum_b), amount). px = pixel center in the whole output image.
+// mod_trichrome[0] = (on: amount > 0 ∧ burst bound, amount, 0, 0)
+vec3 trichrome_exposure_sum(vec3 log_h, vec2 px) {
+    ivec2 qi = ivec2(floor(px));
+    ivec2 size = textureSize(multi_exposure_sum, 0);
+    if (any(lessThan(qi, ivec2(0))) || any(greaterThanEqual(qi, size))) return log_h;
+    vec3 lin = pow(vec3(10.0), log_h);
+    vec3 e = texelFetch(multi_exposure_sum, qi, 0).rgb;
+    vec3 sep = vec3(lin.r, e.g, e.b);
+    lin += (sep - lin) * f.mod_trichrome[0].y;
+    return log(max(lin, 1e-12)) / LN10;
+}
+
+// Viewfinder: the live image is the static scene (no frames of the past). The fringes come only from motion.
+vec3 trichrome_exposure_sum_viewfinder(vec3 log_h, vec2 px) { return log_h; }
+
 // Source: modules/preflash/stage.glsl
 // Pre-exposure (flashing): H' = H + H_flash per layer. H_flash = exposure of the even flash light (XYZ, constant over the
 // image) through the film like the scene: expose() with A-LUT, exposure.model and reciprocity. px = pixel center in the
@@ -1749,6 +1768,7 @@ vec3 hook_exposure_model(vec3 v, vec3 lut, vec2 px) {
 // Hook exposure.sum: modules in the order of order; a switched-off module is skipped
 vec3 hook_exposure_sum(vec3 v, vec2 px) {
     if (NLG_ON_multi_exposure && f.mod_multi_exposure[0].x > 0.5) v = multi_exposure_exposure_sum(v, px);
+    if (NLG_ON_trichrome && f.mod_trichrome[0].x > 0.5) v = NLG_VIEWFINDER ? trichrome_exposure_sum_viewfinder(v, px) : trichrome_exposure_sum(v, px);
     if (NLG_ON_preflash && f.mod_preflash[0].x > 0.5) v = preflash_exposure_sum(v, px);
     if (NLG_ON_light_leak && f.mod_light_leak[0].x > 0.5) v = light_leak_exposure_sum(v, px);
     return v;

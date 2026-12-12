@@ -630,14 +630,17 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         val r = roll
         check(r == null || !r.full) { "roll is full" }
         val long = longPlan?.takeIf { longAvailable }?.copy(tripod = steady)
+        val settingsNow = effectiveSettings().takeIf { selection != null }
+        val burst = burstPlan(settingsNow).takeIf { long == null && total <= 1 && capture.pendingExposures == 0 }
         // Hold the ghost image right after the camera phase: shows the captured subject, not the camera that has meanwhile been panned
         var ghost = false
         val uri = try {
-            capture.takeAndDevelop(cam, info, sel, effectiveSettings().takeIf { selection != null }, rollProvider(), total,
+            capture.takeAndDevelop(cam, info, sel, settingsNow, rollProvider(), total,
                 focus, hdrPlan, hdrEvApplied, deviceOrientation, face = focusTracker.faceForMetering(info), viewMeter = viewfinder.meter,
                 filmRoll = r?.id, long = long, multiEv = double.evs(),
                 multiPose = double.poseForRecipe(cameraInfo, zoom, cameraRunning = camera != null),
                 bokeh = bokeh?.let { app.nlg.core.media.RecipeBokeh(it.lens, it.fNumber, focus.x, focus.y) },
+                burst = burst,
                 onCaptured = {
                     if (total > 1 && capture.pendingExposures + 1 < total) {
                         viewfinder.captureExposure()
@@ -660,6 +663,16 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         if (capture.pendingExposures == 0) viewfinder.clearExposures() else if (!ghost) viewfinder.captureExposure()
         return uri
     }
+    /**
+     * Burst of the look (docs/50 C1): the three-colour separation (`trichrome.amount` > 0) takes three frames at
+     * `trichrome.interval_s`; null without a burst effect.
+     */
+    private fun burstPlan(s: Viewfinder.FilmSettings?): BurstPlan? {
+        val amount = s?.get("trichrome.amount") ?: return null
+        if (!(amount > 0f)) return null
+        return BurstPlan(3, (s["trichrome.interval_s"] ?: 0.5f).toDouble())
+    }
+
     private val filmLock = Mutex()  // baking one after another: the last choice lands last
 
     /**

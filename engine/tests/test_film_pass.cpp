@@ -335,10 +335,12 @@ static void check_parity(const std::string& dir_name) {
                 CHECK(read_floats(std::string(kDir) + "/parity/" + inp->str(), own_input));
                 in = &own_input;
             }
-            {  // multiple exposure: further exposures from parity.json ("exposures")
+            {  // multiple exposure: further exposures from parity.json ("exposures"); a burst case has its own
                 nlg::preview::OffscreenRenderer r(ctx, pass);
                 CHECK_MSG(r.set_input(*in, w, h, err), err);
-                if (const auto* ex = info.find("exposures")) {
+                const auto* ex = c.find("exposures");
+                if (!ex) ex = info.find("exposures");
+                if (ex) {
                     for (const auto& e : ex->array) {
                         std::vector<float> extra;
                         CHECK(read_floats(std::string(kDir) + "/parity/" + e.str(), extra));
@@ -1136,6 +1138,18 @@ TEST(film_standard_modules_change_image) {
                                  0.67f, 0.67f, 0.67f, 0.67f, 1.0f, 1.0f, 1.0f, 1.0f};
         OffscreenRenderer r(ctx, pass);
         CHECK_MSG(r.set_input(input, w, h, err), err);
+        // Two further frames of a burst (the input moved 8 and 16 px to the right) for the burst modes (trichrome,
+        // docs/50 C1); without the multiple exposure selected only they read them
+        for (int k = 1; k <= 2; ++k) {
+            std::vector<float> moved(input.size());
+            for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x)
+                    for (int c = 0; c < 3; ++c)
+                        moved[(size_t(y) * w + x) * 3 + c] = input[(size_t(y) * w + std::max(x - 8 * k, 0)) * 3 + c];
+            CHECK_MSG(r.add_exposure(moved, w, h, err), err);
+        }
+        // Controls that only the capture reads (interval of the burst): no effect on the rendering by design
+        const std::vector<std::string> capture_only = {"trichrome.interval_s"};
         auto render = [&](const FilmSettings& s) {
             pass.update(s);
             std::vector<float> out;
@@ -1212,7 +1226,10 @@ TEST(film_standard_modules_change_image) {
             CHECK_MSG(any || std::find(module_acts.begin(), module_acts.end(), mod) != module_acts.end(),
                       mod + ": no effect");
         }
-        for (int i = 0; i < count; ++i) CHECK_MSG(acts[size_t(i)], std::string(params[i].name) + ": no effect");
+        for (int i = 0; i < count; ++i)
+            CHECK_MSG(acts[size_t(i)] || std::find(capture_only.begin(), capture_only.end(), params[i].name) !=
+                                             capture_only.end(),
+                      std::string(params[i].name) + ": no effect");
     }
     nlg::vk::destroy_context(ctx);
 }

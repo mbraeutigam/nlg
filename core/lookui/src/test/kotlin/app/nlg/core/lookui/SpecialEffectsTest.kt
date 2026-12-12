@@ -62,6 +62,14 @@ class SpecialEffectsTest {
     }
 
     @Test
+    fun trichromeIsAFilmRowWithTheInterval() {
+        val e = SpecialEffects.ALL.single { it.id == "trichrome" }
+        assertEquals(EffectGroup.FILM, e.group)
+        assertEquals(listOf("trichrome.interval_s"), e.extraNames)
+        assertEquals("%.2f s", SpecialEffects.format("trichrome.interval_s"))
+    }
+
+    @Test
     fun extraControlsAreControlsOfTheModule() {
         for (e in SpecialEffects.ALL) {
             assertTrue(e.id, e.extras.size <= 3)
