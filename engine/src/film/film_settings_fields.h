@@ -152,6 +152,9 @@
     X("alt_print.amount", "alt_print.amount", alt_print_amount, alt_print_amount, 0.0f, false)                                  \
     X("alt_print.kind", "alt_print.kind", alt_print_kind, alt_print_kind, 0.0f, false)                                          \
     X("alt_print.contrast", "alt_print.contrast", alt_print_contrast, alt_print_contrast, 1.0f, false)                          \
+    X("anthotype.amount", "anthotype.amount", anthotype_amount, anthotype_amount, 0.0f, false)                                  \
+    X("anthotype.kind", "anthotype.kind", anthotype_kind, anthotype_kind, 0.0f, false)                                          \
+    X("anthotype.sun", "anthotype.sun", anthotype_sun, anthotype_sun, 4.0f, false)                                              \
     X("cyanotype.amount", "cyanotype.amount", cyanotype_amount, cyanotype_amount, 0.0f, false)                                  \
     X("cyanotype.contrast", "cyanotype.contrast", cyanotype_contrast, cyanotype_contrast, 1.0f, false)                          \
     X("cyanotype.tea", "cyanotype.tea", cyanotype_tea, cyanotype_tea, 0.0f, false)                                              \

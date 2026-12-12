@@ -1,0 +1,50 @@
+# Anthotype (Anthotypie): paper coated with the juice of a plant and exposed to the sun for days under a positive
+# transparency. Light bleaches the plant dye (photolysis, first order): under the clear parts of the positive the dye
+# fades away, under the dark parts it stays. The surviving fraction of the dye exp(−sun · Y) forms a positive print
+# directly, without development: pastel, low contrast, in the colour of the plant. Hook print.color after alt_print
+# (440), before cyanotype (450). Monochrome output from the luminance of the output. Deterministic, parity exact.
+id: anthotype
+version: 1
+stage: print
+ui: standard
+title: {de: Anthotypie, en: Anthotype}
+hooks:
+  print.color: 445
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil der Anthotypie (0 = aus, 1 = voller Abzug).", en: "Share of the anthotype (0 = off, 1 = full print)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 3]
+    level: basic
+    label: {de: Farbstoff, en: Dye}
+    help:
+      de: "0 Rote Bete (magenta), 1 Kurkuma (gelb), 2 Spinat (olivgrün), 3 Heidelbeere (violett); Zwischenwerte mischen zwei Säfte."
+      en: "0 beetroot (magenta), 1 turmeric (yellow), 2 spinach (olive green), 3 blueberry (violet); values in between mix two juices."
+  sun:
+    kind: number
+    art: live
+    default: 4.0
+    range: [1, 12]
+    level: basic
+    label: {de: Sonne, en: Sun}
+    help: {de: "Belichtung in der Sonne als Vielfaches der Dosis, die den Farbstoff unter klarem Film auf 1/e ausbleicht; länger gibt hellere Mitteltöne.", en: "Exposure in the sun as a multiple of the dose that bleaches the dye under clear film to 1/e; longer gives lighter midtones."}
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: anthotype
+      settings: {anthotype.amount: 1.0, anthotype.kind: 0.0, anthotype.sun: 4.0}
+    - name: anthotype_spinach
+      settings: {anthotype.amount: 0.8, anthotype.kind: 2.0, anthotype.sun: 8.0}

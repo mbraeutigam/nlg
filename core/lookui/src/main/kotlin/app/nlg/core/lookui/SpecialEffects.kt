@@ -72,6 +72,7 @@ object SpecialEffects {
         SpecialEffect("posterize", P, mapOf("posterize.amount" to 1f), listOf("tones", "soft")),
         SpecialEffect("bas_relief", P, mapOf("bas_relief.amount" to 0.8f), listOf("shift_mm", "angle")),
         SpecialEffect("alt_print", P, mapOf("alt_print.amount" to 1f), listOf("kind", "contrast")),
+        SpecialEffect("anthotype", P, mapOf("anthotype.amount" to 1f), listOf("kind", "sun")),
         SpecialEffect("gum_print", P, mapOf("gum_print.amount" to 1f), listOf("kind", "coats", "pigment")),
         SpecialEffect("gravure", P, mapOf("gravure.amount" to 1f), listOf("kind", "warmth", "plate_mark")),
         SpecialEffect("cyanotype", P, mapOf("cyanotype.amount" to 1f), listOf("contrast", "tea")),

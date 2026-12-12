@@ -1325,6 +1325,18 @@ vec3 alt_print_print_color(vec3 c, vec2 px) {
     return mix(c, pr, f.mod_alt_print[0].y);
 }
 
+// Source: modules/anthotype/stage.glsl
+// Anthotype: Y = luminance of the output (linear sRGB) = transmission of the positive transparency. The light bleaches
+// the dye by first-order photolysis: surviving fraction s = exp(−sun · Y). Color by Beer-Lambert per channel:
+// paper · (dye / paper)^s (dye = reflectance of the full dye layer). Result mixed with amount.
+// mod_anthotype[0] = (on, amount, sun, 0), [1] = (paper r, g, b, 0), [2] = (log2(dye / paper) r, g, b, 0)
+vec3 anthotype_print_color(vec3 c, vec2 px) {
+    float y = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0);
+    float s = exp(-f.mod_anthotype[0].z * y);
+    vec3 pr = f.mod_anthotype[1].xyz * exp2(s * f.mod_anthotype[2].xyz);
+    return mix(c, pr, f.mod_anthotype[0].y);
+}
+
 // Source: modules/cyanotype/stage.glsl
 // Cyanotype: Y = luminance of the output (linear sRGB), x = max(−log10 Y, 0) (density of the positive). Contact-print
 // curve with shoulder: s = 1 − exp(−k · x), k = contrast / 1.4 (s = fraction of the Prussian blue at Dmax). Color by
@@ -2051,6 +2063,7 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (NLG_ON_posterize && f.mod_posterize[0].x > 0.5) v = posterize_print_color(v, px);
     if (NLG_ON_two_color && f.mod_two_color[0].x > 0.5) v = two_color_print_color(v, px);
     if (NLG_ON_alt_print && f.mod_alt_print[0].x > 0.5) v = alt_print_print_color(v, px);
+    if (NLG_ON_anthotype && f.mod_anthotype[0].x > 0.5) v = anthotype_print_color(v, px);
     if (NLG_ON_cyanotype && f.mod_cyanotype[0].x > 0.5) v = cyanotype_print_color(v, px);
     if (NLG_ON_gum_print && f.mod_gum_print[0].x > 0.5) v = gum_print_print_color(v, px);
     if (NLG_ON_gravure && f.mod_gravure[0].x > 0.5) v = gravure_print_color(v, px);

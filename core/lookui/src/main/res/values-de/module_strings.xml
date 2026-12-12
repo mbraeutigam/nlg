@@ -184,6 +184,13 @@
     <string name="module_alt_print_kind_help">0 Platin (neutral kühl), 1 Palladium (warm braunschwarz), 2 Salzpapier (rotbraun), 3 Van Dyke (dunkelbraun), 4 Kallitypie (braunschwarz), 5 Chrysotypie (purpur), 6 Albuminabzug (purpurbraun, vergilbtes Weiß); Zwischenwerte mischen zwei Verfahren.</string>
     <string name="module_alt_print_contrast_label">Kontrast</string>
     <string name="module_alt_print_contrast_help">Steilheit der Kopierkurve: höher gibt dichtere Mitteltöne und erreicht Dmax früher.</string>
+    <string name="module_anthotype_title">Anthotypie</string>
+    <string name="module_anthotype_amount_label">Stärke</string>
+    <string name="module_anthotype_amount_help">Anteil der Anthotypie (0 = aus, 1 = voller Abzug).</string>
+    <string name="module_anthotype_kind_label">Farbstoff</string>
+    <string name="module_anthotype_kind_help">0 Rote Bete (magenta), 1 Kurkuma (gelb), 2 Spinat (olivgrün), 3 Heidelbeere (violett); Zwischenwerte mischen zwei Säfte.</string>
+    <string name="module_anthotype_sun_label">Sonne</string>
+    <string name="module_anthotype_sun_help">Belichtung in der Sonne als Vielfaches der Dosis, die den Farbstoff unter klarem Film auf 1/e ausbleicht; länger gibt hellere Mitteltöne.</string>
     <string name="module_cyanotype_title">Cyanotypie</string>
     <string name="module_cyanotype_amount_label">Stärke</string>
     <string name="module_cyanotype_amount_help">Anteil der Cyanotypie (0 = aus, 1 = voller Blaudruck).</string>

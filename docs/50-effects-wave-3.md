@@ -322,7 +322,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 22 | Albuminabzug | Albumen paper, gold-toned: glossy, purple-brown, yellowed highlights | new `albumen`, `print.color` | S. Built: alt_print (`kind` 6; albumen paper is a printing-out silver paper like the salt print, so a kind instead of a new module), this commit. |
 | 23 | Kohledruck | Carbon print: pigment in gelatin, deep blacks, slight relief, free choice of pigment colour | new `carbon_print`, `print.color` | S. Built: gum_print (`kind` 2; a dichromated colloid pigment print like the gum print, so a kind instead of a new module), this commit. |
 | 24 | Bromöldruck | Bromoil: bleached print inked with a brush: soft, painterly, ink grain | `gum_print`, new kind `bromoil` | M. Built: gum_print (`kind` 1), c666dd2. |
-| 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S |
+| 25 | Anthotypie | Print with plant juice bleached by the sun: pastel, low contrast, colour of the plant | new `anthotype`, `print.color` | S. Built: anthotype, this commit. |
 | 26 | Lumen-Abzug | Black-and-white paper exposed in sun without developer: pink, peach and purple tones | new `lumen_print`, `print.color` | S |
 | 27 | Lichtpause | Diazo copy: positive, blue-violet lines on a light ground | new `diazo`, `print.color` | S |
 | 28 | Lichtdruck | Collotype: reticulated gelatin grain, continuous tone, postcards around 1900 | `gravure`, new kind `collotype` | M. Built: gravure (`kind` 1), f97e81e. |

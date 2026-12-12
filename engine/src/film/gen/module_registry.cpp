@@ -53,6 +53,7 @@ void pack_lith(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_posterize(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_two_color(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_alt_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_anthotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gum_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gravure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -115,19 +116,20 @@ constexpr ModuleInfo kModules[] = {
     {"posterize", 188, 2, &pack_posterize, false, nullptr},
     {"two_color", 190, 1, &pack_two_color, false, nullptr},
     {"alt_print", 191, 3, &pack_alt_print, false, nullptr},
-    {"cyanotype", 194, 3, &pack_cyanotype, false, nullptr},
-    {"gum_print", 197, 6, &pack_gum_print, false, nullptr},
-    {"gravure", 203, 4, &pack_gravure, false, nullptr},
-    {"daguerreotype", 207, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 209, 1, &pack_autochrome, false, nullptr},
-    {"carrier_border", 210, 2, &pack_carrier_border, false, nullptr},
-    {"aging", 212, 3, &pack_aging, false, nullptr},
-    {"halftone", 215, 8, &pack_halftone, false, nullptr},
-    {"paper_texture", 223, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 224, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 226, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 229, 2, &pack_scanner, false, nullptr},
-    {"projector", 231, 3, &pack_projector, false, nullptr},
+    {"anthotype", 194, 3, &pack_anthotype, false, nullptr},
+    {"cyanotype", 197, 3, &pack_cyanotype, false, nullptr},
+    {"gum_print", 200, 6, &pack_gum_print, false, nullptr},
+    {"gravure", 206, 4, &pack_gravure, false, nullptr},
+    {"daguerreotype", 210, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 212, 1, &pack_autochrome, false, nullptr},
+    {"carrier_border", 213, 2, &pack_carrier_border, false, nullptr},
+    {"aging", 215, 3, &pack_aging, false, nullptr},
+    {"halftone", 218, 8, &pack_halftone, false, nullptr},
+    {"paper_texture", 226, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 227, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 229, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 232, 2, &pack_scanner, false, nullptr},
+    {"projector", 234, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -185,6 +187,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_posterize(s, frame, u.posterize);
     pack_two_color(s, frame, u.two_color);
     pack_alt_print(s, frame, u.alt_print);
+    pack_anthotype(s, frame, u.anthotype);
     pack_cyanotype(s, frame, u.cyanotype);
     pack_gum_print(s, frame, u.gum_print);
     pack_gravure(s, frame, u.gravure);
@@ -1013,6 +1016,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.alt_print_contrast = v;
         return true;
     }
+    if (name == "anthotype.amount") {
+        s.anthotype_amount = v;
+        return true;
+    }
+    if (name == "anthotype.kind") {
+        s.anthotype_kind = v;
+        return true;
+    }
+    if (name == "anthotype.sun") {
+        s.anthotype_sun = v;
+        return true;
+    }
     if (name == "cyanotype.amount") {
         s.cyanotype_amount = v;
         return true;
@@ -1327,6 +1342,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"alt_print.amount", 0.0f, 1.0f, 0.0f},
     {"alt_print.kind", 0.0f, 6.0f, 0.0f},
     {"alt_print.contrast", 0.5f, 2.0f, 1.0f},
+    {"anthotype.amount", 0.0f, 1.0f, 0.0f},
+    {"anthotype.kind", 0.0f, 3.0f, 0.0f},
+    {"anthotype.sun", 1.0f, 12.0f, 4.0f},
     {"cyanotype.amount", 0.0f, 1.0f, 0.0f},
     {"cyanotype.contrast", 0.5f, 2.0f, 1.0f},
     {"cyanotype.tea", 0.0f, 1.0f, 0.0f},
