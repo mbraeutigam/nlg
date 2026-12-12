@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 200
+#define NLG_FILM_SETTING_COUNT 203
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -163,6 +163,9 @@ float gravure_kind;  // gravure.kind: Verfahren
 float gravure_grain_um;  // gravure.grain_um: Korn
 float gravure_warmth;  // gravure.warmth: Wärme
 float gravure_plate_mark;  // gravure.plate_mark: Plattenrand
+float chromo_litho_amount;  // chromo_litho.amount: Stärke
+float chromo_litho_tones;  // chromo_litho.tones: Steine je Farbe
+float chromo_litho_saturation;  // chromo_litho.saturation: Sättigung
 float daguerreotype_amount;  // daguerreotype.amount: Stärke
 float daguerreotype_tarnish;  // daguerreotype.tarnish: Anlauffarben
 float autochrome_amount;  // autochrome.amount: Stärke

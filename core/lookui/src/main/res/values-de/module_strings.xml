@@ -264,6 +264,13 @@
     <string name="module_gravure_warmth_help">Farbe der Druckfarbe: 0 kühl (Schwarz, beim Rakeltiefdruck Grün), 1 warm (Braunschwarz bis Sepia).</string>
     <string name="module_gravure_plate_mark_label">Plattenrand</string>
     <string name="module_gravure_plate_mark_help">Eingeprägter Rand der Druckplatte: Breite des freien Papierrands, Plattenton und Schattenlinie (0 = ohne).</string>
+    <string name="module_chromo_litho_title">Farblichtdruck</string>
+    <string name="module_chromo_litho_amount_label">Stärke</string>
+    <string name="module_chromo_litho_amount_help">Anteil des Farblichtdrucks (0 = aus, 1 = voller Druck).</string>
+    <string name="module_chromo_litho_tones_label">Steine je Farbe</string>
+    <string name="module_chromo_litho_tones_help">Zahl der Farbstufen je Druckfarbe, für jede ein eigener Stein (1 = eine flache Farbe, 4 = feine Abstufung).</string>
+    <string name="module_chromo_litho_saturation_label">Sättigung</string>
+    <string name="module_chromo_litho_saturation_help">Wie kräftig der Retuscheur die Farben des Motivs einfärbt.</string>
     <string name="module_daguerreotype_title">Daguerreotypie</string>
     <string name="module_daguerreotype_amount_label">Stärke</string>
     <string name="module_daguerreotype_amount_help">Anteil der Daguerreotypie (0 = aus, 1 = volle Platte).</string>

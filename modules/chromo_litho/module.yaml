@@ -1,0 +1,49 @@
+# Chromolithographic photo print (Farblichtdruck, 1890s): a black-and-white negative is copied onto litho stones coated
+# with light-sensitive asphalt. Every stone is retouched for one colour and one tone and printed in its own transparent
+# ink; a brown-black key stone carries the drawing. Few stones per ink give flat steps of colour with the fine grain of
+# the asphalt, saturated and slightly unreal. The colours of the image stand in for the notes of the retoucher. Hook
+# print.color after gravure (470), before daguerreotype (480). Deterministic (integer hash of the core value noise),
+# parity exact.
+id: chromo_litho
+version: 1
+stage: print
+ui: standard
+title: {de: Farblichtdruck, en: Chromolithograph}
+hooks:
+  print.color: 475
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Farblichtdrucks (0 = aus, 1 = voller Druck).", en: "Share of the chromolithograph (0 = off, 1 = full print)."}
+  tones:
+    kind: number
+    art: live
+    default: 2.0
+    range: [1, 4]
+    level: basic
+    label: {de: Steine je Farbe, en: Stones per colour}
+    help: {de: "Zahl der Farbstufen je Druckfarbe, für jede ein eigener Stein (1 = eine flache Farbe, 4 = feine Abstufung).", en: "Number of colour steps per ink, each from its own stone (1 = one flat colour, 4 = fine gradation)."}
+  saturation:
+    kind: number
+    art: live
+    default: 2.0
+    range: [0.5, 4]
+    level: basic
+    label: {de: Sättigung, en: Saturation}
+    help: {de: "Wie kräftig der Retuscheur die Farben des Motivs einfärbt.", en: "How strongly the retoucher inks the colours of the subject."}
+viewfinder: same
+textures: []
+reads: [frame.geo]
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: chromo_litho
+      settings: {chromo_litho.amount: 1.0, chromo_litho.tones: 2.0, chromo_litho.saturation: 2.0}
+    - name: chromo_litho_four
+      settings: {chromo_litho.amount: 0.9, chromo_litho.tones: 4.0, chromo_litho.saturation: 3.5}

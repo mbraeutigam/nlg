@@ -61,6 +61,7 @@ void pack_anthotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_cyanotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gum_print(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_gravure(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_chromo_litho(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_daguerreotype(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_autochrome(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_carrier_border(const FilmSettings&, const ModuleFrame&, float (*)[4]);
@@ -130,18 +131,19 @@ constexpr ModuleInfo kModules[] = {
     {"cyanotype", 205, 3, &pack_cyanotype, false, nullptr},
     {"gum_print", 208, 6, &pack_gum_print, false, nullptr},
     {"gravure", 214, 4, &pack_gravure, false, nullptr},
-    {"daguerreotype", 218, 2, &pack_daguerreotype, false, nullptr},
-    {"autochrome", 220, 1, &pack_autochrome, false, nullptr},
-    {"carrier_border", 221, 2, &pack_carrier_border, false, nullptr},
-    {"aging", 223, 3, &pack_aging, false, nullptr},
-    {"halftone", 226, 8, &pack_halftone, false, nullptr},
-    {"photocopy", 234, 1, &pack_photocopy, false, nullptr},
-    {"spirit_copy", 235, 1, &pack_spirit_copy, false, nullptr},
-    {"paper_texture", 236, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 237, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 239, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 242, 2, &pack_scanner, false, nullptr},
-    {"projector", 244, 3, &pack_projector, false, nullptr},
+    {"chromo_litho", 218, 1, &pack_chromo_litho, false, nullptr},
+    {"daguerreotype", 219, 2, &pack_daguerreotype, false, nullptr},
+    {"autochrome", 221, 1, &pack_autochrome, false, nullptr},
+    {"carrier_border", 222, 2, &pack_carrier_border, false, nullptr},
+    {"aging", 224, 3, &pack_aging, false, nullptr},
+    {"halftone", 227, 8, &pack_halftone, false, nullptr},
+    {"photocopy", 235, 1, &pack_photocopy, false, nullptr},
+    {"spirit_copy", 236, 1, &pack_spirit_copy, false, nullptr},
+    {"paper_texture", 237, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 238, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 240, 3, &pack_instant_chem, false, nullptr},
+    {"scanner", 243, 2, &pack_scanner, false, nullptr},
+    {"projector", 245, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -207,6 +209,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_cyanotype(s, frame, u.cyanotype);
     pack_gum_print(s, frame, u.gum_print);
     pack_gravure(s, frame, u.gravure);
+    pack_chromo_litho(s, frame, u.chromo_litho);
     pack_daguerreotype(s, frame, u.daguerreotype);
     pack_autochrome(s, frame, u.autochrome);
     pack_carrier_border(s, frame, u.carrier_border);
@@ -1178,6 +1181,18 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.gravure_plate_mark = v;
         return true;
     }
+    if (name == "chromo_litho.amount") {
+        s.chromo_litho_amount = v;
+        return true;
+    }
+    if (name == "chromo_litho.tones") {
+        s.chromo_litho_tones = v;
+        return true;
+    }
+    if (name == "chromo_litho.saturation") {
+        s.chromo_litho_saturation = v;
+        return true;
+    }
     if (name == "daguerreotype.amount") {
         s.daguerreotype_amount = v;
         return true;
@@ -1496,6 +1511,9 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"gravure.grain_um", 10.0f, 40.0f, 20.0f},
     {"gravure.warmth", 0.0f, 1.0f, 0.5f},
     {"gravure.plate_mark", 0.0f, 1.0f, 0.5f},
+    {"chromo_litho.amount", 0.0f, 1.0f, 0.0f},
+    {"chromo_litho.tones", 1.0f, 4.0f, 2.0f},
+    {"chromo_litho.saturation", 0.5f, 4.0f, 2.0f},
     {"daguerreotype.amount", 0.0f, 1.0f, 0.0f},
     {"daguerreotype.tarnish", 0.0f, 1.0f, 0.3f},
     {"autochrome.amount", 0.0f, 1.0f, 0.0f},

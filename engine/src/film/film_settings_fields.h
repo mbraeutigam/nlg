@@ -188,6 +188,9 @@
     X("gravure.grain_um", "gravure.grain_um", gravure_grain_um, gravure_grain_um, 20.0f, false)                                 \
     X("gravure.warmth", "gravure.warmth", gravure_warmth, gravure_warmth, 0.5f, false)                                          \
     X("gravure.plate_mark", "gravure.plate_mark", gravure_plate_mark, gravure_plate_mark, 0.5f, false)                          \
+    X("chromo_litho.amount", "chromo_litho.amount", chromo_litho_amount, chromo_litho_amount, 0.0f, false)                      \
+    X("chromo_litho.tones", "chromo_litho.tones", chromo_litho_tones, chromo_litho_tones, 2.0f, false)                          \
+    X("chromo_litho.saturation", "chromo_litho.saturation", chromo_litho_saturation, chromo_litho_saturation, 2.0f, false)      \
     X("daguerreotype.amount", "daguerreotype.amount", daguerreotype_amount, daguerreotype_amount, 0.0f, false)                  \
     X("daguerreotype.tarnish", "daguerreotype.tarnish", daguerreotype_tarnish, daguerreotype_tarnish, 0.3f, false)              \
     X("autochrome.amount", "autochrome.amount", autochrome_amount, autochrome_amount, 0.0f, false)                              \
