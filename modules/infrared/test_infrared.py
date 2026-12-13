@@ -52,3 +52,12 @@ def test_black_and_white_kind():
     np.testing.assert_allclose(half, 0.5 * (_run([[0.05, 0.10, 0.03]], kind=0.0)[0] + foliage), atol=1e-9)
     # foliage still acts in the black-and-white kind
     assert _run([[0.05, 0.10, 0.03]], kind=1.0, foliage=2.0)[0, 0] > 1.5 * _run([[0.05, 0.10, 0.03]], kind=1.0, foliage=0.5)[0, 0]
+
+
+def test_base_glow_only_for_the_black_and_white_kind():
+    glow = reg.LAB["infrared"].base_glow
+    assert glow({"amount": 1.0, "kind": 0.0, "glow": 1.0}) == 0.0  # color infrared: halation of the film
+    assert glow({"amount": 0.0, "kind": 1.0, "glow": 1.0}) == 0.0  # module off
+    assert glow({"amount": 1.0, "kind": 1.0, "glow": 1.0}) == 1.0
+    assert glow({"amount": 0.5, "kind": 1.0, "glow": 0.5}) == 0.25
+    assert reg.DEFAULTS["infrared.glow"] == 1.0 and reg.DEFAULTS["infrared.amount"] == 0.0

@@ -1182,10 +1182,11 @@ PACKAGE = "nlg_modules"
 # develop: core function develop(log_h) -> density (h, w, 3), gradation D with push and contrast (for the second negative
 # of the sandwich, call site negative.second); orientation: EXIF code of the photo (the film pass runs on the unrotated
 # image; like the input haze.orientation in the engine); scene_white: XYZ of the scene light with Y = 1 (like
-# PreviewTables::scene_white_xyz, D65 for tables from a folder).
+# PreviewTables::scene_white_xyz, D65 for tables from a folder); base_glow: share 0 ... 1 by which the film lacks an
+# anti-halation layer (from the controls of infrared, for halation).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
-              "develop", "orientation", "scene_white", "depth")
+              "develop", "orientation", "scene_white", "depth", "base_glow")
 
 
 def _load(mod_id: str) -> ModuleType:

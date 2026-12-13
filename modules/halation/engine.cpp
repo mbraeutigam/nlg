@@ -42,6 +42,11 @@ void pack_halation(const FilmSettings& s, const ModuleFrame& frame, float (*v)[4
     v[0][1] = a;
     v[0][2] = tex.geo.factor;
     for (int i = 0; i < 3; ++i) v[1][i] = b.values[size_t(kBaked_halation_strength + i)];
+    const float bare = halation_base_glow(s);
+    if (bare > 0.0f) {  // film without anti-halation layer (infrared kind 1): v[1] already holds shares times amount a
+        v[0][0] = v[0][1] = 1.0f;
+        for (int i = 0; i < 3; ++i) v[1][i] = a * v[1][i] + (kBareShare - a * v[1][i]) * bare;
+    }
     v[2][0] = tex.geo.width;
     v[2][1] = tex.geo.height;
     v[2][2] = tex.geo.full_w;

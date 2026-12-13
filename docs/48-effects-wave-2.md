@@ -77,7 +77,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 12 | `sequence` (docs/50 #41 to #45) | Optik | `kind`, `slit`, `reverse` |
 | 13 | `collodion` | Film | `ortho`, `edge` |
 | 14 | `daguerreotype` (docs/50 P7) | Film | `tarnish` |
-| 15 | `infrared` | Film | `kind`, `foliage` |
+| 15 | `infrared` | Film | `kind`, `foliage`, `glow` |
 | 16 | `redscale` (docs/50 F1) | Film | `ev` |
 | 17 | `solarization` | Film | `threshold` |
 | 18 | `autochrome` | Film | `kind`, `grain_um` |

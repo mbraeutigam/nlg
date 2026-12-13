@@ -115,6 +115,7 @@ float collodion_edge = 0.5f;  // collodion.edge: Plattenrand
 float infrared_amount = 0.0f;  // infrared.amount: Stärke
 float infrared_foliage = 1.0f;  // infrared.foliage: Laub
 float infrared_kind = 0.0f;  // infrared.kind: Film
+float infrared_glow = 1.0f;  // infrared.glow: Lichthof
 float trichrome_amount = 0.0f;  // trichrome.amount: Stärke
 float trichrome_interval_s = 0.5f;  // trichrome.interval_s: Abstand
 float preflash_amount = 0.0f;  // preflash.amount: Stärke

@@ -143,6 +143,7 @@
     X("infrared.amount", "infrared.amount", infrared_amount, infrared_amount, 0.0f, false)                                      \
     X("infrared.foliage", "infrared.foliage", infrared_foliage, infrared_foliage, 1.0f, false)                                  \
     X("infrared.kind", "infrared.kind", infrared_kind, infrared_kind, 0.0f, false)                                              \
+    X("infrared.glow", "infrared.glow", infrared_glow, infrared_glow, 1.0f, false)                                              \
     X("trichrome.amount", "trichrome.amount", trichrome_amount, trichrome_amount, 0.0f, false)                                  \
     X("trichrome.interval_s", "trichrome.interval_s", trichrome_interval_s, trichrome_interval_s, 0.5f, false)                  \
     X("preflash.amount", "preflash.amount", preflash_amount, preflash_amount, 0.0f, false)                                      \

@@ -65,7 +65,7 @@ object SpecialEffects {
         SpecialEffect("sequence", O, mapOf("sequence.interval_s" to 0.2f), listOf("kind", "slit", "reverse")),
         SpecialEffect("collodion", F, mapOf("collodion.amount" to 1f), listOf("ortho", "edge")),
         SpecialEffect("daguerreotype", F, mapOf("daguerreotype.amount" to 1f), listOf("tarnish")),
-        SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("kind", "foliage")),
+        SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("kind", "foliage", "glow")),
         SpecialEffect("redscale", F, mapOf("redscale.amount" to 1f), listOf("ev")),
         SpecialEffect("solarization", F, mapOf("solarization.amount" to 1f), listOf("threshold")),
         SpecialEffect("autochrome", F, mapOf("autochrome.amount" to 1f), listOf("kind", "grain_um")),

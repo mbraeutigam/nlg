@@ -42,6 +42,23 @@ the film (pack: `halation.amount`, `halation.radiusUm`, `halation.strength`).
   `tiled`).
 - Method: own implementation (Gaussian blur of the red channel), no third-party sources.
 
+## Film without anti-halation layer
+
+Black-and-white infrared film (`modules/infrared`, kind 1) has no anti-halation layer that works in the infrared. The
+weight w = `infrared.amount` · `infrared.kind` · `infrared.glow` moves the values of the film towards those of a bare base:
+
+    share_i = a · strength · share_i + (0.25 − a · strength · share_i) · w
+    radius  = radius + (230 µm − radius) · w
+
+- **Share 0.25.** The light behind the emulsion is diffuse. A base with n = 1.5 reflects all of it beyond the critical
+  angle at the back, a part 1 − 1/n² = 0.56 of a Lambertian distribution. A bit less than half of the light gets through
+  the emulsion, hence 0.56 · 0.45 ≈ 0.25. This is the value of the project for the red layer of films without anti-halation
+  layer (presets `cinemanight*-halo`). Infrared passes all layers alike, so every layer gets the same share.
+- **Radius 230 µm.** Total reflection returns the light at 2 · thickness · tan 42° ≈ 230 µm for a base of 125 µm
+  (docs/02).
+- `halation_base_glow` (`prepass/halation.h`) computes w in the engine, for the uniforms and for the prepass. The lab gets
+  it as the frame entry `base_glow` (`PreviewRenderer._settings`). With w = 0 nothing changes (bit-identical).
+
 ## Parameters in the pack
 
 `plugin: halation`: the lab plugin `nlg.op.halation` (class `Halation` in `lab.py`, exact path) gets its schema

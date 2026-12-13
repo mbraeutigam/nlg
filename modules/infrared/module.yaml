@@ -2,7 +2,8 @@
 # the yellow filter). The phone sensor sees no infrared (IR-cut filter); the module estimates it from the visible light,
 # with extra infrared for green foliage (red edge of chlorophyll). A creative estimate, not a measurement. Kind 1:
 # black-and-white infrared film behind a deep red filter: only the near infrared is recorded (grey image), foliage
-# turns white and the clear blue sky dark (skylight holds little infrared).
+# turns white and the clear blue sky dark (skylight holds little infrared). Its glow (control glow) is computed by the
+# module halation, which then uses the values of a film without anti-halation layer.
 id: infrared
 version: 1
 stage: exposure
@@ -37,7 +38,17 @@ params:
     help:
       de: "0 Farbe (Falschfarben), 1 Schwarzweiß (nur Infrarot, dunkler Himmel); Zwischenwerte mischen."
       en: "0 colour (false colour), 1 black-and-white (infrared only, dark sky); values in between mix."
+  glow:
+    kind: number
+    art: live
+    default: 1.0
+    range: [0, 1]
+    level: basic
+    label: {de: Lichthof, en: Glow}
+    help: {de: "Nur beim Schwarzweiß-Infrarotfilm: Schein um helle Stellen, weil der Film keinen Lichthofschutz hat (0 = Lichthof des gewählten Films).", en: "Only for black-and-white infrared film: glow around bright areas, because the film has no anti-halation layer (0 = halation of the chosen film)."}
 viewfinder: same
+# Viewfinder without HQ preview: no halation, so no glow either (modules/halation)
+without_hq: {glow: 0}
 textures: []
 reads: []
 selectable: false

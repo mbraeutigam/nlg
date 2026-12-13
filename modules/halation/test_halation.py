@@ -99,6 +99,22 @@ def test_strength_scales_amount():
     np.testing.assert_array_equal(a, b)
 
 
+def test_bare_base_replaces_the_values_of_the_film():
+    """Frame entry base_glow (black-and-white infrared, modules/infrared): 0 = halation of the film, unchanged; 1 = share
+    BARE_SHARE in every layer and BARE_RADIUS_UM, also with the halation of the film switched off."""
+    lab = reg.LAB["halation"]
+    log_h, px = _scene()
+    run = lambda **over: lab.exposure_logh(log_h, {"px": px}, _u(um_per_px=20.0, **over))  # noqa: E731
+    assert np.array_equal(run(base_glow=0.0), run())
+    assert run(strength=0.0, base_glow=0.0) is log_h
+    bare = run(strength=0.0, base_glow=1.0)
+    np.testing.assert_allclose(bare, run(strength=3.0, base_glow=1.0), atol=1e-6)  # nothing of the film is left
+    film = dict(HAL, amount=1.0, radiusUm=lab.BARE_RADIUS_UM, strength=[lab.BARE_SHARE] * 3)
+    np.testing.assert_allclose(bare, run(manifest=_manifest(film)), atol=1e-6)
+    half = run(strength=0.0, base_glow=0.5)
+    assert np.all(half[2, 2] > log_h[2, 2]) and np.all(half[2, 2] < bare[2, 2])
+
+
 def test_bake_from_pack_writes_declared_values():
     """Baking at the site film (Plan 5b, task 1): all names from bake.out at the declared size, values from the
     section halation in film.json; without the section the module is not selected (no entry in the block modules)."""

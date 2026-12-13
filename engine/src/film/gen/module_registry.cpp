@@ -567,6 +567,7 @@ void apply_module_without_hq(FilmSettings& s) {
     s.coma_amount = 0.0f;  // coma.amount
     s.anamorphic_amount = 0.0f;  // anamorphic.amount
     s.lateral_ca = 0.0f;  // lateral_ca.strength
+    s.infrared_glow = 0.0f;  // infrared.glow
     s.halation = 0.0f;  // halation.strength
     s.adjacency = 0.0f;  // adjacency.strength
 }
@@ -586,6 +587,7 @@ constexpr ModuleViewfinderValue kViewfinderValues[] = {
     {"coma.amount", 0.0f, true},
     {"anamorphic.amount", 0.0f, true},
     {"lateral_ca.strength", 0.0f, true},
+    {"infrared.glow", 0.0f, true},
     {"halation.strength", 0.0f, true},
     {"adjacency.strength", 0.0f, true},
     {"grain.strength", 0.0f, false},
@@ -1023,6 +1025,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "infrared.kind") {
         s.infrared_kind = v;
+        return true;
+    }
+    if (name == "infrared.glow") {
+        s.infrared_glow = v;
         return true;
     }
     if (name == "trichrome.amount") {
@@ -1580,6 +1586,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"infrared.amount", 0.0f, 1.0f, 0.0f},
     {"infrared.foliage", 0.0f, 2.0f, 1.0f},
     {"infrared.kind", 0.0f, 1.0f, 0.0f},
+    {"infrared.glow", 0.0f, 1.0f, 1.0f},
     {"trichrome.amount", 0.0f, 1.0f, 0.0f},
     {"trichrome.interval_s", 0.2f, 2.0f, 0.5f},
     {"preflash.amount", 0.0f, 1.0f, 0.0f},

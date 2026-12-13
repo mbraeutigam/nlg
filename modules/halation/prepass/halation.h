@@ -9,14 +9,27 @@
 
 #include <vulkan/vulkan.h>
 
+#include <algorithm>
 #include <map>
 #include <string>
 
 #include "film/film_pass.h"
+#include "film/module.h"
 #include "film/prepass.h"
 #include "vk/resources.h"
 
 namespace nlg::preview {
+
+// Film without anti-halation layer: share per layer and radius in µm (README)
+constexpr float kBareShare = 0.25f, kBareRadiusUm = 230.0f;
+
+// Share 0 … 1 by which the film lacks an anti-halation layer: black-and-white infrared film (modules/infrared, kind 1).
+// Share and radius of the halation then move towards kBareShare and kBareRadiusUm; 0 = halation of the film.
+inline float halation_base_glow(const FilmSettings& s) {
+    return std::clamp(s.infrared_amount, kMin_infrared_amount, kMax_infrared_amount) *
+           std::clamp(s.infrared_kind, kMin_infrared_kind, kMax_infrared_kind) *
+           std::clamp(s.infrared_glow, kMin_infrared_glow, kMax_infrared_glow);
+}
 
 class Halation : public Prepass {
 public:
@@ -28,7 +41,8 @@ public:
     const char* module_id() const override { return "halation"; }
     // Once for the whole image, also when computing in strips
     PrepassScope scope() const override { return PrepassScope::Global; }
-    // Does the film have halation and is the control above 0? (Otherwise everything stays off and costs nothing.)
+    // Does the film have halation and is the control above 0, or does it lack an anti-halation layer
+    // (halation_base_glow)? (Otherwise everything stays off and costs nothing.)
     bool enabled(const FilmSettings& s) const override;
     // Viewfinder (docs/32 §4.5): half the edge length compared with the photo, 2 × 2 exposures per small pixel, redone
     // only every second frame (in between the old halo image stays). The photo never calls this.

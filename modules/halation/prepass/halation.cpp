@@ -47,7 +47,7 @@ Halation::~Halation() {
 bool Halation::enabled(const FilmSettings& s) const {
     const ModuleBaked& b = film_.tables().modules[kModule_halation];
     // Control at 0 (preset switches off, docs/33 §4): do not record the passes at all
-    return b.selected && b.values[kBaked_halation_amount] > 0.0f && s.halation > 0.0f;
+    return b.selected && ((b.values[kBaked_halation_amount] > 0.0f && s.halation > 0.0f) || halation_base_glow(s) > 0.0f);
 }
 
 void Halation::bind_texture() {
@@ -137,7 +137,10 @@ bool Halation::prepare(uint32_t width, uint32_t height, float um_per_px, std::st
     if (!on()) return true;
     if (!create_static(error)) return false;
     // on(): module selected, so baked values are present
-    const float r_px = film_.tables().modules[kModule_halation].values[kBaked_halation_radius_um] / um_per_px;
+    float r_um = film_.tables().modules[kModule_halation].values[kBaked_halation_radius_um];
+    const float bare = halation_base_glow(film_.last_settings());
+    if (bare > 0.0f) r_um += (kBareRadiusUm - r_um) * bare;
+    const float r_px = r_um / um_per_px;
     uint32_t factor = r_px >= 8.0f ? 4u : (r_px >= 4.0f ? 2u : 1u);  // like PreviewRenderer._halo
     if (viewfinder_) factor *= 2;  // viewfinder: ¼ of the pixels; the halo is soft, σ stays ≥ 0.5 small pixels
     sigma1_ = 0.5f * r_px / float(factor);

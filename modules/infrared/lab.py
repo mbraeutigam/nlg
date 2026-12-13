@@ -7,7 +7,7 @@ import numpy as np
 
 from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB
 
-__all__ = ["exposure_light", "near_infrared", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
+__all__ = ["exposure_light", "near_infrared", "base_glow", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
 
 BASE = np.array([0.6, 0.3, 0.1])  # infrared follows red more than blue (estimate, sum 1)
 FOLIAGE_GAIN = 4.0  # extra infrared of green foliage (red edge of chlorophyll), per unit of g − max(r, b)
@@ -18,6 +18,12 @@ def near_infrared(rgb: np.ndarray, foliage: float) -> np.ndarray:
     """Estimated near infrared (...,) from linear sRGB rgb (..., 3) ≥ 0; foliage 0 … 2."""
     veg = np.maximum(rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2]), 0.0)
     return rgb @ BASE + foliage * FOLIAGE_GAIN * veg
+
+
+def base_glow(u: dict) -> float:
+    """Share 0 … 1 by which the film lacks an anti-halation layer: amount · kind · glow (frame entry base_glow for the
+    module halation), like halation_base_glow in modules/halation/prepass/halation.h."""
+    return float(np.prod([np.float32(np.clip(u[k], 0.0, 1.0)) for k in ("amount", "kind", "glow")]))
 
 
 def exposure_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:

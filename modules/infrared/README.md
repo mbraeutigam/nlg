@@ -20,21 +20,24 @@ radiance. The color estimate has no term for this, so the black-and-white kind r
 bw = max(nir − 1 · max(0, b − max(r, g)), 0.1 · nir), with the 10 % as the floor. Grey stays grey (no blue excess).
 `kind` between 0 and 1 mixes the false color towards vec3(bw); kind 0 computes as before (lab output digest unchanged).
 
-- **Glow (open):** real black-and-white infrared film has no anti-halation layer that works in the infrared, so
-  highlights glow. The plan (docs/50 #3) gets the glow from `halation` with the anti-halation off. The halation share
-  per layer is a baked value of the film (pack), and the anti-halation exists only in the lab; a module cannot switch
-  them. This needs work outside the module system and is not built. With a film that has halation, `halation.strength`
-  can be raised by hand.
+- **Glow (`glow`).** Black-and-white infrared film has no anti-halation layer that works in the infrared: the light passes
+  the emulsion and the base, is reflected at the back and exposes the film a second time, so highlights glow. The module
+  `halation` computes it: with the weight w = `amount` · `kind` · `glow` it moves the share per layer and the radius of the
+  film towards those of a film without anti-halation layer (0.25 in every layer, 230 µm; derivation in
+  `modules/halation/README.md`). This also works on films whose own halation is switched off. w = 0 (kind 0, module off)
+  leaves the halation bit-identical. Photos made with kind 1 before 13.12.2026 get the glow when they are developed
+  again; `glow` 0 gives the earlier image.
 - No permanent parity case for `kind` (the parity cases of the modules before wave 3 are frozen); a temporary case with
-  kind 1 matched the lab on the emulator and was removed.
+  kind 1 matched the lab on the emulator and was removed, likewise cases for `glow` (chart and lamp).
 
 | Control | Default | Meaning |
 |---|---|---|
 | `infrared.amount` | 0 | Share of the false colors (0 = off) |
 | `infrared.foliage` | 1 | Estimated extra infrared of green foliage (0 … 2) |
 | `infrared.kind` | 0 | 0 color infrared (false color), 1 black-and-white infrared; values in between mix |
+| `infrared.glow` | 1 | Glow of the film without anti-halation layer (0 … 1), only with kind 1; 0 = halation of the chosen film |
 
-- Viewfinder: same computation (`viewfinder: same`).
+- Viewfinder: same computation (`viewfinder: same`); without HQ preview no glow (`without_hq`), like the halation.
 - Tests: `test_infrared.py`, parity case `infrared`.
 
 ## Source and License

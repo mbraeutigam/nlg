@@ -10,6 +10,9 @@ from nlglab.modules_schema import plugin_schema
 from nlglab.plugin_base import Plugin
 
 LAYERS = ("red", "green", "blue")
+# Film without anti-halation layer (frame entry base_glow, black-and-white infrared): share per layer and radius
+BARE_SHARE = 0.25
+BARE_RADIUS_UM = 230.0
 
 
 class Halation(Plugin):
@@ -56,17 +59,23 @@ def exposure_logh(log_h: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
 
     u: strength (factor on the halation of the film), manifest (modules.halation: selected, values amount, radius_um,
     strength per layer), um_per_px, state (dict between frames), prepass_source ("current" or "previous": halo
-    from frame N or N−1, viewfinder approximation docs/08 §4).
+    from frame N or N−1, viewfinder approximation docs/08 §4), base_glow (0 … 1, default 0: share by which the film
+    lacks an anti-halation layer; share per layer and radius move towards BARE_SHARE and BARE_RADIUS_UM).
     """
     entry = ((u.get("manifest") or {}).get("modules") or {}).get("halation")
     if not entry or not entry.get("selected"):
         return log_h
     hal = entry["values"]
     a = hal["amount"] * float(u["strength"])
-    if not a > 0:  # off: like the dispatcher in the shader (mod_halation[0].x = 0)
+    bare = float(u.get("base_glow", 0.0))
+    if not a > 0 and not bare > 0:  # off: like the dispatcher in the shader (mod_halation[0].x = 0)
         return log_h
+    share, radius_um = hal["strength"], hal["radius_um"]
+    if bare > 0:
+        share = [a * s + (BARE_SHARE - a * s) * bare for s in share]
+        a, radius_um = 1.0, radius_um + (BARE_RADIUS_UM - radius_um) * bare
     h, w = log_h.shape[:2]
-    halo_small, factor = halo(10.0 ** log_h[..., 0], hal["radius_um"] / u["um_per_px"])
+    halo_small, factor = halo(10.0 ** log_h[..., 0], radius_um / u["um_per_px"])
     state = u.get("state")
     state = {} if state is None else state
     prev = state.get("halation")
@@ -75,7 +84,7 @@ def exposure_logh(log_h: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     up = upsample(src, factor, h, w)
     lin = 10.0 ** log_h
     for i in range(3):
-        lin[..., i] += a * hal["strength"][i] * up
+        lin[..., i] += a * share[i] * up
     # unrounded like halation_exposure_logh in the engine (float32); until R75 (Plan 5b, task 5) rounded to fp16
     return np.log10(np.maximum(lin, 1e-12))
 
