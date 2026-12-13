@@ -243,6 +243,11 @@
     <string name="module_posterize_tones_help">Number of flat tones (2 = pure line film, 3 or 4 with intermediate tones).</string>
     <string name="module_posterize_soft_label">Softness</string>
     <string name="module_posterize_soft_help">Width of the transitions between the tones (0 = hard edge of the line film).</string>
+    <string name="module_metal_toning_title">Metal toning</string>
+    <string name="module_metal_toning_amount_label">Strength</string>
+    <string name="module_metal_toning_amount_help">Share of the silver that is converted (0 = off, 1 = fully toned).</string>
+    <string name="module_metal_toning_kind_label">Toner</string>
+    <string name="module_metal_toning_kind_help">0 gold (blue-black), 1 gold over sepia (orange-red), 2 copper (red-brown to pink), 3 green (iron blue on sepia); values in between mix two toners.</string>
     <string name="module_two_color_title">Two-colour film</string>
     <string name="module_two_color_amount_label">Strength</string>
     <string name="module_two_color_amount_help">Share of the two-colour film (0 = off, 1 = only two dyes).</string>

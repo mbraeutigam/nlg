@@ -308,10 +308,10 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 13 | Gefeilter Negativhalter | Filed-out negative carrier: irregular black border around the print | new `carrier_border`, `aging.color` | S. Built: carrier_border, this commit. |
 | 14 | Mordançage | Bleaching that lifts the dark gelatin into veils; the veils shift and leave light, ragged lines | new `mordancage`, `print.color` | M. Built: mordancage, this commit. |
 | 15 | Unscharfe Maske (Labor) | Unsharp mask on film in the darkroom: blurred positive mask in register raises local contrast | later, needs a texture slot (§6) | M |
-| 16 | Goldtonung | Gold toner: blue-black on neutral paper | `toning`, new toner `gold` | S |
-| 17 | Gold über Sepia | Sepia followed by gold: red-orange tones | `toning`, new toner `gold_sepia` | S |
-| 18 | Kupfertonung | Copper toner: red-brown to pink | `toning`, new toner `kupfer` | S |
-| 19 | Grüntonung | Two-step toning (iron blue on sepia): green | `toning`, new toner `gruen` | S |
+| 16 | Goldtonung | Gold toner: blue-black on neutral paper | `toning`, new toner `gold` | S. Built: metal_toning (`kind` 0), this commit; a module of its own, because the choices of `toning` are frozen (docs/46 §8). |
+| 17 | Gold über Sepia | Sepia followed by gold: red-orange tones | `toning`, new toner `gold_sepia` | S. Built: metal_toning (`kind` 1), this commit. |
+| 18 | Kupfertonung | Copper toner: red-brown to pink | `toning`, new toner `kupfer` | S. Built: metal_toning (`kind` 2), this commit. |
+| 19 | Grüntonung | Two-step toning (iron blue on sepia): green | `toning`, new toner `gruen` | S. Built: metal_toning (`kind` 3), this commit. |
 
 ### 11.3 Historic prints and photomechanical processes
 

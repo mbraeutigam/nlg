@@ -1619,6 +1619,16 @@ vec3 posterize_print_color(vec3 c, vec2 px) {
     return mix(c, pr, h.y);
 }
 
+// Source: modules/metal_toning/stage.glsl
+// Metal toning: D = −log10 Y is the silver density of the print (Y = luminance of the output, linear sRGB). The share
+// amount of it is converted into a compound with the density e · D per channel (Beer–Lambert), the rest stays silver:
+// c · 10^(−D · amount · (e − 1)) = c · Y^(amount · (e − 1)). The paper white stays as it is.
+// mod_metal_toning[0] = (on, amount · (e − 1) for r, g, b)
+vec3 metal_toning_print_color(vec3 c, vec2 px) {
+    float y = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4, 1.0);
+    return c * exp2(log2(y) * f.mod_metal_toning[0].yzw);
+}
+
 // Source: modules/two_color/stage.glsl
 // Two-color film: records from the output (linear sRGB): red record r = c.r, blue-green record g = mix(c.g, c.b, W).
 // Print densities of the positive: D_ro = max(−log10 g + b, 0) (red-orange dye), D_bg = max(−log10 r − b, 0)
@@ -2548,6 +2558,7 @@ vec3 hook_print_color(vec3 v, vec2 px) {
     if (NLG_ON_matte && f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
     if (NLG_ON_lith && f.mod_lith[0].x > 0.5) v = lith_print_color(v, px);
     if (NLG_ON_posterize && f.mod_posterize[0].x > 0.5) v = posterize_print_color(v, px);
+    if (NLG_ON_metal_toning && f.mod_metal_toning[0].x > 0.5) v = metal_toning_print_color(v, px);
     if (NLG_ON_two_color && f.mod_two_color[0].x > 0.5) v = two_color_print_color(v, px);
     if (NLG_ON_dye_transfer && f.mod_dye_transfer[0].x > 0.5) v = dye_transfer_print_color(v, px);
     if (NLG_ON_alt_print && f.mod_alt_print[0].x > 0.5) v = alt_print_print_color(v, px);

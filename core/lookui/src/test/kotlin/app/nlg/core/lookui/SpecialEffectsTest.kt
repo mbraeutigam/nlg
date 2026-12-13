@@ -108,7 +108,7 @@ class SpecialEffectsTest {
         }
         val zoom = SpecialEffects.ALL.single { it.id == "zoom_burst" }
         assertEquals(listOf("zoom_burst.protect", "zoom_burst.dolly"), zoom.extraNames)
-        assertEquals(listOf("hand_color"), SpecialEffects.ALL.filter { it.monoOnly }.map { it.id })
+        assertEquals(listOf("metal_toning", "hand_color"), SpecialEffects.ALL.filter { it.monoOnly }.map { it.id })
     }
 
     @Test

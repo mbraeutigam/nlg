@@ -179,6 +179,8 @@
     X("posterize.amount", "posterize.amount", posterize_amount, posterize_amount, 0.0f, false)                                  \
     X("posterize.tones", "posterize.tones", posterize_tones, posterize_tones, 3.0f, false)                                      \
     X("posterize.soft", "posterize.soft", posterize_soft, posterize_soft, 0.3f, false)                                          \
+    X("metal_toning.amount", "metal_toning.amount", metal_toning_amount, metal_toning_amount, 0.0f, false)                      \
+    X("metal_toning.kind", "metal_toning.kind", metal_toning_kind, metal_toning_kind, 0.0f, false)                              \
     X("two_color.amount", "two_color.amount", two_color_amount, two_color_amount, 0.0f, false)                                  \
     X("two_color.balance", "two_color.balance", two_color_balance, two_color_balance, 0.0f, false)                              \
     X("dye_transfer.amount", "dye_transfer.amount", dye_transfer_amount, dye_transfer_amount, 0.0f, false)                      \

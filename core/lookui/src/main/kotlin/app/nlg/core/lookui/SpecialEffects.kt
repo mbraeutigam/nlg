@@ -75,6 +75,7 @@ object SpecialEffects {
         SpecialEffect("reticulation", F, mapOf("reticulation.amount" to 0.5f), listOf("cell_um")),
         SpecialEffect("uneven_dev", F, mapOf("uneven_dev.mottle" to 0.5f, "uneven_dev.surge" to 0.5f), listOf("surge")),
         SpecialEffect("lith", P, mapOf("lith.amount" to 1f), listOf("contrast", "warmth")),
+        SpecialEffect("metal_toning", P, mapOf("metal_toning.amount" to 1f), listOf("kind"), monoOnly = true),
         SpecialEffect("posterize", P, mapOf("posterize.amount" to 1f), listOf("tones", "soft")),
         SpecialEffect("bas_relief", P, mapOf("bas_relief.amount" to 0.8f), listOf("shift_mm", "angle")),
         SpecialEffect("tone_line", P, mapOf("tone_line.amount" to 1f), listOf("width_mm", "threshold")),

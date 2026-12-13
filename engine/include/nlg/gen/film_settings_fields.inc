@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 223
+#define NLG_FILM_SETTING_COUNT 225
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -154,6 +154,8 @@ float lith_warmth;  // lith.warmth: Wärme
 float posterize_amount;  // posterize.amount: Stärke
 float posterize_tones;  // posterize.tones: Tonstufen
 float posterize_soft;  // posterize.soft: Weichheit
+float metal_toning_amount;  // metal_toning.amount: Stärke
+float metal_toning_kind;  // metal_toning.kind: Toner
 float two_color_amount;  // two_color.amount: Stärke
 float two_color_balance;  // two_color.balance: Balance
 float dye_transfer_amount;  // dye_transfer.amount: Stärke

@@ -243,6 +243,11 @@
     <string name="module_posterize_tones_help">Zahl der flachen Töne (2 = reiner Strichfilm, 3 oder 4 mit Zwischentönen).</string>
     <string name="module_posterize_soft_label">Weichheit</string>
     <string name="module_posterize_soft_help">Breite der Übergänge zwischen den Tönen (0 = harte Kante des Strichfilms).</string>
+    <string name="module_metal_toning_title">Metalltonung</string>
+    <string name="module_metal_toning_amount_label">Stärke</string>
+    <string name="module_metal_toning_amount_help">Anteil des Silbers, der umgewandelt ist (0 = aus, 1 = ganz getont).</string>
+    <string name="module_metal_toning_kind_label">Toner</string>
+    <string name="module_metal_toning_kind_help">0 Gold (blauschwarz), 1 Gold über Sepia (orangerot), 2 Kupfer (rotbraun bis rosa), 3 Grün (Eisenblau auf Sepia); Zwischenwerte mischen zwei Toner.</string>
     <string name="module_two_color_title">Zweifarbenfilm</string>
     <string name="module_two_color_amount_label">Stärke</string>
     <string name="module_two_color_amount_help">Anteil des Zweifarbenfilms (0 = aus, 1 = nur zwei Farbstoffe).</string>

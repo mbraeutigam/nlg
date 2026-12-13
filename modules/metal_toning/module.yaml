@@ -1,0 +1,45 @@
+# Metal toning (docs/50 #16 to #19): gold, gold over sepia, copper and green (iron blue on sepia) on a black-and-white
+# print. The silver of the print is replaced by a compound with its own color. The density of the output is split into
+# silver and compound; the compound absorbs with its own factor per color channel (Beer-Lambert). A module of its own
+# because the choices of the plugin toning (selenium, sepia, iron blue) are frozen (README).
+id: metal_toning
+version: 1
+stage: print
+ui: standard
+title: {de: Metalltonung, en: Metal toning}
+hooks:
+  print.color: 420
+params:
+  amount:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Stärke, en: Strength}
+    help: {de: "Anteil des Silbers, der umgewandelt ist (0 = aus, 1 = ganz getont).", en: "Share of the silver that is converted (0 = off, 1 = fully toned)."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 3]
+    level: basic
+    label: {de: Toner, en: Toner}
+    help:
+      de: "0 Gold (blauschwarz), 1 Gold über Sepia (orangerot), 2 Kupfer (rotbraun bis rosa), 3 Grün (Eisenblau auf Sepia); Zwischenwerte mischen zwei Toner."
+      en: "0 gold (blue-black), 1 gold over sepia (orange-red), 2 copper (red-brown to pink), 3 green (iron blue on sepia); values in between mix two toners."
+viewfinder: same
+textures: []
+reads: []
+selectable: false
+uniforms: 1
+parity:
+  cases:
+    - name: metal_toning
+      settings: {metal_toning.amount: 1.0, metal_toning.kind: 0.0}
+    - name: metal_toning_gold_sepia
+      settings: {metal_toning.amount: 1.0, metal_toning.kind: 1.0}
+    - name: metal_toning_copper
+      settings: {metal_toning.amount: 0.6, metal_toning.kind: 2.0}
+    - name: metal_toning_green
+      settings: {metal_toning.amount: 0.8, metal_toning.kind: 3.0}
