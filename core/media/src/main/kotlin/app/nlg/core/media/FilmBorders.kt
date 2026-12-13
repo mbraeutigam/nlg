@@ -13,8 +13,10 @@ import app.nlg.core.media.ContactSheetLayout.Rect
 import app.nlg.core.media.FilmBorderLayout.Family
 import app.nlg.core.media.FilmBorderLayout.NotchShape
 import app.nlg.core.media.FilmBorderLayout.Style
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -25,6 +27,7 @@ import kotlin.math.roundToInt
  * [inImage] = true: the photo fills the whole area; the border color fades softly from the outer edge into the image,
  * perforation, notches and lettering lie on top.
  * [Style.SPROCKET_35] has no border: the photo always fills the whole film strip, whatever [inImage] says.
+ * [Style.LANTERN_SLIDE] shows the whole photo in its mask, also whatever [inImage] says: mask and tape are opaque.
  */
 object FilmBorders {
 
@@ -37,6 +40,8 @@ object FilmBorders {
     val BW = Palette(0xFF121212.toInt(), 0xFFCFCCC6.toInt(), LIGHT)       // B/W reversed: black, gray
     private const val HOLE_PRINT = 0xFF0B0B0B.toInt()     // hole in the print of a negative: all light passes, so it shows black
     val MOUNT = Palette(0xFFF1EFEA.toInt(), 0xFF8A8680.toInt(), LIGHT)    // plastic mount
+    // Black paper mask, linear 0.012 as in the module lantern_slide
+    val LANTERN = Palette(0xFF1D1D1D.toInt(), 0xFF1D1D1D.toInt(), LIGHT)
     val INSTANT = Palette(0xFFF5F3EE.toInt(), 0xFF9A958C.toInt(), LIGHT)  // instant film card
 
     /** Colors for border [style] and film type [filmType] (medium format and sheet film follow the film). */
@@ -51,6 +56,7 @@ object FilmBorders {
             else -> ORANGE.copy(light = HOLE_PRINT)
         }
         Style.SLIDE_MOUNT -> MOUNT
+        Style.LANTERN_SLIDE -> LANTERN
         Style.INSTANT_SQUARE, Style.INSTANT_MINI, Style.INSTANT_WIDE -> INSTANT
         Style.MEDIUM_66, Style.MEDIUM_67, Style.SHEET_45 -> when (FilmBorderLayout.defaultFor(filmType)) {
             Style.SLIDE_35 -> SLIDE
@@ -73,10 +79,11 @@ object FilmBorders {
                maxSide: Int = MAX_SIDE): Bitmap {
         val rotate = FilmBorderLayout.rotateFor(style, photo.width, photo.height)
         val src = if (rotate) photo.rotated(-90f) else photo
-        val full = inImage || style == Style.SPROCKET_35
+        val full = (inImage && style.family != Family.GLASS) || style == Style.SPROCKET_35
         // In image: film strip long enough to show the whole photo (35 mm, 120); cards stay as they are
         val strip = style.family == Family.SMALL || style.family == Family.MEDIUM
-        val base = FilmBorderLayout.layout(style)
+        val base = if (style == Style.LANTERN_SLIDE) FilmBorderLayout.lanternSlide(photo.width.toFloat() / photo.height)
+            else FilmBorderLayout.layout(style)
         val l = if (full && strip) FilmBorderLayout.layout(style, base.height * src.width / src.height) else base
         // Scale: photo fills the window (classic) or the area (in image) at about full resolution
         val fill = if (full) max(l.width, l.height) else max(l.window.width, l.window.height)
@@ -90,6 +97,7 @@ object FilmBorders {
         if (full) drawInImage(c, l, src, pal) else drawClassic(c, l, src, pal)
         drawPerforation(c, l, pal, inImage && style != Style.SPROCKET_35)  // real holes are opaque
         drawNotches(c, l, pal, full)
+        if (style.family == Family.GLASS) drawTape(c, l, out.width / l.width)
         drawText(c, l, pal, filmName, number, full, out.width / l.width)
         if (src !== photo) src.recycle()
         return if (rotate) out.rotated(90f).also { out.recycle() } else out
@@ -112,6 +120,7 @@ object FilmBorders {
                 p.color = 0x33000000
                 c.drawRoundRect(w, l.windowRound, l.windowRound, p)
             }
+            Family.GLASS -> Unit  // sharp edge of the cut paper
             // Film: image edge slightly soft, like the edge of the image window in the camera
             else -> {
                 p.style = Paint.Style.STROKE
@@ -186,6 +195,77 @@ object FilmBorders {
             }
             y += step
         }
+    }
+
+    /**
+     * Binding tape of the lantern slide, same computation as modules/lantern_slide (stage.glsl): edge laid by hand
+     * (± 0.3 mm), fibres in two crossing directions, linear 0.035 ± 40 %. Drawn on a grid of at most 16 points per mm
+     * (a fibre is 0.12 mm wide) and filtered.
+     */
+    private fun drawTape(c: Canvas, l: FilmBorderLayout.Layout, pxPerMm: Float) {
+        val res = min(16f, pxPerMm)
+        val w = max(2, (l.width * res).roundToInt())
+        val h = max(2, (l.height * res).roundToInt())
+        val s = 1f / res
+        val soft = 0.7f * s  // half width of the soft tape edge: about one grid point
+        val gain = 0.4f * min(1f, FIBRE_WIDTH / s)  // fibres thinner than a grid point lose contrast
+        val reach = FilmBorderLayout.SLIDE_TAPE + 0.3f + soft  // no tape further inside
+        val px = IntArray(w * h)
+        for (j in 0 until h) {
+            val y = (j + 0.5f) * l.height / h
+            val ey = min(y, l.height - y)
+            for (i in 0 until w) {
+                val x = (i + 0.5f) * l.width / w
+                val edge = min(ey, min(x, l.width - x))  // distance to the nearest edge of the glass
+                if (edge >= reach) continue
+                val qx = x - l.width / 2f
+                val qy = y - l.height / 2f
+                val e = edge + 0.3f * (2f * valueNoise(qx / 15f, qy / 15f, 141) - 1f)
+                val t = ((FilmBorderLayout.SLIDE_TAPE + soft - e) / (2f * soft)).coerceIn(0f, 1f)
+                // Two fibre layers at 0.5 and -0.6 rad
+                val n = 0.5f * (fibre(qx, qy, 0.87758256f, 0.47942554f, 142) + fibre(qx, qy, 0.82533561f, -0.56464247f, 143))
+                val v = (srgb(TAPE * (1f + gain * (2f * n - 1f))) * 255f).roundToInt()
+                px[j * w + i] = ((t * t * (3f - 2f * t) * 255f).roundToInt() shl 24) or (v * 0x010101)
+            }
+        }
+        val tape = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+        c.drawBitmap(tape, null, RectF(0f, 0f, l.width, l.height), Paint(Paint.FILTER_BITMAP_FLAG))
+        tape.recycle()
+    }
+
+    private const val TAPE = 0.035f          // linear brightness of the tape
+    private const val FIBRE_LENGTH = 1.4f    // mm
+    private const val FIBRE_WIDTH = 0.12f
+
+    private fun fibre(x: Float, y: Float, dx: Float, dy: Float, seed: Int): Float =
+        valueNoise((x * dx + y * dy) / FIBRE_LENGTH, (y * dx - x * dy) / FIBRE_WIDTH, seed)
+
+    private fun srgb(v: Float): Float = if (v <= 0.0031308f) 12.92f * v else 1.055f * v.pow(1 / 2.4f) - 0.055f
+
+    /** value_noise of the shader core: 0 … 1, smooth between the grid points of a lowbias32 hash. */
+    private fun valueNoise(x: Float, y: Float, seed: Int): Float {
+        val fx = floor(x)
+        val fy = floor(y)
+        val i = fx.toInt()
+        val j = fy.toInt()
+        fun smooth(t: Float) = t * t * (3f - 2f * t)
+        val tx = smooth(x - fx)
+        val ty = smooth(y - fy)
+        val hs = hash(seed)
+        fun cell(cx: Int, cy: Int) = ((hash((cx * 73856093) xor (cy * 19349663) xor hs) ushr 8) + 0.5f) / 16777216f
+        val a = cell(i, j)
+        val b = cell(i, j + 1)
+        val top = a + (cell(i + 1, j) - a) * tx
+        val bottom = b + (cell(i + 1, j + 1) - b) * tx
+        return top + (bottom - top) * ty
+    }
+
+    /** lowbias32 (hash_u32 of the shader core). */
+    private fun hash(v: Int): Int {
+        var x = v
+        x = (x xor (x ushr 16)) * 0x7FEB352D
+        x = (x xor (x ushr 15)) * 0x846CA68B.toInt()
+        return x xor (x ushr 16)
     }
 
     // --- Perforation and notches -----------------------------------------------------------------------------------
@@ -283,7 +363,7 @@ object FilmBorders {
                 ink.letterSpacing = 0.1f
                 text(name, l.window.left + 6f, baseline(band))
             }
-            Family.INSTANT -> Unit  // card without lettering
+            Family.INSTANT, Family.GLASS -> Unit  // card and slide without lettering
         }
     }
 

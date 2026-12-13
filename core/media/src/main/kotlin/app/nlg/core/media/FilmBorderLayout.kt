@@ -1,6 +1,8 @@
 package app.nlg.core.media
 
 import app.nlg.core.media.ContactSheetLayout.Rect
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Geometry of the film borders (docs/31) in millimeters, per the dimensions of real films and prints, without drawing (JVM test).
@@ -16,6 +18,7 @@ object FilmBorderLayout {
         BW_35(Family.SMALL),           // 35 mm B/W: black, gray lettering
         SPROCKET_35(Family.SMALL),     // 35 mm film exposed over its full width, perforation in the image
         SLIDE_MOUNT(Family.MOUNT),     // slide in a 50 × 50 mm mount
+        LANTERN_SLIDE(Family.GLASS),   // glass lantern slide: whole photo in a paper mask, binding tape
         MEDIUM_66(Family.MEDIUM),      // 120 6 × 6
         MEDIUM_67(Family.MEDIUM),      // 120 6 × 7
         INSTANT_SQUARE(Family.INSTANT),// instant square
@@ -24,7 +27,7 @@ object FilmBorderLayout {
         SHEET_45(Family.SHEET),        // sheet film 4 × 5 with notch code
     }
 
-    enum class Family { SMALL, MOUNT, MEDIUM, INSTANT, SHEET }
+    enum class Family { SMALL, MOUNT, GLASS, MEDIUM, INSTANT, SHEET }
 
     /** Hole of the perforation or notch; [round] = corner radius. */
     data class Hole(val rect: Rect, val round: Float)
@@ -67,6 +70,7 @@ object FilmBorderLayout {
         Style.NEGATIVE_35, Style.SLIDE_35, Style.BW_35, Style.SPROCKET_35 -> small(style, length)
         Style.SLIDE_MOUNT -> Layout(style, 50f, 50f, rect(8f, 13.5f, 34f, 23f), 0.8f, textSize = 2.2f,
             bottomBand = Rect(8f, 39f, 42f, 46f))
+        Style.LANTERN_SLIDE -> lanternSlide(1.5f)  // default 3:2; FilmBorders.render takes the photo's ratio
         Style.MEDIUM_66 -> medium(style, 56f, length)
         Style.MEDIUM_67 -> medium(style, 70f, length)
         // Instant: own proportions (not the dimensions of commercially available cards), border almost uniform
@@ -81,6 +85,33 @@ object FilmBorderLayout {
             notches = listOf(Notch(NotchShape.V, 92f, 2.6f), Notch(NotchShape.U, 87.5f, 2.4f),
                 Notch(NotchShape.SQUARE, 83f, 2.2f)),
             bottomBand = Rect(3f, 122.5f, 97f, 125f))
+    }
+
+    // Glass lantern slide: plates 3¼ × 3¼ and 3¼ × 4 inch. Formats and construction are facts from museum and library
+    // descriptions; width of mask and tape and the rounding are the defaults of the module lantern_slide, own choices
+    // (README there)
+    const val SLIDE_SHORT = 82.55f      // mm, 3¼ inch
+    const val SLIDE_LONG = 101.6f       // mm, 4 inch
+    const val SLIDE_MASK = 9f           // mm, edge of the glass to the largest opening
+    const val SLIDE_CORNER = 0.15f      // corner radius, share of half the short side of the opening
+    const val SLIDE_TAPE = 5f           // mm, binding tape from the edge of the glass inward
+
+    /**
+     * Lantern slide for a photo with the aspect ratio [photo] (width : height): the plate whose largest opening fits
+     * this ratio better, the longer one turned with the photo. The opening has the ratio of the photo, so the photo is
+     * not cropped; the paper mask takes the rest of the plate.
+     */
+    fun lanternSlide(photo: Float): Layout {
+        val short = SLIDE_SHORT - 2 * SLIDE_MASK
+        val long = SLIDE_LONG - 2 * SLIDE_MASK
+        val ratio = max(photo, 1 / photo)
+        val square = ratio * ratio < long / short  // ratio nearer to 1 than to long : short (compared as factors)
+        val w = if (!square && photo > 1f) SLIDE_LONG else SLIDE_SHORT
+        val h = if (!square && photo < 1f) SLIDE_LONG else SLIDE_SHORT
+        val ww = min(w - 2 * SLIDE_MASK, (h - 2 * SLIDE_MASK) * photo)
+        val wh = ww / photo
+        return Layout(Style.LANTERN_SLIDE, w, h, rect((w - ww) / 2f, (h - wh) / 2f, ww, wh),
+            SLIDE_CORNER * min(ww, wh) / 2f, textSize = 2f)
     }
 
     private fun small(style: Style, length: Float?): Layout {
@@ -119,6 +150,7 @@ object FilmBorderLayout {
     /** Is the image window sideways? A portrait photo in a sideways window rotates the border (and vice versa). */
     fun rotateFor(style: Style, photoWidth: Int, photoHeight: Int): Boolean {
         if (style == Style.INSTANT_SQUARE) return false  // card stays upright, the image is almost square
+        if (style == Style.LANTERN_SLIDE) return false  // the plate follows the photo
         val l = layout(style)
         if (l.window.width == l.window.height) return false
         return (photoWidth > photoHeight) != (l.window.width > l.window.height)

@@ -63,6 +63,24 @@ class FilmBorderLayoutTest {
     }
 
     @Test
+    fun lanternSlideShowsTheWholePhoto() {
+        val square = 82.55f to 82.55f
+        // 1:1, 4:3, 3:2, 16:9, panorama and the strip of the photo booth, each in both orientations
+        for ((ratio, plate) in listOf(1f to square, 4 / 3f to (101.6f to 82.55f), 1.5f to (101.6f to 82.55f), 16 / 9f to (101.6f to 82.55f),
+            65 / 24f to (101.6f to 82.55f), 3.236f to (101.6f to 82.55f))) for (photo in listOf(ratio, 1 / ratio)) {
+            val l = FilmBorderLayout.lanternSlide(photo)
+            assertEquals("plate $photo", if (photo < 1f) plate.second to plate.first else plate, l.width to l.height)
+            assertEquals("not cropped $photo", photo, l.window.width / l.window.height, 1e-4f)
+            assertEquals(l.width / 2f, (l.window.left + l.window.right) / 2f, 1e-3f)
+            assertEquals(l.height / 2f, (l.window.top + l.window.bottom) / 2f, 1e-3f)
+            // as large as the plate allows: the mask is 9 mm wide on at least one axis and nowhere narrower
+            assertEquals(9f, minOf(l.window.left, l.window.top), 1e-3f)
+            assertEquals(0.15f * minOf(l.window.width, l.window.height) / 2f, l.windowRound, 1e-4f)
+        }
+        assertFalse(FilmBorderLayout.rotateFor(Style.LANTERN_SLIDE, 3000, 4000))  // the plate follows the photo
+    }
+
+    @Test
     fun instantHasNoWideBottomMargin() {
         for (s in listOf(Style.INSTANT_SQUARE, Style.INSTANT_MINI, Style.INSTANT_WIDE)) {
             val l = FilmBorderLayout.layout(s)

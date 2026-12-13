@@ -366,7 +366,7 @@ Design (batch K, 13.12.2026). One module `sequence` ("Bildfolge") with `kind` 0 
 | # | German label | What it simulates | Where | Size |
 |---|---|---|---|---|
 | 46 | Bild über Perforation | Image exposed across the sprocket holes (special back), perforation in the image | film border (docs/31), new kind | M. Built: film border `SPROCKET_35` (docs/31 §2), this commit. |
-| 47 | Laternbild | Glass lantern slide: paper mask, binding tape at the edge, often hand-tinted | presentation, combines with `hand_color` | M. Built: lantern_slide (a new module, not a kind of `carrier_border`: opaque paper and tape lie on the finished slide, order 600 instead of 90), this commit. |
+| 47 | Laternbild | Glass lantern slide: paper mask, binding tape at the edge, often hand-tinted | presentation, combines with `hand_color` | M. Built: lantern_slide (a new module, not a kind of `carrier_border`: opaque paper and tape lie on the finished slide, order 600 instead of 90). The whole photo, uncropped, in mask and tape: film border "Lantern slide" of the gallery (docs/31, 13.12.2026). |
 | 48 | Aquarellpapier | Print on watercolour paper: coarse grain, ink sinks into the hollows | `paper_texture`, new kind | S. Built: paper_texture (`kind` 1), this commit. |
 | 49 | Japanpapier | Thin fibre paper: visible long fibres, slightly translucent | `paper_texture`, new kind | S. Built: paper_texture (`kind` 2), this commit. |
 | 50 | Leinwand | Photo emulsion on canvas: weave structure, slight relief | `paper_texture`, new kind | S. Built: paper_texture (`kind` 3), this commit. |
