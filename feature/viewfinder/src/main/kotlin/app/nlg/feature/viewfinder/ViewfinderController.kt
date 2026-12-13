@@ -631,7 +631,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         check(r == null || !r.full) { "roll is full" }
         val long = longPlan?.takeIf { longAvailable }?.copy(tripod = steady)
         val settingsNow = effectiveSettings().takeIf { selection != null }
-        val burst = burstPlan(settingsNow).takeIf { long == null && total <= 1 && capture.pendingExposures == 0 }
+        val burst = BurstPlan.of(settingsNow).takeIf { long == null && total <= 1 && capture.pendingExposures == 0 }
         // Hold the ghost image right after the camera phase: shows the captured subject, not the camera that has meanwhile been panned
         var ghost = false
         val uri = try {
@@ -662,15 +662,6 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         // Ghost image as long as partial exposures are open (also in a roll, docs/26 §3)
         if (capture.pendingExposures == 0) viewfinder.clearExposures() else if (!ghost) viewfinder.captureExposure()
         return uri
-    }
-    /**
-     * Burst of the look (docs/50 C1): the three-colour separation (`trichrome.amount` > 0) takes three frames at
-     * `trichrome.interval_s`; null without a burst effect.
-     */
-    private fun burstPlan(s: Viewfinder.FilmSettings?): BurstPlan? {
-        val amount = s?.get("trichrome.amount") ?: return null
-        if (!(amount > 0f)) return null
-        return BurstPlan(3, (s["trichrome.interval_s"] ?: 0.5f).toDouble())
     }
 
     private val filmLock = Mutex()  // baking one after another: the last choice lands last

@@ -8,6 +8,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import app.nlg.core.engine.with
 import app.nlg.core.media.PhotoStore
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.settings.SettingsRepository
@@ -208,6 +209,49 @@ class CaptureEndToEndTest {
             Log.i("nlg.test", "Double exposure: ${bitmap.width}×${bitmap.height}, ${state.millis} ms")
             runBlocking { controller.capture.service.store.delete(state.dng) }
             assertTrue("Partial exposure not deleted", !part.exists())
+        }
+    }
+
+    /** Frame sequence (docs/50 #41 to #45): the shutter takes a burst, the further frames stay next to the DNG, the photo is folded. */
+    @Test
+    fun frameSequenceIsCapturedAndFolded() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val intent = Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_SCREEN, Screen.VIEWFINDER.name)
+        ActivityScenario.launch<MainActivity>(intent).use {
+            var waited = 0
+            while (waited < 15_000 && (ViewfinderDiagnostics.active?.stats()?.frames ?: 0L) < 10) {
+                Thread.sleep(250)
+                waited += 250
+            }
+            val controller = ViewfinderDiagnostics.active
+            assertNotNull("Viewfinder not started", controller)
+            if (controller!!.cameraInfo?.hasRaw != true) return@use
+            val film = runBlocking { controller.selectFilm("warm400") }!!
+            val store = PhotoStore(context)
+            for ((kind, frames) in listOf(0 to 7, 4 to 4)) {
+                controller.setFilmSettings(film.with("sequence.interval_s", 0.2f).with("sequence.kind", kind.toFloat()))
+                val t0 = System.nanoTime()
+                val uri = runBlocking { controller.takePhoto()!! }
+                val state = controller.capture.state.value
+                assertTrue("State: $state", state is CaptureState.Saved)
+                val dng = (state as CaptureState.Saved).dng
+                val parts = store.readRecipe(dng)!!.exposures.map { java.io.File(dng.parentFile, it.file) }
+                Log.i("nlg.test", "Sequence kind $kind: ${parts.size + 1} frames, ${(System.nanoTime() - t0) / 1_000_000} ms " +
+                    "from the shutter to the JPEG, ${(parts.sumOf { it.length() } + dng.length()) / 1_000_000} MB, $uri")
+                assertEquals("frames of kind $kind", frames - 1, parts.size)
+                assertTrue("frame file missing", parts.all { it.length() > 100_000 })
+                if (kind != 4) continue
+                // Photo booth in portrait (3:4): strip along the height, unexposed at the left and right edge
+                val bitmap = context.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it) }
+                fun mean(x0: Double, x1: Double): Double {
+                    val xs = (bitmap.width * x0).toInt() until (bitmap.width * x1).toInt() step 8
+                    return (0 until bitmap.height step 8).flatMap { y -> xs.map { x -> (bitmap.getPixel(x, y) shr 8) and 0xFF } }.average()
+                }
+                val edge = maxOf(mean(0.02, 0.2), mean(0.8, 0.98))
+                val strip = mean(0.4, 0.6)
+                Log.i("nlg.test", "Strip $strip, edge $edge")
+                if (bitmap.height > bitmap.width) assertTrue("no strip: $strip, edge $edge", strip > edge + 10)
+            }
         }
     }
 

@@ -7,6 +7,7 @@ import app.nlg.core.camera.DeviceOrientation
 import app.nlg.core.camera.ViewfinderCamera
 import app.nlg.core.engine.Developer
 import app.nlg.core.engine.Viewfinder
+import app.nlg.core.engine.get
 import app.nlg.core.media.DevelopService
 import app.nlg.core.media.RollService
 import app.nlg.core.media.Recipe
@@ -43,6 +44,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Choice in the viewfinder that a capture takes along (recipe, docs/04 §5): core fields of the look and own preset. */
 data class FilmSelection(
@@ -725,9 +727,28 @@ data class LongPlan(val durationS: Double, val trails: Boolean = false, val trip
 
 /**
  * Burst (docs/50 C1): [frames] raw frames at least [intervalS] apart, aligned onto the first. The first is the photo, the
- * others go to the engine as further exposures (`exposures` of the recipe). Shared by the burst modes (trichrome).
+ * others go to the engine as further exposures (`exposures` of the recipe). Shared by the burst modes (trichrome, sequence).
  */
-data class BurstPlan(val frames: Int, val intervalS: Double)
+data class BurstPlan(val frames: Int, val intervalS: Double) {
+    companion object {
+        /**
+         * Frames per `sequence.kind` (docs/50 #41 to #45): focal-plane shutter, slit camera, phases, multi-lens camera, photo
+         * booth. At most 1 + [ViewfinderCamera.MAX_TRAILING]; each further frame costs ≈ 25 MB in memory and in the gallery.
+         */
+        private val SEQUENCE_FRAMES = intArrayOf(7, 7, 5, 4, 4)
+
+        /** Burst of the look: the frame sequence goes first (like in the engine), then the three-colour separation; else null. */
+        fun of(s: Viewfinder.FilmSettings?): BurstPlan? {
+            val interval = s?.get("sequence.interval_s") ?: 0f
+            if (interval > 0f) {
+                val kind = (s?.get("sequence.kind") ?: 0f).roundToInt().coerceIn(SEQUENCE_FRAMES.indices)
+                return BurstPlan(SEQUENCE_FRAMES[kind], interval.toDouble())
+            }
+            if (!((s?.get("trichrome.amount") ?: 0f) > 0f)) return null
+            return BurstPlan(3, (s?.get("trichrome.interval_s") ?: 0.5f).toDouble())
+        }
+    }
+}
 
 /**
  * Multiple exposure: the partial exposures leave pending.json ([takeOff]) before the recipe that uses them is written
