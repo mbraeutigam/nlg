@@ -24,6 +24,7 @@ import kotlin.math.roundToInt
  * [inImage] = false: classic, the photo sits in the image window, the full border outside.
  * [inImage] = true: the photo fills the whole area; the border color fades softly from the outer edge into the image,
  * perforation, notches and lettering lie on top.
+ * [Style.SPROCKET_35] has no border: the photo always fills the whole film strip, whatever [inImage] says.
  */
 object FilmBorders {
 
@@ -34,6 +35,7 @@ object FilmBorders {
     val ORANGE = Palette(0xFFC0692E.toInt(), 0xFFF6C77A.toInt(), LIGHT)   // orange mask, exposed lettering
     val SLIDE = Palette(0xFF0E0D0C.toInt(), 0xFFE6D38C.toInt(), LIGHT)    // slide: black, yellowish lettering
     val BW = Palette(0xFF121212.toInt(), 0xFFCFCCC6.toInt(), LIGHT)       // B/W reversed: black, gray
+    private const val HOLE_PRINT = 0xFF0B0B0B.toInt()     // hole in the print of a negative: all light passes, so it shows black
     val MOUNT = Palette(0xFFF1EFEA.toInt(), 0xFF8A8680.toInt(), LIGHT)    // plastic mount
     val INSTANT = Palette(0xFFF5F3EE.toInt(), 0xFF9A958C.toInt(), LIGHT)  // instant film card
 
@@ -42,6 +44,12 @@ object FilmBorders {
         Style.NEGATIVE_35 -> ORANGE
         Style.SLIDE_35 -> SLIDE
         Style.BW_35 -> BW
+        // A hole lets all light through: light on a slide, black in the positive of a negative
+        Style.SPROCKET_35 -> when (FilmBorderLayout.defaultFor(filmType)) {
+            Style.SLIDE_35 -> SLIDE
+            Style.BW_35 -> BW.copy(light = HOLE_PRINT)
+            else -> ORANGE.copy(light = HOLE_PRINT)
+        }
         Style.SLIDE_MOUNT -> MOUNT
         Style.INSTANT_SQUARE, Style.INSTANT_MINI, Style.INSTANT_WIDE -> INSTANT
         Style.MEDIUM_66, Style.MEDIUM_67, Style.SHEET_45 -> when (FilmBorderLayout.defaultFor(filmType)) {
@@ -65,12 +73,13 @@ object FilmBorders {
                maxSide: Int = MAX_SIDE): Bitmap {
         val rotate = FilmBorderLayout.rotateFor(style, photo.width, photo.height)
         val src = if (rotate) photo.rotated(-90f) else photo
+        val full = inImage || style == Style.SPROCKET_35
         // In image: film strip long enough to show the whole photo (35 mm, 120); cards stay as they are
         val strip = style.family == Family.SMALL || style.family == Family.MEDIUM
         val base = FilmBorderLayout.layout(style)
-        val l = if (inImage && strip) FilmBorderLayout.layout(style, base.height * src.width / src.height) else base
+        val l = if (full && strip) FilmBorderLayout.layout(style, base.height * src.width / src.height) else base
         // Scale: photo fills the window (classic) or the area (in image) at about full resolution
-        val fill = if (inImage) max(l.width, l.height) else max(l.window.width, l.window.height)
+        val fill = if (full) max(l.width, l.height) else max(l.window.width, l.window.height)
         var mm = max(src.width, src.height) / fill
         mm = min(mm, maxSide / max(l.width, l.height))
         val out = Bitmap.createBitmap(max(1, (l.width * mm).roundToInt()), max(1, (l.height * mm).roundToInt()),
@@ -78,10 +87,10 @@ object FilmBorders {
         val c = Canvas(out)
         c.scale(out.width / l.width, out.height / l.height)  // from here on in mm
         val pal = palette(style, filmType)
-        if (inImage) drawInImage(c, l, src, pal) else drawClassic(c, l, src, pal)
-        drawPerforation(c, l, pal, inImage)
-        drawNotches(c, l, pal, inImage)
-        drawText(c, l, pal, filmName, number, inImage, out.width / l.width)
+        if (full) drawInImage(c, l, src, pal) else drawClassic(c, l, src, pal)
+        drawPerforation(c, l, pal, inImage && style != Style.SPROCKET_35)  // real holes are opaque
+        drawNotches(c, l, pal, full)
+        drawText(c, l, pal, filmName, number, full, out.width / l.width)
         if (src !== photo) src.recycle()
         return if (rotate) out.rotated(90f).also { out.recycle() } else out
     }

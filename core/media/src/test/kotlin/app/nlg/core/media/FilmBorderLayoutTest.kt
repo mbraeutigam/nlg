@@ -49,6 +49,20 @@ class FilmBorderLayoutTest {
     }
 
     @Test
+    fun imageOverPerforationCoversTheWholeFilm() {
+        // 3:2 photo on film of 35 mm width: strip as long as the photo, the image reaches all film edges
+        val l = FilmBorderLayout.layout(Style.SPROCKET_35, 35f * 1.5f)
+        assertEquals(card(l), l.window)
+        assertEquals(35f, l.height, 0f)
+        assertEquals(1.5f, l.width / l.height, 1e-5f)
+        l.holes.forEach { assertTrue(it.rect.inside(l.window, 0f)) }  // the perforation lies in the image
+        // same perforation as the film with a border
+        assertEquals(FilmBorderLayout.layout(Style.NEGATIVE_35, 35f * 1.5f).holes, l.holes)
+        assertTrue(FilmBorderLayout.rotateFor(Style.SPROCKET_35, 3000, 4000))  // portrait: film runs vertically
+        assertFalse(FilmBorderLayout.rotateFor(Style.SPROCKET_35, 4000, 3000))
+    }
+
+    @Test
     fun instantHasNoWideBottomMargin() {
         for (s in listOf(Style.INSTANT_SQUARE, Style.INSTANT_MINI, Style.INSTANT_WIDE)) {
             val l = FilmBorderLayout.layout(s)

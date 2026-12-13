@@ -14,6 +14,7 @@ object FilmBorderLayout {
         NEGATIVE_35(Family.SMALL),     // 35 mm negative: orange mask, perforation, edge lettering, barcode
         SLIDE_35(Family.SMALL),        // 35 mm slide: black, yellowish lettering
         BW_35(Family.SMALL),           // 35 mm B/W: black, gray lettering
+        SPROCKET_35(Family.SMALL),     // 35 mm film exposed over its full width, perforation in the image
         SLIDE_MOUNT(Family.MOUNT),     // slide in a 50 × 50 mm mount
         MEDIUM_66(Family.MEDIUM),      // 120 6 × 6
         MEDIUM_67(Family.MEDIUM),      // 120 6 × 7
@@ -63,7 +64,7 @@ object FilmBorderLayout {
      * the mode "Bild bis an den Rand" (image to the edge) the drawer adapts the length to the aspect ratio of the photo.
      */
     fun layout(style: Style, length: Float? = null): Layout = when (style) {
-        Style.NEGATIVE_35, Style.SLIDE_35, Style.BW_35 -> small(style, length)
+        Style.NEGATIVE_35, Style.SLIDE_35, Style.BW_35, Style.SPROCKET_35 -> small(style, length)
         Style.SLIDE_MOUNT -> Layout(style, 50f, 50f, rect(8f, 13.5f, 34f, 23f), 0.8f, textSize = 2.2f,
             bottomBand = Rect(8f, 39f, 42f, 46f))
         Style.MEDIUM_66 -> medium(style, 56f, length)
@@ -88,7 +89,11 @@ object FilmBorderLayout {
         val h = FILM_35
         val inner = (h - HOLES_INNER) / 2f          // inner hole edge from the border
         val outer = inner - HOLE_ACROSS             // outer hole edge = width of the lettering strip
-        val window = if (length == null) rect((w - 36f) / 2f, (h - 24f) / 2f, 36f, 24f) else rect(1f, (h - 24f) / 2f, w - 2f, 24f)
+        val window = when {
+            style == Style.SPROCKET_35 -> rect(0f, 0f, w, h)  // no film gate: the image covers the film edge to edge
+            length == null -> rect((w - 36f) / 2f, (h - 24f) / 2f, 36f, 24f)
+            else -> rect(1f, (h - 24f) / 2f, w - 2f, 24f)
+        }
         val n = (w / PITCH_35).toInt()
         val start = (w - n * PITCH_35) / 2f
         val holes = (0 until n).flatMap { i ->

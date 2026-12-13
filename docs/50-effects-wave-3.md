@@ -364,7 +364,7 @@ Design (batch K, 13.12.2026). One module `sequence` ("Bildfolge") with `kind` 0 
 
 | # | German label | What it simulates | Where | Size |
 |---|---|---|---|---|
-| 46 | Bild über Perforation | Image exposed across the sprocket holes (special back), perforation in the image | film border (docs/31), new kind | M |
+| 46 | Bild über Perforation | Image exposed across the sprocket holes (special back), perforation in the image | film border (docs/31), new kind | M. Built: film border `SPROCKET_35` (docs/31 §2), this commit. |
 | 47 | Laternbild | Glass lantern slide: paper mask, binding tape at the edge, often hand-tinted | presentation, combines with `hand_color` | M |
 | 48 | Aquarellpapier | Print on watercolour paper: coarse grain, ink sinks into the hollows | `paper_texture`, new kind | S. Built: paper_texture (`kind` 1), this commit. |
 | 49 | Japanpapier | Thin fibre paper: visible long fibres, slightly translucent | `paper_texture`, new kind | S. Built: paper_texture (`kind` 2), this commit. |

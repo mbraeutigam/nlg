@@ -75,7 +75,8 @@ internal fun BorderSheet(export: PhotoExport, dng: File, onShare: (Style, Boolea
                         modifier = Modifier.testTag("border_${s.name.lowercase()}"))
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Film exposed over its full width has no border that could fade into the photo
+            if (style != Style.SPROCKET_35) Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.gallery_border_in_image), style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.gallery_border_in_image_hint), style = MaterialTheme.typography.bodySmall,
@@ -94,6 +95,7 @@ private fun label(s: Style): Int = when (s) {
     Style.NEGATIVE_35 -> R.string.border_negative_35
     Style.SLIDE_35 -> R.string.border_slide_35
     Style.BW_35 -> R.string.border_bw_35
+    Style.SPROCKET_35 -> R.string.border_sprocket_35
     Style.SLIDE_MOUNT -> R.string.border_slide_mount
     Style.MEDIUM_66 -> R.string.border_medium_66
     Style.MEDIUM_67 -> R.string.border_medium_67

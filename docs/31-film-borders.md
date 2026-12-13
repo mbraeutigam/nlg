@@ -19,6 +19,7 @@ Replaces the single-photo border from docs/24 §1. The contact sheet (docs/24 §
 | 35 mm negative | 38 × 35 (one frame) | 36 × 24 | KS perforation 2.794 × 1.981 mm, pitch 4.75 mm, radius 0.51 mm, 8 holes per frame, inner hole edges 25.4 mm apart. At the top the film name, at the bottom frame number, "▸nA" and edge code. Orange mask. |
 | 35 mm slide | as above | 36 × 24 | black, yellowish lettering |
 | 35 mm B/W | as above | 36 × 24 | black (inverted scan), gray lettering |
+| Image over perforation | 35 × photo length | whole film | no border: film without a film gate (for example in a medium-format back), exposed from edge to edge. KS perforation as above, lies in the image. Lettering as above. |
 | Slide mount | 50 × 50 | 34 × 23 | plastic, film name and number at the bottom |
 | 120 · 6×6 / 6×7 | (56 or 70 + 4) × 61 | 56 × 56 / 70 × 56 | border 2.5 mm, no perforation, color by film type |
 | Instant photo | 92 × 96 | 80 × 80 | almost even border, at the bottom at most 1.67 times as wide as at the top |
@@ -30,6 +31,11 @@ Replaces the single-photo border from docs/24 §1. The contact sheet (docs/24 §
   - Dimensions: ISO 1007 / SMPTE 139 (perforation), Wikipedia (120 film, DX code).
   - Instant photo: The dimensions are own proportions (since 23.11.2026). They are not dimensions of commercially available cards.
   - Empirical values from forums: notches on sheet film, spacing between the frames.
+- **Image over perforation (docs/50 #46):**
+  - The strip is 35 mm wide and as long as the photo (3:2 → 52.5 mm, 11 holes per edge). So the output has the format of the photo, without a crop.
+  - A hole lets all light through. In the positive of a negative (color and B/W) it is therefore black, on a slide it is light. The color follows the film type. The holes are opaque.
+  - The edge lettering is exposed on the film, so it adds light to the image and stays light.
+  - "Image to the edge" has no meaning here: the switch is hidden, both values give the same image.
 - **Edge code:** It is only drawn in the style of the DX code, with clock and data track. The app generates the bars from the film name. It is not a real DX code.
 - **Orientation:**
   - A photo in the other orientation rotates the whole border. With a portrait 35 mm frame, the film then runs vertically.
