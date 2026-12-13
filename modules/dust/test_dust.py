@@ -65,3 +65,18 @@ def test_scratch_cover_independent_of_pixel_size():
     assert means.min() > 0.0
     assert means.max() / means.min() - 1.0 < 0.1, means
     assert max(spread) < 0.2, spread
+
+
+def test_scratches_are_vertical_in_the_upright_photo():
+    """The film pass runs on the unrotated image: with orientation 6 or 8 (turned by 90° for display) the scratches run
+    along its rows. Specks do not depend on the orientation."""
+    lab = reg.LAB["dust"]
+    c = np.full((H * W, 3), 0.3, np.float32)
+    run = lambda **k: lab.aging_color(c, {"px": _px()}, {"amount": 0.0, "size_um": 300.0, "scratches": 1.0,  # noqa: E731
+                                                         "um_per_px": UM} | k).reshape(H, W, 3)[..., 1]
+    for o, turns in ((1, 0), (3, 2), (6, 3), (8, 1)):
+        up = np.rot90(run(orientation=o), turns)  # as displayed
+        assert up.mean(axis=0).std() > 5.0 * up.mean(axis=1).std(), o
+    assert np.array_equal(run(), run(orientation=1))
+    specks = {"amount": 1.0, "scratches": 0.0}
+    assert np.array_equal(run(**specks), run(**specks, orientation=6))

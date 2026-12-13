@@ -1380,13 +1380,14 @@ TEST(film_module_inputs_defaults_after_create) {
             for (int i = 0; i < 2; ++i) CHECK(in[kInput_multi_exposure_image_px + i] == 0.0f);
             for (int i = kInput_multi_exposure_image_px + 2; i < kModuleInputCount; ++i) CHECK(in[i] == 0.0f);
             for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(kModule_adjacency).v[i] == 0.0f);
-            // Inputs orientation (haze, ground_fog, light_rays, distortion, spirit_copy): EXIF orientation 1
+            // Inputs orientation (haze, ground_fog, light_rays, distortion, spirit_copy, dust): EXIF orientation 1
             // (upright) until the development or the viewfinder sets it
             const std::pair<int, int> upright[] = {{kModule_haze, kInput_haze_orientation},
                                                    {kModule_ground_fog, kInput_ground_fog_orientation},
                                                    {kModule_light_rays, kInput_light_rays_orientation},
                                                    {kModule_distortion, kInput_distortion_orientation},
-                                                   {kModule_spirit_copy, kInput_spirit_copy_orientation}};
+                                                   {kModule_spirit_copy, kInput_spirit_copy_orientation},
+                                                   {kModule_dust, kInput_dust_orientation}};
             for (int m = 0; m < kModuleCount; ++m) {
                 if (m == kModule_multi_exposure) continue;
                 for (int i = 0; i < kModuleInputCount; ++i) {

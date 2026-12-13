@@ -2278,10 +2278,11 @@ vec3 paper_texture_aging_color(vec3 c, vec2 px) {
 // Source: modules/dust/stage.glsl
 // Dust and scratches (wave N2, docs/33 F7). Dust specks: cells of 600 µm, at most one speck per cell
 // (probability 0.08 · dust), radius size · (0.3 … 1), soft edge from 0.6 · radius. Scratches: bands of
-// 2500 µm, each band with probability 0.35 · scratches has a slightly waved vertical line (along the film),
-// coverage 0.8. Covered spots go to the color of the dust: light 0.95 (from the negative), dark 0.02 (slide).
+// 2500 µm, each band with probability 0.35 · scratches has a slightly waved line (along the film), vertical in the
+// upright photo, coverage 0.8. Covered spots go to the color of the dust: light 0.95 (from the negative), dark 0.02 (slide).
 // Location on the film in µm (px · µm per pixel): the same size in viewfinder and photo.
-// mod_dust[0] = (an, dust 0 … 1, size (µm), scratches 0 … 1); [1] = (light (1) or dark (0), 0, 0, 0)
+// mod_dust[0] = (an, dust 0 … 1, size (µm), scratches 0 … 1); [1] = (light (1) or dark (0), upright photo turned by 90°
+// against the film-pass image, 0, 0)
 vec3 dust_aging_color(vec3 c, vec2 px) {
     vec2 um = px * f.geo.z;
     float m = 0.0;
@@ -2298,7 +2299,9 @@ vec3 dust_aging_color(vec3 c, vec2 px) {
                 m = max(m, (r / w) * (r / w) * (1.0 - smoothstep(0.6 * w, w, length(um - pos))));
             }
     }
-    if (f.mod_dust[0].w > 0.0) {  // scratches along the film (vertical in the image), slightly waved
+    if (f.mod_dust[0].w > 0.0) {  // scratches along the film (vertical in the upright photo), slightly waved
+        // The viewfinder shows the camera image turned: then the axes swap once more
+        if (frame_turned(vec2(f.mod_dust[1].y, 1.0 - f.mod_dust[1].y)).x > 0.5) um = um.yx;
         float band = 2500.0;
         float bi = floor(um.x / band);
         if (hash12(vec2(bi, 5.0)) < 0.35 * f.mod_dust[0].w) {

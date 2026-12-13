@@ -327,6 +327,47 @@ TEST(viewfinder_frame_film_matches_offscreen) {
     }
 }
 
+// Scratches are vertical in the upright photo, also on the portrait screen with the turned camera image: upright hold
+// (EXIF 6) along the columns of the screen, phone held sideways (EXIF 1) along its rows.
+TEST(viewfinder_scratches_are_upright) {
+    constexpr int W = 512, H = 768;
+    nlg::preview::PreviewTables tables;
+    std::string skip;
+    if (!load_set("warm400_neutral", tables, skip)) SKIP(skip);
+    Harness hs(W, H);
+    if (!hs.skip.empty()) SKIP(hs.skip);
+    const Quads grey{{{120, 120, 120}, {120, 120, 120}, {120, 120, 120}, {120, 120, 120}}};
+    CameraBuffer cam(H, W, quadrant_pattern(grey, H, W));  // landscape, like the sensor
+    CHECK(cam.buffer != nullptr);
+    if (!cam.buffer) return;
+    std::string err;
+    CHECK_MSG(hs.vf->set_film(&tables, err), err);
+    hs.vf->set_orientation(90, false);
+    auto s = hs.vf->film_settings();
+    s.grain = 0.0f;
+    s.scratches = 1.0f;
+    hs.vf->set_film_settings(s);
+    for (float exif : {6.0f, 1.0f}) {
+        CHECK(hs.vf->set_module_inputs("dust", "orientation", &exif, 1));
+        std::vector<uint8_t> img;
+        CHECK_MSG(hs.settle(cam, grey, img, err), err);
+        if (img.empty()) return;
+        std::vector<double> cols(W), rows(H);  // mean green per column and per row
+        for (int y = 0; y < H; ++y)
+            for (int x = 0; x < W; ++x) {
+                const double v = img[(size_t(y) * W + x) * 4 + 1];
+                cols[size_t(x)] += v / H;
+                rows[size_t(y)] += v / W;
+            }
+        auto range = [](const std::vector<double>& v) {
+            const auto [lo, hi] = std::minmax_element(v.begin(), v.end());
+            return *hi - *lo;
+        };
+        std::printf("    EXIF %.0f: columns differ by %.1f, rows by %.1f\n", exif, range(cols), range(rows));
+        CHECK(exif == 6.0f ? range(cols) > 3.0 * range(rows) : range(rows) > 3.0 * range(cols));
+    }
+}
+
 // TST-06: on a film change the viewfinder crossfades; the images in between lie between the two films.
 TEST(viewfinder_frame_crossfade_between_films) {
     constexpr int W = 128, H = 128;

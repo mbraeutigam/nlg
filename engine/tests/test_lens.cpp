@@ -411,6 +411,32 @@ TEST(n2_texture_dust_scratches) {
     CHECK(bright(d) > 0);
 }
 
+// Scratches run vertically in the upright photo: along the columns of the film-pass image at EXIF orientation 1 and 3,
+// along its rows at 6 and 8. Dust specks stay.
+TEST(dust_scratches_follow_the_orientation) {
+    Run run(grey(0.03f));
+    if (!run.ok) return;
+    auto scratched = [](auto& s) { s.scratches = 1.0f; };
+    auto specks = [](auto& s) { s.dust = 1.0f; s.dust_um = 300.0f; };
+    const auto clean = run.render([](auto&) {});
+    const auto first = run.render(scratched), dust = run.render(specks);
+    for (float exif : {1.0f, 3.0f, 6.0f, 8.0f}) {
+        CHECK(run.pass->set_module_inputs("dust", "orientation", &exif, 1));
+        const auto o = run.render(scratched);
+        double along_x = 0.0, along_y = 0.0;  // change of the cover between neighbors in a row, in a column
+        auto cover = [&](int x, int y) { return double(px(o, x, y)[1] - px(clean, x, y)[1]); };
+        for (int y = 1; y < H; ++y)
+            for (int x = 1; x < W; ++x) {
+                along_x += std::fabs(cover(x, y) - cover(x - 1, y));
+                along_y += std::fabs(cover(x, y) - cover(x, y - 1));
+            }
+        std::printf("    EXIF %.0f: change along the rows %.1f, along the columns %.1f\n", exif, along_x, along_y);
+        CHECK(exif < 5.0f ? along_x > 3.0 * along_y : along_y > 3.0 * along_x);
+        if (exif == 1.0f) CHECK(o == first);
+        CHECK(run.render(specks) == dust);
+    }
+}
+
 // Viewfinder (camera_input, precomputed samples in steps) against photo (samples at most 1 px apart): the same
 // edge, once as scene XYZ, once sRGB-encoded like the camera image. The change through the
 // lateral CA (with minus without) is compared, so that differences of the inputs drop out. Catches wrongly packed samples.

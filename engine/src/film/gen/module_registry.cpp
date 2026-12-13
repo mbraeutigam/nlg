@@ -427,6 +427,7 @@ constexpr float kInputDefault_multi_exposure_shift[] = {0.0f, 0.0f};
 constexpr float kInputDefault_multi_exposure_image_px[] = {0.0f, 0.0f};
 constexpr float kInputDefault_adjacency_amount[] = {0.0f, 0.0f, 0.0f};
 constexpr float kInputDefault_spirit_copy_orientation[] = {1.0f};
+constexpr float kInputDefault_dust_orientation[] = {1.0f};
 
 // In module order, per module in the order of module.yaml inputs
 constexpr ModuleInputInfo kInputs[] = {
@@ -456,6 +457,8 @@ constexpr ModuleInputInfo kInputs[] = {
      kInputSize_adjacency_amount, kInputDefault_adjacency_amount, true},
     {kModule_spirit_copy, "spirit_copy", "orientation", kInput_spirit_copy_orientation,
      kInputSize_spirit_copy_orientation, kInputDefault_spirit_copy_orientation, false},
+    {kModule_dust, "dust", "orientation", kInput_dust_orientation,
+     kInputSize_dust_orientation, kInputDefault_dust_orientation, false},
 };
 
 }  // namespace

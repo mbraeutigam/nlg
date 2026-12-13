@@ -49,6 +49,9 @@ viewfinder: same
 textures: []
 reads: [frame.geo]
 selectable: false
+inputs:
+  # EXIF orientation of the photo (1, 3, 6, 8): development from the photo, viewfinder from the hold
+  - {name: orientation, default: 1}
 uniforms: 2
 # Parity (docs/46): cases against the engine (check_parity), bake sets (pack_ref/<name>) and device tests
 parity:

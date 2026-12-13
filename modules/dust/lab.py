@@ -27,11 +27,12 @@ def parity_info(case: str, manifest: dict) -> dict:
 
 
 def coverage(um: np.ndarray, dust: float, size_um: float, scratches: float, dtype=np.float32,
-             um_per_px: float = 0.0) -> np.ndarray:
+             um_per_px: float = 0.0, sideways: bool = False) -> np.ndarray:
     """Coverage m (N,) 0 … 1 per location um (N, 2) in µm on the film: dust specks (cells 600 µm, probability
     0.08 · dust, radius size · (0.3 … 1), edge from 0.6 · radius) and scratches (bands 2500 µm, probability
     0.35 · scratches, coverage 0.8, waved with 40 µm). Speck radius and line half-width (full cover) are at least
-    0.7 · um_per_px, the coverage is scaled down to keep the mean (docs/49 MOD-07, like stage.glsl)."""
+    0.7 · um_per_px, the coverage is scaled down to keep the mean (docs/49 MOD-07, like stage.glsl). sideways: the upright
+    photo is turned by 90° against this image, so the scratches run along its rows."""
     um = np.asarray(um, dtype)
     m = np.zeros(len(um), dtype)
 
@@ -51,6 +52,8 @@ def coverage(um: np.ndarray, dust: float, size_um: float, scratches: float, dtyp
                 d = np.sqrt(((um - pos) ** 2).sum(axis=1))
                 m = np.where(on, np.maximum(m, (r / w) * (r / w) * (dtype(1.0) - smooth(dtype(0.6) * w, w, d))), m)
     if scratches > 0:
+        if sideways:
+            um = um[:, ::-1]
         band = dtype(BAND_UM)
         bi = np.floor(um[:, 0] / band)
         on = hash12(np.stack([bi, np.full_like(bi, 5.0)], axis=1), dtype) < dtype(0.35) * dtype(scratches)
@@ -64,12 +67,14 @@ def coverage(um: np.ndarray, dust: float, size_um: float, scratches: float, dtyp
 
 def aging_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """c (N, 3) output (linear); ctx: px (N, 2) pixel centers in the whole output image. u: amount (dust 0 … 1), size_um
-    (largest radius in µm), scratches (0 … 1), um_per_px (like f.geo.z), manifest (output: slide → dark).
+    (largest radius in µm), scratches (0 … 1), um_per_px (like f.geo.z), manifest (output: slide → dark), orientation
+    (EXIF code of the photo, default 1; from 5 on the photo is turned by 90°).
     Dust and scratches 0: c unchanged (like mod_dust[0].x = 0)."""
     dust = float(np.clip(u["amount"], 0.0, 1.0))
     scratches = float(np.clip(u["scratches"], 0.0, 1.0))
     if not (dust > 0 or scratches > 0):
         return c
     um = np.asarray(ctx["px"], np.float32) * np.float32(u["um_per_px"])
-    m = coverage(um, dust, float(u["size_um"]), scratches, um_per_px=float(u["um_per_px"]))[:, None]
+    m = coverage(um, dust, float(u["size_um"]), scratches, um_per_px=float(u["um_per_px"]),
+                 sideways=round(u.get("orientation", 1)) >= 5)[:, None]
     return (c + (np.float32(dust_color(u.get("manifest"))) - c) * m).astype(c.dtype)
