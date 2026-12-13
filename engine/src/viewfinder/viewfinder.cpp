@@ -1116,6 +1116,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         s.um_per_px = um_frame;
         s.frame_w = frame_w;
         s.frame_h = frame_h;
+        s.out_to_in = m;
         // Viewfinder values of the modules (module.yaml viewfinder_set, e.g. no grain) and without HQ preview without_hq
         preview::FilmSettings v = preview::viewfinder_settings(s, hq);
         v.ev += float(lift_ev - comp_ev);

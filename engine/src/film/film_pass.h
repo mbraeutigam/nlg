@@ -30,6 +30,9 @@ struct FilmSettings {
     // Image region (format, zoom) as a fraction of the input width and height, centered; reference of the vignette
     // (corner of the region = corner of the image, docs/34). 1 = whole input image. Set by the caller like um_per_px, not a control.
     float frame_w = 1.0f, frame_h = 1.0f;
+    // Position in the output image → position in the input image (both 0 … 1): p = (m[0] s + m[1] t + m[2], m[3] s + m[4] t + m[5]).
+    // The viewfinder turns the camera image for the screen and mirrors the front camera; a photo keeps the identity.
+    std::array<float, 6> out_to_in{1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f};
 };
 
 // Descriptor set layout of the film shader (set 1) including the fixed linear sampler. The same for all films and outputs

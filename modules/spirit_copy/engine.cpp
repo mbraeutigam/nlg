@@ -21,6 +21,12 @@ void pack_spirit_copy(const FilmSettings& s, const ModuleFrame& frame, float (*v
     ModuleFrame whole = frame;  // the sheet is the whole image, not the crop of the viewfinder
     whole.frame_w = whole.frame_h = 1.0f;
     up_axis(whole, static_cast<int>(std::lround(frame.inputs[kModule_spirit_copy].v[kInput_spirit_copy_orientation])), v[1]);
+    // up_axis is meant for the scene image, the shader uses the position in the output image: turned in the viewfinder
+    const auto& m = frame.out_to_in;
+    const float cx = v[1][0], cy = v[1][1];
+    v[1][0] = cx * m[0] + cy * m[3];
+    v[1][1] = cx * m[1] + cy * m[4];
+    v[1][2] += cx * m[2] + cy * m[5];
 }
 
 }  // namespace nlg::preview

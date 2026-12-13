@@ -636,7 +636,7 @@ void FilmPass::update(const FilmSettings& s) {
         u.cam_corr_range[3] = 1.0f;
     }
     const ModuleFrame frame{s.frame_w, s.frame_h, s.camera_input, s.um_per_px > 0 ? s.um_per_px : t.um_per_px, &t,
-                            module_tex_.data(), module_in_.data(), module_cache_.data()};
+                            module_tex_.data(), module_in_.data(), module_cache_.data(), s.out_to_in};
     pack_modules(s, frame, u.mod);
     const auto* mod = reinterpret_cast<const float*>(&u.mod);
     for (int k = 0; k < kModuleHookCount; ++k) on_[size_t(k)] = mod[kModuleOnVec4[k] * 4] > 0.5f ? VK_TRUE : VK_FALSE;

@@ -29,9 +29,11 @@ the end, and uneven moistening leaves clouds. Hook `aging.color`, order 180 (aft
 - The film pass runs on the unrotated image. The input `orientation` (EXIF code of the photo: 1, 3, 6, 8) gives the side
   where the sheet starts: v = y, 1 − y, x, 1 − x (x, y in the image, 0 … 1). At 1 the result is the same as
   before the input existed.
-- Viewfinder: same computation (`viewfinder: same`).
+- Viewfinder: same computation (`viewfinder: same`). The viewfinder turns the camera image for the screen and mirrors the
+  front camera; the engine turns the axis of the sheet with it (`out_to_in` of the module frame), so the sheet starts at
+  the top of the upright photo for both cameras and every hold.
 - Tests: `test_spirit_copy.py`, parity cases `spirit_copy`, `spirit_copy_late` and `spirit_copy_portrait`
-  (orientation 6).
+  (orientation 6); engine test `viewfinder_spirit_copy_starts_at_the_top` (both cameras, EXIF 1, 3, 6, 8).
 - Limits: the sheet always runs from the top to the bottom of the photo. No smell. No offset of a misfed sheet,
   no creases of the master.
 

@@ -368,6 +368,47 @@ TEST(viewfinder_scratches_are_upright) {
     }
 }
 
+// The sheet of the spirit duplicator copy starts at the top of the upright photo (most dye, darkest), also on the turned
+// and mirrored camera image: rear and front camera in the four holds of the phone (EXIF 1, 3, 6, 8).
+TEST(viewfinder_spirit_copy_starts_at_the_top) {
+    constexpr int W = 384, H = 512;
+    nlg::preview::PreviewTables tables;
+    std::string skip;
+    if (!load_set("warm400_neutral", tables, skip)) SKIP(skip);
+    Harness hs(W, H);
+    if (!hs.skip.empty()) SKIP(hs.skip);
+    const Quads grey{{{60, 60, 60}, {60, 60, 60}, {60, 60, 60}, {60, 60, 60}}};
+    CameraBuffer cam(H, W, quadrant_pattern(grey, H, W));  // landscape, like the sensor
+    CHECK(cam.buffer != nullptr);
+    if (!cam.buffer) return;
+    std::string err;
+    CHECK_MSG(hs.vf->set_film(&tables, err), err);
+    auto s = hs.vf->film_settings();
+    s.grain = 0.0f;
+    s.ev = -3.0f;  // dark: the dye follows the density of the print
+    s.spirit_copy_amount = 1.0f;
+    s.spirit_copy_run = 0.0f;
+    s.spirit_copy_fade = 1.0f;
+    hs.vf->set_film_settings(s);
+    const Rgb o{0, 0, 0}, x{1, 1, 1};  // x: quadrants of the camera image at the top of the upright photo
+    const std::vector<std::pair<float, Quads>> tops{
+        {1.0f, {x, x, o, o}}, {3.0f, {o, o, x, x}}, {6.0f, {x, o, x, o}}, {8.0f, {o, x, o, x}}};
+    for (const bool front : {false, true}) {
+        hs.vf->set_orientation(front ? 270 : 90, front);
+        for (const auto& [exif, top] : tops) {
+            CHECK(hs.vf->set_module_inputs("spirit_copy", "orientation", &exif, 1));
+            std::vector<uint8_t> img;
+            CHECK_MSG(hs.settle(cam, grey, img, err), err);
+            if (img.empty()) return;
+            const Quads got = quads_of(img, W, H), lead = expected_quads(top, front ? 270 : 90, front);
+            double start = 0.0, end = 0.0;  // mean green of the half at the top of the photo and of the other half
+            for (size_t i = 0; i < 4; ++i) (lead[i][0] > 0.5 ? start : end) += got[i][1] / 2.0;
+            std::printf("    %s EXIF %.0f: green at the start %.1f, at the end %.1f\n", front ? "front" : "rear ", exif, start, end);
+            CHECK_MSG(end - start > 15.0, std::string(front ? "front" : "rear") + " EXIF " + std::to_string(int(exif)));
+        }
+    }
+}
+
 // TST-06: on a film change the viewfinder crossfades; the images in between lie between the two films.
 TEST(viewfinder_frame_crossfade_between_films) {
     constexpr int W = 128, H = 128;

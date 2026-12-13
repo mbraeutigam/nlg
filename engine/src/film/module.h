@@ -17,6 +17,7 @@
 #include <vulkan/vulkan.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string_view>
 #include <vector>
@@ -88,6 +89,7 @@ struct ModuleFrame {
     const ModuleTextureState* textures;  // per module texture (index kModuleTex_<id>_<name>), kModuleTextureCount entries
     const ModuleInputs* inputs;          // per module (index kModule_<id>), kModuleCount entries
     ModuleCache* caches;                 // per module (index kModule_<id>), kModuleCount entries
+    std::array<float, 6> out_to_in{1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f};  // output → input image (FilmSettings::out_to_in)
 };
 
 // Up axis of the upright photo (haze, ground_fog): height in the upright crop y = out[0] · p.x + out[1] · p.y + out[2].
