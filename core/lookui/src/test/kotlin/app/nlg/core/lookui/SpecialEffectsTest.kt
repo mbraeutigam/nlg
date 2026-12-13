@@ -70,6 +70,16 @@ class SpecialEffectsTest {
     }
 
     @Test
+    fun sequenceIsACameraRowWithTheIntervalAsItsSlider() {
+        val e = SpecialEffects.ALL.single { it.id == "sequence" }
+        assertEquals(EffectGroup.OPTICS, e.group)
+        assertEquals("sequence.interval_s", e.main)
+        assertEquals(listOf("sequence.kind", "sequence.slit", "sequence.reverse"), e.extraNames)
+        assertEquals(3, SpecialEffects.steps("sequence.kind"))  // 0 … 4
+        assertEquals("%.2f s", SpecialEffects.format("sequence.interval_s"))
+    }
+
+    @Test
     fun extraControlsAreControlsOfTheModule() {
         for (e in SpecialEffects.ALL) {
             assertTrue(e.id, e.extras.size <= 3)

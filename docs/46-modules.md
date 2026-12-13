@@ -449,6 +449,7 @@ Together with `engine/src/film/module.h`:
 
   `after_prepare(film, s, b, um_per_px, ok)` sets the inputs of the module (today only `adjacency`: strength per layer via `set_module_inputs`) after `prepare` decides on on/off. It gets `um_per_px` (the strength is 0 where σ < 0.5 pixel) and `ok` (`false` after an error when creating the targets, then the strength is 0). The factory `make_prepass_<id>` stays in `modules/<id>/engine.cpp`. A further difference between modules comes as a field in `TileBlurConfig`, never as an `if` on the module ID.
 - A folder `prepass/` without `prepass:` is allowed if the module brings code for callers. The README of the module must explain that.
+  Example: `sequence` folds the frames of a burst into the scene image before the film pass (`sequence_fold.frag`, drawn by `MultiExposure::record_fold`). The counterpart in the lab is `fold_burst(scene, frames, u)` in its `lab.py`: the renderer calls it on every module that has it, before the exposure; `None` = off.
 - A `lab_only` module (§3.5) has no folder `prepass/`.
 
 ### 5.2 Device limit for textures

@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 212
+#define NLG_FILM_SETTING_COUNT 216
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -17,6 +17,10 @@ float bloom_highlights;  // scene_optics.bloom_highlights: Bloom nur Lichter
 float bloom_tint;  // scene_optics.bloom_tint: Bloom-Tönung
 float bloom_tint_hue;  // scene_optics.bloom_tint_hue: Farbton der Bloom-Tönung
 float bloom_neutral;  // scene_optics.bloom_neutral: Bloom neutral
+float sequence_interval_s;  // sequence.interval_s: Abstand
+float sequence_kind;  // sequence.kind: Kamera
+float sequence_slit;  // sequence.slit: Schlitz
+float sequence_reverse;  // sequence.reverse: Gegenrichtung
 float haze_density;  // haze.density: Dichte
 float haze_horizon;  // haze.horizon: Horizont
 float haze_blue;  // haze.blue: Blaustich

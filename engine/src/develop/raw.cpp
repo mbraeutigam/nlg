@@ -1316,6 +1316,7 @@ bool finish_scene(RawStage& st, bool keep, Meter meter, Scene& out, std::string&
     out.width = w;
     out.height = h;
     out.orientation = st.orientation;
+    out.exposure = tag(tags, 33434, 0, 0.0) * tag(tags, 34855, 0, 0.0);  // ExposureTime · ISOSpeedRatings
     // XYZ in the same buffer, in two steps: first convert each pixel of the crop in place (on all
     // cores; each pixel reads and writes only itself), then shift the rows forward. The target
     // (y·w + x) never lies behind the source ((y + off_y)·stride + x + off_x); when shifting in ascending

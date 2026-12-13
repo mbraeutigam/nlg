@@ -10,6 +10,7 @@ import app.nlg.core.lookui.R
  */
 object ModuleStrings {
     private val titles: Map<String, Int> = mapOf(
+        "sequence" to R.string.module_sequence_title,
         "haze" to R.string.module_haze_title,
         "ground_fog" to R.string.module_ground_fog_title,
         "light_rays" to R.string.module_light_rays_title,
@@ -58,6 +59,10 @@ object ModuleStrings {
         "projector" to R.string.module_projector_title,
     )
     private val labels: Map<String, Int> = mapOf(
+        "sequence.interval_s" to R.string.module_sequence_interval_s_label,
+        "sequence.kind" to R.string.module_sequence_kind_label,
+        "sequence.slit" to R.string.module_sequence_slit_label,
+        "sequence.reverse" to R.string.module_sequence_reverse_label,
         "haze.density" to R.string.module_haze_density_label,
         "haze.horizon" to R.string.module_haze_horizon_label,
         "haze.blue" to R.string.module_haze_blue_label,
@@ -214,6 +219,10 @@ object ModuleStrings {
         "projector.warmth" to R.string.module_projector_warmth_label,
     )
     private val helps: Map<String, Int> = mapOf(
+        "sequence.interval_s" to R.string.module_sequence_interval_s_help,
+        "sequence.kind" to R.string.module_sequence_kind_help,
+        "sequence.slit" to R.string.module_sequence_slit_help,
+        "sequence.reverse" to R.string.module_sequence_reverse_help,
         "haze.density" to R.string.module_haze_density_help,
         "haze.horizon" to R.string.module_haze_horizon_help,
         "haze.blue" to R.string.module_haze_blue_help,

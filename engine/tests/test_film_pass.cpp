@@ -344,7 +344,7 @@ static void check_parity(const std::string& dir_name) {
                     for (const auto& e : ex->array) {
                         std::vector<float> extra;
                         CHECK(read_floats(std::string(kDir) + "/parity/" + e.str(), extra));
-                        CHECK_MSG(r.add_exposure(extra, w, h, err), err);
+                        CHECK_MSG(r.add_exposure(extra, w, h, err, int(ex->array.size()) + 1), err);
                     }
                 }
                 CHECK_MSG(r.render(out, err), err);
@@ -1139,19 +1139,24 @@ TEST(film_standard_modules_change_image) {
         OffscreenRenderer r(ctx, pass);
         CHECK_MSG(r.set_input(input, w, h, err), err);
         // Two further frames of a burst (the input moved 8 and 16 px to the right) for the burst modes (trichrome,
-        // docs/50 C1); without the multiple exposure selected only they read them
-        for (int k = 1; k <= 2; ++k) {
-            std::vector<float> moved(input.size());
+        // docs/50 C1; sequence, #41 to #45); without the multiple exposure selected only they read them
+        std::vector<std::vector<float>> burst(2, std::vector<float>(input.size()));
+        for (int k = 1; k <= 2; ++k)
             for (int y = 0; y < h; ++y)
                 for (int x = 0; x < w; ++x)
                     for (int c = 0; c < 3; ++c)
-                        moved[(size_t(y) * w + x) * 3 + c] = input[(size_t(y) * w + std::max(x - 8 * k, 0)) * 3 + c];
-            CHECK_MSG(r.add_exposure(moved, w, h, err), err);
-        }
+                        burst[size_t(k - 1)][(size_t(y) * w + x) * 3 + c] =
+                            input[(size_t(y) * w + std::max(x - 8 * k, 0)) * 3 + c];
+        for (const auto& frame : burst) CHECK_MSG(r.add_exposure(frame, w, h, err, 3), err);
         // Controls that only the capture reads (interval of the burst): no effect on the rendering by design
         const std::vector<std::string> capture_only = {"trichrome.interval_s"};
         auto render = [&](const FilmSettings& s) {
             pass.update(s);
+            if (r.exposures_stale()) {  // sequence: the fold depends on its controls, like DarkroomSession
+                r.clear_exposures();
+                for (const auto& frame : burst) CHECK_MSG(r.add_exposure(frame, w, h, err, 3), err);
+                pass.update(s);
+            }
             std::vector<float> out;
             CHECK_MSG(r.render(out, err), err);
             return out;
@@ -1214,6 +1219,16 @@ TEST(film_standard_modules_change_image) {
                         d_mid = mean_diff(render(mid), render(mid_def));
                         std::printf("    %s = %g with the others halfway: %.2e\n", p.name, double(toward(p, 0.25f)),
                                     d_mid);
+                        if (d_mid <= 1e-4) {
+                            // Controls of the first kind of a module only (sequence.slit): the main control (first in
+                            // the list) at its far end, the others at the default
+                            FilmSettings on = base;
+                            CHECK_MSG(set_module_param(on, params[idx[0]].name, far(params[idx[0]])), p.name);
+                            FilmSettings on_far = on;
+                            CHECK_MSG(set_module_param(on_far, p.name, far(p)), p.name);
+                            d_mid = mean_diff(render(on_far), render(on));
+                            std::printf("    %s = %g with the main control only: %.2e\n", p.name, double(far(p)), d_mid);
+                        }
                     }
                     if (d_alone > 1e-4 || d_with > 1e-4 || d_mid > 1e-4) acts[size_t(i)] = true;
                 }
@@ -1230,6 +1245,79 @@ TEST(film_standard_modules_change_image) {
             CHECK_MSG(acts[size_t(i)] || std::find(capture_only.begin(), capture_only.end(), params[i].name) !=
                                              capture_only.end(),
                       std::string(params[i].name) + ": no effect");
+    }
+    nlg::vk::destroy_context(ctx);
+}
+
+// Folded burst (module sequence, docs/50 #41 to #45): a still scene stays as it is, a change of the controls is reported
+// as stale, switched off the image is the one without a burst, strips equal the whole image, and a later renderer on the
+// same pass starts without the fold.
+TEST(film_sequence_folds_burst) {
+    using namespace nlg::preview;
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err, {true}), err);
+    {
+        const int w = 192, h = 160;
+        std::vector<std::vector<float>> scene(4, std::vector<float>(size_t(w) * h * 3));
+        for (int k = 0; k < 4; ++k)
+            for (int y = 0; y < h; ++y)
+                for (int x = 0; x < w; ++x) {  // gradient with a bright bar that moves to the right
+                    const bool bar = x >= 20 + 30 * k && x < 40 + 30 * k && y > 30 && y < 130;
+                    const float Y = bar ? 2.0f : 0.02f + 0.2f * float(x) / float(w);
+                    float* px = &scene[size_t(k)][(size_t(y) * w + x) * 3];
+                    px[0] = Y * 0.9505f, px[1] = Y, px[2] = Y * 1.089f;
+                }
+        PreviewTables tables;
+        CHECK_MSG(load_from_directory(std::string(kRoot) + kSets[0], tables, err), err);
+        FilmPass pass(ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        FilmSettings off = pass.defaults();
+        off.frame = 7;
+        off.um_per_px = 36000.0f / float(w);
+        auto worst = [](const std::vector<float>& a, const std::vector<float>& b) {
+            double d = a.size() == b.size() ? 0.0 : 1e9;
+            for (size_t i = 0; i < a.size() && i < b.size(); ++i) d = std::max(d, double(std::fabs(a[i] - b[i])));
+            return d;
+        };
+        auto draw = [&](const FilmSettings& s, int tile_rows, bool still) {
+            pass.update(s);
+            OffscreenRenderer r(ctx, pass);
+            r.set_tile_rows(tile_rows);
+            CHECK_MSG(r.set_input(scene[0], w, h, err), err);
+            for (int k = 1; k < 4; ++k) CHECK_MSG(r.add_exposure(scene[still ? 0 : size_t(k)], w, h, err, 4), err);
+            CHECK(!r.exposures_stale());
+            std::vector<float> out;
+            CHECK_MSG(r.render(out, err), err);
+            return out;
+        };
+        const std::vector<float> plain = draw(off, 0, false);
+        for (int kind = 0; kind <= 4; ++kind) {
+            FilmSettings on = off;
+            CHECK(set_module_param(on, "sequence.interval_s", 0.1f) &&
+                  set_module_param(on, "sequence.kind", float(kind)));
+            const std::vector<float> whole = draw(on, 0, false);
+            const double moved = worst(whole, plain), tiles = worst(draw(on, 48, false), whole);
+            std::printf("    kind %d: against one frame %.3f, strips %.2e\n", kind, moved, tiles);
+            CHECK(moved > 0.05 && tiles < 2e-3);
+            if (kind == 0 || kind == 2) CHECK(worst(draw(on, 0, true), plain) < 2e-2);  // still scene
+            // The pass outlives the renderer: no fold left
+            CHECK(pass.module_inputs(kModule_sequence).v[kInput_sequence_folded] == 0.0f);
+            OffscreenRenderer r(ctx, pass);
+            pass.update(on);
+            CHECK_MSG(r.set_input(scene[0], w, h, err), err);
+            CHECK(!r.exposures_stale());  // nothing added yet
+            for (int k = 1; k < 4; ++k) CHECK_MSG(r.add_exposure(scene[size_t(k)], w, h, err, 4), err);
+            FilmSettings other = on;
+            CHECK(set_module_param(other, "sequence.kind", float((kind + 1) % 5)));
+            pass.update(other);
+            CHECK(r.exposures_stale());
+            pass.update(off);
+            CHECK(r.exposures_stale());
+            std::vector<float> out;
+            CHECK_MSG(r.render(out, err), err);
+            CHECK(worst(out, plain) == 0.0);  // switched off: the main frame alone
+        }
     }
     nlg::vk::destroy_context(ctx);
 }

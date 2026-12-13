@@ -6,6 +6,7 @@
 
 #include <vulkan/vulkan.h>
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -32,6 +33,10 @@ void burst_frame_weights(const FilmPass& film, int index, float w[4]);
 // on their own: a different metering per frame would tint the image (docs/50 C1).
 bool burst_shares_meter(const FilmPass& film);
 
+// Push constants of modules/sequence/prepass/sequence_fold.frag: frame k, kind, slit, reverse; upright x axis of the
+// crop, number of frames n; upright y axis of the crop, 0
+using FoldParams = std::array<float, 12>;
+
 // Multiple exposure (docs/13 §4.1): sum H of the further partial exposures at output size (multi_exposure_src, accumulated).
 // In the viewfinder the ghost image of the previous capture(s), in development the further captures. Survives
 // film changes (set_film).
@@ -50,6 +55,11 @@ public:
     // multi_exposure_src (burst_frame_weights); nullptr = (1, 1, 1, 0), the multiple exposure.
     bool record_add(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet set0, const float push[8],
                     std::string& error, const float* weights = nullptr);
+    // Burst modes of the module sequence (docs/50 #41 to #45): add the share of frame params[0] (image of frame) to the
+    // folded scene image (XYZ) in the target, which then holds no sum H. Frame 0 starts it. main: the main frame (frame 0).
+    bool record_fold(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet frame, VkDescriptorSet main,
+                     const FoldParams& params, std::string& error);
+    VkImageView view() const { return target_.view; }
     void clear();
     // Like clear, and also free the target (viewfinder: about 21 MB that are only needed for a ghost image)
     void release();
@@ -96,7 +106,11 @@ private:
         VkPipelineLayout layout = VK_NULL_HANDLE;
         VkPipeline first = VK_NULL_HANDLE, add = VK_NULL_HANDLE;
     };
+    void destroy_pipe(Pipe& p);
     std::map<VkDescriptorSetLayout, Pipe> pipes_;
+    Pipe fold_;  // record_fold, for fold_layout_
+    VkDescriptorSetLayout fold_layout_ = VK_NULL_HANDLE, empty_layout_ = VK_NULL_HANDLE;
+    VkShaderModule fold_frag_ = VK_NULL_HANDLE;
     VkDescriptorSetLayout film_layout_ = VK_NULL_HANDLE;
 };
 

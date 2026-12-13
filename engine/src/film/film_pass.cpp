@@ -640,6 +640,7 @@ void FilmPass::update(const FilmSettings& s) {
     pack_modules(s, frame, u.mod);
     const auto* mod = reinterpret_cast<const float*>(&u.mod);
     for (int k = 0; k < kModuleHookCount; ++k) on_[size_t(k)] = mod[kModuleOnVec4[k] * 4] > 0.5f ? VK_TRUE : VK_FALSE;
+    mod_ = u.mod;
     std::memcpy(ubo_.mapped, &u, sizeof u);
 }
 
@@ -678,6 +679,22 @@ struct Offscreen {
     VkShaderModule vert = VK_NULL_HANDLE;
 
     explicit Offscreen(const vk::Context& c) : ctx(c) {}
+    // Set 0 for an image that is read as the scene
+    bool scene_set(VkImageView view, VkDescriptorSet& set) const {
+        VkDescriptorSetAllocateInfo dsai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
+        dsai.descriptorPool = pool;
+        dsai.descriptorSetCount = 1;
+        dsai.pSetLayouts = &set0_layout;
+        if (vkAllocateDescriptorSets(ctx.device, &dsai, &set) != VK_SUCCESS) return false;
+        VkDescriptorImageInfo dii{sampler, view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+        VkWriteDescriptorSet wds{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
+        wds.dstSet = set;
+        wds.descriptorCount = 1;
+        wds.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        wds.pImageInfo = &dii;
+        vkUpdateDescriptorSets(ctx.device, 1, &wds, 0, nullptr);
+        return true;
+    }
     ~Offscreen() {
         if (ctx.hung) return;  // the GPU may still use the objects: leak (vk::Context::hung)
         VkDevice d = ctx.device;
@@ -703,19 +720,30 @@ constexpr int64_t kYieldNs = 34'000'000;
 }  // namespace
 
 struct OffscreenRenderer::State {
-    explicit State(const vk::Context& c) : o(c) {}
+    State(const vk::Context& c, FilmPass& p) : pass(p), o(c) {}
     ~State() {
         // Unbind the sum from the film pass first: the pass can outlive this renderer (one pass for several renders),
         // and a later one must not read a freed texture or a stale count (burst frames, docs/50 C1)
+        if (folded > 0) set_folded(0);
         if (multi) multi->release();
         multi.reset();
         vk::destroy_image(o.ctx, extra);
     }
+    // The hook of the module sequence must know whether the cells are already in the scene image
+    void set_folded(int n) {
+        folded = n;
+        const float v = n > 0 ? 1.0f : 0.0f;
+        pass.set_module_inputs("sequence", "folded", &v, 1);
+    }
+    FilmPass& pass;
     Offscreen o;
     std::unique_ptr<FilmExtras> extras;  // light sources, halation, Mackie lines, adjacency effects
     std::unique_ptr<MultiExposure> multi;
     vk::Image extra;  // input of the further exposures
     VkDescriptorSet set_extra = VK_NULL_HANDLE;
+    VkDescriptorSet set_fold = VK_NULL_HANDLE;  // target of multi as the scene image (folded burst)
+    int folded = 0;                             // frames in the folded scene image, 0 = none (multi holds a sum)
+    FoldParams fold{};                          // values of the fold
     VkDescriptorSet set0 = VK_NULL_HANDLE;
     uint32_t w = 0, h = 0;
     uint32_t tile_h = 0, stride = 0;  // height of the target (strip with margin) and rows per strip without margin
@@ -745,7 +773,7 @@ OffscreenRenderer::~OffscreenRenderer() {
 
 bool OffscreenRenderer::setup(uint32_t w, uint32_t h, std::string& error) {
     st_.reset();
-    auto state = std::make_unique<State>(ctx_);
+    auto state = std::make_unique<State>(ctx_, pass_);
     State& st = *state;
     Offscreen& o = st.o;
     const vk::Context& ctx = ctx_;
@@ -798,25 +826,14 @@ bool OffscreenRenderer::setup(uint32_t w, uint32_t h, std::string& error) {
     dslci.pBindings = &b0;
     if (vkCreateDescriptorSetLayout(ctx.device, &dslci, nullptr, &o.set0_layout) != VK_SUCCESS)
         return error = "descriptor set layout 0", false;
-    VkDescriptorPoolSize ps{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 2};
+    VkDescriptorPoolSize ps{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 3};
     VkDescriptorPoolCreateInfo dpci{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};
-    dpci.maxSets = 2;
+    dpci.maxSets = 3;  // input, further exposures, folded burst
     dpci.poolSizeCount = 1;
     dpci.pPoolSizes = &ps;
     if (vkCreateDescriptorPool(ctx.device, &dpci, nullptr, &o.pool) != VK_SUCCESS)
         return error = "descriptor pool", false;
-    VkDescriptorSetAllocateInfo dsai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
-    dsai.descriptorPool = o.pool;
-    dsai.descriptorSetCount = 1;
-    dsai.pSetLayouts = &o.set0_layout;
-    if (vkAllocateDescriptorSets(ctx.device, &dsai, &set0) != VK_SUCCESS) return error = "descriptor set 0", false;
-    VkDescriptorImageInfo dii{o.sampler, o.input.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
-    VkWriteDescriptorSet wds{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
-    wds.dstSet = set0;
-    wds.descriptorCount = 1;
-    wds.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    wds.pImageInfo = &dii;
-    vkUpdateDescriptorSets(ctx.device, 1, &wds, 0, nullptr);
+    if (!o.scene_set(o.input.view, set0)) return error = "descriptor set 0", false;
 
     VkAttachmentDescription att{};
     att.format = VK_FORMAT_R16G16B16A16_SFLOAT;
@@ -887,7 +904,23 @@ static bool upload_xyz(const vk::Context& ctx, vk::Image& im, const std::vector<
     }, error);
 }
 
-bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, int height, std::string& error) {
+// Values of the module sequence for the fold of a burst; false: the module is off, further exposures go into the sum H
+static bool fold_params(const FilmPass& pass, FoldParams& out) {
+    const float* v = pass.module_uniforms(kModule_sequence);
+    std::copy(v + 1, v + 4, out.begin() + 1);  // kind, slit, reverse (0: number of the frame, record_fold)
+    std::copy(v + 4, v + 7, out.begin() + 4);  // upright axes of the crop
+    std::copy(v + 8, v + 11, out.begin() + 8);
+    return v[0] > 0.5f;
+}
+
+bool OffscreenRenderer::exposures_stale() const {
+    if (!st_ || !st_->multi || (st_->folded == 0 && st_->multi->count() == 0)) return false;
+    FoldParams now = st_->fold;  // the numbers of frames stay
+    const bool on = fold_params(pass_, now);
+    return on != (st_->folded > 0) || (on && now != st_->fold);
+}
+
+bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, int height, std::string& error, int total) {
     if (!st_ || st_->released || st_->w != uint32_t(width) || st_->h != uint32_t(height))
         return error = "further exposure: size differs from the image", false;
     State& st = *st_;
@@ -896,18 +929,8 @@ bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, i
         if (!st.multi->prepare(st.w, st.h, error)) return false;
         if (!vk::create_image(ctx_, vk::ImageKind::Tex2D, VK_FORMAT_R16G16B16A16_SFLOAT, st.w, st.h, 1,
                               VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, st.extra, error)) return false;
-        VkDescriptorSetAllocateInfo dsai{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO};
-        dsai.descriptorPool = st.o.pool;
-        dsai.descriptorSetCount = 1;
-        dsai.pSetLayouts = &st.o.set0_layout;
-        if (vkAllocateDescriptorSets(ctx_.device, &dsai, &st.set_extra) != VK_SUCCESS) return error = "descriptor set", false;
-        VkDescriptorImageInfo dii{st.o.sampler, st.extra.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
-        VkWriteDescriptorSet wds{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
-        wds.dstSet = st.set_extra;
-        wds.descriptorCount = 1;
-        wds.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        wds.pImageInfo = &dii;
-        vkUpdateDescriptorSets(ctx_.device, 1, &wds, 0, nullptr);
+        if (!st.o.scene_set(st.extra.view, st.set_extra) || !st.o.scene_set(st.multi->view(), st.set_fold))
+            return error = "descriptor set", false;
     }
     if (!upload_xyz(ctx_, st.extra, xyz, size_t(st.w) * st.h, error)) return false;
     pass_.update(pass_.last_settings());
@@ -915,6 +938,20 @@ bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, i
     VkCommandBuffer cmd = shot.begin(error);
     if (!cmd) return false;
     const float identity[8] = {1, 0, 0, 0, 0, 1, 0, 0};
+    FoldParams fold{};
+    if (st.multi->count() == 0 && fold_params(pass_, fold)) {  // burst folded by position (docs/50 #41 to #45)
+        const int k = std::max(st.folded, 1);
+        fold[7] = float(std::max(total, k + 1));
+        auto record = [&](int frame, VkDescriptorSet set) {
+            fold[0] = float(frame);
+            return st.multi->record_fold(cmd, st.o.set0_layout, set, st.set0, fold, error);
+        };
+        if ((st.folded == 0 && !record(0, st.set0)) || !record(k, st.set_extra)) return false;
+        if (!shot.submit_and_wait(error)) return false;
+        st.fold = fold;
+        st.set_folded(k + 1);
+        return true;
+    }
     float weights[4];
     burst_frame_weights(pass_, st.multi->count(), weights);  // multiple exposure or burst frame (docs/50 C1)
     if (!st.multi->record_add(cmd, st.o.set0_layout, st.set_extra, identity, error, weights)) return false;
@@ -924,7 +961,9 @@ bool OffscreenRenderer::add_exposure(const std::vector<float>& xyz, int width, i
 }
 
 void OffscreenRenderer::clear_exposures() {
-    if (st_ && st_->multi) st_->multi->clear();
+    if (!st_ || !st_->multi) return;
+    st_->multi->clear();
+    st_->set_folded(0);
 }
 
 bool OffscreenRenderer::set_input(const std::vector<float>& xyz, int width, int height, std::string& error) {
@@ -937,6 +976,7 @@ bool OffscreenRenderer::set_input(const std::vector<float>& xyz, int width, int 
         setup_ms_ = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     } else {
         setup_ms_ = 0.0;
+        if (st_->folded > 0) clear_exposures();  // the fold contains the old input
     }
     return upload_xyz(ctx_, st_->o.input, xyz, size_t(w) * h, error);
 }
@@ -1040,6 +1080,7 @@ void OffscreenRenderer::release_gpu_inputs() {
     // Every draw waited for its jobs (submit_and_wait): nothing on the GPU uses these objects any more
     if (st.multi) st.multi->release();  // unbind from the film pass before the target goes
     st.multi.reset();
+    st.set_folded(0);
     st.extras.reset();
     vk::destroy_image(ctx_, st.extra);
     if (st.o.framebuffer) vkDestroyFramebuffer(ctx_.device, st.o.framebuffer, nullptr);
@@ -1082,7 +1123,8 @@ bool OffscreenRenderer::draw(std::string& error) {
         return false;
     FilmPass& pass = pass_;
     const uint32_t w = st.w, h = st.h, th = st.tile_h;
-    const VkDescriptorSet set0 = st.set0;
+    // Folded burst as the scene; switched off since then: the main frame
+    const VkDescriptorSet set0 = st.folded > 0 && pass.modules_on()[kModule_sequence] ? st.set_fold : st.set0;
     const FilmSettings settings = pass.last_settings();
     const float identity[8] = {1, 0, 0, 0, 0, 1, 0, 0};  // uv = st
     const bool tiled = th < h;

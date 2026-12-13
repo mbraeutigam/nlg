@@ -6,6 +6,7 @@
 
 #include "film/passes.h"
 #include "multi_exposure_src_frag.h"
+#include "sequence_fold_frag.h"
 #include "viewfinder_vert.h"
 
 namespace nlg::preview {
@@ -23,16 +24,21 @@ MultiExposure::~MultiExposure() {
     vk::destroy_image(ctx_, target_);
     for (VkRenderPass rp : {rp_, rp_load_})
         if (rp) vkDestroyRenderPass(d, rp, nullptr);
-    for (VkShaderModule m : {vert_, frag_})
+    destroy_pipe(fold_);
+    if (empty_layout_) vkDestroyDescriptorSetLayout(d, empty_layout_, nullptr);
+    for (VkShaderModule m : {vert_, frag_, fold_frag_})
         if (m) vkDestroyShaderModule(d, m, nullptr);
 }
 
+void MultiExposure::destroy_pipe(Pipe& p) {
+    if (p.first) vkDestroyPipeline(ctx_.device, p.first, nullptr);
+    if (p.add) vkDestroyPipeline(ctx_.device, p.add, nullptr);
+    if (p.layout) vkDestroyPipelineLayout(ctx_.device, p.layout, nullptr);
+    p = {};
+}
+
 void MultiExposure::destroy_pipelines() {
-    for (auto& [l, p] : pipes_) {
-        if (p.first) vkDestroyPipeline(ctx_.device, p.first, nullptr);
-        if (p.add) vkDestroyPipeline(ctx_.device, p.add, nullptr);
-        if (p.layout) vkDestroyPipelineLayout(ctx_.device, p.layout, nullptr);
-    }
+    for (auto& [l, p] : pipes_) destroy_pipe(p);
     pipes_.clear();
 }
 
@@ -164,6 +170,46 @@ bool MultiExposure::record_add(VkCommandBuffer cmd, VkDescriptorSetLayout set0_l
     vkCmdDraw(cmd, 3, 1, 0, 0);
     end_pass(cmd);  // splitting long jobs (docs/38 §13)
     ++count_;
+    return true;
+}
+
+bool MultiExposure::record_fold(VkCommandBuffer cmd, VkDescriptorSetLayout set0_layout, VkDescriptorSet frame,
+                                VkDescriptorSet main, const FoldParams& params, std::string& error) {
+    if (!target_.image) return error = "Burst: no target", false;
+    if (fold_layout_ != set0_layout) {
+        destroy_pipe(fold_);
+        fold_layout_ = set0_layout;
+    }
+    if (!fold_.add) {
+        VkDescriptorSetLayoutCreateInfo none{VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO};
+        if (!empty_layout_ && vkCreateDescriptorSetLayout(ctx_.device, &none, nullptr, &empty_layout_) != VK_SUCCESS)
+            return error = "burst set layout", false;
+        // Set 1 (film) stays empty: the shader reads two scene images only, so the textures of the film do not count
+        VkDescriptorSetLayout layouts[3] = {set0_layout, empty_layout_, set0_layout};
+        VkPushConstantRange pcr{kStages, 0, 32 + sizeof(FoldParams)};
+        VkPipelineLayoutCreateInfo plci{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
+        plci.setLayoutCount = 3;
+        plci.pSetLayouts = layouts;
+        plci.pushConstantRangeCount = 1;
+        plci.pPushConstantRanges = &pcr;
+        if (!fold_.layout && vkCreatePipelineLayout(ctx_.device, &plci, nullptr, &fold_.layout) != VK_SUCCESS)
+            return error = "burst layout", false;
+        if ((!fold_frag_ &&
+             !make_module(ctx_, shader_sequence_fold_frag, shader_sequence_fold_frag_size, fold_frag_, error)) ||
+            (!fold_.first && !make_fullscreen_pipeline(ctx_, vert_, fold_frag_, rp_, fold_.layout, fold_.first, error)) ||
+            !make_fullscreen_pipeline(ctx_, vert_, fold_frag_, rp_load_, fold_.layout, fold_.add, error, true))
+            return false;
+    }
+    const bool first = params[0] < 0.5f;
+    begin_pass(cmd, first ? rp_ : rp_load_, fb_, width_, height_);
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, first ? fold_.first : fold_.add);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, fold_.layout, 0, 1, &frame, 0, nullptr);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, fold_.layout, 2, 1, &main, 0, nullptr);
+    float pc[8 + std::tuple_size_v<FoldParams>] = {1, 0, 0, 0, 0, 1, 0, 0};  // uv = st
+    std::copy(params.begin(), params.end(), pc + 8);
+    vkCmdPushConstants(cmd, fold_.layout, kStages, 0, sizeof pc, pc);
+    vkCmdDraw(cmd, 3, 1, 0, 0);
+    end_pass(cmd);
     return true;
 }
 

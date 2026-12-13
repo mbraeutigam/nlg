@@ -1,0 +1,86 @@
+# Frame sequence (docs/50 #41 to #45): cameras that expose one picture over a time, or several pictures one after
+# another. The shutter takes a burst (frames at interval_s); the engine folds the frames by position into ONE scene image
+# before the film pass (prepass/sequence_fold.frag, target of MultiExposure, no texture of its own), so halation, grain
+# and all other modules see the folded scene. kind: 0 slow focal-plane shutter (band of rows i from frame i), 1 slit
+# camera (column i from the strip in front of the slit in frame i), 2 chronophotography (the phases of a movement add up
+# on one plate, the still background counts once), 3 multi-lens camera (2 x 2 small frames), 4 photo booth (strip of 4
+# frames on direct-positive paper). Without further frames kinds 3 and 4 repeat the single frame (hook scene.light, also
+# in the viewfinder), kinds 0 to 2 change nothing: a still scene. Hooks exposure.light and print.color: emulsion and
+# paper of kind 4. Deterministic, parity exact.
+id: sequence
+version: 1
+stage: scene
+ui: standard
+title: {de: Bildfolge, en: Frame sequence}
+hooks:
+  scene.light: 5
+  exposure.light: 230
+  print.color: 487
+params:
+  interval_s:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 3]
+    unit: s
+    level: basic
+    label: {de: Abstand, en: Interval}
+    help: {de: "Zeit zwischen den Aufnahmen; 0 = aus. Ein: der Auslöser macht 4 bis 7 Aufnahmen. Kurz für schnelle Bewegung, 1 bis 3 s für neue Posen im Fotoautomaten.", en: "Time between the frames; 0 = off. On: the shutter takes 4 to 7 frames. Short for fast movement, 1 to 3 s for new poses in the photo booth."}
+  kind:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 4]
+    level: basic
+    label: {de: Kamera, en: Camera}
+    help: {de: "0 Schlitzverschluss (Zeilen nacheinander), 1 Spaltkamera (Spalten nacheinander), 2 Chronofotografie (alle Phasen auf einer Platte), 3 Mehrlinsenkamera (vier kleine Bilder), 4 Fotoautomat (Streifen auf Direktpositivpapier); ganze Schritte.", en: "0 Focal-plane shutter (rows one after another), 1 Slit camera (columns one after another), 2 Chronophotography (all phases on one plate), 3 Multi-lens camera (four small frames), 4 Photo booth (strip on direct-positive paper); whole steps."}
+  slit:
+    kind: number
+    art: live
+    default: 0.5
+    range: [0, 1]
+    level: basic
+    label: {de: Schlitz, en: Slit}
+    help: {de: "Schlitzverschluss: Überblendung zwischen den Zeilenbändern (0 = harte Stufen). Spaltkamera: Breite des Spalts; schmal dehnt die Bewegung und zieht den Hintergrund zu Streifen. Sonst ohne Wirkung.", en: "Focal-plane shutter: crossfade between the bands of rows (0 = hard steps). Slit camera: width of the slit; narrow stretches the movement and draws the background into stripes. No effect otherwise."}
+  reverse:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Gegenrichtung, en: Reverse}
+    help: {de: "Laufrichtung des Verschlusses oder der Zeitachse: 0 = von oben oder von links, 1 = von unten oder von rechts (Spaltkamera: 1 für Bewegung nach rechts).", en: "Direction of the shutter or of the time axis: 0 = from the top or the left, 1 = from the bottom or the right (slit camera: 1 for movement to the right)."}
+viewfinder: same
+textures: []
+reads: [scene.xyz]
+inputs:
+  - {name: folded, set_by: engine, default: 0}
+selectable: false
+uniforms: 3
+parity:
+  cases:
+    - name: sequence_shutter
+      settings: {sequence.interval_s: 0.1, sequence.kind: 0, sequence.slit: 0.5}
+      frame: {frame_w: 1.0, frame_h: 0.8}
+    - name: sequence_shutter_turned
+      settings: {sequence.interval_s: 0.1, sequence.kind: 0, sequence.slit: 0.0, sequence.reverse: 1}
+      frame: {frame_w: 0.9, frame_h: 1.0, orientation: 6}
+    - name: sequence_slit
+      settings: {sequence.interval_s: 0.1, sequence.kind: 1, sequence.slit: 0.6}
+    - name: sequence_slit_turned
+      settings: {sequence.interval_s: 0.1, sequence.kind: 1, sequence.slit: 0.3, sequence.reverse: 1}
+      frame: {frame_w: 0.9, frame_h: 0.8, orientation: 8}
+    - name: sequence_phases
+      settings: {sequence.interval_s: 0.1, sequence.kind: 2}
+    - name: sequence_lenses
+      settings: {sequence.interval_s: 0.1, sequence.kind: 3}
+      frame: {frame_w: 0.9, frame_h: 1.0}
+    - name: sequence_booth
+      settings: {sequence.interval_s: 1.0, sequence.kind: 4}
+    - name: sequence_booth_turned
+      settings: {sequence.interval_s: 1.0, sequence.kind: 4}
+      frame: {frame_w: 1.0, frame_h: 0.8, orientation: 3}
+    - name: sequence_single
+      settings: {sequence.interval_s: 0.1, sequence.kind: 1}
+    - name: sequence_lenses_single
+      settings: {sequence.interval_s: 0.1, sequence.kind: 3}

@@ -32,6 +32,7 @@ struct Scene {
     int width = 0, height = 0;
     std::vector<float> xyz;             // H × W × 3, gray card of the exposure meter = 0.18
     double cct = 0.0, meter_scale = 1.0, clipped_share = 0.0;
+    double exposure = 0.0;              // exposure time in s × ISO of the raw frame, 0 = not in the file
     int orientation = 1;
 };
 

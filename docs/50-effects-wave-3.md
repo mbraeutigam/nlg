@@ -343,11 +343,22 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 
 | # | German label | What it simulates | Where | Size |
 |---|---|---|---|---|
-| 41 | Schlitzverschluss | Slow focal-plane shutter: each band of rows is exposed at another time, moving subjects lean | burst mode, row band i from frame i | L |
-| 42 | Spaltkamera | Slit-scan (photo finish): one axis is time; moving subjects are stretched, the still background turns into stripes | burst mode, column i from frame i | L |
-| 43 | Chronofotografie | Several phases of a movement on one plate, still background exposed once | burst mode, sum of the frames with background weighting | L |
-| 44 | Mehrlinsenkamera | 4 or 8 lenses fire one after another: a grid of small frames of one moment | burst mode + presentation | L |
-| 45 | Fotoautomat | Strip of 4 frames on direct-positive paper, as from a photo booth | burst mode + presentation, direct-positive paper | L |
+| 41 | Schlitzverschluss | Slow focal-plane shutter: each band of rows is exposed at another time, moving subjects lean | burst mode, row band i from frame i | L. Built: sequence `kind` 0, this commit. |
+| 42 | Spaltkamera | Slit-scan (photo finish): one axis is time; moving subjects are stretched, the still background turns into stripes | burst mode, column i from frame i | L. Built: sequence `kind` 1, this commit. |
+| 43 | Chronofotografie | Several phases of a movement on one plate, still background exposed once | burst mode, sum of the frames with background weighting | L. Built: sequence `kind` 2, this commit. |
+| 44 | Mehrlinsenkamera | 4 or 8 lenses fire one after another: a grid of small frames of one moment | burst mode + presentation | L. Built: sequence `kind` 3 (4 lenses, 2 × 2), this commit. |
+| 45 | Fotoautomat | Strip of 4 frames on direct-positive paper, as from a photo booth | burst mode + presentation, direct-positive paper | L. Built: sequence `kind` 4, this commit. |
+
+Design (batch K, 13.12.2026). One module `sequence` ("Bildfolge") with `kind` 0 to 4, because all five need the same mechanism: a burst and a rule that says which frame lights which place. Physics, formulas and constants: `modules/sequence/README.md`.
+- **Fold before the film, no new texture.** The frames are put together in scene light (XYZ), before the film pass. `sequence_fold.frag` draws the share of one frame into the target of the multiple exposure (existing image, RGBA16F). `OffscreenRenderer` then binds this image as the scene. So halation, grain and all other modules see the folded picture. The texture budget stays 19/19. The GPU memory is that of `trichrome`: input, one further frame, target.
+- **The sum texture was not enough.** The sum holds exposures H after the film's sensitivity. A position-dependent mask there would give the bands, but halation, prepasses and all modules of the hook `scene.light` would still see frame 1 only.
+- **Control.** `interval_s` (0 … 3 s, 0 = off) is the switch, so the module has no `amount`. `trichrome` and the multiple exposure keep their path and their exact output. While `sequence` is on, the frames belong to it.
+- **Frames per photo.** Kinds 0 and 1: 7 (the limit 1 + `MAX_TRAILING`), kind 2: 5, kinds 3 and 4: 4. Each further frame costs about 25 MB in memory during the capture and 25 MB in the gallery. The burst takes (frames − 1) × interval. The development holds one further frame at a time. The darkroom keeps the further frames at preview size (1600 px, about 23 MB each), so that a change of the controls can fold them again.
+- **Brightness.** The bands would show the drift of the auto exposure between the frames. `align_burst_dngs` keeps exposure time and ISO of the frames in the DNG, and the development scales each frame of a fold to time × ISO of frame 1. `trichrome` stays as it is.
+- **Alignment.** One global shift per frame, as for `trichrome`: the shake goes, the movement of the subject stays. If the subject fills most of the picture, the shift can follow the subject.
+- **Viewfinder.** Kinds 0 to 2 show the normal picture: a still scene gives the same photo with kinds 0 and 2; for kind 1 the stripes would make framing impossible. Kinds 3 and 4 show the live image in every cell, with the paper of the photo booth.
+- **Format.** The cells of kinds 3 and 4 lie in the normal output frame. Crop, aspect ratio, border and orientation work as always; the rest of the picture stays black.
+- **Not built.** 8 lenses (#44), a narrow strip format of its own for #45 (open question: an output file in the format of the strip instead of the black area), a smooth slant from more than 7 frames.
 
 ### 11.5 Presentation and substrate
 

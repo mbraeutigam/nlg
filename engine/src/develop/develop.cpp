@@ -23,6 +23,15 @@ void rescale_meter(Scene& sc, double main_scale) {
     sc.meter_scale = main_scale;
 }
 
+// Frame of a burst: meter scale of the main exposure. The frames that the module sequence folds into one image also get
+// its exposure (time × ISO): the auto exposure can drift during the burst, and the bands would show steps
+void match_burst_frame(Scene& sc, const Scene& main, const preview::FilmPass& pass) {
+    double scale = main.meter_scale;
+    if (pass.modules_on()[preview::kModule_sequence] && main.exposure > 0.0 && sc.exposure > 0.0)
+        scale *= main.exposure / sc.exposure;
+    rescale_meter(sc, scale);
+}
+
 // Strips. Always in strips: one GPU job for a whole 11 MP image ran ≈ 1 s (Pixel, 2026-11-15) and
 // blocked the viewfinder and the system's screen for that long; ≈ 90 ms per MP, so ≈ 0.15 s per strip.
 // While the viewfinder is running (docs/38 §13): smaller strips, so a viewfinder image waits at most one strip on
@@ -264,8 +273,8 @@ bool DarkroomSession::apply_multi(std::string& error) {
             continue;
         }
         Scene copy = sc;  // burst frame: meter scale of the main exposure (the stored frame keeps its own)
-        rescale_meter(copy, scene_.meter_scale);
-        if (!renderer_->add_exposure(copy.xyz, copy.width, copy.height, error)) return false;
+        match_burst_frame(copy, scene_, *pass_);
+        if (!renderer_->add_exposure(copy.xyz, copy.width, copy.height, error, int(extras_.size()) + 1)) return false;
     }
     apply_inputs();
     return true;
@@ -349,6 +358,11 @@ bool DarkroomSession::prepare_render(const preview::FilmSettings* settings, bool
     s.frame_w = float(crop_.w) / float(std::max(scene_.width, 1));
     s.frame_h = float(crop_.h) / float(std::max(scene_.height, 1));
     pass_->update(s);
+    if (renderer_ && renderer_->exposures_stale()) {  // controls of the module sequence changed: fold the burst again
+        renderer_->clear_exposures();
+        if (!apply_multi(error)) return false;
+        pass_->update(s);  // with the inputs that the fold has set
+    }
     return true;
 }
 
@@ -590,8 +604,8 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
         if (!read_dng(path, extra_raw, error) || !develop_scene(extra_raw, req.meter, extra, error)) return false;
         extra_raw = RawImage{};
         if (extra.orientation != scene.orientation) return error = "further exposure: different orientation", false;
-        if (preview::burst_shares_meter(pass)) rescale_meter(extra, scene.meter_scale);
-        if (!renderer.add_exposure(extra.xyz, extra.width, extra.height, error)) return false;
+        if (preview::burst_shares_meter(pass)) match_burst_frame(extra, scene, pass);
+        if (!renderer.add_exposure(extra.xyz, extra.width, extra.height, error, int(req.exposures.size()) + 1)) return false;
     }
     const bool plain = oo.format == OutputFormat::Rgba8 && oo.aspect <= 0.0 && oo.megapixels <= 0.0 && oo.zoom <= 1.0;
     const auto t_gpu = std::chrono::steady_clock::now();

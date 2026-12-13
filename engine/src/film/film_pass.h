@@ -110,6 +110,10 @@ public:
     // Modules with hooks that the last update() switched on (index kModule_<id>): basis of a pipeline specialized to
     // them (docs/49 MOD-14, constants NLG_ON_<id> in gen/module_decls.glsl)
     const std::array<VkBool32, kModuleHookCount>& modules_on() const { return on_; }
+    // Uniforms mod_<id>[0 …] of a module with hooks as the last update() packed them (index kModule_<id>, [0] = on)
+    const float* module_uniforms(int module) const {
+        return reinterpret_cast<const float*>(&mod_) + size_t(kModuleOnVec4[module]) * 4;
+    }
     // SPIR-V of the film shader, for pipelines on another thread (with its own shader module)
     static void fragment_code(const uint32_t*& code, size_t& size);
     static void vertex_code(const unsigned char*& code, size_t& size);  // MOD-14 prototype (bench)
@@ -133,6 +137,7 @@ private:
     VkShaderModule frag_ = VK_NULL_HANDLE;
     FilmSettings last_{};
     std::array<VkBool32, kModuleHookCount> on_{};
+    ModuleUbo mod_{};
     std::array<ModuleTextureState, kModuleTextureCount> module_tex_{};  // Index kModuleTex_<id>_<name>
     std::array<ModuleInputs, kModuleCount> module_in_{};    // Index kModule_<id>
     std::array<ModuleCache, kModuleCount> module_cache_{};  // Index kModule_<id>
@@ -202,9 +207,14 @@ public:
     double setup_ms() const { return setup_ms_; }
     // Upload scene image (XYZ, float, H×W×3); creates images, pipeline, halation and adjacency effects for a new size.
     bool set_input(const std::vector<float>& xyz, int width, int height, std::string& error);
-    // Multiple exposure (docs/13 §4.1): add a further exposure (scene, same size as the input).
-    bool add_exposure(const std::vector<float>& xyz, int width, int height, std::string& error);
+    // Multiple exposure (docs/13 §4.1): add a further exposure (scene, same size as the input). With the module sequence
+    // on (docs/50 #41 to #45) the exposure is a frame of a burst: it is folded with the input into the scene image that the
+    // film pass then sees. total: number of all frames with the input (0: this one is the last); only the fold needs it.
+    bool add_exposure(const std::vector<float>& xyz, int width, int height, std::string& error, int total = 0);
     void clear_exposures();
+    // The exposures were added for other values of the module sequence than the last update() has (also on or off):
+    // clear_exposures and add them again. Always false without exposures.
+    bool exposures_stale() const;
     // Draw with the most recently set uniform values; result linear (H×W×3).
     bool render(std::vector<float>& out, std::string& error);
     // Draw and deliver sRGB-encoded (H×W×4, 8 bit), without a linear intermediate image; linear optionally in addition.

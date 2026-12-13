@@ -64,6 +64,8 @@ Entries in `creative.json` (role `capture`): `doppel` (two exposures, −1 EV ea
   `Viewfinder` (`viewfinder.h`) and `OffscreenRenderer` (`film_pass.cpp`) include
   `multi_exposure/prepass/multi_exposure.h` from the core; this is one of the two allowed exceptions
   (`CORE_MODULE_INCLUDES` in `lab/tests/test_gen_modules.py`).
+  `record_fold` draws a frame of a burst into the same target with `sequence_fold.frag` (module `sequence`, docs/50 #41 to
+  #45). The target then holds a scene image and no sum, and `count` stays 0.
 - Cross-fading in the viewfinder: on a film change the old film keeps the ghost-image view in the set but gets count 0
   (`bind_multi_exposure(old film, VK_NULL_HANDLE, 0, false)`) and therefore no longer shows the ghost image, as
   before. From then on the ghost image belongs to the new film (`MultiExposure::set_film`).

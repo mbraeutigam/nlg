@@ -575,6 +575,13 @@ class PreviewRenderer:
         hs["develop"] = lambda log_h: self._develop(log_h, u)  # core function for the modules (call site negative.second)
         hs["extra_scenes"] = list(exposures or [])
         try:
+            # A module may fold a burst by position into one scene (fold_burst in its lab.py, None = off), like
+            # OffscreenRenderer::add_exposure
+            for mod_id, mod in gen_modules.LAB.items():
+                if hasattr(mod, "fold_burst"):
+                    folded = mod.fold_burst(scene_xyz, hs["extra_scenes"], gen_modules.module_settings(mod_id, hs))
+                    if folded is not None:
+                        scene_xyz, hs["extra_scenes"] = folded, []
             # Call site scene.frames (lab only): scene before the exposure, e.g. mean of an image sequence
             scene_xyz = gen_modules.apply_lab_hook("scene.frames", scene_xyz, lab_inputs, hs)
             log_h, L, lens = self._expose(scene_xyz, u, p, px, pxf, hs)

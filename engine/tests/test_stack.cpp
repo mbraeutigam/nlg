@@ -50,7 +50,8 @@ bool add(LongStack& st, const Frame& f) {
 // Small uncompressed CFA DNG (16 bit, black 0, white 65535) with the values value(y, x) in 0 … 1; cfa: CFAPattern
 // (0 R, 1 G, 2 B)
 template <class F>
-void write_dng(const std::string& path, int w, int h, const std::vector<uint8_t>& cfa, const F& value) {
+void write_dng(const std::string& path, int w, int h, const std::vector<uint8_t>& cfa, const F& value,
+               bool exposure = false) {  // exposure: with 1/50 s at ISO 250
     auto le = [](std::vector<uint32_t> v, int bytes) {
         std::vector<uint8_t> b;
         for (uint32_t x : v)
@@ -63,6 +64,10 @@ void write_dng(const std::string& path, int w, int h, const std::vector<uint8_t>
                                 sht(259, {1}), sht(262, {32803}), lng(273, {0}), sht(277, {1}), lng(278, {uint32_t(h)}),
                                 lng(279, {uint32_t(w) * uint32_t(h) * 2}), sht(33421, {2, 2}),
                                 TiffEntry{33422, 1, uint32_t(cfa.size()), cfa}, lng(50714, {0}), lng(50717, {65535})};
+    if (exposure) {
+        e.push_back(TiffEntry{33434, 5, 1, le({1, 50}, 4)});
+        e.push_back(sht(34855, {250}));
+    }
     std::vector<uint8_t> head = tiff_head(e);
     for (TiffEntry& t : e)
         if (t.tag == 273) t = lng(273, {uint32_t(head.size())});
@@ -240,7 +245,7 @@ TEST(burst_align) {
     const std::string a = "/data/local/tmp/nlg_burst_a.dng", b = "/data/local/tmp/nlg_burst_b.dng",
                       c = "/data/local/tmp/nlg_burst_c.dng";
     write_dng(a, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y), float(x)); });
-    write_dng(b, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y - dy), float(x - dx)); });
+    write_dng(b, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y - dy), float(x - dx)); }, true);
     write_dng(c, w, h, {0, 1, 1, 2}, [&](int y, int x) { return texture(float(y), float(x)); });
     auto bytes = [](const std::string& p) {
         std::ifstream f(p, std::ios::binary);
@@ -264,6 +269,9 @@ TEST(burst_align) {
             worst = std::max(worst, std::fabs(double(rb.cfa[size_t(y) * w + x]) - ra.cfa[size_t(y) * w + x]));
     std::printf("    largest deviation inside after the alignment %.2e\n", worst);
     CHECK(worst < 1e-3);  // 16-bit rounding of both files
+    // Exposure time and ISO stay in the rewritten frame (brightness of the folded burst, docs/50 #41 to #45)
+    CHECK(rb.tags[33434].size() == 1 && std::fabs(rb.tags[33434][0] - 0.02) < 1e-6);
+    CHECK(rb.tags[34855].size() == 1 && rb.tags[34855][0] == 250.0);
 }
 
 // Frames of another size or another CFA pattern are rejected: burst merge in memory and frame by frame, HDR bracket

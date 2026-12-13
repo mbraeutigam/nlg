@@ -42,6 +42,10 @@
     X("bloomTint", "scene_optics.bloom_tint", bloom_tint, bloom_tint, 0.0f, false)                                              \
     X("bloomTintHue", "scene_optics.bloom_tint_hue", bloom_tint_hue, bloom_tint_hue, 30.0f, false)                              \
     X("bloomNeutral", "scene_optics.bloom_neutral", bloom_neutral, bloom_neutral, 0.0f, false)                                  \
+    X("sequence.interval_s", "sequence.interval_s", sequence_interval_s, sequence_interval_s, 0.0f, false)                      \
+    X("sequence.kind", "sequence.kind", sequence_kind, sequence_kind, 0.0f, false)                                              \
+    X("sequence.slit", "sequence.slit", sequence_slit, sequence_slit, 0.5f, false)                                              \
+    X("sequence.reverse", "sequence.reverse", sequence_reverse, sequence_reverse, 0.0f, false)                                  \
     X("haze.density", "haze.density", haze_density, haze_density, 0.0f, false)                                                  \
     X("haze.horizon", "haze.horizon", haze_horizon, haze_horizon, 0.45f, false)                                                 \
     X("haze.blue", "haze.blue", haze_blue, haze_blue, 1.5f, false)                                                              \

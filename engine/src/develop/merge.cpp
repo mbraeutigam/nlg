@@ -328,6 +328,12 @@ std::vector<uint8_t> opcode_list(const std::vector<Opcode>& ops) {  // like dng_
     return b;
 }
 
+Entry e_rational(int tag, double v) {  // positive, below 42 (exposure time in s)
+    Entry e{tag, 5, 1, {}};
+    put(e.payload, uint32_t(std::llround(v * 1e8)));
+    put(e.payload, uint32_t(100000000));
+    return e;
+}
 Entry e_srational(int tag, double v) {  // like lab: (round(v · 10⁶), 10⁶)
     Entry e{tag, 10, 1, {}};
     put(e.payload, int32_t(std::llround(v * 1e6)));
@@ -671,7 +677,10 @@ bool align_burst_dngs(const std::vector<std::string>& paths, int ref_index, std:
         std::vector<double> pairs;
         frame_noise(alt, s, o, &pairs);
         const std::string tmp = paths[k] + ".tmp";
-        if (!write_merged(tmp, out, alt, pairs, error)) return false;
+        std::vector<Entry> exposure;  // time and ISO stay: the frames of the module sequence are matched with them
+        const std::vector<double>&time = alt.tags[33434], &iso = alt.tags[34855];
+        if (!time.empty() && !iso.empty()) exposure = {e_rational(33434, time[0]), e_short(34855, {uint16_t(iso[0])})};
+        if (!write_merged(tmp, out, alt, pairs, error, exposure)) return false;
         if (std::rename(tmp.c_str(), paths[k].c_str()) != 0) {
             std::remove(tmp.c_str());
             return error = "cannot replace " + paths[k], false;

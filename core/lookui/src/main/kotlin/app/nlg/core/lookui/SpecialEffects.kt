@@ -59,6 +59,8 @@ object SpecialEffects {
         SpecialEffect("coma", O, mapOf("coma.amount" to 0.5f), listOf("length")),
         SpecialEffect("motion_blur", O, mapOf("motion_blur.length" to 0.02f), listOf("angle", "parallax")),
         SpecialEffect("zoom_burst", O, mapOf("zoom_burst.amount" to 0.15f), listOf("protect", "dolly")),
+        // Cameras with several frames in one picture (docs/50 #41 to #45): on = the shutter takes a burst, strength = interval
+        SpecialEffect("sequence", O, mapOf("sequence.interval_s" to 0.2f), listOf("kind", "slit", "reverse")),
         SpecialEffect("collodion", F, mapOf("collodion.amount" to 1f), listOf("ortho", "edge")),
         SpecialEffect("daguerreotype", F, mapOf("daguerreotype.amount" to 1f), listOf("tarnish")),
         SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("kind", "foliage")),
@@ -110,8 +112,8 @@ object SpecialEffects {
     fun copyFrom(s: Viewfinder.FilmSettings, card: Viewfinder.FilmSettings): Viewfinder.FilmSettings =
         (NAMES + PREFLASH).fold(s) { acc, n -> card[n]?.let { acc.with(n, it) } ?: acc }
 
-    /** Short names of controls that take whole numbers only (process kinds, number of coats, inks or tones). */
-    private val STEPPED = setOf("kind", "coats", "inks", "tones")
+    /** Short names of controls that take whole numbers only (process kinds, number of coats, inks or tones, direction). */
+    private val STEPPED = setOf("kind", "coats", "inks", "tones", "reverse")
 
     /** Whether the slider for [name] snaps to whole numbers. */
     fun isWhole(name: String): Boolean = name.substringAfter('.') in STEPPED

@@ -1,10 +1,12 @@
 // Development parity (docs/12 §6, M3): DNG → engine against the lab chain with the same pack tables.
 // Threshold: ΔE2000 mean ≤ 0.3, p95 ≤ 1.0.
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <limits>
 #include <thread>
@@ -523,6 +525,113 @@ TEST(darkroom_no_grain_by_name) {
         CHECK(c.linear != a.linear);  // grain acts without no_grain
     }
     nlg::vk::destroy_context(ctx);
+}
+
+// Copy of a little-endian DNG with exposure time (1/den s) and ISO 100 in IFD0, written as a new IFD at the end
+static bool with_exposure(const std::string& from, const std::string& to, uint32_t den) {
+    std::ifstream in(from, std::ios::binary);
+    std::vector<uint8_t> b{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    if (b.size() < 8 || b[0] != 'I') return false;
+    auto u32 = [](uint32_t v) { return std::array<uint8_t, 4>{uint8_t(v), uint8_t(v >> 8), uint8_t(v >> 16), uint8_t(v >> 24)}; };
+    const size_t ifd = b[4] | b[5] << 8 | b[6] << 16 | size_t(b[7]) << 24;
+    const int n = b[ifd] | b[ifd + 1] << 8;
+    std::vector<std::array<uint8_t, 12>> e(static_cast<size_t>(n));
+    std::memcpy(e.data(), &b[ifd + 2], e.size() * 12);
+    if (b.size() % 2) b.push_back(0);
+    const auto at = u32(uint32_t(b.size()));
+    for (uint32_t v : {1u, den})
+        for (uint8_t x : u32(v)) b.push_back(x);
+    e.push_back({0x9A, 0x82, 5, 0, 1, 0, 0, 0, at[0], at[1], at[2], at[3]});  // 33434
+    e.push_back({0x27, 0x88, 3, 0, 1, 0, 0, 0, 100, 0, 0, 0});                // 34855
+    std::sort(e.begin(), e.end(), [](const auto& x, const auto& y) { return (x[0] | x[1] << 8) < (y[0] | y[1] << 8); });
+    const auto start = u32(uint32_t(b.size()));
+    std::copy(start.begin(), start.end(), b.begin() + 4);
+    b.push_back(uint8_t(e.size())), b.push_back(uint8_t(e.size() >> 8));
+    for (const auto& x : e) b.insert(b.end(), x.begin(), x.end());
+    b.insert(b.end(), 4, 0);
+    std::ofstream out(to, std::ios::binary);
+    out.write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size()));
+    return bool(out);
+}
+
+// Frame sequence (docs/50 #41 to #45) with a burst of the same capture: the shutter (kind 0) gives the image without a burst.
+// The darkroom folds again when the controls change and after a new look. A frame with twice the exposure of the main
+// frame (time × ISO) is scaled to half. Development and darkroom agree that the fold acts.
+TEST(darkroom_sequence_folds_again) {
+    const std::string dng = kRawDir + "/rggb_d65/input.dng";
+    if (!std::ifstream(dng) || !std::ifstream(kPackDir + "/index.json")) {
+        ::nlg::test::skip("test capture or pack is missing");
+        return;
+    }
+    const std::string main = "/data/local/tmp/nlg_seq_main.dng", twice = "/data/local/tmp/nlg_seq_twice.dng";
+    CHECK(with_exposure(dng, main, 100) && with_exposure(dng, twice, 50));
+    nlg::vk::Context ctx;
+    std::string err;
+    CHECK_MSG(nlg::vk::create_context(ctx, err), err);
+    {
+        Developer dev;
+        dev.use_context(&ctx);
+        DarkroomSession session(dev);
+        CHECK_MSG(session.open(main, 400, Meter::Center, err), err);
+        CHECK_MSG(session.set_look(kPackDir, "warm400", "neutral", 5500.0, {}, err), err);
+        const nlg::preview::FilmSettings off = session.defaults();
+        auto with = [&](float kind) {
+            nlg::preview::FilmSettings s = off;
+            CHECK(nlg::preview::set_module_param(s, "sequence.interval_s", 0.1f) &&
+                  nlg::preview::set_module_param(s, "sequence.kind", kind));
+            return s;
+        };
+        auto render = [&](const nlg::preview::FilmSettings& s) {
+            std::vector<float> lin;
+            std::vector<uint8_t> rgba;
+            CHECK_MSG(session.render(&s, true, &lin, rgba, err), err);
+            return lin;
+        };
+        auto worst = [](const std::vector<float>& a, const std::vector<float>& b) {
+            double d = !a.empty() && a.size() == b.size() ? 0.0 : 1e9;
+            for (size_t i = 0; i < a.size() && i < b.size(); ++i) d = std::max(d, std::fabs(double(a[i]) - b[i]));
+            return d;
+        };
+        const std::vector<float> plain = render(off);
+        CHECK_MSG(session.add_exposures({main, main, main}, Meter::Center, err), err);
+        CHECK(render(off) == plain);                      // off: the burst has no effect
+        const double still = worst(render(with(0.0f)), plain);
+        std::printf("    still burst against one frame %.2e\n", still);
+        CHECK(still < 5e-3);
+        const std::vector<float> grid = render(with(3.0f));  // only the controls changed
+        CHECK(worst(grid, plain) > 0.05);
+        CHECK(render(off) == plain);
+        CHECK(render(with(3.0f)) == grid);
+        CHECK_MSG(session.set_look(kPackDir, "warm400", "neutral", 5500.0, {}, err), err);
+        CHECK(render(with(3.0f)) == grid);                // new look: new pass, the fold is there again
+        CHECK_MSG(session.add_exposures({twice, twice, twice}, Meter::Center, err), err);
+        const std::vector<float> drift = render(with(0.0f));
+        CHECK(worst(drift, plain) > 0.02);                // same raw values at twice the exposure: half the light
+        // Development per job
+        auto develop = [&](const nlg::preview::FilmSettings& s, const std::vector<std::string>& extra) {
+            Request req;
+            req.dng_path = main;
+            req.pack_dir = kPackDir;
+            req.film = "warm400";
+            req.output = "neutral";
+            req.keep_linear = true;
+            req.no_grain = true;
+            req.has_settings = true;
+            req.settings = s;
+            req.exposures = extra;
+            Result r;
+            CHECK_MSG(dev.develop(req, r, err), err);
+            return r.linear;
+        };
+        const std::vector<float> one = develop(off, {});
+        CHECK(develop(off, {main, main, main}) == one);
+        CHECK(worst(develop(with(0.0f), {main, main, main}), one) < 5e-3);
+        CHECK(worst(develop(with(0.0f), {twice, twice, twice}), one) > 0.02);
+        CHECK(worst(develop(with(4.0f), {main, main, main}), one) > 0.05);
+    }
+    nlg::vk::destroy_context(ctx);
+    std::remove(main.c_str());
+    std::remove(twice.c_str());
 }
 
 // Multiple exposure in the darkroom via named inputs (Plan 4a, task 9): look with the variant doppel,

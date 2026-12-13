@@ -59,7 +59,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 45 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy`, `edge_smear`, `light_rays`, `mordancage`, `chromo_litho`, `dye_transfer`, `image_transfer` and `tone_line` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 46 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy`, `edge_smear`, `light_rays`, `mordancage`, `chromo_litho`, `dye_transfer`, `image_transfer`, `tone_line` and `sequence` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
 
 | # | Row | Sub-heading | Extra controls when on |
 |---|---|---|---|
@@ -74,44 +74,45 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 9 | `coma` | Optik | `length` |
 | 10 | `motion_blur` | Optik | `angle`, `parallax` |
 | 11 | `zoom_burst` | Optik | `protect`, `dolly` |
-| 12 | `collodion` | Film | `ortho`, `edge` |
-| 13 | `daguerreotype` (docs/50 P7) | Film | `tarnish` |
-| 14 | `infrared` | Film | `kind`, `foliage` |
-| 15 | `redscale` (docs/50 F1) | Film | `ev` |
-| 16 | `solarization` | Film | `threshold` |
-| 17 | `autochrome` | Film | `kind`, `grain_um` |
-| 18 | `two_color` (docs/50 F3) | Film | `balance` |
-| 19 | `trichrome` (docs/50 C1) | Film | `interval_s` |
-| 20 | `reticulation` | Film | `cell_um` |
-| 21 | `uneven_dev` | Film | `surge` |
-| 22 | `lith` | Abzug & Druck | `contrast`, `warmth` |
-| 23 | `posterize` (docs/50 #9) | Abzug & Druck | `tones`, `soft` |
-| 24 | `bas_relief` (docs/50 #11) | Abzug & Druck | `shift_mm`, `angle` |
-| 25 | `tone_line` (docs/50 #10) | Abzug & Druck | `width_mm`, `threshold` |
-| 26 | `mordancage` (docs/50 #14) | Abzug & Druck | `lift`, `shift_mm`, `veil_mm` |
-| 27 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
-| 28 | `anthotype` (docs/50 #25) | Abzug & Druck | `kind`, `sun` |
-| 29 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
-| 30 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
-| 31 | `dye_transfer` (docs/50 #31) | Abzug & Druck | `contrast`, `saturation` |
-| 32 | `chromo_litho` (docs/50 #30) | Abzug & Druck | `tones`, `saturation` |
-| 33 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
-| 34 | `opalotype` (docs/50 #33) | Abzug & Druck | `soft`, `spread_mm` |
-| 35 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
-| 36 | `texture_screen` (docs/50 #12) | Abzug & Druck | `kind`, `pitch_mm` |
-| 37 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
-| 38 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
-| 39 | `photocopy` (docs/50 #38) | Abzug & Druck | `contrast`, `streaks` |
-| 40 | `spirit_copy` (docs/50 #39) | Abzug & Druck | `run`, `fade` |
-| 41 | `instant_chem` | Abzug & Druck | `cast` |
-| 42 | `image_transfer` (docs/50 #40) | Abzug & Druck | `bleed`, `dropout` |
-| 43 | `carrier_border` (docs/50 #13) | Abzug & Druck | `width_mm`, `rough` |
-| 44 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
-| 45 | `projector` | Präsentation | `hotspot`, `warmth` |
+| 12 | `sequence` (docs/50 #41 to #45) | Optik | `kind`, `slit`, `reverse` |
+| 13 | `collodion` | Film | `ortho`, `edge` |
+| 14 | `daguerreotype` (docs/50 P7) | Film | `tarnish` |
+| 15 | `infrared` | Film | `kind`, `foliage` |
+| 16 | `redscale` (docs/50 F1) | Film | `ev` |
+| 17 | `solarization` | Film | `threshold` |
+| 18 | `autochrome` | Film | `kind`, `grain_um` |
+| 19 | `two_color` (docs/50 F3) | Film | `balance` |
+| 20 | `trichrome` (docs/50 C1) | Film | `interval_s` |
+| 21 | `reticulation` | Film | `cell_um` |
+| 22 | `uneven_dev` | Film | `surge` |
+| 23 | `lith` | Abzug & Druck | `contrast`, `warmth` |
+| 24 | `posterize` (docs/50 #9) | Abzug & Druck | `tones`, `soft` |
+| 25 | `bas_relief` (docs/50 #11) | Abzug & Druck | `shift_mm`, `angle` |
+| 26 | `tone_line` (docs/50 #10) | Abzug & Druck | `width_mm`, `threshold` |
+| 27 | `mordancage` (docs/50 #14) | Abzug & Druck | `lift`, `shift_mm`, `veil_mm` |
+| 28 | `alt_print` (docs/50 P1) | Abzug & Druck | `kind`, `contrast` |
+| 29 | `anthotype` (docs/50 #25) | Abzug & Druck | `kind`, `sun` |
+| 30 | `gum_print` (docs/50 P2) | Abzug & Druck | `kind`, `coats`, `pigment` |
+| 31 | `gravure` (docs/50 P3) | Abzug & Druck | `kind`, `warmth`, `plate_mark` |
+| 32 | `dye_transfer` (docs/50 #31) | Abzug & Druck | `contrast`, `saturation` |
+| 33 | `chromo_litho` (docs/50 #30) | Abzug & Druck | `tones`, `saturation` |
+| 34 | `cyanotype` | Abzug & Druck | `contrast`, `tea` |
+| 35 | `opalotype` (docs/50 #33) | Abzug & Druck | `soft`, `spread_mm` |
+| 36 | `hand_color` (docs/50 P6) | Abzug & Druck | `saturation` |
+| 37 | `texture_screen` (docs/50 #12) | Abzug & Druck | `kind`, `pitch_mm` |
+| 38 | `halftone` (docs/50 P4) | Abzug & Druck | `kind`, `lpi` |
+| 39 | `screen_print` (docs/50 P5) | Abzug & Druck | `inks`, `hue_first`, `hue_second` |
+| 40 | `photocopy` (docs/50 #38) | Abzug & Druck | `contrast`, `streaks` |
+| 41 | `spirit_copy` (docs/50 #39) | Abzug & Druck | `run`, `fade` |
+| 42 | `instant_chem` | Abzug & Druck | `cast` |
+| 43 | `image_transfer` (docs/50 #40) | Abzug & Druck | `bleed`, `dropout` |
+| 44 | `carrier_border` (docs/50 #13) | Abzug & Druck | `width_mm`, `rough` |
+| 45 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
+| 46 | `projector` | Präsentation | `hotspot`, `warmth` |
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
-- **Extra controls:** range, label and default come from the generated `ModuleCatalog` and `ModuleStrings`; "Zurück" (back) returns to the module default. `kind`, `coats` and `inks` snap to whole numbers. A `kind` slider shows the name of the process as its value; the names are read from the help text of the control ("0 Platin (…), 1 Palladium (…); …"). Test tags `special_<module>_<control>`.
-- **Burst:** `trichrome` (docs/50 C1) is the only row that changes the capture: while it is on, the shutter takes three frames at `interval_s` (0.2 … 2 s, shown in s). The interval acts only on the capture, not on the image of the viewfinder.
+- **Extra controls:** range, label and default come from the generated `ModuleCatalog` and `ModuleStrings`; "Zurück" (back) returns to the module default. `kind`, `coats`, `inks`, `tones` and `reverse` snap to whole numbers. A `kind` slider shows the name of the process as its value; the names are read from the help text of the control ("0 Platin (…), 1 Palladium (…); …"). Test tags `special_<module>_<control>`.
+- **Burst:** `trichrome` (docs/50 C1) and `sequence` (docs/50 #41 to #45) change the capture: while one is on, the shutter takes several frames at `interval_s` (shown in s): three for `trichrome`, 4 to 7 for `sequence` (by `kind`, `BurstPlan.of`). With both on, `sequence` goes first. The strength slider of `sequence` is the interval itself. The interval acts only on the capture, not on the image of the viewfinder.
 - **Black-and-white only:** `hand_color` (`monoOnly`) cannot be switched on while the film is a colour film and the output is not black-and-white paper. The row then shows the hint "Nur mit Schwarzweißfilm oder -papier". A switched-on row stays switchable off.
 - **Not in the card:** all other controls in §2.1 (reachable in Pro). They keep their values.
 - Dice, factory and the marker "geändert" work as in docs/47 §3.

@@ -847,7 +847,7 @@ private fun SpecialEffectRow(e: SpecialEffect, s: Viewfinder.FilmSettings, onSet
         }
     }
     if (on) Column(Modifier.padding(start = 40.dp)) {
-        ModuleSlider(e.main, s, onSettings, reset = e.on.getValue(e.main), format = "%.2f", tag = "special_${e.id}_amount")
+        ModuleSlider(e.main, s, onSettings, reset = e.on.getValue(e.main), tag = "special_${e.id}_amount")
         for (n in e.extraNames) ModuleSlider(n, s, onSettings, tag = "special_${n.replace('.', '_')}")
     }
 }
