@@ -1740,11 +1740,18 @@ def _res_part(s: str) -> str:
     return re.sub(r"[^a-z0-9_]", "_", re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", s).lower())
 
 
+def core_card_kind(m: ModuleSpec) -> list[str]:
+    """["kind"] if a module with a card in the core (ui: own without ui/) has a live number control `kind`, otherwise []."""
+    p = m.params.get("kind") if m.ui == "own" else None
+    return ["kind"] if p and p.art == "live" and p.kind == "number" else []
+
+
 def module_strings(mods: list[ModuleSpec]) -> list[ModuleString]:
     """Texts of all modules with ui: standard or an own card in ui/ (own_card) in catalog order: title, per
     control from card_text_params label and help (if present) and for enum a text per choice with text, then per object
     its label (if present). For ui: standard the schema requires all these texts except help; an own card
-    fetches them via ModuleStrings (Plan 5b, acceptance U3). Duplicate names are an error."""
+    fetches them via ModuleStrings (Plan 5b, acceptance U3). A card in the core (ui: own without ui/) gets only label
+    and help of a live number control `kind`: the names of the kinds are in its help. Duplicate names are an error."""
     order = [m for m in mods if m.stage == "core"] + [m for m in mods if m.stage != "core"]
     out: list[ModuleString] = []
     seen: dict[str, str] = {}
@@ -1761,11 +1768,14 @@ def module_strings(mods: list[ModuleSpec]) -> list[ModuleString]:
         out.append(ModuleString(name, what, key, texts))
 
     for m in order:
-        if m.ui != "standard" and not m.own_card:
+        card = m.ui == "standard" or m.own_card
+        names = card_text_params(m) if card else core_card_kind(m)
+        if not card and not names:
             continue
         _check_id(m)
-        add(m, f"module_{m.id}_title", "title", m.id, m.title, "title")
-        for n in card_text_params(m):
+        if card:
+            add(m, f"module_{m.id}_title", "title", m.id, m.title, "title")
+        for n in names:
             p, q = m.params[n], qualified(m, n)
             if p.label:
                 add(m, f"module_{m.id}_{n}_label", "label", q, p.label, f"params.{n}.label")
@@ -1775,7 +1785,7 @@ def module_strings(mods: list[ModuleSpec]) -> list[ModuleString]:
                 for c in (c for c in p.choices or () if c in p.choice_labels):
                     add(m, f"module_{m.id}_{n}_choice_{_res_part(c)}", "choice", (q, c), p.choice_labels[c],
                         f"params.{n}.choice_labels.{c}")
-        for prefix, o in m.objects.items():
+        for prefix, o in m.objects.items() if card else ():
             if o.label:
                 add(m, f"module_{m.id}_obj_{_res_part(prefix)}_label", "group", (m.id, prefix), o.label,
                     f"objects.{prefix}.label")

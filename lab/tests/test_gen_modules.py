@@ -2679,11 +2679,14 @@ def test_module_strings_kotlin_covers_resources(tmp_path):
 
 def test_module_strings_checked_in_are_empty():
     """Checked-in texts belong exactly to the modules with ui: standard or an own card in ui/ (at the start
-    none: two empty resource files, ModuleStrings without entries); per module at least the title."""
+    none: two empty resource files, ModuleStrings without entries); per module at least the title. Cards in the core get
+    only label and help of a live number control `kind`."""
     standard = [m.id for m in load_modules(REPO / "modules") if m.ui == "standard" or m.own_card]
     for rel in ("core/lookui/src/main/res/values/module_strings.xml",
                 "core/lookui/src/main/res/values-de/module_strings.xml"):
         names = set(_xml_strings((REPO / rel).read_text(encoding="utf-8")))
+        names -= {f"module_{m.id}_kind_{what}" for m in load_modules(REPO / "modules") if _gen().core_card_kind(m)
+                  for what in ("label", "help")}
         assert all(any(n.startswith(f"module_{mid}_") for mid in standard) for n in names), rel
         assert {f"module_{mid}_title" for mid in standard} <= names, rel
     kt = (REPO / "core/lookui/src/main/kotlin/app/nlg/core/lookui/gen/ModuleStrings.kt").read_text(encoding="utf-8")
@@ -2693,7 +2696,8 @@ def test_module_strings_checked_in_are_empty():
 def test_module_strings_own_card(tmp_path):
     """Plan 5b, acceptance U3: An own card in ui/ fetches its texts via ModuleStrings. The generator writes
     title, label, help, texts of the choices and of the objects from module.yaml as with ui: standard, for all controls except
-    art: lab; it omits missing optional texts. ui: own without ui/ (card in the core) gets no texts, and without
+    art: lab; it omits missing optional texts. ui: own without ui/ (card in the core) gets only label and help of a live
+    number control kind (the names of the kinds), and without
     modules with ui/ the header of ModuleStrings.kt stays as before."""
     gen = _gen()
     _std_module(tmp_path, "alpha")
@@ -2706,6 +2710,10 @@ def test_module_strings_own_card(tmp_path):
                   "label": {"de": "Nur Lab", "en": "Lab only"}}}, plugin="own")
     _ui_card(own, "own")
     make(tmp_path, "core_card", hooks={"exposure.logh": 30}, title={"de": "Kern", "en": "Core"})  # ui: own, no ui/
+    make(tmp_path, "core_kind", hooks={"exposure.logh": 40}, title={"de": "Kern", "en": "Core"}, params={
+        "kind": {"kind": "number", "art": "live", "default": 0.0, "range": [0, 1], "label": {"de": "Art", "en": "Kind"},
+                 "help": {"de": "0 Eins, 1 Zwei.", "en": "0 one, 1 two."}},
+        "other": {"kind": "number", "art": "live", "default": 0.0, "range": [0, 1], "label": _DE_EN}})
     mods = load_modules(tmp_path)
     de = _xml_strings(gen.write_module_strings_xml(mods, "de"))
     en = _xml_strings(gen.write_module_strings_xml(mods, "en"))
@@ -2715,6 +2723,7 @@ def test_module_strings_own_card(tmp_path):
     assert list(de) == list(en)
     assert de["module_own_title"] == "Eigen" and en["module_own_amount_label"] == "Amount"
     assert not any(n.startswith("module_core_card_") for n in de)
+    assert [n for n in de if n.startswith("module_core_kind_")] == ["module_core_kind_kind_label", "module_core_kind_kind_help"]
     kt = gen.write_module_strings_kt(mods)
     assert set(re.findall(r"R\.string\.(\w+)", kt)) == set(de)
     assert '"own" to R.string.module_own_title' in kt

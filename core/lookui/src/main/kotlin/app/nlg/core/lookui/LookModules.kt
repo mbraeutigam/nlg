@@ -20,6 +20,7 @@ import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
 import app.nlg.core.engine.with
 import app.nlg.core.lookui.gen.ModuleOwnCards
+import app.nlg.core.lookui.gen.ModuleStrings
 import app.nlg.core.presets.gen.ModuleCatalog
 import kotlin.math.roundToInt
 
@@ -163,8 +164,19 @@ fun ModuleControls(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, edit:
     LookSlider(stringResource(R.string.modules_yellowing), s.yellowing, 0f, 0f..1f, "%.0f %%", edit, display = 100f) { v -> { it.copy(yellowing = v) } }
     LookSlider(stringResource(R.string.modules_matte), s.matte, 0f, 0f..1f, "%.0f %%", edit, display = 100f) { v -> { it.copy(matte = v) } }
     LookSlider(stringResource(R.string.modules_paper_texture), s.paperTexture, 0f, 0f..1f, "%.0f %%", edit, display = 100f) { v -> { it.copy(paperTexture = v) } }
-    if (s.paperTexture > 0f) LookSlider(stringResource(R.string.modules_texture_size), s.textureUm, 80f, 20f..300f, "%.0f µm", edit) { v ->
-        { it.copy(textureUm = v) }
+    if (s.paperTexture > 0f) {
+        // Kind of paper (docs/50 §11 #48 to #50); the names come from the help text in module.yaml
+        val papers = ModuleStrings.help("paper_texture.kind")?.let { SpecialEffects.kindNames(stringResource(it)) }.orEmpty()
+        ChipLine {
+            papers.forEachIndexed { i, label ->
+                FilterChip(selected = (s["paper_texture.kind"] ?: 0f).roundToInt() == i,
+                    onClick = { edit.tap { it.with("paper_texture.kind", i.toFloat()) } },
+                    label = { Text(label) }, modifier = Modifier.testTag("paper_texture_kind_$i"))
+            }
+        }
+        LookSlider(stringResource(R.string.modules_texture_size), s.textureUm, 80f, 20f..300f, "%.0f µm", edit) { v ->
+            { it.copy(textureUm = v) }
+        }
     }
     LookSlider(stringResource(R.string.modules_dust), s.dust, 0f, 0f..1f, "%.0f %%", edit, display = 100f) { v -> { it.copy(dust = v) } }
     if (s.dust > 0f) LookSlider(stringResource(R.string.modules_dust_size), s.dustUm, 40f, 10f..200f, "%.0f µm", edit) { v ->

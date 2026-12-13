@@ -45,7 +45,8 @@ thread spacing.
   of 1" of `check_parity_stats` for dark films (mean 1.040 in engine and lab alike, sd 0.18): the ink is moved in
   density, and a density change symmetric about 0 raises the mean linear value (Jensen's inequality). That check
   assumes a pure relief; it is not a difference between engine and lab.
-- The card of the module is hand-written (`ui: own`) and does not show `kind` yet.
+- The card of the module is hand-written (`ui: own`, `LookModules.kt`): chips for the kind appear below the strength while
+  the strength is above 0. Their names come from the help text of `kind`.
 
 | Control | Default | Meaning |
 |---|---|---|

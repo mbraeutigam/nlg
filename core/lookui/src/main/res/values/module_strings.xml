@@ -345,6 +345,8 @@
     <string name="module_spirit_copy_run_help">Place in the run (0 = first copy, 1 = end of the master): late copies are paler and cloudier.</string>
     <string name="module_spirit_copy_fade_label">Fade</string>
     <string name="module_spirit_copy_fade_help">Loss of dye from the start to the end of the sheet (top to bottom; 0 = even).</string>
+    <string name="module_paper_texture_kind_label">Paper</string>
+    <string name="module_paper_texture_kind_help">0 photo paper (fine relief), 1 watercolour paper (coarse grain, ink collects in the hollows), 2 Japanese paper (long fibres, slightly translucent), 3 canvas (weave); the texture size is the grain, the fibre width or the thread spacing.</string>
     <string name="module_instant_chem_title">Instant film chemistry</string>
     <string name="module_instant_chem_amount_label">Strength</string>
     <string name="module_instant_chem_amount_help">Undeveloped patches at the far edge and roller marks (0 = off).</string>

@@ -370,6 +370,8 @@ Design (batch K, 13.12.2026). One module `sequence` ("Bildfolge") with `kind` 0 
 | 49 | Japanpapier | Thin fibre paper: visible long fibres, slightly translucent | `paper_texture`, new kind | S. Built: paper_texture (`kind` 2), this commit. |
 | 50 | Leinwand | Photo emulsion on canvas: weave structure, slight relief | `paper_texture`, new kind | S. Built: paper_texture (`kind` 3), this commit. |
 
+Built: choice of the paper kinds (#48 to #50) in the hand-written card of `paper_texture` (Pro, "Bausteine"), this commit: chips below the strength, names from the help text of `kind`.
+
 ### 11.6 Checked and dropped
 
 Considered during the search and not included:

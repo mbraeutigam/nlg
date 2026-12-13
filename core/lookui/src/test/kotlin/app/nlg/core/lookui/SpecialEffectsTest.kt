@@ -120,7 +120,8 @@ class SpecialEffectsTest {
     fun kindNamesComeFromTheHelpTextsInBothLanguages() {
         assertEquals(listOf("Platin", "Palladium"), SpecialEffects.kindNames("0 Platin (kühl, neutral), 1 Palladium (warm); Rest."))
         assertTrue(SpecialEffects.kindNames("Zahl der Schichten (1 bis 3).").isEmpty())
-        val kinds = SpecialEffects.ALL.flatMap { it.extraNames }.filter { SpecialEffects.isKind(it) }
+        // paper_texture has a hand-written card in LookModules.kt with chips for the kinds
+        val kinds = SpecialEffects.ALL.flatMap { it.extraNames }.filter { SpecialEffects.isKind(it) } + "paper_texture.kind"
         assertTrue(kinds.isNotEmpty())
         for (dir in listOf("values", "values-de")) {
             val xml = File("src/main/res/$dir/module_strings.xml").readText()
