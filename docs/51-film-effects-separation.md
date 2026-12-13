@@ -1,0 +1,395 @@
+# 51 – Separating Film and Effects (Concept)
+
+State of 13.12.2026, code at a08625a. Concept only, nothing is built. The user decides (§10).
+
+**Question:** Do the stylistic effects still belong in the film presets? Film and effects are two things, but a shared look needs both.
+
+**Short answer:**
+- Separate them in the app, not in the file. The name of a control already says to which side it belongs. One table (module → layer) is enough.
+- A look stays one flat file in format 3. **No format 4, no migration.** Old photos keep their values and develop to the same image.
+- New is one small object: the **effect recipe** (a named set of effect values without a film). It fits any film and can be shared alone.
+- The first step is a correction: effects must survive a change of film, filter, light or output. Today most of these changes delete them (§1.3).
+
+**Basis:** docs/46 (modules), docs/48 §3 (effect rows), docs/50 §7, §8, §11.6 (recipes postponed to this document), docs/34 (simple mode), docs/17 (preset bar), docs/27 (strength), docs/31 (film border).
+
+**Paths in this document:** file names without a path are unique in the repository. The most used ones: `FilmState.kt`, `ViewfinderController.kt`, `PresetFactory.kt`, `FactorySimple.kt`, `PresetCarousel.kt`, `MyPresetsScreen.kt`, `PresetSharing.kt`, `Capture.kt` (feature/viewfinder), `DarkroomController.kt`, `FilmDefaults.kt` (feature/darkroom), `SpecialEffects.kt`, `LookCardUi.kt`, `LookCard.kt` (core/lookui), `LookFile.kt`, `UserPresets.kt`, `PresetShare.kt` (core/presets), `Recipe.kt` (core/media).
+
+## 1. Current state
+
+### 1.1 Where effect values live
+
+There are two kinds of effect values, and they behave differently.
+
+| Kind | Where | Examples | Changing it |
+|---|---|---|---|
+| Live control | `Viewfinder.FilmSettings`, most of them in the map `extra` | all 48 rows of "Spezialeffekte" (`SpecialEffects.kt:50–103`), `dust`, `aging`, `fringe`, `vignette` | acts at once |
+| Baked block | `Adjustments.modules` and `moduleValues` (10 selectable modules) | `toning`, `light_leak`, `glow`, `veil`, `diffusion`, `graduated` | film is baked again |
+| Baked core field | `LookSpec` (`core.filters`, `core.film_aging`, `core.cross_process`, `LookFile.kt:18–20`) | front filter, expired film | film is baked again |
+
+No field says "this is film" or "this is effect". Film, tone and effects lie side by side in one map.
+
+**Factory films contain no special effect.** The start values of a film (`defaults` in `films/<id>/film.json`) name only `scene_optics`, `lateral_ca`, `halation`, `adjacency`, and for Neon also `matte` and `split_tone`. So the two things are already separate in the data. Only the handling in the app mixes them.
+
+### 1.2 How the values travel
+
+| Station | What happens | Source |
+|---|---|---|
+| Viewfinder → photo | Look and all controls go into the recipe | `Capture.kt:641`, `Recipe.kt:109–133` |
+| Own preset | Film, output, all live controls, blocks in one file | `UserPresets.kt:52–60` |
+| Sharing | Same content without internal fields, file or QR code | `PresetShare.kt:68–75`, `189–199` |
+| Darkroom | Reads the recipe, shows the same look card, writes all values back | `DarkroomScreen.kt:385` |
+| Last look | Same fields in the preferences | `LookMemory.kt:100–131` |
+
+All stations use `LookFile.write` and `LookFile.read`. Format 3 stores every control under `<module>.<control>`. Unknown names are kept (`LookFile.kt:106`, `154–156`).
+
+### 1.3 What is awkward: effects disappear
+
+`FilmState.apply()` bakes the film and then takes the film's own start values. It keeps six values at most (`FilmState.kt:90–91`, `ViewfinderController.kt:746–750`). Whoever does not pass the old values explicitly loses all live effects. The result differs from place to place:
+
+| Action | Live effects (e.g. `projector`) | Blocks, filter, ageing | Source |
+|---|---|---|---|
+| Film in the look card (simple) | **lost** | stay | `FactorySimple.kt:167` → `FilmState.kt:123–131` |
+| ISO gesture, speed in the look card | **lost**, although the comment says "controls stay" | stay | `FilmState.kt:133–145`, merge in `90–91` |
+| Film in the preset bar | lost (everything is reset on purpose) | lost | `FilmState.kt:170–177` |
+| Dice (simple) | stay | stay | `FactorySimple.kt:121–126`, `205` |
+| Filter, light, output, cross, ageing or block (Pro) | **lost** | stay | `PresetFactory.kt:515–525` |
+| Block value in "Feinabstimmung" (Pro) | stay | stay | `PresetFactory.kt:563–572` |
+| Character in the look card | stay | stay | `FactorySimple.kt:171`, `179–183` |
+| Film in the darkroom, same output | stay | stay | `DarkroomController.kt:238`, `FilmDefaults.kt:11–20` |
+| Film in the darkroom, other output | **lost** | stay | `DarkroomController.kt:239–241` |
+
+**Concrete cases:**
+1. The user sets `lantern_slide` and changes from a colour film to a black-and-white film in the look card: the slide frame is gone. With the dice it would stay.
+2. The user sets `halftone` and drags the pill from ISO 200 to 400: the print is gone.
+3. In the darkroom a change between two print films keeps the effects. A change to a cinema film deletes them, because the output changes.
+
+**The known bug (lens filter removes the slide frame until Undo)** is the fifth row of the table. The filter chip calls `factoryOnLook`, and that calls `f.apply()` without `then` (`PresetFactory.kt:523`). The same film is baked again, `selectFilmLocked` starts from the film defaults and copies only `ev`, `push`, `contrast`, `grain`, `halation`, `adjacency` (`ViewfinderController.kt:747–750`). `lantern_slide.amount` falls back to 0. Undo restores the whole snapshot including the controls (`PresetFactory.kt:172–176`), so the frame comes back. **Package 1 resolves it** (§9). It does not need the full separation: the cause is the missing hand-over, and light, output, cross and ageing have the same fault.
+
+### 1.4 What else is awkward
+
+- **Finding:** "Spezialeffekte" is one list with 48 checkboxes, each at least 48 dp high (`LookCardUi.kt:269–275`, `838`). That is more than 2300 dp of scrolling. All sections start open (`LookCardUi.kt:293`).
+- **Unreachable effects:** `dust`, scratches, `aging` (fade, yellowing), `paper_texture`, `fringe`, `misregister`, and the blocks `light_leak`, `glow`, `veil`, `diffusion`, `graduated`, `toning` exist only in Pro (`LookModules.kt:42–193`, `LookSections.kt:252–288`). Pro is hidden (`AppSettings.kt:141`). So "Verregnete Diaschau" (projector + dust + fading) cannot be set by hand today.
+- **No name:** a combination of effects can only be saved together with a film.
+- **Name suggestion and "Original":** both ignore special effects (`PresetFactory.kt:694–709`, `LookValues.kt:52–56`). A look with `cyanotype` can be called "Original" in the darkroom.
+- **Strength also fades the effects:** `core.strength` mixes the finished image, including `print.*` and `aging.*`, with a neutral reference (`film_common.glsl:415–421`, `film.frag:19–20`). At 50 % a slide frame is half transparent.
+- **Size of the QR code:** a preset stores all 225 live controls, also those that are off (`RecipeSettings.kt:31–37`); 164 of them belong to the 48 rows. Estimate for this document (same JSON, Deflate, Base45): about 2600 characters with nothing changed, about 3300 with 40 changed values. The limit of a QR code with error correction M is 3391. Each effect wave brings it closer, and codes of this density are hard to scan.
+
+## 2. Target model
+
+### 2.1 Four layers instead of three
+
+The proposal had film, effects and settings. The code shows a fourth: things that belong to the **capture**, not to the look.
+
+| Layer | Meaning | Who sets it | At a film change |
+|---|---|---|---|
+| **Film** | Emulsion, development, output medium. Values from measured data; sliders are factors on them | the film | replaced |
+| **Settings** (German: Ton) | Exposure, gradation, colour balance, and everything for which a film has a start value | the film sets the start, the user adjusts | as today (§3.1) |
+| **Effects** | Style: optics, unusual processes, print, ageing, presentation | the user or an effect recipe | **stay** |
+| **Capture** | How the picture was taken | the capture controls | not touched |
+
+**The rule that decides between Settings and Effects** (a test can check it): if any factory film has a start value for a control, it is not an effect. An effect is off for every film. Therefore "effect off" always means the module default, and the same effect values fit any film.
+
+### 2.2 Objects and fields
+
+| Object | Fields | Stored | New? |
+|---|---|---|---|
+| Film | `film.json` in the pack | assets | no |
+| **Effect recipe** (`EffectStack`) | `id`, `name`, `settings` (only the values that are set), `modules`, `variants`, optional `core.filters`, `core.film_aging`; no film, no output, no light | starter recipes as assets, own ones in `filesDir/effects/<id>.json` | **yes** |
+| Look (`UserPreset`, `Recipe`, share) | unchanged: film, output, light, all values flat | unchanged | no |
+| Label in the look | optional `effects: {id, name, borrowed}` next to `film` | inside the look | yes, optional |
+
+- **The look contains the effect values, not a reference to the recipe.** So a photo, a preset and a shared file never depend on a recipe that someone renames or deletes. The label only serves the display.
+- **Recipes are sparse.** They are laid over the values of the current film. This is necessary: `RecipeSettings.fromNamed` fills missing names with the general defaults, not with those of the film (`RecipeSettings.kt:43–56`). A recipe must never go through it alone.
+- **Borrowed values.** Some recipes need a value from another layer, for example "Amerikanische Nacht" needs blue shadows. A recipe may contain these and only these: `core.push`, `core.contrast`, `core.brightness_ev`, `grain.strength`, `halation.strength`, `adjacency.strength`, `highlights.amount`, `matte.amount`, `split_tone.*`, `scene_optics.*`, `lateral_ca.*`. Switching the recipe off returns them to the value of the film. Not allowed are `core.ev`, `core.shadows` and the blue filtration: they belong to the quick sliders in the viewfinder and are reset there (`FilmState.kt:259–272`).
+
+**Why not three real objects (film + effect object + settings) in the file?** It would need format 4, a migration of every preset and recipe, a second way to store the same value, and old apps could not read new looks. The benefit for the user is the same as with the table.
+
+### 2.3 Modules by layer (all 86)
+
+L = only in the lab or no own controls in the app catalog (11 modules). B = baked block. The other modules are live.
+
+| Layer | Modules | Number |
+|---|---|---|
+| **Film** | `core` (only part, see §2.4), `grain`, `halation`, `adjacency`, `irradiation` L, `cross_process` L, `silver_retention` L, `silver_retention_print` L | 8 |
+| **Settings** | `highlights`, `split_tone`, `matte`, `preflash`, `scene_optics`, `lateral_ca`, `dodge` B | 7 |
+| **Effects · Optics** | `haze`, `ground_fog`, `light_rays`, `prism`, `edge_smear`, `lens_ghosts`, `anamorphic`, `distortion`, `coma`, `motion_blur`, `zoom_burst`, `vignette`, `fringe`, `light_leak` B, `glow` B, `veil` B, `diffusion` B, `graduated` B, `filter` L, `pinhole` L, `starburst` L, `defocus` L | 22 |
+| **Effects · Film and plate** | `collodion`, `daguerreotype`, `infrared`, `redscale`, `solarization`, `autochrome`, `two_color`, `reticulation`, `uneven_dev`, `crossover`, `misregister`, `sabattier_film` B | 12 |
+| **Effects · Print and press** | `lith`, `metal_toning`, `toning` B, `sabattier_paper` B, `posterize`, `bas_relief`, `tone_line`, `mordancage`, `alt_print`, `anthotype`, `gum_print`, `gravure`, `dye_transfer`, `chromo_litho`, `cyanotype`, `opalotype`, `hand_color`, `texture_screen`, `halftone`, `screen_print`, `photocopy`, `spirit_copy`, `instant_chem`, `image_transfer`, `carrier_border` | 25 |
+| **Effects · Ageing** | `aging`, `dust`, `film_aging` L | 3 |
+| **Effects · Presentation** | `paper_texture`, `lantern_slide`, `scanner`, `projector` | 4 |
+| **Effects · Series** (change the shot) | `trichrome`, `sequence` | 2 |
+| **Capture** | `multi_exposure` B, `sandwich` L, `stack` L | 3 |
+
+Sum: 8 + 7 + 68 + 3 = 86. `filter`, `film_aging` and `cross_process` are L, but the app sets them through the core fields of the look.
+
+### 2.4 Controls that are not modules of their own
+
+| Control | Layer | Reason |
+|---|---|---|
+| Film, output (scan, print, paper, projection), groups and baked values from another film | Film | They choose the measured data |
+| Cross-processing | Film | Another development of the emulsion; it also decides which outputs exist |
+| `core.push`, `core.reciprocity_amount` | Film | Development and exposure law of the film |
+| `core.contrast`, `core.ev`, `core.shadows`, `core.brightness_ev`, filtration, printer points | Settings | Darkroom work for this picture |
+| Scene light (`cctK`) and warmth slider | Settings | White balance, depends on the place |
+| `core.strength` | Settings, for the whole look | It acts on the finished image. One value per film is remembered (`FilmState.kt:218`) |
+| Front filter (`core.filters`) | Effects | §2.5 |
+| Expired film (`core.film_aging`) | Effects | §2.5 |
+| Long exposure, double exposure, HDR, roll, zoom, focus, bokeh with depth | Capture | Recipe fields `long`, `exposures`, `hdr`, `roll`, `zoom`, `focus`, `bokeh` (`Recipe.kt:121–131`) |
+| Picture format | Capture | Setting of the app; only `sequence` has a format of its own |
+| Film border | Export | §2.5 |
+
+### 2.5 Unclear cases, decided
+
+| Case | Decision | Reason |
+|---|---|---|
+| Toning (`toning`, `metal_toning`) | Effects | The toner spectra are physical, but the user chooses the bath. It fits every black-and-white print. The **paper** it needs is the output and stays Film |
+| Print processes (`alt_print`, `cyanotype`, `gravure` …) | Effects | They replace the look of the paper but work on the result of any film and output (hook `print.color` or `aging.color`). As outputs they would need measured paper data and would have to be combined with every film |
+| `paper_texture` | Effects · Presentation | Structure of the sheet, off for every film. Not tied to an output today |
+| Lens effects | Effects | No film sets them. Exceptions by the rule of §2.1: `lateral_ca` and `scene_optics` (bloom), because nearly every film has a start value for them |
+| Front filter | Effects · Optics | It sits on the lens and already survives a film change today (`FilmState.kt:119–131`). "Amerikanische Nacht" needs it. A recipe without a filter removes the current one |
+| `grain`, `halation`, `adjacency` | Film | Measured per film. The slider is a factor on the film's own value, so "100 %" means something else for each film. Recipes may borrow the factor |
+| `vignette` | Effects · Optics | Off for every film. It only stands in another section of the card today |
+| `crossover`, `misregister` | Effects · Film and plate | Faults of the development or the printing press, off for every film |
+| `preflash` | Settings | A contrast tool in the section "Ton" (`LookCardUi.kt:173`), no visible style |
+| `dodge` | Settings | Work on one picture (edges, sky, brush). It makes no sense on another photo. It stays at a film change as today |
+| Expired film | Effects · Ageing | The state of the material, not the emulsion. "Charakter: Gealtert" sets exactly this value (`LookCard.kt:17–28`) |
+| `trichrome`, `sequence` | Effects · Series, marked as "takes several frames" | They are normal live values. The shutter reads them and takes a burst (`Capture.kt:741–750`, `ViewfinderController.kt:648`). So they already travel in the look, and the concept needs nothing new for them |
+| "Lang" (long exposure) | Capture, **not** in the recipe | It is no value of the look but a plan of the camera and a recipe field of the photo. It needs a tripod and the right light, and the simple mode switches it off on purpose (`CaptureMode.kt:27`). A recipe that silently makes the shutter slow is a trap |
+| Double exposure | Capture | Needs two actions of the user |
+| Film border (docs/31) | Export, as today | It changes the size of the picture and carries film name and number. In the look it would be in every photo until the user develops it again. `lantern_slide` and `carrier_border` are the frames inside the picture and remain effects |
+
+## 3. Behaviour
+
+### 3.1 When the film changes
+
+| Layer | Viewfinder and look card | Darkroom |
+|---|---|---|
+| Film | new film with its default output | same |
+| Settings | as today: start values of the new film | as today: untouched values take the new start value, changed values stay for the same output |
+| Effects | **stay, always the exact value** | **stay** |
+| Borrowed values of an active recipe | stay | stay |
+
+- Filter, light, output, cross, ageing or a block with the **same film**: effects stay. With the same output all other controls stay too. With a new output only the values of the output are new (brightness, filtration, printer points).
+- **Preset bar:** today a tap on a film resets everything. Proposal: effects that the user switched on stay, and the chip of §4.3 shows them. If an own preset was active, its effects leave with it, because they are part of that look. This comes only together with the chip (package 3). Without a visible sign the user would not know why the new film looks strange. Decision 2.
+- **Choosing an own preset** replaces film, settings and effects. It is a complete look.
+- "Auf den Film zurücksetzen" (`SimpleViewfinder.kt:315`) and "Neu" (`ViewfinderScreen.kt:223`) always clear the effects.
+
+### 3.2 Effects that fit only some films
+
+- **`hand_color` and `metal_toning`** need a black-and-white image. Today only the checkbox is locked (`LookCardUi.kt:266–274`), the shader does not check it. If they stayed at a film change, they would tint a colour film. With the dice this can already happen today, because it keeps the effects and draws any film. Rule: if the new film is a colour film and the output is not black-and-white paper, both are switched off, with the hint "Metalltonung aus: nur mit Schwarzweißfilm". Undo brings them back. If a recipe is active, its value returns with the next black-and-white film, because the recipe knows it.
+- **`toning`, `sabattier_paper`** need black-and-white paper. `FilmState.apply` already removes them without paper (`FilmState.kt:68–69`). Because each film change returns to the default output (a scan for black-and-white films), they are lost at nearly every film change. Starter recipes therefore use `metal_toning`.
+- All other effects work on every film. A colour film under `cyanotype` is printed in blue, as in reality.
+- **`trichrome`, `sequence`:** without further frames a photo stays a still scene (`modules/trichrome/README.md`, `modules/sequence/README.md`). In the darkroom these rows are locked for photos without a series, with the hint "Wirkt nur bei der Aufnahme". Exception: `sequence` kinds 3 and 4 also arrange a single frame.
+
+### 3.3 Recipes, single effects, undo, dice, saving
+
+- **Tap on a recipe:** the effects layer is cleared, then the recipe is laid on. One recipe at a time. Single effects can be added afterwards. The name then shows "· geändert".
+- **Tap on the active recipe:** off. Effects go to 0, borrowed values to the film's value.
+- **Baking:** a recipe with only live values acts at once. With a filter, ageing or a block the film is baked once, like "Charakter" today.
+- **Undo:** unchanged. The snapshot holds look, blocks and all controls (`FilmState.kt:47–51`). It only gets the label as a new field. One tap on a recipe is one step.
+- **Dice:** unchanged, it leaves the effects alone. A dice for effects is not planned.
+- **Save as preset:** saves the whole look as today. The name suggestion uses the name of the recipe ("Warm 400 · Zeitungsdruck"). A second entry "Nur Effekte speichern" comes with package 4.
+- **Intensity:** there is no control for the recipe as a whole. `core.strength` does not serve as one because it fades the film too (§1.4). A common factor on all values is not useful: half a `kind` or half a mask width has no meaning, and 50 % halftone is a double image. Each effect keeps its own strength slider. Left out for good.
+
+### 3.4 Factory presets
+
+- They contain no special effects, so nothing has to be split off.
+- Neon keeps its matte, bloom colour and split toning. They are start values of this film and belong to Settings. A user who changes from Neon to another film gets the values of the other film, as today.
+- `lateral_ca` and bloom stay start values of the films.
+- Own presets with effects stay what they are: complete looks.
+
+## 4. UI
+
+Simple mode first. Pro keeps its tabs and gets the same effects area instead of a second list. Colours, shapes and components stay (`NlgTheme`, `NlgShapes`, `HeaderChip`, tiles as in the film row). Only the dynamic system colours, light and dark from the system; above the viewfinder always dark (docs/34 §7).
+
+### 4.1 Look card
+
+Three sections instead of four: Film, Ton, Effekte. The section "Effekte" of today mixes three layers. Its rows move: Korn, Leuchten (halation) and Schärfe to "Film", Bloom and "Matt" to "Ton", Vignette and ageing to "Effekte".
+
+```
+┌─ Effekte ─────────────────────────────────┐
+│  Rezepte                         Alle  >  │
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐      │
+│  │ Ohne │ │ Spiel│ │Regen-│ │Zeitung│ ... │   row of tiles, scrolls
+│  │      │ │ zeug │ │ dia  │ │      │      │   sideways, like the films
+│  └──────┘ └──────┘ └━━━━━━┘ └──────┘      │
+│                                           │
+│  Aktiv · Verregnete Diaschau · geändert   │
+│  Diaprojektion              ──────●──  ×  │
+│  Staub                      ───●─────  ×  │
+│  Kratzer                    ──●──────  ×  │
+│  Ausbleichen                ───●─────  ×  │
+│     Mehr  v   (extra controls of a row)   │
+│                                           │
+│  [ + Effekt hinzufügen ]                  │
+└───────────────────────────────────────────┘
+```
+
+- Only effects that are **on** have a row. The list is as long as the look is complicated, normally zero to five rows.
+- Values that were reachable only in Pro (dust, fading, light leak) appear here as soon as a recipe switches them on.
+- "Pro-Werte aktiv" in the header must no longer count values of the effects layer, because the card now shows them (`FactorySimple.kt:57–91`).
+
+### 4.2 Adding an effect
+
+A bottom sheet, the same component as the other sheets. Search plus groups replaces the scrolling.
+
+```
+┌─ Effekt hinzufügen ───────────────────────┐
+│  [ Suchen: "blau"                      ]  │
+│  (Alle) (Optik) (Film) (Druck) (Alter)    │
+│  (Präsentation) (Serie)                   │
+│                                           │
+│  Cyanotypie            Blaudruck       +  │
+│  Vignette              dunkle Ecken    ✓  │
+│  Bildfolge             mehrere Bilder  +  │
+│  Metalltonung   nur mit Schwarzweiß    –  │
+└───────────────────────────────────────────┘
+```
+
+- One row per effect: name, two or three words on the result, plus or tick. Tapping switches on with the value of `SpecialEffect.on` and the sheet stays open, so several effects can be combined.
+- The search also finds the short texts ("blau" finds the cyanotype). These texts are new, about 60 in German and English.
+- Effects of the group "Serie" carry the note "mehrere Bilder".
+- No preview image per effect. It would mean about 60 renderings. The viewfinder behind the sheet shows the result.
+
+### 4.3 Viewfinder
+
+```
+ 3:2   HDR   [ Regendia  × ]          header, existing HeaderChip
+
+              (image)
+
+        o        (  O  )        <->    shutter row
+   Warm 400   [ Neon 400 ]   Kühl 100  preset bar, films and own looks
+```
+
+- The chip appears only while effects are on. It shows the recipe, or "3 Effekte" without a name. It is `active` (`primary`).
+- A tap on the chip opens the sheet with the row of recipes and the active effects. The × switches all effects off. A short hint offers Undo.
+- Without effects the path is the existing button "Look anpassen". The header stays quiet (docs/34 §7).
+
+**Considered and dropped: a second bar for effects below the films.** It takes height from the image, and film × effect would multiply the looks that the bar bakes in advance (`PresetCarousel.kt:187–190`).
+
+**My presets** gets a second tab "Effekte" with the own recipes (package 4).
+
+## 5. Starter set
+
+All values use existing controls. They are start values from the ranges in the `module.yaml` files. **They are not yet checked on an image.** Package 2 includes this check on the reference photos. Borrowed values are in italics.
+
+| Recipe | Values | Bakes |
+|---|---|---|
+| Spielzeugkamera | `vignette.ev` 1.2, `fringe.strength` 0.6 with `mode` 1, `distortion.amount` −0.15, `light_leak` variant `rueckwand`, *`lateral_ca.strength` 25* | yes |
+| Amerikanische Nacht | filter `kalt131`, `vignette.ev` 0.5, *`core.brightness_ev` −1.5*, *`split_tone.shadow` 0.4 with hue 220* | yes |
+| Zeitungsdruck | `halftone.amount` 1 with `kind` 1, *`core.contrast` 1.15* | no |
+| Verregnete Diaschau | `projector.amount` 1, `hotspot` 0.5, `dust.amount` 0.35, `dust.scratches` 0.3, `aging.fade` 0.35 | no |
+| Standentwicklung | *`adjacency.strength` 2*, *`core.contrast` 0.85*, `uneven_dev.mottle` 0.15, `uneven_dev.surge` 0.15 | no |
+| Schmalfilm ("super 8" in docs/50) | *`grain.strength` 2*, *`halation.strength` 2*, `vignette.ev` 0.8, `dust.amount` 0.2, `dust.scratches` 0.25, `aging.fade` 0.25, `projector.amount` 0.4 | no |
+| Laternenvortrag | `lantern_slide.amount` 1, `projector.amount` 0.6, `projector.warmth` 0.5, `dust.amount` 0.15 | no |
+| Nasse Platte | `collodion.amount` 1, `collodion.edge` 0.7, `edge_smear.amount` 0.4, `vignette.ev` 0.6 | no |
+| Flohmarktfund | `instant_chem.amount` 0.6 with `cast` 0.3, `aging.yellowing` 0.3, `aging.fade` 0.3, `dust.scratches` 0.2 | no |
+| Schülerzeitung | `photocopy.amount` 1, `contrast` 2.5, `streaks` 0.5 | no |
+| Dachbodenfilm | ageing `dachboden20`, `crossover.shadow` 0.3, *`grain.strength` 1.5* | yes |
+| Traumbild | `diffusion` variant `flou1-2`, `edge_smear.amount` 0.6, `haze.density` 0.05 | yes |
+| Kunstmappe | `gravure.amount` 1, `plate_mark` 0.7, `paper_texture.amount` 0.4 with `kind` 1 | no |
+| Fotoautomat | `sequence.interval_s` 1 with `kind` 4; takes 4 frames | no |
+
+- Twelve to fourteen recipes are enough. More make the row as unclear as the list is today.
+- No recipe uses `toning` (§3.2) or the film border.
+- "Standentwicklung" and "Schmalfilm" change mainly film factors. They work because recipes may borrow them, and they show why this list of allowed names exists.
+
+## 6. Storage and sharing
+
+### 6.1 Is format 4 needed?
+
+**No.** Format 3 already names the module for each value, keeps unknown names and needs no film-specific meaning for effects.
+
+| File | Change | Format |
+|---|---|---|
+| Photo recipe | optional label `effects` | `nlg.recipe/3` |
+| Own preset | optional label `effects` | `nlg.userpreset/3` |
+| Shared look | optional label `effects` | `nlg.preset-share/3` |
+| Effect recipe (own file) | new, body as in `LookFile` | `nlg.effects/1` |
+| Shared effect recipe | new | `nlg.effects-share/1` |
+
+```json
+{"format": "nlg.effects-share/1", "name": "Verregnete Diaschau",
+ "settings": {"projector.amount": 1, "projector.hotspot": 0.5, "dust.amount": 0.35,
+              "dust.scratches": 0.3, "aging.fade": 0.35},
+ "modules": [], "variants": {}}
+```
+
+By the same estimate as in §1.4 such a recipe needs about 370 characters in the QR code instead of 2600. It scans easily.
+
+### 6.2 Existing photos and presets
+
+- Nothing is converted. No value gets another name, unit or default. The engine gets the same numbers, so **every photo develops to the same image**.
+- The layer is derived when the look is loaded. An old preset with `projector` and `dust` shows two active effects without a recipe name.
+- The new behaviour acts only on new user actions (film change), not on loading.
+
+### 6.3 Compatibility
+
+| From → to | Result |
+|---|---|
+| Old look → new app | complete, effects recognised by name |
+| New look → old app | same image. The label is ignored; a recipe keeps it (`Recipe.kt:132`, `179`), an own preset drops it when it is saved again |
+| Effect recipe → old app | cannot be used. The old app must say so. Therefore the QR code keeps the prefix `NLGP1:`. With another prefix the old scanner would simply not react (`PresetSharing.kt:228`). With the same prefix the import reads the format, rejects it (`PresetShare.kt:89–90`) and shows "import failed" |
+| Old look → new app, only its effects | possible, because the table can take them out ("Nur Effekte speichern") |
+| Recipe with a module that the receiver does not know | the known effects act, the unknown names are kept (`LookFile.kt:106`) |
+
+The import of a recipe uses the same checks as a look (`checkLive`, `checkAdjust`, `PresetShare.kt:146–186`), without film, output and light. It accepts only names of the effects layer and the allowed borrowed names.
+
+### 6.4 Smaller QR codes for looks
+
+When sharing, leave out every live value that equals the **general default** (`RecipeSettings.fromNamed(emptyMap())`). Both the old and the new app fill exactly these values when reading, so nothing changes. Two conditions:
+- Values that only equal the default of the *film* must be written. The reader does not know them as missing.
+- `core.strength` is always written. An empty `settings` means "start values of the film" (`UserPresets.kt:18`, `ViewfinderController.kt:697`).
+
+Own presets and recipes stay complete. There the full list protects against a later change of a default.
+
+## 7. Engine and lab
+
+**Nothing has to change.** The separation lives in Kotlin.
+
+- The engine gets the same flat settings and the same baked blocks. Shader order, parity tests and the pack stay.
+- Film start values already come from the pack and contain no effects (§1.1).
+- The table module → layer is a Kotlin file, not a field in `module.yaml`. A field would touch 86 files, the schema and the generator for one enum that only the app reads. A test makes sure that no new module is forgotten. If the lab ever needs the layer, the field can follow.
+- One thing stays imperfect: `core.strength` also fades effects (§1.4). A correct solution (mix before `print.*`) changes existing photos with a strength below 100 %, so it is **not** proposed.
+- The checks of the starter values use the existing contact sheets in the lab. No new lab code.
+
+## 8. Risks
+
+| Risk | Answer |
+|---|---|
+| The user forgets an active effect after a film change | Chip in the viewfinder; the preset bar keeps effects only from package 3 on |
+| A recipe with a filter or block makes the preset bar slow: the pre-baked looks are plain films (`ViewfinderController.kt:769–770`) | `plainLook` gets the filter, ageing and blocks of the active effects |
+| A control dragged during baking is lost (only six values are merged, `FilmState.kt:87–91`) | The same hand-over takes the effects from the state at the end of the baking |
+| Two strong print processes at once look bad | Allowed. A recipe replaces the old one, so it happens only on purpose |
+| A later film gets a start value for an effect control | Test: no name in `defaults` of any `film.json` belongs to the effects layer |
+
+## 9. Work packages
+
+Each package can be shipped alone. Tests run on the JVM or on the emulator.
+
+| # | Package | Content | Files | Tests | Risk | Size |
+|---|---|---|---|---|---|---|
+| 1 | **Effects stay** | Table module → layer. One pure function that lays the effects of the old state over the new film values and switches off black-and-white effects on a colour film. Used in `FilmState.apply` (not in `choose`/`choosePlain`) and in the darkroom branch for another output. `factoryOnLook` passes the controls on if the output stays | new `EffectLayer.kt` (core/presets), new `EffectValues.kt` (core/lookui), `FilmState.kt`, `PresetFactory.kt`, `DarkroomController.kt` | JVM: each catalog module has exactly one layer; no film start value in the effects layer; hand-over for film, filter, ISO, other output; black-and-white case. Emulator: slide frame survives the filter chip | low | **S** |
+| 2 | **Recipes** | `EffectStack` with reader and writer, starter set as assets, row of tiles in the look card, label in look, snapshot and recipe, name suggestion, "Original" respects effects. "Pro-Werte aktiv" does not count the values of the active recipe, otherwise it would appear for dust or fading | new `EffectStack.kt`, assets `effects/*.json` (core/presets), `LookCardUi.kt`, `FilmState.kt`, `FactorySimple.kt`, `PresetFactory.kt`, `Capture.kt`, `DarkroomScreen.kt`, `Recipe.kt`, `UserPresets.kt`, `LookMemory.kt`, `LookValues.kt` | JVM: each starter recipe valid, only allowed names, on and off returns to the film values, label survives a round trip, old files read the same. Emulator: tile in viewfinder and darkroom | medium (borrowed values) | **M** |
+| 3 | **Find and combine** | Section "Effekte" with active rows, sheet with search and groups, chip in the viewfinder, effects stay in the preset bar, pre-baking with the blocks of the recipe. Rows move between the sections | `LookCardUi.kt`, `SpecialEffects.kt` (rows for dust, fading, light leak …), new `EffectSheet.kt`, `SimpleViewfinder.kt`, `PresetCarousel.kt`, `ViewfinderController.kt`, strings | JVM: every effect of the layer has a row and a short text; search. Emulator: look card, chip, font scale 2.0, dark mode | medium (much UI, existing UI tests change) | **L** |
+| 4 | **Own recipes** | "Nur Effekte speichern", store, tab "Effekte" in My presets with rename and delete | new `EffectStacks.kt` (store like `UserPresets`), `PresetFactory.kt`, `MyPresetsScreen.kt`, `DarkroomScreen.kt` | JVM: store, name clash. Emulator: save, rename, delete | low | **M** |
+| 5 | **Share** | Share a recipe as file and QR code, import distinguishes look and recipe, smaller QR codes for looks | new `EffectShare.kt`, `PresetShare.kt`, `PresetSharing.kt`, `MyPresetsScreen.kt` | JVM: round trip, import checks, old reader rejects cleanly, QR code of a full look below the limit, values after the smaller code are identical (`PresetShareTest`, `PresetFormatGoldenTest`) | low | **S** to **M** |
+
+**The leanest version**
+- **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.
+- Packages 1 and 2 together are already a good stopping point: recipes exist, and the effects that only Pro shows become usable.
+- Package 3 is the answer to the 48 checkboxes. Packages 4 and 5 only make sense if recipes are used.
+
+**Left out for good:** format 4 and migration, a separate effect object inside the look, a strength for the whole recipe, two recipes at once, film border in the look, "Lang" in recipes, a second bar, preview images per effect, a dice for effects.
+
+## 10. Decisions for the user
+
+| # | Question | Recommendation | If yes | If no |
+|---|---|---|---|---|
+| 1 | Separate only in the app and keep the file format? | **Yes** | Nothing is converted, old photos and old app versions stay safe, the first package is small | Film and effects are separate objects in the file. This needs format 4 and a conversion of all presets and photos. The app looks the same to the user |
+| 2 | Should effects stay on when you tap another film in the bar below the image? | **Yes**, from package 3 on, with a visible chip | You try one effect with many films by swiping. You must switch the effect off yourself (one tap) | A tap on a film always gives the pure film. To combine, you go through "Look anpassen" each time |
+| 3 | Does a recipe replace the effects that are already on? | **Yes** | Always one clear look; add single effects afterwards | Recipes add up. More freedom, but soon nobody knows what is on, and strong processes lie on top of each other |
+| 4 | Effects as a section with search plus chip, instead of a second bar in the viewfinder? | **Section, search and chip** | The image stays large, the long list disappears | A bar is faster to reach but takes height from the image and makes swiping slower |
+| 5 | Film border and long exposure stay outside the recipes? | **Yes** | A border can still be chosen when sharing, the original stays without it; no recipe makes the shutter slow | A recipe can do more, but each photo then carries the border until you develop it again, and a long exposure blurs without a tripod |
+| 6 | How far should we build? | **Packages 1 and 2 first, then look at it on the phone, then 3** | Early benefit, and the large UI package rests on experience | All five at once: much more work before you can judge whether you use recipes at all |
