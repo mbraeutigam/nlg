@@ -235,6 +235,10 @@
     X("scratches", "dust.scratches", scratches, scratches, 0.0f, false)                                                         \
     X("instant_chem.amount", "instant_chem.amount", instant_chem_amount, instant_chem_amount, 0.0f, false)                      \
     X("instant_chem.cast", "instant_chem.cast", instant_chem_cast, instant_chem_cast, 0.0f, false)                              \
+    X("lantern_slide.amount", "lantern_slide.amount", lantern_slide_amount, lantern_slide_amount, 0.0f, false)                  \
+    X("lantern_slide.mask_mm", "lantern_slide.mask_mm", lantern_slide_mask_mm, lantern_slide_mask_mm, 9.0f, false)              \
+    X("lantern_slide.corner", "lantern_slide.corner", lantern_slide_corner, lantern_slide_corner, 0.15f, false)                 \
+    X("lantern_slide.tape_mm", "lantern_slide.tape_mm", lantern_slide_tape_mm, lantern_slide_tape_mm, 5.0f, false)              \
     X("scanner.amount", "scanner.amount", scanner_amount, scanner_amount, 0.0f, false)                                          \
     X("scanner.streaks", "scanner.streaks", scanner_streaks, scanner_streaks, 0.5f, false)                                      \
     X("scanner.shadow_noise", "scanner.shadow_noise", scanner_shadow_noise, scanner_shadow_noise, 0.5f, false)                  \

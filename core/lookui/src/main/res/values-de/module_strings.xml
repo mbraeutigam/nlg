@@ -350,6 +350,15 @@
     <string name="module_instant_chem_amount_help">Unentwickelte Stellen am fernen Rand und Walzenstreifen (0 = aus).</string>
     <string name="module_instant_chem_cast_label">Farbstich</string>
     <string name="module_instant_chem_cast_help">Farbstich frischer Sofortbilder: −1 warm, +1 kühl (Cyan-Grün), 0 = keiner.</string>
+    <string name="module_lantern_slide_title">Laternbild</string>
+    <string name="module_lantern_slide_amount_label">Stärke</string>
+    <string name="module_lantern_slide_amount_help">Deckung von Papiermaske und Klebeband (0 = aus, 1 = lichtdicht).</string>
+    <string name="module_lantern_slide_mask_mm_label">Maskenbreite</string>
+    <string name="module_lantern_slide_mask_mm_help">Breite der Papiermaske vom Rand des Glases bis zur Öffnung, in mm auf dem Dia (kurze Seite 82,6 mm).</string>
+    <string name="module_lantern_slide_corner_label">Eckenrundung</string>
+    <string name="module_lantern_slide_corner_help">Form der Öffnung (0 = eckig, 1 = Kreis, bei länglichen Bildern mit runden Enden).</string>
+    <string name="module_lantern_slide_tape_mm_label">Klebeband</string>
+    <string name="module_lantern_slide_tape_mm_help">Breite des Klebebands auf der Vorderseite, in mm auf dem Dia.</string>
     <string name="module_scanner_title">Scanner</string>
     <string name="module_scanner_amount_label">Stärke</string>
     <string name="module_scanner_amount_help">Charakter eines Filmscanners: Streifen in Scanrichtung und Rauschen in dunklen Stellen (0 = aus).</string>

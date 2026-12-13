@@ -76,6 +76,7 @@ void pack_spirit_copy(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_paper_texture(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_dust(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_instant_chem(const FilmSettings&, const ModuleFrame&, float (*)[4]);
+void pack_lantern_slide(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_scanner(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 void pack_projector(const FilmSettings&, const ModuleFrame&, float (*)[4]);
 
@@ -150,8 +151,9 @@ constexpr ModuleInfo kModules[] = {
     {"paper_texture", 244, 1, &pack_paper_texture, false, nullptr},
     {"dust", 245, 2, &pack_dust, false, nullptr},
     {"instant_chem", 247, 3, &pack_instant_chem, false, nullptr},
-    {"scanner", 250, 2, &pack_scanner, false, nullptr},
-    {"projector", 252, 3, &pack_projector, false, nullptr},
+    {"lantern_slide", 250, 2, &pack_lantern_slide, false, nullptr},
+    {"scanner", 252, 2, &pack_scanner, false, nullptr},
+    {"projector", 254, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -232,6 +234,7 @@ void pack_modules(const FilmSettings& s, const ModuleFrame& frame, ModuleUbo& u)
     pack_paper_texture(s, frame, u.paper_texture);
     pack_dust(s, frame, u.dust);
     pack_instant_chem(s, frame, u.instant_chem);
+    pack_lantern_slide(s, frame, u.lantern_slide);
     pack_scanner(s, frame, u.scanner);
     pack_projector(s, frame, u.projector);
 }
@@ -1384,6 +1387,22 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
         s.instant_chem_cast = v;
         return true;
     }
+    if (name == "lantern_slide.amount") {
+        s.lantern_slide_amount = v;
+        return true;
+    }
+    if (name == "lantern_slide.mask_mm") {
+        s.lantern_slide_mask_mm = v;
+        return true;
+    }
+    if (name == "lantern_slide.corner") {
+        s.lantern_slide_corner = v;
+        return true;
+    }
+    if (name == "lantern_slide.tape_mm") {
+        s.lantern_slide_tape_mm = v;
+        return true;
+    }
     if (name == "scanner.amount") {
         s.scanner_amount = v;
         return true;
@@ -1615,6 +1634,10 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"spirit_copy.fade", 0.0f, 1.0f, 0.5f},
     {"instant_chem.amount", 0.0f, 1.0f, 0.0f},
     {"instant_chem.cast", -1.0f, 1.0f, 0.0f},
+    {"lantern_slide.amount", 0.0f, 1.0f, 0.0f},
+    {"lantern_slide.mask_mm", 4.0f, 20.0f, 9.0f},
+    {"lantern_slide.corner", 0.0f, 1.0f, 0.15f},
+    {"lantern_slide.tape_mm", 2.0f, 10.0f, 5.0f},
     {"scanner.amount", 0.0f, 1.0f, 0.0f},
     {"scanner.streaks", 0.0f, 1.0f, 0.5f},
     {"scanner.shadow_noise", 0.0f, 1.0f, 0.5f},

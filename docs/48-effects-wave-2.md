@@ -59,7 +59,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
-Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 46 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy`, `edge_smear`, `light_rays`, `mordancage`, `chromo_litho`, `dye_transfer`, `image_transfer`, `tone_line` and `sequence` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
+Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 47 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy`, `edge_smear`, `light_rays`, `mordancage`, `chromo_litho`, `dye_transfer`, `image_transfer`, `tone_line`, `sequence` and `lantern_slide` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
 
 | # | Row | Sub-heading | Extra controls when on |
 |---|---|---|---|
@@ -107,8 +107,9 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 42 | `instant_chem` | Abzug & Druck | `cast` |
 | 43 | `image_transfer` (docs/50 #40) | Abzug & Druck | `bleed`, `dropout` |
 | 44 | `carrier_border` (docs/50 #13) | Abzug & Druck | `width_mm`, `rough` |
-| 45 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
-| 46 | `projector` | Präsentation | `hotspot`, `warmth` |
+| 45 | `lantern_slide` (docs/50 #47) | Präsentation | `mask_mm`, `corner`, `tape_mm` |
+| 46 | `scanner` | Präsentation | `streaks`, `shadow_noise` |
+| 47 | `projector` | Präsentation | `hotspot`, `warmth` |
 
 - **Two-sided control:** `distortion.amount` is the first control with a negative checkbox value (−0.3 = barrel). The slider covers −1 … 1. The row is on if the value is not 0 (`abs`), so barrel and pincushion both count as on.
 - **Extra controls:** range, label and default come from the generated `ModuleCatalog` and `ModuleStrings`; "Zurück" (back) returns to the module default. `kind`, `coats`, `inks`, `tones` and `reverse` snap to whole numbers. A `kind` slider shows the name of the process as its value; the names are read from the help text of the control ("0 Platin (…), 1 Palladium (…); …"). Test tags `special_<module>_<control>`.

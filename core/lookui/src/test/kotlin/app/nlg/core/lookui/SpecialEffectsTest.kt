@@ -80,6 +80,15 @@ class SpecialEffectsTest {
     }
 
     @Test
+    fun lanternSlideIsAPresentationRow() {
+        val e = SpecialEffects.ALL.single { it.id == "lantern_slide" }
+        assertEquals(EffectGroup.PRESENTATION, e.group)
+        assertEquals(listOf("lantern_slide.mask_mm", "lantern_slide.corner", "lantern_slide.tape_mm"), e.extraNames)
+        assertEquals("%.2f mm", SpecialEffects.format("lantern_slide.mask_mm"))
+        assertFalse(e.monoOnly)  // also for colour slides; hand_color adds the tint
+    }
+
+    @Test
     fun extraControlsAreControlsOfTheModule() {
         for (e in SpecialEffects.ALL) {
             assertTrue(e.id, e.extras.size <= 3)

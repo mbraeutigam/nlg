@@ -350,6 +350,15 @@
     <string name="module_instant_chem_amount_help">Undeveloped patches at the far edge and roller marks (0 = off).</string>
     <string name="module_instant_chem_cast_label">Color cast</string>
     <string name="module_instant_chem_cast_help">Cast of fresh instant prints: −1 warm, +1 cool (cyan-green), 0 = none.</string>
+    <string name="module_lantern_slide_title">Lantern slide</string>
+    <string name="module_lantern_slide_amount_label">Strength</string>
+    <string name="module_lantern_slide_amount_help">Coverage of the paper mask and the binding tape (0 = off, 1 = opaque).</string>
+    <string name="module_lantern_slide_mask_mm_label">Mask width</string>
+    <string name="module_lantern_slide_mask_mm_help">Width of the paper mask from the edge of the glass to the opening, in mm on the slide (short side 82.6 mm).</string>
+    <string name="module_lantern_slide_corner_label">Corner rounding</string>
+    <string name="module_lantern_slide_corner_help">Shape of the opening (0 = square corners, 1 = circle, with round ends for long pictures).</string>
+    <string name="module_lantern_slide_tape_mm_label">Binding tape</string>
+    <string name="module_lantern_slide_tape_mm_help">Width of the binding tape on the front, in mm on the slide.</string>
     <string name="module_scanner_title">Film scanner</string>
     <string name="module_scanner_amount_label">Strength</string>
     <string name="module_scanner_amount_help">Character of a film scanner: streaks along the scan direction and noise in dark areas (0 = off).</string>

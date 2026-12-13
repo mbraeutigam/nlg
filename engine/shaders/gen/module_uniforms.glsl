@@ -67,5 +67,6 @@
     vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 244
     vec4 mod_dust[2];  // modules/dust, from vec4 245
     vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 247
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 250
-    vec4 mod_projector[3];  // modules/projector, from vec4 252
+    vec4 mod_lantern_slide[2];  // modules/lantern_slide, from vec4 250
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 252
+    vec4 mod_projector[3];  // modules/projector, from vec4 254

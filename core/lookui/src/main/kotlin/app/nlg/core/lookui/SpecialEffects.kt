@@ -94,6 +94,7 @@ object SpecialEffects {
         SpecialEffect("instant_chem", P, mapOf("instant_chem.amount" to 0.5f), listOf("cast")),
         SpecialEffect("image_transfer", P, mapOf("image_transfer.amount" to 1f), listOf("bleed", "dropout")),
         SpecialEffect("carrier_border", P, mapOf("carrier_border.amount" to 1f), listOf("width_mm", "rough")),
+        SpecialEffect("lantern_slide", S, mapOf("lantern_slide.amount" to 1f), listOf("mask_mm", "corner", "tape_mm")),
         SpecialEffect("scanner", S, mapOf("scanner.amount" to 1f), listOf("streaks", "shadow_noise")),
         SpecialEffect("projector", S, mapOf("projector.amount" to 1f), listOf("hotspot", "warmth")),
     ).filter { e -> ModuleCatalog.MODULES.any { it.id == e.id } }

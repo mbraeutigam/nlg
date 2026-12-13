@@ -93,8 +93,9 @@ layout(constant_id = 62) const bool NLG_ON_spirit_copy = true;
 layout(constant_id = 63) const bool NLG_ON_paper_texture = true;
 layout(constant_id = 64) const bool NLG_ON_dust = true;
 layout(constant_id = 65) const bool NLG_ON_instant_chem = true;
-layout(constant_id = 66) const bool NLG_ON_scanner = true;
-layout(constant_id = 67) const bool NLG_ON_projector = true;
+layout(constant_id = 66) const bool NLG_ON_lantern_slide = true;
+layout(constant_id = 67) const bool NLG_ON_scanner = true;
+layout(constant_id = 68) const bool NLG_ON_projector = true;
 
 // Dispatcher per hook (call order)
 vec3 hook_scene_source(vec2 p, vec2 px);
