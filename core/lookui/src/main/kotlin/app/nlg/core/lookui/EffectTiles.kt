@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.nlg.core.design.NlgShapes
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.presets.EffectLabel
@@ -124,8 +123,9 @@ private fun EffectTile(id: String?, name: String, selected: Boolean, onClick: ()
     val cs = MaterialTheme.colorScheme
     val scale by animateFloatAsState(if (selected) 1.04f else 1f,
         spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow), label = "recipe")
-    // The minimum grows with the font size, so every name fits into two lines; a longer word makes the tile wider
-    val minWidth = with(LocalDensity.current) { 88.sp.toDp() }.coerceAtLeast(92.dp)
+    // Six times the size of the label, so every name fits into two lines; a longer word makes the tile wider. Not a large
+    // sp value: the font scale of the system enlarges large sizes less than the text of the label.
+    val minWidth = (with(LocalDensity.current) { MaterialTheme.typography.labelMedium.fontSize.toDp() } * 6).coerceAtLeast(92.dp)
     Column(Modifier.width(IntrinsicSize.Min).widthIn(min = minWidth).scale(scale).clip(NlgShapes.L).clickable(onClick = onClick)
         .semantics { this.selected = selected; role = Role.RadioButton }.testTag("effect_recipe_${id ?: "none"}")
         .padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
