@@ -277,11 +277,11 @@ All values use existing controls. Borrowed values are in italics. They were chec
 
 | Recipe | Look | Values | Bakes |
 |---|---|---|---|
-| Spielzeugkamera (Toy camera, `toy_camera`) | Warm light leak, dark corners, color fringes, slight barrel | `light_leak` variant `rueckwand`, *`lateral_ca.strength` 25*, `distortion.amount` −0.15, `vignette.ev` 1.2, `fringe.strength` 0.6, `fringe.mode` 1, `light_leak.strength_ev` 3, `light_leak.attenuation_green` 0.6, `light_leak.attenuation_blue` 0.25 | yes |
+| Spielzeugkamera (Toy camera, `toy_camera`) | Warm light leak, dark corners, color fringes, slight barrel | `light_leak` variant `rueckwand`, *`lateral_ca.strength` 25*, `distortion.amount` −0.15, `vignette.ev` 1.2, `fringe.strength` 0.6, `fringe.mode` 1, `light_leak.strength_ev` 3.5, `light_leak.attenuation_green` 0.8, `light_leak.attenuation_blue` 0.1, `light_leak.light_cct_k` 3200, `light_leak.size_mm` 3 | yes |
 | Amerikanische Nacht (Day for night, `day_for_night`) | Dark blue moonlight; on black-and-white only dark | filter `kalt131`, *`core.brightness_ev` −1.5*, `vignette.ev` 0.5, *`split_tone.shadow_hue` 220*, *`split_tone.shadow` 0.3* | yes |
 | Zeitungsdruck (Newsprint, `newsprint`) | Gray halftone dots on yellowish paper | *`core.contrast` 1.4*, `halftone.amount` 1, `halftone.kind` 1 | no |
 | Verregnete Diaschau (Rainy-day slide show, `rainy_slides`) | Warm, reddish faded projection with scratches and dust | `aging.fade` 0.35, `dust.amount` 0.7, `dust.scratches` 0.7, `projector.amount` 1, `projector.hotspot` 0.5, `vignette.ev` 0.5 | no |
-| Standentwicklung (Stand development, `stand_development`) | Softer contrast, stronger edges, cloudy even areas; the quietest recipe | *`core.contrast` 0.9*, *`adjacency.strength` 3*, `uneven_dev.mottle` 0.5, `uneven_dev.surge` 0.5 | no |
+| Standentwicklung (Stand development, `stand_development`) | Softer contrast, stronger edges, slightly cloudy even areas | *`core.contrast` 0.72*, *`adjacency.strength` 3*, `uneven_dev.mottle` 0.5, `uneven_dev.surge` 0.8, *`core.brightness_ev` 1.1*, `uneven_dev.scale_mm` 12 | no |
 | Schmalfilm (Home movie, `home_movie`) | Coarse grain, reddish fading, dark corners, two scratches | *`grain.strength` 2.2*, *`halation.strength` 3*, `vignette.ev` 1.2, `aging.fade` 0.35, `dust.amount` 0.4, `dust.scratches` 0.6, `projector.amount` 0.4 | no |
 | Laternenvortrag (Magic lantern show, `magic_lantern`) | Warm picture in the dark paper mask of a glass slide | `dust.amount` 0.15, `lantern_slide.amount` 1, `projector.amount` 0.6, `projector.warmth` 0.5 | no |
 | Nasse Platte (Wet plate, `wet_plate`) | Monochrome, red turns dark, wavy black plate edge | `edge_smear.amount` 0.4, `vignette.ev` 0.4, `collodion.amount` 1, `collodion.edge` 0.6, *`core.brightness_ev` 1.6*, `collodion.ortho` 0.8, *`core.contrast` 0.72*, *`split_tone.shadow` 0*, *`split_tone.high` 0* | no |
@@ -293,12 +293,13 @@ All values use existing controls. Borrowed values are in italics. They were chec
 | Fotoautomat (Photo booth, `photo_booth`) | Strip of four black-and-white frames | `sequence.interval_s` 1, `sequence.kind` 4, *`core.brightness_ev` 2*, *`core.contrast` 0.5*, *`highlights.amount` 1* | no |
 
 Changed against the first draft after looking at the images:
-- **Light leak of the toy camera:** 7 EV covered half of the photo, on Standard in pure red. Now 3 EV and a lighter tint.
+- **Light leak of the toy camera:** 7 EV covered half of the photo, on Standard in pure red. Now a narrow edge of 3 mm with 3.5 EV. The layer behind the red one gets more light and the light is warm (3200 K), so the glow is orange on every film and in every scene light.
 - **Dust and scratches** were invisible below about 0.4, so the projection recipes got more of both.
 - **Attic film:** `dachboden20` put a solid teal or violet veil on the image, depending on the film. Now `zimmer10` with a matte print and yellowing, similar on every film.
 - **Wet plate** was too dark, because the collodion sees only blue light. At night it turned almost black, because warm light has nearly no blue. It now also sees green (`collodion.ortho`) and borrows more brightness with less contrast, which lifts the shadows and keeps daylight photos within ±0.3 EV. The split toning of the Neon films is set to 0, so the plate is neutral there too.
 - **Photo booth:** its paper curve squares the light, so a night photo sank into the black of the paper. Less contrast and more brightness before the paper lift a night photo by 0.5 to 1.1 EV at the same daylight brightness. It stays about 1 EV darker than the film alone.
-- **Newsprint** needed more contrast, **school paper** less, **stand development** stronger edges and clouds to be visible at all.
+- **Stand development** was hardly visible. Now clearly softer contrast with open shadows and wide, weak clouds (12 mm), which do not look like dirt in the sky. The edge effect was already at the maximum of 3. It needs the full photo: at 36 µm per pixel (viewfinder) it is narrower than half a pixel and switched off.
+- **Newsprint** needed more contrast, **school paper** less.
 
 - Twelve to fourteen recipes are enough. More make the row as unclear as the list is today.
 - No recipe uses `toning` (§3.2) or the film border.

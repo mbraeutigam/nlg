@@ -3,10 +3,12 @@
   "id": "stand_development",
   "name": "Stand development",
   "settings": {
-    "core.contrast": 0.9,
+    "core.contrast": 0.72,
     "adjacency.strength": 3,
     "uneven_dev.mottle": 0.5,
-    "uneven_dev.surge": 0.5
+    "uneven_dev.surge": 0.8,
+    "core.brightness_ev": 1.1,
+    "uneven_dev.scale_mm": 12
   },
   "modules": [],
   "variants": {}
