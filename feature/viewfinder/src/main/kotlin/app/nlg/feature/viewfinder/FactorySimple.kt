@@ -23,11 +23,17 @@ import app.nlg.core.engine.Viewfinder
 import app.nlg.core.settings.UiMode
 import app.nlg.core.lookui.SpecialEffects
 import app.nlg.core.lookui.Character
+import app.nlg.core.lookui.EffectPick
 import app.nlg.core.lookui.LookCard
 import app.nlg.core.lookui.LookSteps
 import app.nlg.core.lookui.Warmth
 import app.nlg.core.lookui.handOverEffects
 import app.nlg.core.lookui.isMono
+import app.nlg.core.lookui.withEffects
+import app.nlg.core.lookui.withoutEffects
+import app.nlg.core.engine.get
+import app.nlg.core.engine.with
+import app.nlg.core.presets.EffectStack
 import app.nlg.core.presets.OutputKind
 import app.nlg.core.lookui.R as LookuiR
 import kotlinx.coroutines.CoroutineScope
@@ -55,28 +61,39 @@ internal sealed interface ProValue {
     data object Tune : ProValue
 }
 
-/** Values of the look that the look card does not show; empty = everything can be set in the card. */
+/**
+ * Values of the look that the look card does not show; empty = everything can be set in the card. The values of the active
+ * effect recipe do not count: its tile shows them.
+ */
 internal fun proValues(c: ViewfinderController, f: FilmState): List<ProValue> {
     val id = f.selected ?: return emptyList()
     val lib = c.filmLibrary
     // Unknown film (e.g. orphaned own preset): nothing to show instead of an exception during composition
     val film = runCatching { lib.film(id) }.getOrNull() ?: return emptyList()
-    val s = f.settings
     val d = c.filmDefaults
+    val recipe = f.effects?.let { lib.effectStack(it.id) }
+    val s = f.settings?.let { s -> if (recipe == null || d == null) s else withoutRecipeValues(s, d, recipe) }
     val out = mutableListOf<ProValue>()
     if (f.output != null && f.output != film.defaultOutput && !f.cross)
         out += ProValue.Output(f.output!!, lib.outputs.firstOrNull { it.id == f.output }?.name ?: f.output!!)
     if (f.cross) out += ProValue.Cross
     if (f.light != SceneLight.AUTO) out += ProValue.Light(f.light)
-    f.filter?.let { fl -> out += ProValue.Filter(fl, lib.filters.firstOrNull { it.id == fl }?.name ?: fl) }
+    f.filter?.takeIf { it != recipe?.filter }?.let { fl -> out += ProValue.Filter(fl, lib.filters.firstOrNull { it.id == fl }?.name ?: fl) }
     val character = Character.of(f.aging, s?.matte ?: 0f)
-    if (character == null) f.aging?.let { a -> out += ProValue.Aging(a, lib.agings.firstOrNull { it.id == a }?.name ?: a) }
-    val modules = f.adjustments.modules
+    if (character == null) f.aging?.takeIf { it != recipe?.aging }?.let { a -> out += ProValue.Aging(a, lib.agings.firstOrNull { it.id == a }?.name ?: a) }
+    val modules = f.adjustments.modules - recipe?.values?.adjustments?.modules.orEmpty().toSet()
     if (modules.isNotEmpty()) out += ProValue.Modules(modules.map { m -> m to (lib.module(m)?.name ?: m) })
     if (f.adjustments.groups.isNotEmpty() || f.adjustments.values.isNotEmpty()) out += ProValue.Groups
     if (s != null && d != null && tunedBeyondCard(s, d, lib.outputKind(f.output))) out += ProValue.Tune
     return out
 }
+
+/** [s] with the film's values [d] for every control that still has the value of the recipe [stack] (within 0.001). */
+internal fun withoutRecipeValues(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, stack: EffectStack): Viewfinder.FilmSettings =
+    stack.values.live.entries.fold(s) { acc, (n, v) ->
+        val film = d[n]
+        if (film != null && abs((s[n] ?: v) - v) < 1e-3f) acc.with(n, film) else acc
+    }
 
 /** Hint "Pro-Werte aktiv" (Pro values active) (docs/34 §3.2): the look has values that simple mode does not show. */
 internal fun hiddenInSimple(c: ViewfinderController, f: FilmState): Boolean = proValues(c, f).isNotEmpty()
@@ -171,7 +188,28 @@ internal fun FactoryLookCard(c: ViewfinderController, f: FilmState, state: Facto
         onSpeed = { id -> if (id != f.selected) state.edit(f) { if (f.userPreset != null) f.switchFilm(id) else f.chooseSpeed(id) } },
         onSettings = { n -> state.edit(f) { f.change(n) } },
         onCharacter = { ch -> state.edit(f) { f.apply(then = setCharacter(c, f, ch)) } },
-        onPro = onPro.takeIf { UiMode.SWITCH_VISIBLE }, modifier = modifier, filmPreview = preview)
+        onPro = onPro.takeIf { UiMode.SWITCH_VISIBLE }, modifier = modifier, filmPreview = preview,
+        effects = factoryLook(c, f)?.let { look -> EffectPick(look, f.effects) { pickEffects(c, f, state, it) } })
+}
+
+/** Effect recipe on ([stack]) or off (null) as one step in the history; bakes only if filter, aging or a block changes. */
+internal fun pickEffects(c: ViewfinderController, f: FilmState, state: FactoryState, stack: EffectStack?) {
+    val look = factoryLook(c, f) ?: return
+    val s = f.settings ?: return
+    val d = c.filmDefaults ?: s
+    val (nl, ns) = if (stack == null) withoutEffects(look, s, d, f.effects)
+        else withEffects(look, s, d, f.effects, stack, c.filmLibrary.isMono(f.selected, c.filmLibrary.outputKind(f.output)))
+    state.edit(f) {
+        f.effects = stack?.label()
+        if (nl == look) {
+            f.change(ns)
+        } else {
+            f.filter = nl.filter
+            f.aging = nl.aging
+            f.adjustments = nl.adjustments
+            f.apply(then = ns)
+        }
+    }
 }
 
 /**

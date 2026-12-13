@@ -13,6 +13,7 @@ import app.nlg.core.lookui.monoEffectsOn
 import app.nlg.core.lookui.SpecialEffect
 import app.nlg.core.lookui.withOutputValues
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.FilmFamilies
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.UserPreset
@@ -34,6 +35,8 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     var adjustments by mutableStateOf(Adjustments())
     var userPreset by mutableStateOf<String?>(null)
     var settings by mutableStateOf<Viewfinder.FilmSettings?>(null)
+    /** Active effect recipe (docs/51 §2.2); the controller holds it for the capture. */
+    var effects: EffectLabel? by c::effects
     var error by mutableStateOf<String?>(null)
     var baking by mutableStateOf(false)
 
@@ -55,9 +58,9 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     /** State of the look (for undo and "Vorher" (before) of the factory, docs/15 §3.2). */
     data class Snapshot(val selected: String?, val output: String?, val light: SceneLight, val filter: String?,
                         val aging: String?, val cross: Boolean, val adjustments: Adjustments, val userPreset: String?,
-                        val settings: Viewfinder.FilmSettings?)
+                        val settings: Viewfinder.FilmSettings?, val effects: EffectLabel? = null)
 
-    fun snapshot() = Snapshot(selected, output, light, filter, aging, cross, adjustments, userPreset, settings)
+    fun snapshot() = Snapshot(selected, output, light, filter, aging, cross, adjustments, userPreset, settings, effects)
 
     /** Restore the state: rebake the look, then set the controls exactly so. */
     fun restore(s: Snapshot, filmGrain: Boolean = false) {
@@ -69,6 +72,7 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         cross = s.cross
         adjustments = s.adjustments
         userPreset = s.userPreset
+        effects = s.effects
         apply(then = s.settings, filmGrain = filmGrain)
     }
 
@@ -129,7 +133,8 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
                         }
                         // Same film and output: the user may have chosen the effect on purpose, no check for black and white
                         val full = if (stay && restored == null)
-                            handOverEffects(now!!, next ?: it!!, mono = baked == look || c.filmLibrary.isMono(id, c.filmLibrary.outputKind(out))) else next
+                            handOverEffects(now!!, next ?: it!!, mono = baked == look || c.filmLibrary.isMono(id, c.filmLibrary.outputKind(out)),
+                                borrowed = effects?.borrowed.orEmpty()) else next
                         if (stay && restored == null) monoOff = monoEffectsOn(now!!) - monoEffectsOn(full!!).toSet()
                         settings = full ?: it
                         full?.let(c::setFilmSettings)
@@ -145,6 +150,7 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     fun choose(id: String?) {
         if (id == null) { filter = null; aging = null }
         userPreset = null
+        effects = null
         adjustments = Adjustments()
         selected = id
         val film = id?.let { c.filmLibrary.film(it) }
@@ -235,6 +241,7 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         cross = p.cross
         adjustments = p.adjustments
         userPreset = p.id
+        effects = p.effects
         baking = true
         worker.submit {
             if (userPreset != p.id) return@submit  // meanwhile chosen differently

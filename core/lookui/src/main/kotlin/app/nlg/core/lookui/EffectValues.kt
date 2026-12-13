@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.stringResource
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.engine.Viewfinder
+import app.nlg.core.engine.get
+import app.nlg.core.engine.with
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.EffectLayer
 import app.nlg.core.presets.FilmLibrary
@@ -24,12 +26,20 @@ fun FilmLibrary.isMono(film: String?, kind: OutputKind): Boolean =
 
 /**
  * The effects of [from] (exact values) over the controls [onto] of another film; everything else is that of [onto].
- * On an image that is not black-and-white (![mono]) the effects that need one ([SpecialEffect.monoOnly]) switch off.
+ * [borrowed] are the controls of other layers that the active recipe set ([EffectLabel][app.nlg.core.presets.EffectLabel]);
+ * they stay too. On an image that is not black-and-white (![mono]) the effects that need one ([SpecialEffect.monoOnly]) switch off.
  */
-fun handOverEffects(from: Viewfinder.FilmSettings, onto: Viewfinder.FilmSettings, mono: Boolean): Viewfinder.FilmSettings {
-    val all = RecipeSettings.withModules(onto, RecipeSettings.modules(from).filterKeys(EffectLayer::isEffect))
-    return if (mono) all else SpecialEffects.ALL.filter { it.monoOnly }.fold(all) { acc, e -> e.set(acc, false) }
+fun handOverEffects(from: Viewfinder.FilmSettings, onto: Viewfinder.FilmSettings, mono: Boolean,
+                    borrowed: List<String> = emptyList()): Viewfinder.FilmSettings {
+    val all = borrowed.fold(RecipeSettings.withModules(onto, RecipeSettings.modules(from).filterKeys(EffectLayer::isEffect))) { acc, n ->
+        from[n]?.let { acc.with(n, it) } ?: acc
+    }
+    return if (mono) all else withoutMonoEffects(all)
 }
+
+/** [s] without the effects that need a black-and-white image. */
+internal fun withoutMonoEffects(s: Viewfinder.FilmSettings): Viewfinder.FilmSettings =
+    SpecialEffects.ALL.filter { it.monoOnly }.fold(s) { acc, e -> e.set(acc, false) }
 
 /** Effects of [s] that [handOverEffects] switches off without a black-and-white image (for [MonoOffHint]). */
 fun monoEffectsOn(s: Viewfinder.FilmSettings): List<SpecialEffect> = SpecialEffects.ALL.filter { it.monoOnly && it.isOn(s) }

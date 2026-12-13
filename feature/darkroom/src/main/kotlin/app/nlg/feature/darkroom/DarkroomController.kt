@@ -16,6 +16,11 @@ import app.nlg.core.engine.get
 import app.nlg.core.lookui.Look
 import app.nlg.core.lookui.SpecialEffect
 import app.nlg.core.lookui.isMono
+import app.nlg.core.lookui.shownEffects
+import app.nlg.core.lookui.withEffects
+import app.nlg.core.lookui.withoutEffects
+import app.nlg.core.presets.EffectLabel
+import app.nlg.core.presets.EffectStack
 import app.nlg.core.lookui.monoEffectsOn
 import app.nlg.core.media.DepthMap
 import app.nlg.core.media.DevelopService
@@ -75,6 +80,9 @@ internal class DarkroomController(private val context: Context) {
     var settings by mutableStateOf<Viewfinder.FilmSettings?>(null)
         private set
     var defaults by mutableStateOf<Viewfinder.FilmSettings?>(null)
+        private set
+    /** Active effect recipe of the look (docs/51 §2.2). */
+    var effects by mutableStateOf<EffectLabel?>(null)
         private set
     var image by mutableStateOf<Bitmap?>(null)
         private set
@@ -144,6 +152,7 @@ internal class DarkroomController(private val context: Context) {
                 ready = true
                 userPresets = library.userPresets.all()
                 userPreset = r.userPreset?.let { library.userPresets.get(it) }
+                effects = r.effects
                 Look.of(r, r.bokeh)
             } ?: return
         }.onSuccess { l ->
@@ -238,7 +247,8 @@ internal class DarkroomController(private val context: Context) {
                         if (latest()) defaults = d
                         current = if (job.exact || current == null) current ?: d
                             else carryOver(current, old, d, sameFilm = lastA?.film == job.look.film, sameOutput,
-                                mono = library.isMono(job.look.film, library.outputKind(job.look.output))).also { n ->
+                                mono = library.isMono(job.look.film, library.outputKind(job.look.output)),
+                                borrowed = effects?.borrowed.orEmpty()).also { n ->
                                 if (latest()) monoOff = monoEffectsOn(job.settings!!) - monoEffectsOn(n).toSet()
                             }
                         if (latest()) lastA = job.look
@@ -319,15 +329,26 @@ internal class DarkroomController(private val context: Context) {
         }
     }
 
-    fun change(l: Look = look!!, s: Viewfinder.FilmSettings? = settings, exact: Boolean = false) {
+    fun change(l: Look = look!!, s: Viewfinder.FilmSettings? = settings, exact: Boolean = false, recipe: EffectLabel? = effects) {
         look = l
+        effects = recipe
         settings = s
         jobs.value = Job(l, s, exact)
     }
 
     fun applyUserPreset(p: UserPreset) {
         userPreset = p
-        change(Look.of(p), LookValues.settingsOf(p), exact = true)
+        change(Look.of(p), LookValues.settingsOf(p), exact = true, recipe = p.effects)
+    }
+
+    /** Effect recipe on ([stack]) or off (null). */
+    fun pickEffects(stack: EffectStack?) {
+        val l = look ?: return
+        val s = settings ?: return
+        val d = defaults ?: return
+        val (nl, ns) = if (stack == null) withoutEffects(l, s, d, effects)
+            else withEffects(l, s, d, effects, stack, library.isMono(l.film, library.outputKind(l.output)))
+        change(nl, ns, exact = true, recipe = stack?.label())
     }
 
     /** Own preset detached (another film chosen). */
@@ -373,8 +394,9 @@ internal class DarkroomController(private val context: Context) {
     suspend fun developNow(dng: File): Boolean {
         val r = recipe ?: return false
         val lk = look ?: return false
+        val shown = settings?.let { s -> shownEffects(lk, s, defaults ?: s, effects) }
         val updated = r.copy(look = lk.toSpec(), settings = settings?.let(RecipeSettings::toNamed).orEmpty(),
-            userPreset = userPreset?.id, bokeh = lk.bokeh).let { u -> multi?.apply(u) ?: u }
+            userPreset = userPreset?.id, bokeh = lk.bokeh, effects = shown).let { u -> multi?.apply(u) ?: u }
         // Development state fresh from disk, under the same lock as writing: if a development was running or had
         // just finished while opening, the reference to its JPEG would be missing, and the new development would leave it
         // as a duplicate in Pictures/NLG

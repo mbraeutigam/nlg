@@ -1,10 +1,16 @@
 package app.nlg
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 
 /** Expands tone and effects if collapsed (e.g. restored state); this makes their rows visible for the test. */
 internal fun ComposeTestRule.openLookSections() {
@@ -14,4 +20,16 @@ internal fun ComposeTestRule.openLookSections() {
             onNodeWithTag("look_section_$section").performScrollTo().performClick()
     }
     waitForIdle()
+}
+
+/** Scrolls the film row to the tile [id] and taps it. */
+internal fun ComposeTestRule.pickFilmTile(id: String) {
+    onNodeWithTag("simple_row_film").performScrollTo()
+    val filmTile = SemanticsMatcher("Film tile") {
+        it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("simple_film_") == true
+    }
+    onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange) and
+        hasScrollToIndexAction() and hasAnyDescendant(filmTile), useUnmergedTree = true)
+        .performScrollToNode(hasTestTag("simple_film_$id"))
+    onNodeWithTag("simple_film_$id").performScrollTo().performClick()
 }

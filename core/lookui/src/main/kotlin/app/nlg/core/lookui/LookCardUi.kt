@@ -111,13 +111,13 @@ private val Bouncy = spring<Float>(dampingRatio = Spring.DampingRatioMediumBounc
  * The look card. [film]: selected film; [s] the values, [d] those of the film (reference for 0 and "Normal"); [kind] kind of the
  * output. [onFilm] selects a film, [onSpeed] another speed of the same family, [onSettings] new values, [onCharacter] a
  * character. [onPro]: hint "… gibt es im Pro-Modus ›" (… is available in pro mode ›) at the end; null = without. [filmPreview]: delivers the photo in the respective
- * film for the tiles; null = without preview.
+ * film for the tiles; null = without preview. [effects]: the effect recipes (docs/51); null = without the row.
  */
 @Composable
 fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, kind: OutputKind,
              aging: String?, onFilm: (String) -> Unit, onSpeed: (String) -> Unit, onSettings: (Viewfinder.FilmSettings) -> Unit,
              onCharacter: (Character) -> Unit, onPro: (() -> Unit)?, modifier: Modifier = Modifier,
-             filmPreview: (suspend (String) -> Bitmap?)? = null) {
+             filmPreview: (suspend (String) -> Bitmap?)? = null, effects: EffectPick? = null) {
     Column(modifier.fillMaxWidth().testTag("simple_card"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // --- Film ---
         Section(stringResource(R.string.look_section_film), "film", { drawFilmIcon(it) },
@@ -219,7 +219,9 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
 
         // --- Effects ---
         Section(stringResource(R.string.look_section_effects), "effects", { drawSparkIcon(it) },
-            changed = LookSteps.effectsChanged(s, d, aging)) {
+            changed = LookSteps.effectsChanged(s, d, aging) ||
+                effects != null && shownEffects(effects.look, s, d, effects.label) != null) {
+            effects?.let { EffectTiles(library, it, s, d, library.isMono(film, kind)) }
             val levels = listOf(R.string.darkroom_level_off, R.string.darkroom_level_low, R.string.darkroom_level_normal,
                 R.string.darkroom_level_more, R.string.darkroom_level_strong).map { stringResource(it) }
             StepRow(LookRow.GRAIN, stringResource(MediaR.string.look_grain), levels,

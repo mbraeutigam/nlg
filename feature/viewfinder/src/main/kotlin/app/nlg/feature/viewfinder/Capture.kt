@@ -24,6 +24,7 @@ import app.nlg.core.media.PendingExposures
 import android.util.Log
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.LookFields
 import app.nlg.core.presets.LookSpec
 import kotlinx.coroutines.CancellationException
@@ -52,6 +53,8 @@ data class FilmSelection(
     override val look: LookSpec,
     /** Own preset the choice comes from. */
     val userPreset: String? = null,
+    /** Effect recipe of the look at the release; only for the capture, not set in the baked choice. */
+    val effects: EffectLabel? = null,
 ) : LookFields by look {
     /** Choice from individual fields as before [LookSpec] (same order and defaults). */
     constructor(
@@ -640,7 +643,7 @@ class Capture(context: Context, private val secureSince: Long? = null) {
                          bokeh: app.nlg.core.media.RecipeBokeh?, shot: ViewfinderCamera.Shot,
                          merged: Developer.Companion.MergeResult?, hdr: RecipeHdr?) = Recipe(
         look = selection.look, settings = settings?.let(RecipeSettings::toNamed).orEmpty(), userPreset = selection.userPreset,
-        file = RecipeFile.of(c.appSettings), location = c.place?.first,
+        effects = selection.effects, file = RecipeFile.of(c.appSettings), location = c.place?.first,
         capturedAt = c.capturedAt,
         camera = mapOf("id" to info.id, "width" to shot.width, "height" to shot.height,
             "exposureNs" to shot.exposureNs, "iso" to shot.iso, "mergedFrames" to (merged?.frames ?: 1),

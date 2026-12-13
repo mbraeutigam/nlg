@@ -1,6 +1,6 @@
 # 51 – Separating Film and Effects (Concept)
 
-State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: package 1 (§9.1).
+State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: packages 1 (§9.1) and 2 (§9.2).
 The descriptions of "today" show the state before the packages.
 
 **Question:** Do the stylistic effects still belong in the film presets? Film and effects are two things, but a shared look needs both.
@@ -273,24 +273,31 @@ A bottom sheet, the same component as the other sheets. Search plus groups repla
 
 ## 5. Starter set
 
-All values use existing controls. They are start values from the ranges in the `module.yaml` files. **They are not yet checked on an image.** Package 2 includes this check on the reference photos. Borrowed values are in italics.
+All values use existing controls. Borrowed values are in italics. They were checked on 13.12.2026 on reference photos (branch in daylight, evening sky, portrait at a window, church at night, lamp light) with Standard, Warm 400, Neon 400, a slide film and B/W neutral 400. The files are `core/presets/src/main/assets/effects/<id>.json`.
 
-| Recipe | Values | Bakes |
-|---|---|---|
-| Spielzeugkamera | `vignette.ev` 1.2, `fringe.strength` 0.6 with `mode` 1, `distortion.amount` −0.15, `light_leak` variant `rueckwand`, *`lateral_ca.strength` 25* | yes |
-| Amerikanische Nacht | filter `kalt131`, `vignette.ev` 0.5, *`core.brightness_ev` −1.5*, *`split_tone.shadow` 0.4 with hue 220* | yes |
-| Zeitungsdruck | `halftone.amount` 1 with `kind` 1, *`core.contrast` 1.15* | no |
-| Verregnete Diaschau | `projector.amount` 1, `hotspot` 0.5, `dust.amount` 0.35, `dust.scratches` 0.3, `aging.fade` 0.35 | no |
-| Standentwicklung | *`adjacency.strength` 2*, *`core.contrast` 0.85*, `uneven_dev.mottle` 0.15, `uneven_dev.surge` 0.15 | no |
-| Schmalfilm ("super 8" in docs/50) | *`grain.strength` 2*, *`halation.strength` 2*, `vignette.ev` 0.8, `dust.amount` 0.2, `dust.scratches` 0.25, `aging.fade` 0.25, `projector.amount` 0.4 | no |
-| Laternenvortrag | `lantern_slide.amount` 1, `projector.amount` 0.6, `projector.warmth` 0.5, `dust.amount` 0.15 | no |
-| Nasse Platte | `collodion.amount` 1, `collodion.edge` 0.7, `edge_smear.amount` 0.4, `vignette.ev` 0.6 | no |
-| Flohmarktfund | `instant_chem.amount` 0.6 with `cast` 0.3, `aging.yellowing` 0.3, `aging.fade` 0.3, `dust.scratches` 0.2 | no |
-| Schülerzeitung | `photocopy.amount` 1, `contrast` 2.5, `streaks` 0.5 | no |
-| Dachbodenfilm | ageing `dachboden20`, `crossover.shadow` 0.3, *`grain.strength` 1.5* | yes |
-| Traumbild | `diffusion` variant `flou1-2`, `edge_smear.amount` 0.6, `haze.density` 0.05 | yes |
-| Kunstmappe | `gravure.amount` 1, `plate_mark` 0.7, `paper_texture.amount` 0.4 with `kind` 1 | no |
-| Fotoautomat | `sequence.interval_s` 1 with `kind` 4; takes 4 frames | no |
+| Recipe | Look | Values | Bakes |
+|---|---|---|---|
+| Spielzeugkamera (Toy camera, `toy_camera`) | Warm light leak, dark corners, color fringes, slight barrel | `light_leak` variant `rueckwand`, *`lateral_ca.strength` 25*, `distortion.amount` −0.15, `vignette.ev` 1.2, `fringe.strength` 0.6, `fringe.mode` 1, `light_leak.strength_ev` 3, `light_leak.attenuation_green` 0.6, `light_leak.attenuation_blue` 0.25 | yes |
+| Amerikanische Nacht (Day for night, `day_for_night`) | Dark blue moonlight; on black-and-white only dark | filter `kalt131`, *`core.brightness_ev` −1.5*, `vignette.ev` 0.5, *`split_tone.shadow_hue` 220*, *`split_tone.shadow` 0.3* | yes |
+| Zeitungsdruck (Newsprint, `newsprint`) | Gray halftone dots on yellowish paper | *`core.contrast` 1.4*, `halftone.amount` 1, `halftone.kind` 1 | no |
+| Verregnete Diaschau (Rainy-day slide show, `rainy_slides`) | Warm, reddish faded projection with scratches and dust | `aging.fade` 0.35, `dust.amount` 0.7, `dust.scratches` 0.7, `projector.amount` 1, `projector.hotspot` 0.5, `vignette.ev` 0.5 | no |
+| Standentwicklung (Stand development, `stand_development`) | Softer contrast, stronger edges, cloudy even areas; the quietest recipe | *`core.contrast` 0.9*, *`adjacency.strength` 3*, `uneven_dev.mottle` 0.5, `uneven_dev.surge` 0.5 | no |
+| Schmalfilm (Home movie, `home_movie`) | Coarse grain, reddish fading, dark corners, two scratches | *`grain.strength` 2.2*, *`halation.strength` 3*, `vignette.ev` 1.2, `aging.fade` 0.35, `dust.amount` 0.4, `dust.scratches` 0.6, `projector.amount` 0.4 | no |
+| Laternenvortrag (Magic lantern show, `magic_lantern`) | Warm picture in the dark paper mask of a glass slide | `dust.amount` 0.15, `lantern_slide.amount` 1, `projector.amount` 0.6, `projector.warmth` 0.5 | no |
+| Nasse Platte (Wet plate, `wet_plate`) | Monochrome, red turns dark, wavy black plate edge | `edge_smear.amount` 0.4, `vignette.ev` 0.4, `collodion.amount` 1, `collodion.edge` 0.6, *`core.brightness_ev` 0.7* | no |
+| Flohmarktfund (Flea market find, `flea_market`) | Instant picture with a pale undeveloped edge, yellowed, one scratch | `aging.fade` 0.2, `aging.yellowing` 0.6, `dust.scratches` 0.5, `instant_chem.amount` 0.6, `instant_chem.cast` 0.15 | no |
+| Schülerzeitung (School paper, `school_paper`) | Hard black-and-white photocopy with streaks | `photocopy.amount` 1, `photocopy.contrast` 1.8, `photocopy.streaks` 0.5 | no |
+| Dachbodenfilm (Attic film, `attic_film`) | Dull olive veil, flat, coarse grain | ageing `zimmer10`, *`core.contrast` 0.9*, *`grain.strength` 2*, *`matte.amount` 0.8*, `aging.yellowing` 0.3, `crossover.shadow` 0.12 | yes |
+| Traumbild (Daydream, `daydream`) | Soft glow, light mist, smeared edges | `diffusion` variant `flou1-2`, `haze.density` 0.05, `edge_smear.amount` 0.6 | yes |
+| Kunstmappe (Art portfolio, `art_portfolio`) | Warm brown photogravure with plate mark on laid paper | `gravure.amount` 1, `gravure.plate_mark` 0.7, `paper_texture.amount` 0.4, `paper_texture.kind` 1 | no |
+| Fotoautomat (Photo booth, `photo_booth`) | Strip of four contrasty black-and-white frames | `sequence.interval_s` 1, `sequence.kind` 4 | no |
+
+Changed against the first draft after looking at the images:
+- **Light leak of the toy camera:** 7 EV covered half of the photo, on Standard in pure red. Now 3 EV and a lighter tint.
+- **Dust and scratches** were invisible below about 0.4, so the projection recipes got more of both.
+- **Attic film:** `dachboden20` put a solid teal or violet veil on the image, depending on the film. Now `zimmer10` with a matte print and yellowing, similar on every film.
+- **Wet plate** was too dark, because the collodion sees only blue light. It borrows +0.7 EV brightness. In warm lamp light or at night it still turns almost black, like the real process.
+- **Newsprint** needed more contrast, **school paper** less, **stand development** stronger edges and clouds to be visible at all.
 
 - Twelve to fourteen recipes are enough. More make the row as unclear as the list is today.
 - No recipe uses `toning` (§3.2) or the film border.
@@ -386,6 +393,18 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - Dice of the look card: same function, so a colour film no longer keeps `metal_toning` or `hand_color`. Vignette, dust and fading now stay too. The big dice in Pro still starts from a clean film.
 - Darkroom: `carryOver` (`FilmDefaults.kt`) does the same there. Another output of the same film keeps all controls except the three values of the output.
 - Tests: `EffectLayerTest`, `FactorySimpleTest`, `FilmDefaultsTest`, on the emulator `EffectsStayTest` (film, speed, filter, undo; it failed before the change).
+
+### 9.2 Built: package 2, recipes (13.12.2026)
+
+- `EffectStack` (core/presets) reads and writes `nlg.effects/1` and checks the names against `EffectLayer` and the borrowed list of §2.2. The 14 starter recipes are assets, the app translates their names by the ID.
+- `EffectRecipes.kt` (core/lookui) switches recipes on and off as pure functions for viewfinder and darkroom. Off clears the effects layer and returns the borrowed values to the film. Dodging and multiple exposure stay, they are no effects.
+- `EffectTiles.kt`: row of tiles at the top of "Effekte" in the look card, in the viewfinder and the darkroom, with "Aktiv · <name> · geändert" above it. "Geändert" counts effects and borrowed values, not the tone. "Ohne" or a tap on the active tile switches off. Filter, ageing or a block bake once, all other recipes act at once.
+- The label `effects` is in the snapshot (undo), the remembered look, the photo recipe, own presets and shared looks. It is written only if a recipe is on, so files without one keep their exact text. It is not shown while all effects are switched off by hand.
+- A film change, also with the ISO gesture, keeps the recipe and its borrowed values. The preset bar still gives the pure film (package 3).
+- Saving suggests "Film · recipe" as the name. "Original" in the darkroom now respects effects, front filter and ageing. "Pro-Werte aktiv" does not count what the active recipe set.
+- The tabs of Pro have no tiles; the Pro switch is hidden at present.
+- Same image as before: `PresetFormatGoldenTest`, `RecipeFormatGoldenTest` and `LookV1GoldenTest` are unchanged and green. A digest over 82 stored photo recipes (text) and 11 rendered looks is identical before and after.
+- Tests: `EffectStackTest`, `EffectRecipesTest`, `RecipeEffectsTest`, `LookMemoryTest`, `LookValuesTest`, `FactorySimpleTest`; on the emulator `EffectRecipesTest` (on, changed, replaced, undone, off; photo with a recipe, darkroom, film change there) and `LargeFontDarkTest`.
 
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.

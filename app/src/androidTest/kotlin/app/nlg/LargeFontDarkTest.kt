@@ -31,6 +31,12 @@ import app.nlg.core.engine.Viewfinder
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.OutputKind
 import app.nlg.core.lookui.LookCard
+import androidx.compose.ui.test.assertIsSelected
+import app.nlg.core.design.SceneLight
+import app.nlg.core.lookui.withEffects
+import app.nlg.core.lookui.isMono
+import app.nlg.core.lookui.Look
+import app.nlg.core.lookui.EffectPick
 import app.nlg.core.lookui.LookRow
 import app.nlg.core.lookui.LookSteps
 import app.nlg.core.lookui.ToneColor
@@ -77,13 +83,17 @@ class LargeFontDarkTest {
         val kind = library.outputKind(film.defaultOutput)
         // With toning and bloom: only then does the card also show balance and color of the glow (all rows)
         val d = Viewfinder.FilmSettings()
-        val s = LookSteps.withToneShadows(d, ToneColor.BLUE).copy(bloom = LookSteps.BLOOM.last())
+        val tuned = LookSteps.withToneShadows(d, ToneColor.BLUE).copy(bloom = LookSteps.BLOOM.last())
+        // Recipe as after a tap on its tile
+        val recipe = library.effectStack("rainy_slides")!!
+        val (look, s) = withEffects(Look(film.id, film.defaultOutput, SceneLight.AUTO, null, null, false), tuned, d, null,
+            recipe, library.isMono(film.id, kind))
         compose.setContent {
             Variant(dark, fontScale) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).testTag("ui_check")) {
                     ModeSwitch(pro = false, onChange = {})
                     LookCard(library, film.id, s, d, kind, null, onFilm = {}, onSpeed = {}, onSettings = {},
-                        onCharacter = {}, onPro = {})
+                        onCharacter = {}, onPro = {}, effects = EffectPick(look, recipe.label()) {})
                 }
             }
         }
@@ -93,8 +103,10 @@ class LargeFontDarkTest {
         compose.onNodeWithTag("mode_simple").assertHeightIsAtLeast(40.dp)
         compose.onNodeWithTag("simple_speed_${film.id}").assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("look_more_in_pro").performScrollTo().assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithTag("effect_recipe_state").performScrollTo()
+        compose.onNodeWithTag("effect_recipe_${recipe.id}").assertIsSelected().assertHeightIsAtLeast(48.dp)
         // Images top, middle, bottom
-        for ((i, tag) in listOf("mode_simple", "simple_row_contrast", "simple_row_character", "look_more_in_pro").withIndex()) {
+        for ((i, tag) in listOf("mode_simple", "simple_row_contrast", "effect_recipe_row", "simple_row_character", "look_more_in_pro").withIndex()) {
             compose.onNodeWithTag(tag).performScrollTo()
             compose.waitForIdle()
             save("${name}_$i", compose.onRoot().captureToImage().asAndroidBitmap())
@@ -112,6 +124,9 @@ class LargeFontDarkTest {
 
     @Test
     fun lookCardLargeFontDark() = check("look_font2_dark", dark = true, fontScale = 2f)
+
+    @Test
+    fun lookCardLight() = check("look_light", dark = false, fontScale = 1f)
 
     @Test
     fun lookCardDark() = check("look_dark", dark = true, fontScale = 1f)

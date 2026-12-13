@@ -26,15 +26,17 @@ internal fun carryOverLens(current: Viewfinder.FilmSettings, oldDefaults: Viewfi
  * contrast, grain, halation, adjacency, strength and the effects stay (with the same
  * output, untouched values take the new start value); the values of the output (brightness,
  * filtration, printing light) only with the same output; the rest only with the same film or output. On a new film or
- * output the effects that need a black-and-white image go off if it is not one ([mono]).
+ * output the effects that need a black-and-white image go off if it is not one ([mono]). [borrowed]: controls of other
+ * layers that belong to the active recipe and stay too.
  */
 internal fun carryOver(current: Viewfinder.FilmSettings, old: Viewfinder.FilmSettings?, new: Viewfinder.FilmSettings,
-                       sameFilm: Boolean, sameOutput: Boolean, mono: Boolean): Viewfinder.FilmSettings {
+                       sameFilm: Boolean, sameOutput: Boolean, mono: Boolean,
+                       borrowed: List<String> = emptyList()): Viewfinder.FilmSettings {
     val base = when {
         sameOutput -> if (old != null) carryOverLens(current, old, new) else current
         sameFilm -> withOutputValues(current, new)
         else -> new.copy(ev = current.ev, push = current.push, contrast = current.contrast, grain = current.grain,
             halation = current.halation, adjacency = current.adjacency, strength = current.strength)
     }
-    return handOverEffects(current, base, mono || (sameFilm && sameOutput))
+    return handOverEffects(current, base, mono || (sameFilm && sameOutput), borrowed)
 }

@@ -5,9 +5,11 @@ import app.nlg.core.design.SceneLight
 import app.nlg.core.media.Recipe
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.FilmIds
 import app.nlg.core.presets.LookFile
 import app.nlg.core.presets.LookSpec
+import app.nlg.core.presets.putEffects
 import org.json.JSONObject
 
 /**
@@ -65,7 +67,7 @@ class LookMemory(context: Context) {
             settings = s?.settings?.let(RecipeSettings::toNamed).orEmpty(),
             adjustments = s?.adjustments ?: Adjustments(),
             userPreset = s?.userPreset,
-        )
+        ).copy(effects = s?.effects)
     }
 
     /** Strength of the preset per film (docs/27 §5): last chosen value, otherwise 1 (full preset). */
@@ -106,6 +108,7 @@ class LookMemory(context: Context) {
             val core = LookFile.CoreFields(listOfNotNull(s.filter), s.aging, s.cross)
             LookFile.write(this, LookFile.Values(s.settings?.let(RecipeSettings::toNamed).orEmpty(), s.adjustments, core,
                 LookFile.Unknown()))
+            putEffects(s.effects)
         }.toString()
 
         /**
@@ -127,6 +130,7 @@ class LookMemory(context: Context) {
                 adjustments = v.adjustments,
                 userPreset = str("userPreset"),
                 settings = v.live.takeIf { it.isNotEmpty() }?.let(RecipeSettings::fromNamed),
+                effects = EffectLabel.of(o),
             )
         }.getOrNull()
     }

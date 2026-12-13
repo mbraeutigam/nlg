@@ -38,4 +38,5 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     testImplementation(libs.junit)
+    testImplementation(libs.json)  // real org.json in JVM tests (EffectRecipesTest reads the starter recipes)
 }

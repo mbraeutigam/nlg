@@ -86,6 +86,7 @@ import app.nlg.core.design.outputLabel
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.LookFile
 import app.nlg.core.presets.LookHistory
@@ -104,7 +105,9 @@ import app.nlg.core.lookui.resetLookSection
 import app.nlg.core.lookui.SettingsEdit
 import app.nlg.core.lookui.TuneControls
 import app.nlg.core.lookui.pushLabel
+import app.nlg.core.lookui.effectName
 import app.nlg.core.lookui.sameLookSettings
+import app.nlg.core.lookui.shownEffects
 import app.nlg.core.lookui.R as LookuiR
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -234,13 +237,14 @@ class FactoryState(val mode: FactoryMode, val editing: UserPreset? = null) {
  */
 internal fun savedPreset(old: UserPreset?, keep: UserPreset?, newId: String, name: String, look: LookSpec,
                          settings: Map<String, Float>, order: () -> Int, basedOn: String,
-                         now: Long = System.currentTimeMillis()): UserPreset = UserPreset(
+                         now: Long = System.currentTimeMillis(), effects: EffectLabel? = null): UserPreset = UserPreset(
     id = keep?.id ?: newId, name = name, look = look, settings = settings,
     createdAt = keep?.createdAt ?: now,
     order = keep?.order ?: order(),
     basedOn = basedOn,
     unknown = old?.unknown ?: LookFile.Unknown(),
     format = old?.format ?: UserPreset.FORMAT,
+    effects = effects,
 )
 
 /** Same look (controls with a small tolerance so that rounding while baking does not count as a change). */
@@ -446,7 +450,7 @@ internal fun dice(c: ViewfinderController, f: FilmState, state: FactoryState, se
             LookSection.PHOTO -> Unit
             null -> {
                 val id = (if (c.roll != null) null else FactoryDice.film(f.selected, ch, rnd)) ?: f.selected ?: return@edit
-                val fresh = cur.copy(selected = id, output = c.filmLibrary.film(id).defaultOutput, cross = false, userPreset = null,
+                val fresh = cur.copy(selected = id, output = c.filmLibrary.film(id).defaultOutput, cross = false, userPreset = null, effects = null,
                     adjustments = Adjustments(modules = cur.adjustments.modules))
                 val next = FactoryDice.allButSettings(fresh, ch, rnd)
                 val push = next.settings?.push ?: 0f
@@ -485,7 +489,8 @@ internal fun resetSection(s: LookSection, cur: FilmState.Snapshot, base: FilmSta
     val (bl, bs) = base.lookAndSettings() ?: return cur
     val (nl, ns) = resetLookSection(s, l, ls, bl, bs, d ?: bs, effectKeys)
     return cur.copy(selected = nl.film, output = nl.output, light = nl.light, filter = nl.filter, aging = nl.aging,
-        cross = nl.cross, adjustments = nl.adjustments, settings = ns)
+        cross = nl.cross, adjustments = nl.adjustments, settings = ns,
+        effects = if (s == LookSection.EFFECTS || s == LookSection.MODULES) base.effects else cur.effects)
 }
 
 /** Tab of the factory; presentation and dot come from the development space, the deviation from the starting point from [sectionChanged]. */
@@ -506,7 +511,7 @@ internal fun factoryEdit(f: FilmState, state: FactoryState) = SettingsEdit(
 )
 
 /** Look of the factory for the shared blocks; null without film. */
-private fun factoryLook(c: ViewfinderController, f: FilmState): Look? {
+internal fun factoryLook(c: ViewfinderController, f: FilmState): Look? {
     val id = f.selected ?: return null
     return Look(id, f.output ?: c.filmLibrary.film(id).defaultOutput, f.light, f.filter, f.aging, f.cross, f.adjustments)
 }
@@ -613,6 +618,7 @@ private fun SavePresetDialog(c: ViewfinderController, f: FilmState, state: Facto
             order = { if (front) store.frontOrder() else store.backOrder() },
             // Origin: the edited or starting preset as long as the film stayed the same; otherwise the film itself
             basedOn = old?.basedOn ?: (editing?.id ?: state.base?.userPreset)?.takeIf { state.base?.selected == id } ?: id,
+            effects = shownEffects(look, s, c.filmDefaults ?: s, f.effects),
         )
         busy = true
         failed = false
@@ -689,12 +695,15 @@ private fun SaveChoice(text: String, selected: Boolean, tag: String, onClick: ()
     }
 }
 
-/** Most noticeable change compared to the film for the name suggestion ("Push 1", "Cross", "Gelb" …). */
+/** Most noticeable change compared to the film for the name suggestion: the effect recipe, "Push 1", "Cross", "Gelb" … */
 @Composable
 private fun mainChange(c: ViewfinderController, f: FilmState): String? {
     val s = f.settings
     val film = f.selected?.let { c.filmLibrary.film(it) }
+    val look = factoryLook(c, f)
+    val recipe = if (s != null && look != null) shownEffects(look, s, c.filmDefaults ?: s, f.effects) else null
     return when {
+        recipe != null -> effectName(recipe.id, recipe.name)
         s != null && abs(s.push) >= 0.5f -> pushLabel(s.push)
         f.cross -> stringResource(DesignR.string.process_cross)
         f.filter != null -> c.filmLibrary.filters.firstOrNull { it.id == f.filter }?.let { creativeLabel(it.id, it.name) }

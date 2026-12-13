@@ -33,6 +33,26 @@
     <string name="look_special_presentation">Präsentation</string>
     <string name="look_special_mono_only">Nur mit Schwarzweißfilm oder -papier</string>
     <string name="look_effect_mono_off">%1$s aus: nur mit Schwarzweißfilm oder -papier</string>
+    <!-- Effekt-Rezepte (docs/51 §5) -->
+    <string name="effect_recipes">Rezepte</string>
+    <string name="effect_recipe_none">Ohne</string>
+    <string name="effect_recipe_inactive">Kein Rezept aktiv</string>
+    <string name="effect_recipe_active">Aktiv · %1$s</string>
+    <string name="effect_recipe_changed">Aktiv · %1$s · geändert</string>
+    <string name="effect_recipe_toy_camera">Spielzeugkamera</string>
+    <string name="effect_recipe_day_for_night">Amerikanische Nacht</string>
+    <string name="effect_recipe_newsprint">Zeitungsdruck</string>
+    <string name="effect_recipe_rainy_slides">Verregnete Diaschau</string>
+    <string name="effect_recipe_stand_development">Standentwicklung</string>
+    <string name="effect_recipe_home_movie">Schmalfilm</string>
+    <string name="effect_recipe_magic_lantern">Laternenvortrag</string>
+    <string name="effect_recipe_wet_plate">Nasse Platte</string>
+    <string name="effect_recipe_flea_market">Flohmarktfund</string>
+    <string name="effect_recipe_school_paper">Schülerzeitung</string>
+    <string name="effect_recipe_attic_film">Dachbodenfilm</string>
+    <string name="effect_recipe_daydream">Traumbild</string>
+    <string name="effect_recipe_art_portfolio">Kunstmappe</string>
+    <string name="effect_recipe_photo_booth">Fotoautomat</string>
     <string name="look_film">Film</string>
     <string name="look_speed">Empfindlichkeit</string>
     <string name="look_strength">Stärke</string>

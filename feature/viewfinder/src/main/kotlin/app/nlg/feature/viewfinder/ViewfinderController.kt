@@ -13,6 +13,8 @@ import app.nlg.core.camera.DeviceOrientation
 import app.nlg.core.camera.HdrPlan
 import app.nlg.core.settings.HdrMode
 import app.nlg.core.camera.ZoomStops
+import app.nlg.core.lookui.shownEffects
+import app.nlg.core.lookui.Look
 import app.nlg.core.media.PhotoFrame
 import app.nlg.core.media.RecipeFocus
 import app.nlg.core.camera.CameraCapabilities
@@ -25,6 +27,7 @@ import app.nlg.core.engine.get
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.LookSpec
 import app.nlg.core.presets.UserPreset
@@ -555,6 +558,9 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
     private var currentFilm: String? = null
     private var selection: FilmSelection? = null
 
+    /** Effect recipe of the current look (docs/51 §2.2); [FilmState] sets it, a capture takes it along. */
+    var effects by mutableStateOf<EffectLabel?>(null)
+
     /** Film currently baked in the viewfinder (for tests and displays); null = without film. */
     val selectedFilm: String? get() = selection?.film
 
@@ -649,11 +655,12 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         check(r == null || !r.full) { "roll is full" }
         val long = longPlan?.takeIf { longAvailable }?.copy(tripod = steady)
         val settingsNow = effectiveSettings().takeIf { selection != null }
+        val shown = settingsNow?.let { s -> shownEffects(Look.of(sel), s, filmDefaults ?: s, effects) }
         val burst = BurstPlan.of(settingsNow).takeIf { long == null && total <= 1 && capture.pendingExposures == 0 }
         // Hold the ghost image right after the camera phase: shows the captured subject, not the camera that has meanwhile been panned
         var ghost = false
         val uri = try {
-            capture.takeAndDevelop(cam, info, sel, settingsNow, rollProvider(), total,
+            capture.takeAndDevelop(cam, info, sel.copy(effects = shown), settingsNow, rollProvider(), total,
                 focus, hdrPlan, hdrEvApplied, deviceOrientation, face = focusTracker.faceForMetering(info), viewMeter = viewfinder.meter,
                 filmRoll = r?.id, long = long, multiEv = double.evs(),
                 multiPose = double.poseForRecipe(cameraInfo, zoom, cameraRunning = camera != null),

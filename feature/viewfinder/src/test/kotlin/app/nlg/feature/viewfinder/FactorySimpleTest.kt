@@ -1,5 +1,7 @@
 package app.nlg.feature.viewfinder
 
+import org.json.JSONObject
+import app.nlg.core.presets.EffectStack
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
 import app.nlg.core.engine.with
@@ -86,5 +88,16 @@ class FactorySimpleTest {
             assertEquals(0.3f, n["dust.amount"]!!, 0f)
             assertEquals(1f, n.vignetteEv, 0f)
         }
+    }
+
+    /** "Pro-Werte aktiv" does not count what the active recipe set, only what was changed beyond it (docs/51 §9). */
+    @Test
+    fun recipeValuesAreNoProValues() {
+        val e = EffectStack.fromJson(JSONObject("""{"format":"nlg.effects/1","id":"x","name":"X",
+            "settings":{"dust.amount":0.35,"aging.fade":0.35,"core.brightness_ev":-1}}"""))
+        val s = e.values.live.entries.fold(d) { acc, (n, v) -> acc.with(n, v) }
+        assertTrue(tunedBeyondCard(s, d, OutputKind.SCAN))
+        assertFalse(tunedBeyondCard(withoutRecipeValues(s, d, e), d, OutputKind.SCAN))
+        assertTrue(tunedBeyondCard(withoutRecipeValues(s.with("dust.amount", 0.6f), d, e), d, OutputKind.SCAN))
     }
 }

@@ -33,6 +33,26 @@
     <string name="look_special_presentation">Presentation</string>
     <string name="look_special_mono_only">Black-and-white film or paper only</string>
     <string name="look_effect_mono_off">%1$s off: black-and-white film or paper only</string>
+    <!-- Effect recipes (docs/51 §5) -->
+    <string name="effect_recipes">Recipes</string>
+    <string name="effect_recipe_none">None</string>
+    <string name="effect_recipe_inactive">No recipe active</string>
+    <string name="effect_recipe_active">Active · %1$s</string>
+    <string name="effect_recipe_changed">Active · %1$s · changed</string>
+    <string name="effect_recipe_toy_camera">Toy camera</string>
+    <string name="effect_recipe_day_for_night">Day for night</string>
+    <string name="effect_recipe_newsprint">Newsprint</string>
+    <string name="effect_recipe_rainy_slides">Rainy-day slide show</string>
+    <string name="effect_recipe_stand_development">Stand development</string>
+    <string name="effect_recipe_home_movie">Home movie</string>
+    <string name="effect_recipe_magic_lantern">Magic lantern show</string>
+    <string name="effect_recipe_wet_plate">Wet plate</string>
+    <string name="effect_recipe_flea_market">Flea market find</string>
+    <string name="effect_recipe_school_paper">School paper</string>
+    <string name="effect_recipe_attic_film">Attic film</string>
+    <string name="effect_recipe_daydream">Daydream</string>
+    <string name="effect_recipe_art_portfolio">Art portfolio</string>
+    <string name="effect_recipe_photo_booth">Photo booth</string>
     <string name="look_film">Film</string>
     <string name="look_speed">Speed</string>
     <string name="look_strength">Strength</string>

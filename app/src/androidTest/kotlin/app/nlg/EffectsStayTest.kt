@@ -1,12 +1,7 @@
 package app.nlg
 
 import android.Manifest
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import app.nlg.core.engine.get
@@ -56,7 +50,7 @@ class EffectsStayTest {
         val c = ViewfinderDiagnostics.active!!
         compose.onNodeWithContentDescription(context.getString(VR.string.viewfinder_open_factory)).performClick()
         try {
-            pickFilmTile("warm400")
+            compose.pickFilmTile("warm400")
             compose.waitUntil(20_000) { c.selectedFilm?.startsWith("warm") == true }
             compose.waitForIdle()
             if (compose.onAllNodes(hasTestTag("special_lantern_slide")).fetchSemanticsNodes().isEmpty())
@@ -78,7 +72,7 @@ class EffectsStayTest {
 
     @Test
     fun filmAndSpeedInTheLookCard() = withSlideFrame { c ->
-        pickFilmTile("bwneutral400")
+        compose.pickFilmTile("bwneutral400")
         compose.waitUntil(20_000) { c.selectedFilm?.startsWith("bwneutral") == true }
         assertFrame(c, "film")
         val speed = if (c.selectedFilm == "bwneutral200") "bwneutral400" else "bwneutral200"
@@ -90,11 +84,11 @@ class EffectsStayTest {
     /** Metal toning needs a black-and-white image: off on a color film, back with undo (docs/51 §3.2). */
     @Test
     fun monoEffectGoesOffOnAColorFilm() = withSlideFrame { c ->
-        pickFilmTile("bwneutral400")
+        compose.pickFilmTile("bwneutral400")
         compose.waitUntil(20_000) { c.selectedFilm?.startsWith("bwneutral") == true }
         compose.onNodeWithTag("special_metal_toning").performScrollTo().performClick()
         compose.waitUntil(5_000) { c.effectiveSettings()?.get("metal_toning.amount") == 1f }
-        pickFilmTile("warm400")
+        compose.pickFilmTile("warm400")
         compose.waitUntil(20_000) { c.selectedFilm?.startsWith("warm") == true }
         assertFrame(c, "color film")
         assertEquals(0f, c.effectiveSettings()?.get("metal_toning.amount") ?: 0f, 0f)
@@ -115,16 +109,5 @@ class EffectsStayTest {
         compose.onNodeWithText(compose.activity.getString(DR.string.filter_yellow)).performScrollTo().performClick()
         compose.waitUntil(20_000) { c.selectedLook?.filters == listOf("gelb") }
         assertFrame(c, "filter")
-    }
-
-    private fun pickFilmTile(id: String) {
-        compose.onNodeWithTag("simple_row_film").performScrollTo()
-        val filmTile = SemanticsMatcher("Film tile") {
-            it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("simple_film_") == true
-        }
-        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange) and
-            hasScrollToIndexAction() and hasAnyDescendant(filmTile), useUnmergedTree = true)
-            .performScrollToNode(hasTestTag("simple_film_$id"))
-        compose.onNodeWithTag("simple_film_$id").performScrollTo().performClick()
     }
 }

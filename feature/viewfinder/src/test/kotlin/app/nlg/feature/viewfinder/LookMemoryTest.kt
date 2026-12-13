@@ -1,5 +1,6 @@
 package app.nlg.feature.viewfinder
 
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.design.SceneLight
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.media.ResolvedLook
@@ -73,5 +74,12 @@ class LookMemoryTest {
         // Without controls and filter
         val plain = FilmState.Snapshot("warm400", null, SceneLight.AUTO, null, null, false, Adjustments(), null, null)
         assertEquals(plain, LookMemory.decode(LookMemory.encode(plain)))
+    }
+
+    @Test
+    fun effectLabelRoundTrips() {
+        val s = FilmState.Snapshot("warm400", "neutral", SceneLight.AUTO, null, null, false, Adjustments(), null, null,
+            EffectLabel("newsprint", "Zeitungsdruck", listOf("core.contrast")))
+        assertEquals(s, LookMemory.decode(LookMemory.encode(s)))
     }
 }

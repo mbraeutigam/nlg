@@ -94,7 +94,10 @@ import app.nlg.core.design.LocalProMode
 import app.nlg.core.lookui.BokehLensPicker
 import app.nlg.core.lookui.ChipLine
 import app.nlg.core.lookui.DevelopControls
+import app.nlg.core.lookui.EffectPick
 import app.nlg.core.lookui.EffectsControls
+import app.nlg.core.lookui.effectName
+import app.nlg.core.lookui.shownEffects
 import app.nlg.core.lookui.FilmInfo
 import app.nlg.core.lookui.FilmPicker
 import app.nlg.core.lookui.LightControls
@@ -365,7 +368,9 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
                         TextButton(onClick = {
                             val (nl, ns) = resetLookSection(section, l, s, b.first, b.second, d)
                             if (nl.film != l.film) c.clearUserPreset()
-                            c.change(nl, ns, exact = true)
+                            // The effects of the photo as opened, with their recipe
+                            val effects = section == LookSection.EFFECTS || section == LookSection.MODULES
+                            c.change(nl, ns, exact = true, recipe = if (effects) c.recipe?.effects else c.effects)
                         }, modifier = Modifier.testTag("darkroom_reset_section")) {
                             Text(stringResource(LookuiR.string.factory_reset_section))
                         }
@@ -385,7 +390,7 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
                 }
                 LookCard(library, l.film, s, d, kind, l.aging, onFilm = onFilm, onSpeed = onFilm, onSettings = { c.change(s = it) }, onCharacter = { ch ->
                     c.change(l.copy(aging = ch.aging?.takeIf { a -> library.agings.any { it.id == a } }), s.copy(matte = ch.matte))
-                }, onPro = onPro, filmPreview = filmPreview)
+                }, onPro = onPro, filmPreview = filmPreview, effects = EffectPick(l, c.effects, c::pickEffects))
             }
             if (busy) Text(stringResource(R.string.darkroom_developing))
             OutlinedButton(enabled = l != null && s != null, onClick = { naming = true },
@@ -428,7 +433,11 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
     if (naming) {
         val l = c.look
         val s = c.settings
-        var name by remember { mutableStateOf(library.films.firstOrNull { it.id == l?.film }?.name.orEmpty()) }
+        val d = c.defaults
+        val recipe = if (l != null && s != null && d != null) shownEffects(l, s, d, c.effects) else null
+        val filmName = library.films.firstOrNull { it.id == l?.film }?.name.orEmpty()
+        val suggestion = recipe?.let { PresetNames.suggest(filmName, effectName(it.id, it.name), emptyList()) } ?: filmName
+        var name by remember { mutableStateOf(suggestion) }
         // Own preset with the same name: overwrite after confirmation (docs/15 §4)
         var overwrite by remember { mutableStateOf<UserPreset?>(null) }
         fun store(confirmed: Boolean) {
@@ -441,7 +450,7 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
             // shows. An overwritten preset of the same name is replaced entirely; its unknowns belong to the old look.
             val p = UserPreset(id = clash?.id ?: UserPreset.newId(), name = name.trim(), look = l!!.toSpec(),
                 settings = RecipeSettings.toNamed(s!!),
-                createdAt = clash?.createdAt ?: System.currentTimeMillis(), order = clash?.order ?: 0)
+                createdAt = clash?.createdAt ?: System.currentTimeMillis(), order = clash?.order ?: 0, effects = recipe)
             library.userPresets.save(p)
             c.userPresetSaved(p)
             naming = false
@@ -574,7 +583,7 @@ private fun DepthRow(service: DevelopService, dng: File) {
 @Composable
 private fun DarkroomStatus(l: Look, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, userPreset: UserPreset?,
                            info: DarkroomSession.Info?, busy: Boolean) {
-    val original = LookValues.isOriginal(s, d, l.adjustments)
+    val original = LookValues.isOriginal(s, d, l.adjustments, l.filter, l.aging)
     Text(
         stringResource(if (original) R.string.darkroom_status_original else R.string.darkroom_status_adjusted) +
             (userPreset?.let { stringResource(R.string.darkroom_status_user, it.name) } ?: "") +
