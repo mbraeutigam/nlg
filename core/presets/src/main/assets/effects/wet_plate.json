@@ -7,7 +7,11 @@
     "vignette.ev": 0.4,
     "collodion.amount": 1,
     "collodion.edge": 0.6,
-    "core.brightness_ev": 0.7
+    "core.brightness_ev": 1.6,
+    "collodion.ortho": 0.8,
+    "core.contrast": 0.72,
+    "split_tone.shadow": 0,
+    "split_tone.high": 0
   },
   "modules": [],
   "variants": {}

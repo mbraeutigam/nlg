@@ -4,7 +4,10 @@
   "name": "Photo booth",
   "settings": {
     "sequence.interval_s": 1,
-    "sequence.kind": 4
+    "sequence.kind": 4,
+    "core.brightness_ev": 2,
+    "core.contrast": 0.5,
+    "highlights.amount": 1
   },
   "modules": [],
   "variants": {}
