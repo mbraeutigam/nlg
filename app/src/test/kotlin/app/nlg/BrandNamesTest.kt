@@ -29,7 +29,8 @@ class BrandNamesTest {
     private val allowed = mapOf(
         "ee9021c8" to setOf("Xmp.kt", "jpegdec.cpp",
             "jpeg_baseline.py", "CaptureEndToEndTest.kt", "XmpTest.kt", "PhotoStore.kt", "ImageContainers.kt",
-            "ImageContainersTest.kt", "PhotoExport.kt", "DarkroomImport.kt", "ExifJpegTest.kt", "test_raw.cpp"),
+            "ImageContainersTest.kt", "PhotoExport.kt", "DarkroomImport.kt", "ExifJpegTest.kt", "test_raw.cpp",
+            "GDepth.kt", "37-model-download.md"),
     )
 
     /**

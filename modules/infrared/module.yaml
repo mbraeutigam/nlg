@@ -1,4 +1,4 @@
-# Color infrared film (false color like Kodak Aerochrome): near infrared → red, red → green, green → blue (blue blocked by
+# Color infrared film (false color): near infrared → red, red → green, green → blue (blue blocked by
 # the yellow filter). The phone sensor sees no infrared (IR-cut filter); the module estimates it from the visible light,
 # with extra infrared for green foliage (red edge of chlorophyll). A creative estimate, not a measurement. Kind 1:
 # black-and-white infrared film behind a deep red filter: only the near infrared is recorded (grey image), foliage

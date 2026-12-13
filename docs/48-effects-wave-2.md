@@ -155,7 +155,7 @@ All modules are own implementations based on general expertise. Method implement
 
 **Patents:**
 
-- **`coma` (docs/39 §23):** own search on 9.12.2026. No active patent was found whose claims cover a radially oriented, distance-growing comet-shaped point spread function on a single image. The closest teaching (US 6,900,841, Olympus) has expired. The Sony patents (US 10,255,664, US 12,039,631) need a multi-view image or a ray-vector table. This is our own assessment, not legal advice. Later changes (viewpoints, aberration tables, light source detection, US 8,824,821) need a new check.
+- **`coma` (docs/39 §23):** own search on 9.12.2026. No active patent was found whose claims cover a radially oriented, distance-growing comet-shaped point spread function on a single image. The closest teaching (US 6,900,841) has expired. The Sony patents (US 10,255,664, US 12,039,631) need a multi-view image or a ray-vector table. This is our own assessment, not legal advice. Later changes (viewpoints, aberration tables, light source detection, US 8,824,821) need a new check.
 - **`ground_fog` and `zoom_burst` (`dolly`):** they use the depth map only as an input. The depth estimation exists only in the debug build (`EngineFeatures.BOKEH`); the release build has no model and the modules fall back (§2.2). The depth map in the JPEG (GDepth) is covered by docs/39 §22.
 - **Other modules:** no patent topic (physics, process history and general image processing). The list "Features with an open patent situation" in AGENTS.md is not touched.
 

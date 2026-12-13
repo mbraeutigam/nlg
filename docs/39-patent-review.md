@@ -1263,7 +1263,7 @@ The module `coma` (docs/48) applies a radially oriented, comet-shaped point spre
 
 | Patent | Why it does not apply |
 |---|---|
-| US 6,900,841 B1 (Olympus, filed 2000) | Closest teaching: blur with selectable aberrations, coma as a confusion circle offset with the distance from the center, on an image with distance information. Expired (anticipated expiration 3 Jan 2020). Free to use. |
+| US 6,900,841 B1 (filed 2000) | Closest teaching: blur with selectable aberrations, coma as a confusion circle offset with the distance from the center, on an image with distance information. Expired (anticipated expiration 3 Jan 2020). Free to use. |
 | US 10,255,664 B2 (Sony, active until about 2035) | Reproduces lens aberrations in a light-collection process on a multi-viewpoint image with PSF data per viewpoint and depth. The module uses a single image, no viewpoints, no PSF data, no depth. |
 | US 12,039,631 B2 (Sony, active until about 2041) | An aberration table of converging ray vectors applied to a multi-view image with depth. The module has no multi-view input and no ray-vector table. |
 | US 9,299,132, US 9,576,220, US 9,466,096 | Estimation and removal of spatially varying blur, not its synthesis. |

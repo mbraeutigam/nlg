@@ -60,7 +60,7 @@ Queries:
   smartphone portrait mode"
 
 Patents seen and why none applies:
-- US 6,900,841 B1 (Olympus, "Image processing system capable of applying good texture such as blur", filed 3 Jan
+- US 6,900,841 B1 ("Image processing system capable of applying good texture such as blur", filed 3 Jan
   2000): adds blur with selectable aberrations to an image with distance information, coma as a confusion circle whose
   center is offset with the distance from the image center. Closest to this module, but expired (Google Patents:
   "Expired - Fee Related", anticipated expiration 3 Jan 2020); its teaching is free to use.
@@ -80,7 +80,7 @@ Patents seen and why none applies:
 - US 8,824,821 (light-source detection, AGENTS.md): not touched, the module detects nothing and has no threshold.
 
 Result: no active patent was found whose claims cover applying a radially oriented, distance-growing comet-shaped
-point spread function to a single image. The closest teaching (Olympus) has expired. The module follows the textbook
+point spread function to a single image. The closest teaching (US 6,900,841) has expired. The module follows the textbook
 Seidel coma directly.
 
 ## Source and License

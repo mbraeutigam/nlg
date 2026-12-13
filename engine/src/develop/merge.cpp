@@ -862,7 +862,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
     // buffer), then the output rows added up in parallel, per pixel in the same order as in serial
     // (tile row, then column ascending). Gain and ghost value per tile, afterwards collected in tile order.
     // A tile of the last row or column is larger (TileWindow): offsets of the tiles in the block buffer
-    const size_t tmax = size_t(win.height(ty - 1)) * win.width(tx - 1);
+    const size_t max_tile_px = size_t(win.height(ty - 1)) * win.width(tx - 1);
     std::vector<double> tile_gain(tiles, -1.0), tile_ghost(tiles, 1.0);
     const int batch = std::max(1, worker_count() * 4);
     std::vector<double> vbuf;
@@ -879,7 +879,7 @@ bool merge_bracket_dngs(const std::vector<std::string>& paths, const std::vector
         vbuf.assign(toff.back(), 0.0);
         nbuf.assign(vbuf.size(), 0);
         parallel_rows(je - jb, [&](int r0, int r1) {
-            std::vector<double> num(tmax), den(tmax), fallback(tmax);
+            std::vector<double> num(max_tile_px), den(max_tile_px), fallback(max_tile_px);
             for (int j = jb + r0; j < jb + r1; ++j)
                 for (int i = 0; i < tx; ++i) {
                     const size_t t = size_t(j) * tx + i;

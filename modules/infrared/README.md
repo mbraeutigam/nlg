@@ -1,6 +1,6 @@
 # Module "infrared": Infrared
 
-Color infrared reversal film (false color in the manner of Kodak Aerochrome): three layers sensitive to green, red and
+Color infrared reversal film (false color): three layers sensitive to green, red and
 near infrared; a yellow filter blocks blue. The reversal film shows near infrared as red, red as green and green as blue.
 Green foliage reflects near infrared strongly (red edge of chlorophyll) and turns red or magenta. Hook `exposure.light`,
 order 300, on the light before the exposure.
@@ -42,7 +42,7 @@ bw = max(nir − 1 · max(0, b − max(r, g)), 0.1 · nir), with the 10 % as the
 
 ## Source and License
 
-General description of color infrared film and its false-color mapping (Kodak Aerochrome / Ektachrome Infrared, layer
+General description of color infrared film and its false-color mapping (layer
 sensitivities green, red, near infrared behind a yellow filter) and the high near-infrared reflectance of green
 vegetation (red edge), general knowledge of photography and remote sensing. Black-and-white infrared (Wood effect,
 R. W. Wood 1910; dark sky from the λ⁻⁴ law of Rayleigh scattering, Lord Rayleigh 1871): general knowledge of
