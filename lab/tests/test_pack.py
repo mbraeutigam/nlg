@@ -7,11 +7,11 @@ import pytest
 
 from nlglab import LAB_ROOT
 from nlglab.pack import export_all
-from nlglab.pack_bake import Pack, bake_from_pack, d_series, illuminant_from_cct
+from nlglab.pack_bake import Pack, bake_from_pack, d_series, filter_transmission, illuminant_from_cct
 from nlglab.presets import PresetLibrary
 from nlglab.preview import PreviewRenderer, bake
 from nlglab.sources import chart
-from nlglab.spectral import illuminant
+from nlglab.spectral import WL, illuminant
 
 from helpers import delta_e
 
@@ -75,6 +75,11 @@ def test_pack_bake_creative_matches_lab_bake(pack, film, output, output_id, filt
     for key in ("shift", "gain", "fog"):
         assert np.allclose(ref.manifest["develop"]["mods"][key], got.manifest["develop"]["mods"][key], atol=1e-9), key
     assert np.allclose(ref.manifest["output"]["amountMax"], got.manifest["output"]["amountMax"], rtol=1e-6)
+
+
+def test_filter_curve_needs_one_value_per_wavelength():
+    with pytest.raises(ValueError, match="transmission needs 81 values"):
+        filter_transmission({"kind": "kurve"}, WL)
 
 
 def test_creative_presets_in_pack(pack):

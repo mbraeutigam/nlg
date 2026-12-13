@@ -613,11 +613,12 @@ class PreviewRenderer:
     def _settings(self, u: dict, um: float, h: int, w: int) -> dict:
         """settings for apply_hook: uniforms and image details (FRAME_KEYS), state of the modules, baked tables.
         exposure_offset like f.expo.y in the shader, frame = frame number (grain), base_glow = share by which the film lacks an
-        anti-halation layer (black-and-white infrared, used by the halation)."""
+        anti-halation layer: the largest base_glow(u) among the modules that define one in their lab.py."""
         offset = float(np.log10(self.m["exposure"]["hWhite"]) + u["core.ev"] * np.log10(2.0))
         return dict(u, width=w, height=h, um_per_px=um, manifest=self.m, state=self.state.modules, arrays=self.a,
                     exposure_offset=offset, frame=self.state.frame,
-                    base_glow=gen_modules.LAB["infrared"].base_glow(gen_modules.module_settings("infrared", u)))
+                    base_glow=max(mod.base_glow(gen_modules.module_settings(mod_id, u))
+                                  for mod_id, mod in gen_modules.LAB.items() if hasattr(mod, "base_glow")))
 
     def _expose(self, scene_xyz: np.ndarray, u: dict, p: np.ndarray, px: np.ndarray, pxf: np.ndarray,
                 settings: dict) -> tuple[np.ndarray, dict, dict]:
