@@ -687,6 +687,8 @@ inline constexpr int kInput_multi_exposure_image_px = 9;
 inline constexpr int kInputSize_multi_exposure_image_px = 2;
 inline constexpr int kInput_adjacency_amount = 0;
 inline constexpr int kInputSize_adjacency_amount = 3;
+inline constexpr int kInput_spirit_copy_orientation = 0;
+inline constexpr int kInputSize_spirit_copy_orientation = 1;
 
 // Scope of the prepass of entry i of prepass_table (module.yaml scope; PrepassScope in film/prepass.h,
 // defined in gen/module_registry.cpp)

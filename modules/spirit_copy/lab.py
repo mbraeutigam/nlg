@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["aging_color", "load", "value_noise", "PAPER", "DYE"]
+__all__ = ["aging_color", "load", "sheet_position", "value_noise", "PAPER", "DYE"]
 
 PAPER = np.array([0.86, 0.85, 0.80])  # duplicator paper, slightly warm (own choice, README)
 DYE = np.array([0.20, 0.04, 0.45])  # full layer of the violet dye on that paper
@@ -52,19 +52,28 @@ def _smoothstep(e0, e1, x):
     return t * t * (3.0 - 2.0 * t)
 
 
+def sheet_position(px: np.ndarray, u: dict) -> np.ndarray:
+    """Position along the sheet (N,) at the pixel centers px (N, 2): 0 at the top of the upright photo, 1 at its bottom.
+    u: width, height, orientation (EXIF code of the photo: 1, 3, 6, 8, others as 1; default 1). The film pass runs
+    on the unrotated image, like up_axis of the module haze."""
+    o = int(round(u.get("orientation", 1)))
+    v = px[:, 0] / float(u["width"]) if o in (6, 8) else px[:, 1] / float(u["height"])
+    return np.clip(1.0 - v if o in (3, 8) else v, 0.0, 1.0)
+
+
 def load(px: np.ndarray, u: dict, run: float, fade: float) -> np.ndarray:
-    """Dye load L (N,) of the copy at the pixel centers px (N, 2): run, fade along the sheet (v = y / height) and the
-    uneven moistening. u: um_per_px, height."""
+    """Dye load L (N,) of the copy at the pixel centers px (N, 2): run, fade along the sheet (sheet_position) and the
+    uneven moistening. u: um_per_px, width, height, orientation."""
     px = np.asarray(px, np.float64).reshape(-1, 2)
-    v = np.clip(px[:, 1] / float(u["height"]), 0.0, 1.0)
+    v = sheet_position(px, u)
     n = value_noise(px * float(u["um_per_px"]) / 1500.0, 91)
     return (1.0 - 0.75 * run) * (1.0 - 0.6 * fade * v) * (1.0 + 0.25 * (1.0 + run) * (2.0 * n - 1.0))
 
 
 def aging_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """c (N, 3) output (linear sRGB); ctx: px (N, 2) pixel centers in the output image. u: amount (0 = off), run
-    (0 … 1), fade (0 … 1), um_per_px, height. Copy = PAPER · (DYE / PAPER)^(L · (m + TINT)), m = smoothstep(0.3, 1.2,
-    density of the print), mixed with amount."""
+    (0 … 1), fade (0 … 1), um_per_px, width, height, orientation (EXIF code of the photo, default 1). Copy = PAPER ·
+    (DYE / PAPER)^(L · (m + TINT)), m = smoothstep(0.3, 1.2, density of the print), mixed with amount."""
     amount = float(np.float32(np.clip(u["amount"], 0.0, 1.0)))
     if not amount > 0.0:  # off: like mod_spirit_copy[0].x = 0
         return c

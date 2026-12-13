@@ -49,6 +49,16 @@ def test_fade_along_the_sheet():
     np.testing.assert_allclose(_run(0.01, fade=0.0)[..., 1].mean(axis=1)[[5, -5]].std(), 0.0, atol=0.03)
 
 
+def test_fade_follows_the_orientation():
+    """The sheet starts at the top of the upright photo: the left (6), right (8) or bottom edge (3) of the image."""
+    o = {k: _run(0.01, fade=1.0, orientation=k)[..., 1] for k in (1, 3, 6, 8)}
+    top = {1: o[1][:10], 3: o[3][-10:], 6: o[6][:, :10], 8: o[8][:, -10:]}
+    end = {1: o[1][-10:], 3: o[3][:10], 6: o[6][:, -10:], 8: o[8][:, :10]}
+    for k in o:
+        assert end[k].mean() > top[k].mean() + 0.05, k
+    assert np.array_equal(o[1], _run(0.01, fade=1.0)[..., 1])  # 1 = without the input
+
+
 def test_amount():
     c = np.full((W * H, 3), 0.1)
     u = {"amount": 0.5, "run": 0.3, "fade": 0.5, "um_per_px": UPP, "width": W, "height": H}

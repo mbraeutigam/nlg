@@ -13,8 +13,8 @@ the end, and uneven moistening leaves clouds. Hook `aging.color`, order 180 (aft
 - Thermal master: dye layer m = smoothstep(0.3, 1.2, x) (the warming needs a certain darkness and saturates), plus a
   tint of 0.015 that the spirit spreads over the whole sheet.
 - Dye load of the copy: L = (1 − 0.75 · run) · (1 − 0.6 · fade · v) · (1 + 0.25 · (1 + run) · (2 n − 1)), v = position
-  from the leading edge (top of the image, 0) to the end of the sheet (bottom, 1), n = value noise on 1.5 mm on the film
-  (uneven moistening, stronger late in the run when the master is dry and patchy).
+  from the leading edge (top of the upright photo, 0) to the end of the sheet (its bottom, 1), n = value noise on 1.5 mm
+  on the film (uneven moistening, stronger late in the run when the master is dry and patchy).
 - Color by Beer-Lambert: copy = paper · (dye / paper)^(L · m), paper 0.86, 0.85, 0.80, full dye layer 0.20, 0.04, 0.45
   (methyl violet absorbs yellow-green near 580 to 590 nm: blue-violet). Own choices, no measured data.
 - Mixed with `amount`. Positions on the film from `frame.geo`. Deterministic (integer hash lowbias32 of the core value
@@ -26,10 +26,14 @@ the end, and uneven moistening leaves clouds. Hook `aging.color`, order 180 (aft
 | `spirit_copy.run` | 0.3 | Place in the run (0 = first copy, 1 = end of the master): paler and cloudier |
 | `spirit_copy.fade` | 0.5 | Loss of dye from the leading edge to the end of the sheet (0 = even) |
 
+- The film pass runs on the unrotated image. The input `orientation` (EXIF code of the photo: 1, 3, 6, 8) gives the side
+  where the sheet starts: v = y, 1 − y, x, 1 − x (x, y in the image, 0 … 1). At 1 the result is the same as
+  before the input existed.
 - Viewfinder: same computation (`viewfinder: same`).
-- Tests: `test_spirit_copy.py`, parity cases `spirit_copy` and `spirit_copy_late`.
-- Limits: the sheet runs from top to bottom of the output; the fade does not follow the orientation of the camera. No
-  smell. No offset of a misfed sheet, no creases of the master.
+- Tests: `test_spirit_copy.py`, parity cases `spirit_copy`, `spirit_copy_late` and `spirit_copy_portrait`
+  (orientation 6).
+- Limits: the sheet always runs from the top to the bottom of the photo. No smell. No offset of a misfed sheet,
+  no creases of the master.
 
 ## Source and License
 

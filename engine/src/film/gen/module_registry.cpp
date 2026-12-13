@@ -149,13 +149,13 @@ constexpr ModuleInfo kModules[] = {
     {"aging", 233, 3, &pack_aging, false, nullptr},
     {"halftone", 236, 8, &pack_halftone, false, nullptr},
     {"photocopy", 244, 1, &pack_photocopy, false, nullptr},
-    {"spirit_copy", 245, 1, &pack_spirit_copy, false, nullptr},
-    {"paper_texture", 246, 1, &pack_paper_texture, false, nullptr},
-    {"dust", 247, 2, &pack_dust, false, nullptr},
-    {"instant_chem", 249, 3, &pack_instant_chem, false, nullptr},
-    {"lantern_slide", 252, 2, &pack_lantern_slide, false, nullptr},
-    {"scanner", 254, 2, &pack_scanner, false, nullptr},
-    {"projector", 256, 3, &pack_projector, false, nullptr},
+    {"spirit_copy", 245, 2, &pack_spirit_copy, false, nullptr},
+    {"paper_texture", 247, 1, &pack_paper_texture, false, nullptr},
+    {"dust", 248, 2, &pack_dust, false, nullptr},
+    {"instant_chem", 250, 3, &pack_instant_chem, false, nullptr},
+    {"lantern_slide", 253, 2, &pack_lantern_slide, false, nullptr},
+    {"scanner", 255, 2, &pack_scanner, false, nullptr},
+    {"projector", 257, 3, &pack_projector, false, nullptr},
     {"diffusion", 0, 0, nullptr, true, "diffusion"},
     {"glow", 0, 0, nullptr, true, "glow"},
     {"toning", 0, 0, nullptr, true, "toning"},
@@ -426,6 +426,7 @@ constexpr float kInputDefault_multi_exposure_matrix[] = {1.0f, 0.0f, 0.0f, 1.0f}
 constexpr float kInputDefault_multi_exposure_shift[] = {0.0f, 0.0f};
 constexpr float kInputDefault_multi_exposure_image_px[] = {0.0f, 0.0f};
 constexpr float kInputDefault_adjacency_amount[] = {0.0f, 0.0f, 0.0f};
+constexpr float kInputDefault_spirit_copy_orientation[] = {1.0f};
 
 // In module order, per module in the order of module.yaml inputs
 constexpr ModuleInputInfo kInputs[] = {
@@ -453,6 +454,8 @@ constexpr ModuleInputInfo kInputs[] = {
      kInputSize_multi_exposure_image_px, kInputDefault_multi_exposure_image_px, true},
     {kModule_adjacency, "adjacency", "amount", kInput_adjacency_amount,
      kInputSize_adjacency_amount, kInputDefault_adjacency_amount, true},
+    {kModule_spirit_copy, "spirit_copy", "orientation", kInput_spirit_copy_orientation,
+     kInputSize_spirit_copy_orientation, kInputDefault_spirit_copy_orientation, false},
 };
 
 }  // namespace

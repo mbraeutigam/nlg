@@ -40,10 +40,16 @@ viewfinder: same
 textures: []
 reads: [frame.geo]
 selectable: false
-uniforms: 1
+inputs:
+  # EXIF orientation of the photo (1, 3, 6, 8): development from the photo, viewfinder from the hold
+  - {name: orientation, default: 1}
+uniforms: 2
 parity:
   cases:
     - name: spirit_copy
       settings: {spirit_copy.amount: 1.0, spirit_copy.run: 0.3, spirit_copy.fade: 0.5}
     - name: spirit_copy_late
       settings: {spirit_copy.amount: 0.9, spirit_copy.run: 0.9, spirit_copy.fade: 1.0}
+    - name: spirit_copy_portrait
+      settings: {spirit_copy.amount: 1.0, spirit_copy.run: 0.1, spirit_copy.fade: 1.0}
+      frame: {orientation: 6}

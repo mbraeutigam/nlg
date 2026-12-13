@@ -64,10 +64,10 @@
     vec4 mod_aging[3];  // modules/aging, from vec4 233
     vec4 mod_halftone[8];  // modules/halftone, from vec4 236
     vec4 mod_photocopy[1];  // modules/photocopy, from vec4 244
-    vec4 mod_spirit_copy[1];  // modules/spirit_copy, from vec4 245
-    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 246
-    vec4 mod_dust[2];  // modules/dust, from vec4 247
-    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 249
-    vec4 mod_lantern_slide[2];  // modules/lantern_slide, from vec4 252
-    vec4 mod_scanner[2];  // modules/scanner, from vec4 254
-    vec4 mod_projector[3];  // modules/projector, from vec4 256
+    vec4 mod_spirit_copy[2];  // modules/spirit_copy, from vec4 245
+    vec4 mod_paper_texture[1];  // modules/paper_texture, from vec4 247
+    vec4 mod_dust[2];  // modules/dust, from vec4 248
+    vec4 mod_instant_chem[3];  // modules/instant_chem, from vec4 250
+    vec4 mod_lantern_slide[2];  // modules/lantern_slide, from vec4 253
+    vec4 mod_scanner[2];  // modules/scanner, from vec4 255
+    vec4 mod_projector[3];  // modules/projector, from vec4 257

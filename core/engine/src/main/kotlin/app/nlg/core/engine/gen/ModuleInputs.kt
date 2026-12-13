@@ -29,6 +29,10 @@ object ModuleInputs {
     const val MULTI_EXPOSURE_SHIFT: String = "shift"
     const val MULTI_EXPOSURE_SHIFT_SIZE: Int = 2
 
+    const val SPIRIT_COPY: String = "spirit_copy"
+    const val SPIRIT_COPY_ORIENTATION: String = "orientation"
+    const val SPIRIT_COPY_ORIENTATION_SIZE: Int = 1
+
     /** Modules with the input `orientation` (EXIF orientation of the photo); the app sets it for all of them. */
-    val ORIENTATION_MODULES: List<String> = listOf("haze", "ground_fog", "light_rays", "distortion")
+    val ORIENTATION_MODULES: List<String> = listOf("haze", "ground_fog", "light_rays", "distortion", "spirit_copy")
 }
