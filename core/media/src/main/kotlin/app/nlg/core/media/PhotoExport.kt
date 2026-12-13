@@ -79,7 +79,8 @@ class PhotoExport private constructor(context: Context, private val develop: Dev
         if (shots.isEmpty()) return@withContext null
         val first = shots.first().second
         val film = runCatching { library.film(first.film) }.getOrNull()
-        val frames = shots.mapIndexed { i, (d, r) -> ContactSheet.Frame(Uri.parse(r.developed["jpeg"] as String), i + 1, d) }
+        val frames = shots.mapIndexed { i, (d, r) -> ContactSheet.Frame(Uri.parse(r.developed["jpeg"] as String), i + 1, d,
+            develop.photoFrame(r).isStrip) }
         val name = film?.name ?: first.film
         val sheet = ContactSheet(context).render(frames, ContactSheet.Info(name, FilmEdge.kindOf(film?.type),
             (first.file?.settings(settings.current) ?: settings.current).aspect.ratio,
@@ -98,7 +99,7 @@ class PhotoExport private constructor(context: Context, private val develop: Dev
             val dng = File(store.shotsDir, name)
             val recipe = store.readRecipe(dng) ?: return@mapIndexedNotNull null
             val uri = (recipe.developed["jpeg"] as? String)?.let(Uri::parse) ?: return@mapIndexedNotNull null
-            ContactSheet.Frame(uri, recipe.frame ?: (i + 1), dng)
+            ContactSheet.Frame(uri, recipe.frame ?: (i + 1), dng, develop.photoFrame(recipe).isStrip)
         }
         if (frames.isEmpty()) return@withContext null
         val film = runCatching { library.film(roll.film) }.getOrNull()

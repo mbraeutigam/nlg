@@ -9,6 +9,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import app.nlg.core.engine.with
+import app.nlg.core.media.DevelopService
+import app.nlg.core.media.PhotoFrame
 import app.nlg.core.media.PhotoStore
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.settings.SettingsRepository
@@ -241,16 +243,22 @@ class CaptureEndToEndTest {
                 assertEquals("frames of kind $kind", frames - 1, parts.size)
                 assertTrue("frame file missing", parts.all { it.length() > 100_000 })
                 if (kind != 4) continue
-                // Photo booth in portrait (3:4): strip along the height, unexposed at the left and right edge
+                // Photo booth: the photo has the format of the strip, exposed up to its edge
                 val bitmap = context.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it) }
+                val ratio = maxOf(bitmap.width, bitmap.height).toDouble() / minOf(bitmap.width, bitmap.height)
+                assertEquals("format of the strip", PhotoFrame.STRIP.ratio, ratio, 0.01)
                 fun mean(x0: Double, x1: Double): Double {
                     val xs = (bitmap.width * x0).toInt() until (bitmap.width * x1).toInt() step 8
                     return (0 until bitmap.height step 8).flatMap { y -> xs.map { x -> (bitmap.getPixel(x, y) shr 8) and 0xFF } }.average()
                 }
-                val edge = maxOf(mean(0.02, 0.2), mean(0.8, 0.98))
-                val strip = mean(0.4, 0.6)
-                Log.i("nlg.test", "Strip $strip, edge $edge")
-                if (bitmap.height > bitmap.width) assertTrue("no strip: $strip, edge $edge", strip > edge + 10)
+                val edge = minOf(mean(0.0, 0.05), mean(0.95, 1.0))
+                Log.i("nlg.test", "Strip ${bitmap.width} x ${bitmap.height}, edge $edge, center ${mean(0.4, 0.6)}")
+                if (bitmap.height > bitmap.width) assertTrue("unexposed beside the strip: $edge", edge > 10)
+                // Same format when developed again from the recipe
+                val again = runBlocking { DevelopService.get(context).develop(dng) }
+                val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                context.contentResolver.openInputStream(again)!!.use { BitmapFactory.decodeStream(it, null, size) }
+                assertEquals(bitmap.width to bitmap.height, size.outWidth to size.outHeight)
             }
         }
     }

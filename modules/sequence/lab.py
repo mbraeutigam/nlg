@@ -16,7 +16,8 @@ __all__ = ["fold_burst", "scene_light", "exposure_light", "print_color", "parity
 
 KINDS = 4  # 0 focal-plane shutter, 1 slit camera, 2 chronophotography, 3 multi-lens camera, 4 photo booth
 GAP = 0.012  # unexposed gap between two cells, share of the short side of the crop
-CELL_ASPECT = 1.25  # photo booth: a cell is at most 5:4
+CELL_ASPECT = 1.25  # photo booth: a cell is at most 5:4; the output has the format of the strip (STRIP_ASPECT)
+STRIP_ASPECT = 4 / CELL_ASPECT + 3 * GAP  # long : short side of the strip, PhotoFrame.STRIP in the app
 PAPER_MIN, PAPER_MAX = 0.012, 0.87  # direct-positive paper: reflectance of the black and of the white
 PAPER_K = 0.2434783  # keeps a reflectance of 0.18
 PAPER_BASE = np.array([1.0, 0.975, 0.93])
@@ -82,15 +83,20 @@ def cells(p: np.ndarray, size: np.ndarray, kind: int, ux: np.ndarray,
     dx, dy = _dir(ux), _dir(uy)
     crop = np.array([np.abs(dx) @ size, np.abs(dy) @ size])
     grid = np.array([2.0, 2.0]) if kind == 3 else np.array([4.0, 1.0]) if crop[0] > crop[1] else np.array([1.0, 4.0])
-    cell = crop / grid
+    gap, ramp = GAP * min(crop), 0.5
+    cell, src = crop / grid, crop
     if kind == 4:
+        cell = (crop + gap) / grid  # gaps only between the cells, none at the edge of the strip
         cell = np.minimum(cell, CELL_ASPECT * cell[::-1])
+        src = np.array([np.abs(dx) @ size / np.linalg.norm(dx), np.abs(dy) @ size / np.linalg.norm(dy)])
+        src = src * max(crop) / max(src)  # whole scene at the zoom of the crop
+        ramp = 1.0  # the crop can lie half a pixel off the center: no dark line at the edge of the strip
     x = (np.stack([_along(ux, p), _along(uy, p)], -1) - 0.5) * crop / cell + 0.5 * grid
     i = np.clip(np.floor(x), 0.0, grid - 1.0)
     d = (x - i - 0.5) * cell
-    inner = cell - GAP * min(crop)
-    e = np.clip(0.5 * inner - np.abs(d) + 0.5, 0.0, 1.0)
-    m = float(max(inner / crop))
+    inner = cell - gap
+    e = np.clip(0.5 * inner - np.abs(d) + ramp, 0.0, 1.0)
+    m = float(max(inner / src))
     da = d / (m * crop)
     q = 0.5 + dx * da[..., :1] + dy * da[..., 1:]
     return i[..., 1] * grid[0] + i[..., 0], q, 0.25 / (m * size), e[..., 0] * e[..., 1]

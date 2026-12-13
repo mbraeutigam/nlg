@@ -599,6 +599,12 @@ extern "C" JNIEXPORT void JNICALL Java_app_nlg_core_engine_DarkroomSession_nativ
     nlg_darkroom_close(room(h));
 }
 
+extern "C" JNIEXPORT jboolean JNICALL Java_app_nlg_core_engine_DarkroomSession_nativeSetFormat(JNIEnv*, jclass, jlong h,
+                                                                                               jdouble aspect,
+                                                                                               jdouble format_long_mm) {
+    return nlg_darkroom_set_format(room(h), aspect, format_long_mm) ? JNI_TRUE : JNI_FALSE;
+}
+
 extern "C" JNIEXPORT jstring JNICALL Java_app_nlg_core_engine_DarkroomSession_nativeSetLook(
     JNIEnv* env, jclass, jlong h, jobjectArray look_text, jdoubleArray look_values) {
     const JniLook l(env, look_text, look_values);

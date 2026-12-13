@@ -344,6 +344,7 @@ class DevelopService private constructor(context: Context) {
      * size, not at full size as in [renderDeveloped]. Without bokeh and further exposures; the depth does not need them.
      */
     private fun depthImage(dng: File, recipe: Recipe): Bitmap = openDarkroom(dng, DEPTH_SIDE).use { s ->
+        photoFrame(recipe).let { s.setFormat(it.ratio, it.longMm) }
         val pack = library.prepare(recipe.film, recipe.output, recipe.adjustments.groups.values)
         s.setLook(pack.absolutePath, recipe.film, recipe.output, recipe.cctK ?: 0.0, recipe.filters, recipe.aging,
             recipe.cross, adjust = recipe.adjustments.engineJson())
@@ -355,17 +356,26 @@ class DevelopService private constructor(context: Context) {
         Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also { if (it !== raw) raw.recycle() }
     }
 
+    /**
+     * Format of the photo of [recipe] with the look [adjustments] and [control] (value by qualified name): [PhotoFrame].
+     */
+    fun photoFrame(recipe: Recipe, adjustments: Adjustments = recipe.adjustments,
+                   control: (String) -> Float? = { recipe.settings[it] },
+                   st: AppSettings = recipe.file?.settings(settings.current) ?: settings.current): PhotoFrame =
+        PhotoFrame.of(st.aspect, adjustments.modules.any { library.module(it)?.plugin == "multi-exposure" }, control)
+
     /** File output per the settings (09 §3, §5) with EXIF from the recipe. */
     fun fileOutput(recipe: Recipe, st: AppSettings, location: Boolean = true): Developer.Output {
         val p3 = st.colorSpace == OutputColorSpace.DISPLAY_P3
+        val frame = photoFrame(recipe, st = st)
         return Developer.Output(
             format = when (st.fileFormat) {
                 FileFormat.JPEG -> Developer.Output.Format.JPEG
                 FileFormat.JXL -> Developer.Output.Format.JXL
                 FileFormat.WEBP -> Developer.Output.Format.RGBA8
             },
-            displayP3 = p3, aspect = st.aspect.ratio,
-            formatLongMm = st.aspect.formatLongMm, megapixels = st.resolution.megapixels,
+            displayP3 = p3, aspect = frame.ratio,
+            formatLongMm = frame.longMm, megapixels = st.resolution.megapixels,
             quality = st.compression.quality, subsampling420 = st.compression.subsampling420,
             exif = Exif.build(exifInfo(recipe, p3, location)),
             zoom = recipe.zoom?.crop ?: 1.0,
@@ -568,6 +578,7 @@ class DevelopService private constructor(context: Context) {
         if (!app.nlg.core.engine.EngineFeatures.BOKEH) null
         else DepthMap.fileFor(dng).takeIf { it.isFile }?.absolutePath
 
+    /** In the chosen format; a look with a format of its own ([photoFrame]) needs [DarkroomSession.setFormat]. */
     fun openDarkroom(dng: File, maxSize: Int = DarkroomSession.DEFAULT_SIZE): DarkroomSession {
         val recipe = store.readRecipe(dng)  // viewfinder measurement as in the development (docs/22 §4)
         shading(dng, recipe)

@@ -12,9 +12,12 @@ import androidx.compose.ui.unit.IntSize
 import app.nlg.core.engine.DarkroomSession
 import app.nlg.core.engine.ModuleInputs
 import app.nlg.core.engine.Viewfinder
+import app.nlg.core.engine.get
 import app.nlg.core.lookui.Look
+import app.nlg.core.media.DepthMap
 import app.nlg.core.media.DevelopService
 import app.nlg.core.media.LookValues
+import app.nlg.core.media.PhotoFrame
 import app.nlg.core.media.PhotoStore
 import app.nlg.core.media.Recipe
 import app.nlg.core.engine.RecipeSettings
@@ -193,7 +196,7 @@ internal class DarkroomController(private val context: Context) {
             job ?: return@collectLatest
             runCatching {
                 owner.withSession { s ->
-                    if (job.look != baked) {
+                    fun bake() {
                         val l = job.look
                         val pack = library.prepare(l.film, l.output, l.adjustments.groups.values)
                         val adjust = recipe?.let { service.darkroomAdjust(it, dng, l.adjustments, l.bokeh) }
@@ -202,7 +205,17 @@ internal class DarkroomController(private val context: Context) {
                             l.cross, adjust = adjust)
                         baked = l
                     }
+                    // A look with a format of its own (photo booth) changes the crop of the session
+                    fun format(v: Viewfinder.FilmSettings?) {
+                        val f = frame(job.look, v) ?: return
+                        if (!s.setFormat(f.ratio, f.longMm)) return
+                        detailInfo = null
+                        detail = null
+                        bake()
+                    }
+                    if (job.look != baked) bake()
                     if (job.compare) {  // image B: own controls, state of A stays
+                        format(job.settings)
                         compareImage = bitmap(s.render(job.settings), s.info())
                         return@withSession
                     }
@@ -229,6 +242,7 @@ internal class DarkroomController(private val context: Context) {
                         }
                         if (latest()) lastA = job.look
                     }
+                    format(current)
                     val i = s.info()
                     info = i
                     val shown = bitmap(s.render(current), i)
@@ -239,6 +253,10 @@ internal class DarkroomController(private val context: Context) {
             }.onFailure(::fail)
         }
     }
+
+    /** Format of the photo with look [l] and controls [v]; null before the recipe is read. */
+    private fun frame(l: Look, v: Viewfinder.FilmSettings?): PhotoFrame? =
+        recipe?.let { service.photoFrame(it, l.adjustments, { name -> v?.get(name) }) }
 
     /** Record the state at open as soon as look and controls are there for the first time. */
     fun captureBase() {
@@ -259,6 +277,8 @@ internal class DarkroomController(private val context: Context) {
             val box = detailBox
             val l = look
             if (!detailWanted(zoomState.zoom, box, img) || l == null || detailOffFor == l) return@collectLatest
+            // Photo booth: the frames show the whole scene, the region image holds only the strip
+            if (frame(l, settings)?.isStrip == true) return@collectLatest
             val fit = fitRect(box, img.width, img.height)
             val zoom = zoomState.zoom
             val center = zoomState.toContent(Offset(box.width / 2f, box.height / 2f), box)
@@ -358,6 +378,8 @@ internal class DarkroomController(private val context: Context) {
         // just finished while opening, the reference to its JPEG would be missing, and the new development would leave it
         // as a duplicate in Pictures/NLG
         recipe = withContext(Dispatchers.IO) {
+            // The depth map lies over the crop of the photo: estimate it anew for another format
+            if (service.photoFrame(updated) != service.photoFrame(r)) DepthMap.fileFor(dng).delete()
             service.store.updateRecipe(dng) { cur -> updated.copy(developed = cur?.developed ?: r.developed) }
         }
         service.developInBackground(dng)

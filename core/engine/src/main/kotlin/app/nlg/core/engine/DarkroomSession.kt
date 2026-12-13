@@ -17,11 +17,23 @@ class DarkroomSession private constructor(private val developer: Developer, priv
     data class Info(val width: Int, val height: Int, val orientation: Int, val measuredCctK: Double, val lookCctK: Double,
                     val status: String, val sceneWidth: Int = width, val sceneHeight: Int = height)
 
-    /** Pixel buffer of the preview image (RGBA, sRGB), reused. */
-    val pixels: ByteBuffer by lazy {
-        val i = info()
-        ByteBuffer.allocateDirect(i.width * i.height * 4).order(ByteOrder.nativeOrder())
-    }
+    /** Pixel buffer of the preview image (RGBA, sRGB), reused until the size changes ([setFormat]). */
+    val pixels: ByteBuffer
+        get() {
+            val i = info()
+            val size = i.width * i.height * 4
+            return buffer?.takeIf { it.capacity() == size }
+                ?: ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder()).also { buffer = it }
+        }
+    private var buffer: ByteBuffer? = null
+
+    /**
+     * Other format of the photo, as [Developer.Output.aspect] and [Developer.Output.formatLongMm]. True if it differs:
+     * then [setLook] is needed before the next [render], and [openDetail] before the next [renderDetail].
+     */
+    @Synchronized
+    fun setFormat(aspect: Double, formatLongMm: Double): Boolean =
+        synchronized(developer) { nativeSetFormat(checkGpu(), aspect, formatLongMm) }
 
     @Synchronized
     fun setLook(packDirectory: String, film: String, output: String, cctK: Double = 0.0, filters: List<String> = emptyList(),
@@ -152,6 +164,7 @@ class DarkroomSession private constructor(private val developer: Developer, priv
                                                    viewMeterLimit: Boolean, zoom: Double, aspect: Double,
                                                    formatLongMm: Double, error: Array<String?>): Long
         @JvmStatic private external fun nativeClose(handle: Long)
+        @JvmStatic private external fun nativeSetFormat(handle: Long, aspect: Double, formatLongMm: Double): Boolean
         @JvmStatic private external fun nativeSetLook(handle: Long, lookText: Array<String?>, lookValues: DoubleArray): String?
         @JvmStatic private external fun nativeInfo(handle: Long, text: Array<String?>): DoubleArray?
         @JvmStatic private external fun nativeDefaults(handle: Long): FloatArray

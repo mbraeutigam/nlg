@@ -64,6 +64,9 @@ public:
     // format_long_mm: film format as OutputOptions::format_long_mm (scale of grain, halation and bokeh, docs/49 DEV-02)
     bool open(const std::string& dng_path, int max_size, Meter meter, std::string& error, const ViewMeter& view = {},
               double aspect = 0.0, double zoom = 1.0, double format_long_mm = 36.0);
+    // Other format of the photo (aspect, format_long_mm as in open); true if it differs: the next set_look applies it,
+    // and the region has to be opened again.
+    bool set_format(double aspect, double format_long_mm);
     // Look: film, output, light (0 = measured), filter, aging, cross. Bakes anew.
     bool set_look(const std::string& pack_dir, const std::string& film, const std::string& output, double cct_k,
                   const preview::BakeOptions& options, std::string& error, const BokehOptions& bokeh = {});

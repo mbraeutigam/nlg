@@ -26,6 +26,8 @@
     <string name="viewfinder_settings">Settings</string>
     <string name="viewfinder_last_photo">Last photo</string>
     <string name="viewfinder_aspect">%1$d:%2$d</string>
+    <string name="viewfinder_strip">Strip</string>
+    <string name="viewfinder_strip_hint">Photo booth: always a strip. The chosen aspect ratio applies again afterwards.</string>
     <string name="viewfinder_aspect_next">Next aspect ratio</string>
     <string name="viewfinder_menu_title">Menu</string>
     <string name="viewfinder_menu_gallery">Gallery</string>

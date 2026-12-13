@@ -27,16 +27,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import app.nlg.core.settings.Aspect
 import app.nlg.core.settings.Grid
 import app.nlg.core.settings.Horizon
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.min
 
-/** Rectangle of the film format in a surface (portrait: short side horizontal), centered and as large as possible. */
-fun formatRect(size: Size, aspect: Aspect, portrait: Boolean = true): Rect {
-    val ratio = if (portrait) aspect.short.toFloat() / aspect.long else aspect.ratio.toFloat()  // width : height
+/** Rectangle of the format [format] (long : short side) in a portrait surface, centered and as large as possible. */
+fun formatRect(size: Size, format: Double): Rect {
+    val ratio = (1 / format).toFloat()  // width : height
     val w = min(size.width, size.height * ratio)
     val h = w / ratio
     return Rect(Offset((size.width - w) / 2f, (size.height - h) / 2f), Size(w, h))
@@ -48,9 +47,9 @@ fun formatRect(size: Size, aspect: Aspect, portrait: Boolean = true): Rect {
  * so that the horizon only redraws instead of recomposing.
  */
 @Composable
-fun ViewfinderOverlay(aspect: Aspect, grid: Grid, diagonals: Boolean, horizon: Horizon, sensor: HorizonSensor?) {
+fun ViewfinderOverlay(format: Double, grid: Grid, diagonals: Boolean, horizon: Horizon, sensor: HorizonSensor?) {
     Canvas(Modifier.fillMaxSize().testTag("viewfinder_overlay")) {
-        val r = formatRect(size, aspect)
+        val r = formatRect(size, format)
         // Mask outside the format: opaque black like the background, the viewfinder thus appears as large as the format
         // (a semi-transparent mask read as a dark bar)
         val shade = Color.Black

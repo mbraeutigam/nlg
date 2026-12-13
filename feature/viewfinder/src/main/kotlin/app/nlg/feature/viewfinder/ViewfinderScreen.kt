@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import app.nlg.core.settings.Aspect
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,8 +57,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import app.nlg.core.media.PhotoFrame
 import app.nlg.core.presets.UserPreset
+import app.nlg.core.settings.Grid
 import app.nlg.core.settings.Horizon
+import app.nlg.core.settings.PreviewMode
 import app.nlg.core.settings.UiMode
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -264,8 +266,15 @@ fun ViewfinderScreen(onBack: () -> Unit = {}, onGallery: () -> Unit = {}, onSett
         // always stands at the same place in the tree, only position and size change: no reopening of the camera.
         val sensor = c.previewSize
         val ratio = minOf(sensor.width, sensor.height).toFloat() / maxOf(sensor.width, sensor.height)
-        LaunchedEffect(settings.aspect, ratio) {  // faces count only in the visible format (docs/18 §2.1)
-            val r = formatRect(androidx.compose.ui.geometry.Size(ratio, 1f), settings.aspect)
+        // long : short side of what the photo shows. Without film in the viewfinder the strip is not visible: one frame
+        val format = when {
+            !c.strip -> settings.aspect.ratio
+            settings.rawViewfinder || settings.preview == PreviewMode.OFF -> PhotoFrame.STRIP_CELL
+            else -> PhotoFrame.STRIP.ratio
+        }
+        LaunchedEffect(format, ratio) {  // faces count only in the visible format (docs/18 §2.1)
+            // Photo booth: every frame of the strip shows the middle 5:4 of the camera image over its whole short side
+            val r = formatRect(androidx.compose.ui.geometry.Size(ratio, 1f), if (c.strip) PhotoFrame.STRIP_CELL else format)
             c.faceArea = ViewArea(r.left / ratio, r.top, r.right / ratio, r.bottom)
         }
         val f = factory
@@ -281,19 +290,20 @@ fun ViewfinderScreen(onBack: () -> Unit = {}, onGallery: () -> Unit = {}, onSett
         val fit = if (f == null && screen.width > 0) {
             val top = statusTop
             val bottom = if (bottomPanel > 0) bottomPanel else (screen.height * 0.3f).toInt()
-            simpleFit(screen, top, bottom, ratio, settings.aspect)
+            simpleFit(screen, top, bottom, ratio, format)
         } else null
         val place = when {
             f != null && f.imageFull -> factoryImageArea(full = true, ratio, factoryTopBar)
             // Fitted (default): the format (not the whole camera image) fills the width and stands centered in the
             // image area; what protrudes lies outside the screen or under header and sheet
             f != null -> factoryImageArea(full = false, ratio, factoryTopBar).layout { m, cons ->
-                val r = formatRect(androidx.compose.ui.geometry.Size(ratio, 1f), settings.aspect)
-                val w = (cons.maxWidth * ratio / r.width).roundToInt()
+                val r = formatRect(androidx.compose.ui.geometry.Size(ratio, 1f), format)
+                // The strip is too narrow to fill the width: its whole length over the height, centered sideways
+                val w = (if (c.strip) cons.maxHeight * ratio / r.height else cons.maxWidth * ratio / r.width).roundToInt()
                 val h = (w / ratio).roundToInt()
                 val p = m.measure(Constraints.fixed(w, h))
                 layout(cons.maxWidth, cons.maxHeight) {
-                    p.place(-(r.left / ratio * w).roundToInt(), (cons.maxHeight / 2f - r.center.y * h).roundToInt())
+                    p.place((cons.maxWidth / 2f - r.center.x / ratio * w).roundToInt(), (cons.maxHeight / 2f - r.center.y * h).roundToInt())
                 }
             }
             fit != null -> Modifier.fillMaxSize().layout { m, cons ->
@@ -310,18 +320,23 @@ fun ViewfinderScreen(onBack: () -> Unit = {}, onGallery: () -> Unit = {}, onSett
                     // Screen stays on: otherwise switching off the display aborts long exposures
                     factory = { ctx -> SurfaceView(ctx).apply { keepScreenOn = true; holder.addCallback(c) } },
                 )
-                ViewfinderOverlay(settings.aspect, settings.grid, settings.gridDiagonals, settings.horizon, horizon)
+                // No grid on the strip: it would divide the four frames as if they were one
+                ViewfinderOverlay(format, if (c.strip) Grid.OFF else settings.grid, settings.gridDiagonals && !c.strip,
+                    settings.horizon, horizon)
                 FocusRing(c, hints)
                 if (f == null && fit == null) SimpleImageControls(c, film, hints, pro)
             }
             // Control in the visible image area (fitted, the camera image protrudes under header and sheet)
             if (f != null) Box(factoryImageArea(f.imageFull, ratio, factoryTopBar)) { FactoryImageControls(film, f) }
-            // Controls and zoom at the visible format, not at the larger camera image
+            // Controls and zoom at the visible format, not at the larger camera image; for the narrow strip over the
+            // whole screen width, at the edges of the screen: in the strip they would cover it
             if (f == null && fit != null) {
+                val box = if (c.strip) IntSize(screen.width, fit.format.height) else fit.format
+                val at = if (c.strip) IntOffset(0, fit.formatAt.y) else fit.formatAt
                 Box(Modifier.layout { m, _ ->
-                    val p = m.measure(Constraints.fixed(fit.format.width, fit.format.height))
-                    layout(fit.format.width, fit.format.height) { p.place(0, 0) }
-                }.offset { fit.formatAt }) {
+                    val p = m.measure(Constraints.fixed(box.width, box.height))
+                    layout(box.width, box.height) { p.place(0, 0) }
+                }.offset { at }) {
                     SimpleImageControls(c, film, hints, pro)
                 }
             }
@@ -385,11 +400,11 @@ internal data class SimpleFit(val surface: IntSize, val surfaceAt: IntOffset, va
  * Format as large as possible (docs/14 §2.1): full width, centered between [top] and the bottom edge minus [bottom].
  * If the height is not enough there, it protrudes upward under the status bar and connects at the bottom to the control bar;
  * only if the whole space above the control bar is not enough either, the height determines the size.
- * [ratio]: width : height of the camera image (portrait).
+ * [ratio]: width : height of the camera image (portrait); [format]: long : short side of the photo.
  */
-internal fun simpleFit(screen: IntSize, top: Int, bottom: Int, ratio: Float, aspect: Aspect): SimpleFit {
+internal fun simpleFit(screen: IntSize, top: Int, bottom: Int, ratio: Float, format: Double): SimpleFit {
     val avail = (screen.height - top - bottom).coerceAtLeast(1)
-    val r = formatRect(Size(ratio, 1f), aspect)
+    val r = formatRect(Size(ratio, 1f), format)
     val fw = r.width / ratio
     val fh = r.height
     val formatWh = r.width / r.height

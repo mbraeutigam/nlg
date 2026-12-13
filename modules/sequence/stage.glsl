@@ -4,7 +4,7 @@
 // mod_sequence[0] = (on, kind, slit, reverse), [1] = (ux, 1 = single frame shown in the cells of kind 3 or 4),
 // [2] = (uy, 0)
 const float SEQUENCE_GAP = 0.012;         // unexposed gap between two cells, share of the short side of the crop
-const float SEQUENCE_CELL_ASPECT = 1.25;  // photo booth: a cell is at most 5:4, the rest of the crop stays unexposed
+const float SEQUENCE_CELL_ASPECT = 1.25;  // photo booth: a cell is at most 5:4; the output has the format of the strip
 const float SEQUENCE_PAPER_MIN = 0.012;   // direct-positive paper: reflectance of the black and of the white
 const float SEQUENCE_PAPER_MAX = 0.87;
 const float SEQUENCE_PAPER_K = 0.2434783;  // keeps a reflectance of 0.18: s / (1 - s), s = (0.18 - min) / (max - min)
@@ -30,21 +30,29 @@ float sequence_band(vec2 p, vec2 size, float kind, float slit, float rev, float 
 }
 
 // Cells of kinds 3 (2 x 2) and 4 (4 along the long side of the crop): number of the cell at p in reading order, sample
-// position q in the frame (the frame fills the cell, centered), step = spacing of the 4 x 4 samples in p (box over one
+// position q in the frame (the frame fills the cell, centered; kind 4: the whole scene at the zoom of the crop, because
+// the crop is only the narrow strip), step = spacing of the 4 x 4 samples in p (box over one
 // output pixel), cov = coverage 0 … 1 (0 in the gap, ramp of one pixel at the edge of the cell).
 float sequence_cell(vec2 p, vec2 size, float kind, vec3 ux, vec3 uy, out vec2 q, out vec2 tap, out float cov) {
     vec2 dx = sequence_dir(ux.xy), dy = sequence_dir(uy.xy);
     vec2 crop = vec2(dot(abs(dx), size), dot(abs(dy), size));
     vec2 grid = kind < 3.5 ? vec2(2.0) : crop.x > crop.y ? vec2(4.0, 1.0) : vec2(1.0, 4.0);
-    vec2 cell = crop / grid;
-    if (kind > 3.5) cell = min(cell, SEQUENCE_CELL_ASPECT * cell.yx);
+    float gap = SEQUENCE_GAP * min(crop.x, crop.y), ramp = 0.5;
+    vec2 cell = crop / grid, src = crop;
+    if (kind > 3.5) {
+        cell = (crop + gap) / grid;  // gaps only between the cells, none at the edge of the strip
+        cell = min(cell, SEQUENCE_CELL_ASPECT * cell.yx);
+        src = vec2(dot(normalize(abs(dx)), size), dot(normalize(abs(dy)), size));
+        src *= max(crop.x, crop.y) / max(src.x, src.y);
+        ramp = 1.0;  // the crop can lie half a pixel off the center: no dark line at the edge of the strip
+    }
     vec2 a = vec2(dot(ux, vec3(p, 1.0)), dot(uy, vec3(p, 1.0)));
     vec2 x = (a - 0.5) * crop / cell + 0.5 * grid;
     vec2 i = clamp(floor(x), vec2(0.0), grid - 1.0);
     vec2 d = (x - i - 0.5) * cell;  // pixels from the center of the cell
-    vec2 inner = cell - SEQUENCE_GAP * min(crop.x, crop.y);
-    vec2 e = clamp(0.5 * inner - abs(d) + 0.5, 0.0, 1.0);
-    float m = max(inner.x / crop.x, inner.y / crop.y);  // scale of the frame in the cell
+    vec2 inner = cell - gap;
+    vec2 e = clamp(0.5 * inner - abs(d) + ramp, 0.0, 1.0);
+    float m = max(inner.x / src.x, inner.y / src.y);  // scale of the frame in the cell
     vec2 da = d / (m * crop);
     q = 0.5 + dx * da.x + dy * da.y;
     tap = 0.25 / (m * size);

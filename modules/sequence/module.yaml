@@ -75,11 +75,12 @@ parity:
     - name: sequence_lenses
       settings: {sequence.interval_s: 0.1, sequence.kind: 3}
       frame: {frame_w: 0.9, frame_h: 1.0}
-    - name: sequence_booth
+    - name: sequence_booth  # crop in the format of the strip (454 x 306 px chart: 454 x 140), as in the app
       settings: {sequence.interval_s: 1.0, sequence.kind: 4}
-    - name: sequence_booth_turned
+      frame: {frame_w: 1.0, frame_h: 0.458}
+    - name: sequence_booth_turned  # the same in portrait, zoom 1.25
       settings: {sequence.interval_s: 1.0, sequence.kind: 4}
-      frame: {frame_w: 1.0, frame_h: 0.8, orientation: 3}
+      frame: {frame_w: 0.8, frame_h: 0.367, orientation: 6}
     - name: sequence_single
       settings: {sequence.interval_s: 0.1, sequence.kind: 1}
     - name: sequence_lenses_single

@@ -13,6 +13,7 @@ import app.nlg.core.camera.DeviceOrientation
 import app.nlg.core.camera.HdrPlan
 import app.nlg.core.settings.HdrMode
 import app.nlg.core.camera.ZoomStops
+import app.nlg.core.media.PhotoFrame
 import app.nlg.core.media.RecipeFocus
 import app.nlg.core.camera.CameraCapabilities
 import app.nlg.core.camera.CameraProbe
@@ -531,10 +532,23 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
 
     /** Format of the photo: reference of the vignette in the viewfinder (corner of the format as in the photo). */
     fun setFrameAspect(aspect: app.nlg.core.settings.Aspect) {
-        frameAspect = aspect.ratio
-        viewfinder.setFrameAspect(aspect.ratio)
+        frameAspect = aspect
+        applyFrame()
     }
-    private var frameAspect: Double? = null
+    private var frameAspect: app.nlg.core.settings.Aspect? = null
+
+    /** The photo is the strip of the photo booth ([PhotoFrame.STRIP]); the chosen format has no effect meanwhile. */
+    var strip by mutableStateOf(false)
+        private set
+
+    private fun applyFrame() {
+        val aspect = frameAspect ?: return
+        val s = effectiveSettings()
+        val multi = doubleCount != null || selection?.adjustments?.modules.orEmpty().any(isMulti)
+        val frame = PhotoFrame.of(aspect, multi) { s?.get(it) }
+        strip = frame.isStrip
+        viewfinder.setFrameAspect(frame.ratio)
+    }
     val targetFps: Int get() = quality.fps
 
     private var currentFilm: String? = null
@@ -698,6 +712,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
             userSettings = null
             currentFilm = null
             selection = null
+            applyFrame()
             return null
         }
         val film = filmLibrary.film(id)
@@ -843,6 +858,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
     }
 
     private fun applyFilmSettings() {
+        applyFrame()
         val s = effectiveSettings() ?: return
         val e = quality.effects
         // HDR M1: the camera exposes less; the viewfinder's own exposure already compensates for this via time × ISO
@@ -1060,7 +1076,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
                 return
             }
             viewfinder.setHqPreview(quality.hqPreview)
-            frameAspect?.let { viewfinder.setFrameAspect(it) }
+            applyFrame()
             surfaceCreated(h)  // attach, camera, orientation, bokeh
             try {
                 filmLock.withLock { selection?.let { rebakeLocked(it) } }

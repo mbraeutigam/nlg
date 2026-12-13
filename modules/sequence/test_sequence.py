@@ -120,9 +120,28 @@ def test_booth_strip_runs_along_the_long_side():
     out = LAB.fold_burst(f[0], f[1:], _u(kind=4.0, width=300, height=400))[..., 0]
     np.testing.assert_allclose(out[[50, 150, 250, 350], 150], [0.1, 0.2, 0.3, 0.4], rtol=1e-6)
     assert out[50, 150 - 70] == 0.0 and out[50, 150 - 55] > 0.0  # cell 5:4: 125 px wide
-    f = _flat(0.1, 0.2, 0.3, 0.4, h=100, w=300)  # wide format: full strip
-    out = LAB.fold_burst(f[0], f[1:], _u(kind=4.0, width=300, height=100))[..., 0]
-    np.testing.assert_allclose(out[[5, 95], 150 - 37], out[50, 113])
+
+
+@pytest.mark.parametrize("portrait", [True, False])
+@pytest.mark.parametrize("zoom", [1.0, 2.0])
+def test_booth_fills_the_strip_format(portrait, zoom):
+    """Crop in the format of the strip (PhotoFrame.STRIP): nothing unexposed at its edge, only the 3 gaps between the frames.
+    Every frame shows the scene over its whole short side (divided by the zoom), not the narrow crop."""
+    h, w = (1200, 900) if portrait else (900, 1200)
+    ramp = np.linspace(1, 2, 900)
+    s = np.broadcast_to((ramp[None, :] if portrait else ramp[:, None])[..., None], (h, w, 3)).copy()
+    long, short = 1200 / zoom, 1200 / zoom / LAB.STRIP_ASPECT
+    u = _u(kind=4.0, width=w, height=h, frame_w=(short if portrait else long) / w, frame_h=(long if portrait else short) / h)
+    out = LAB.fold_burst(s, [s] * 3, u)[..., 0]
+    out = out if portrait else out.T
+    y0, x0, n, m = round(600 - long / 2), round(450 - short / 2), round(long), round(short)
+    strip = out[y0 : y0 + n, x0 : x0 + m]
+    assert min(strip[[0, -1]].min(), strip[:20].min()) > 0.99  # full coverage up to the edge
+    dark = np.flatnonzero(strip[:, m // 2] < 0.99)
+    assert len(np.flatnonzero(np.diff(dark) > 1)) == 2  # three gaps
+    assert abs(len(dark) - 3 * LAB.GAP * short) <= 6
+    half = 0.5 / zoom
+    np.testing.assert_allclose(strip[20, [2, m // 2, -3]], [1.5 - half, 1.5, 1.5 + half], atol=0.03)
 
 
 def test_single_frame_fills_the_cells():

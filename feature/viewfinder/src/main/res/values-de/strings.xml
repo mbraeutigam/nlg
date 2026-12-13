@@ -26,6 +26,8 @@
     <string name="viewfinder_settings">Einstellungen</string>
     <string name="viewfinder_last_photo">Letztes Foto</string>
     <string name="viewfinder_aspect">%1$d:%2$d</string>
+    <string name="viewfinder_strip">Streifen</string>
+    <string name="viewfinder_strip_hint">Fotoautomat: immer ein Streifen. Das gewählte Format gilt danach wieder.</string>
     <string name="viewfinder_aspect_next">Nächstes Format</string>
     <string name="viewfinder_menu_title">Menü</string>
     <string name="viewfinder_menu_gallery">Galerie</string>

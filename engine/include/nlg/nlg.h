@@ -330,6 +330,9 @@ nlg_result nlg_darkroom_open(nlg_developer* developer, const char* dng_path, int
                                  double view_meter, int view_limit, double zoom, double aspect, double format_long_mm,
                                  nlg_darkroom** out, char* message, int message_size);
 void nlg_darkroom_close(nlg_darkroom* darkroom);
+// Other format (aspect, format_long_mm as in nlg_darkroom_open) for the same capture. 1 = it differs: call
+// nlg_darkroom_set_look before the next render and open the region again; 0 = unchanged.
+int nlg_darkroom_set_format(nlg_darkroom* darkroom, double aspect, double format_long_mm);
 // Change look (bakes); cct_k 0 = from the capture.
 nlg_result nlg_darkroom_set_look(nlg_darkroom* darkroom, const nlg_look* look, char* message, int message_size);
 nlg_result nlg_darkroom_get_info(const nlg_darkroom* darkroom, nlg_darkroom_info* info);

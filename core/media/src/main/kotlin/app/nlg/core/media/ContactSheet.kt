@@ -87,8 +87,11 @@ object FilmEdge {
 /** Contact sheet (docs/24 §3): strips of the photos on paper, as JPEG (sRGB). */
 class ContactSheet(private val context: Context) {
 
-    /** [dng]: capture of the frame, for the fallback of [render]. */
-    data class Frame(val uri: Uri, val number: Int, val dng: java.io.File? = null)
+    /**
+     * [dng]: capture of the frame, for the fallback of [render].
+     * [strip]: photo booth; the photo keeps its narrow format and lies whole in the frame of the sheet.
+     */
+    data class Frame(val uri: Uri, val number: Int, val dng: java.io.File? = null, val strip: Boolean = false)
     data class Info(val filmName: String, val edge: FilmEdge.Kind, val aspect: Double, val caption: String)
 
     /**
@@ -121,7 +124,10 @@ class ContactSheet(private val context: Context) {
                     val upright = if (photo.height > photo.width)  // portrait lies sideways on the film
                         Bitmap.createBitmap(photo, 0, 0, photo.width, photo.height, Matrix().apply { postRotate(-90f) }, true)
                             .also { photo.recycle() } else photo
-                    c.drawBitmap(upright, null, rect, filter)
+                    // The strip is not stretched to the frame: full width, own height, centered
+                    val h = rect.width() * upright.height / upright.width
+                    val place = if (frame.strip) RectF(rect.left, rect.centerY() - h / 2, rect.right, rect.centerY() + h / 2) else rect
+                    c.drawBitmap(upright, null, place, filter)
                     upright.recycle()
                 }
                 c.restore()

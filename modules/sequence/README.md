@@ -48,9 +48,16 @@ it is (kind 0).
   as on a real plate.
 - **Kinds 3 and 4.** Cells in the upright crop of the photo, gaps 1.2 % of the short side, unexposed (zero light, so the film
   and the paper decide how the gap looks). Each frame fills its cell, centered. 4 × 4 samples per output pixel against
-  aliasing. The cells lie inside the normal crop, so format, zoom, border and orientation work as always. Kind 4 puts the
-  cells along the long side; a cell is at most 5:4, the rest of the picture stays black. A very wide or tall format gives a full
-  strip.
+  aliasing.
+- **Kind 3** has a gap around every cell. The cells lie inside the normal crop, so format, zoom, border and orientation work
+  as always.
+- **Kind 4** puts the cells along the long side: from top to bottom in portrait, from left to right in landscape, every frame
+  upright. A cell is at most 5:4, gaps only between the cells. The photo has the format of the strip, long : short =
+  4 / 1.25 + 3 · 0.012 = 3.236 (`STRIP_ASPECT`), so no black area stays beside it. The app sets this format
+  (`PhotoFrame.STRIP`, `core/media`) for the photo, the darkroom, the sheet and the viewfinder; the chosen aspect ratio has no
+  effect meanwhile and stays in the recipe. The crop is therefore only the narrow strip: a frame takes the whole scene at
+  the zoom of the crop and shows its middle 5:4 over the whole short side. In another crop the strip lies in the middle and
+  the rest stays unexposed.
 - **Paper of kind 4** (hooks `exposure.light` and `print.color`): direct-positive paper is orthochromatic (blue and green,
   blind to red, the weights of the wet plate) and gives a positive by reversal, without a negative. The light counts as neutral
   light of its blue and green part; the output luminance Y becomes the reflectance 0.012 + 0.858 · v / (1 + v), v = K ·

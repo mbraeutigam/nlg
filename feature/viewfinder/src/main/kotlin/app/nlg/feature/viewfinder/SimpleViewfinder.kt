@@ -299,7 +299,7 @@ internal fun BoxScope.SimpleViewfinder(c: ViewfinderController, f: FilmState, hi
         verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            HeaderChips(c, pro, appSettings.aspect, appSettings.hdr, appSettings.hdrSimpleOff, repo)
+            HeaderChips(c, hints, pro, appSettings.aspect, appSettings.hdr, appSettings.hdrSimpleOff, repo)
         }
         if (!pro && hiddenInSimple(c, f)) {  // in Pro the control button at the bottom right opens the factory
             HeaderChip(stringResource(R.string.viewfinder_more_adjustments), onClick = { sheet = true },
@@ -371,9 +371,12 @@ internal fun BoxScope.SimpleViewfinder(c: ViewfinderController, f: FilmState, hi
 
 /** Header chips in one row: format, lock, HDR and in Pro the capture techniques (docs/34 §3.1). */
 @Composable
-private fun HeaderChips(c: ViewfinderController, pro: Boolean, a: Aspect, hdr: HdrMode, hdrSimpleOff: Boolean,
-                        repo: SettingsRepository) {
-    HeaderChip(stringResource(R.string.viewfinder_aspect, a.long, a.short),
+private fun HeaderChips(c: ViewfinderController, hints: HintState, pro: Boolean, a: Aspect, hdr: HdrMode,
+                        hdrSimpleOff: Boolean, repo: SettingsRepository) {
+    val stripHint = stringResource(R.string.viewfinder_strip_hint)
+    if (c.strip) HeaderChip(stringResource(R.string.viewfinder_strip), onClick = { hints.show(stripHint) },
+        Modifier.testTag("aspect_chip"))
+    else HeaderChip(stringResource(R.string.viewfinder_aspect, a.long, a.short),
         onClick = { repo.updateAsync { s -> s.copy(aspect = nextAspect(s.aspect, pro)) } },
         Modifier.testTag("aspect_chip"), onClickLabel = stringResource(R.string.viewfinder_aspect_next))
     c.focusPoint?.let { fp ->  // lock: focus (tap) or focus and exposure (long press), docs/14 §2

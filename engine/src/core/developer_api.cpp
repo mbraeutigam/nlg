@@ -221,6 +221,11 @@ void nlg_darkroom_close(nlg_darkroom* r) {
     delete r;
 }
 
+int nlg_darkroom_set_format(nlg_darkroom* r, double aspect, double format_long_mm) {
+    if (!r || r->ctx.lost) return 0;
+    return r->session.set_format(aspect > 0.0 ? aspect : 0.0, format_long_mm > 0.0 ? format_long_mm : 36.0) ? 1 : 0;
+}
+
 nlg_result nlg_darkroom_set_look(nlg_darkroom* r, const nlg_look* look, char* message, int message_size) {
     return guarded(message, message_size, [&]() -> nlg_result {
         if (!r || !look || !look->pack_dir || !look->film || !look->output) return NLG_ERROR_INVALID;

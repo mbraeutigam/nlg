@@ -212,6 +212,19 @@ bool DarkroomSession::open(const std::string& dng_path, int max_size, Meter mete
     return true;
 }
 
+bool DarkroomSession::set_format(double aspect, double format_long_mm) {
+    if (aspect == aspect_ && format_long_mm == format_long_mm_) return false;
+    aspect_ = aspect;
+    format_long_mm_ = format_long_mm;
+    crop_ = output_crop(scene_.width, scene_.height, aspect_, zoom_);
+    bokeh_valid_ = false;  // computed for the scale of the old format
+    detail_renderer_.reset();
+    detail_pass_.reset();
+    full_ = Scene{};  // was cropped to the old format
+    detail_rw_ = detail_rh_ = 0;
+    return true;
+}
+
 bool DarkroomSession::add_exposures(const std::vector<std::string>& paths, Meter meter, std::string& error) {
     // Develop all first: on an error the previous partial exposures stay as they were
     std::vector<Scene> extras;

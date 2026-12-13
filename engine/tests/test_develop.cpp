@@ -607,6 +607,15 @@ TEST(darkroom_sequence_folds_again) {
         CHECK_MSG(session.add_exposures({twice, twice, twice}, Meter::Center, err), err);
         const std::vector<float> drift = render(with(0.0f));
         CHECK(worst(drift, plain) > 0.02);                // same raw values at twice the exposure: half the light
+        // Photo booth in the format of the strip (PhotoFrame.STRIP): the crop is the strip, exposed except for the gaps
+        CHECK(session.set_format(3.236, 36.0) && !session.set_format(3.236, 36.0));
+        CHECK_MSG(session.set_look(kPackDir, "warm400", "neutral", 5500.0, {}, err), err);
+        const std::vector<float> strip = render(with(4.0f));
+        const int w = session.width(), h = session.height(), lng = std::max(w, h), sht = std::min(w, h);
+        CHECK(std::abs(double(lng) / sht - 3.236) < 0.03 && strip.size() == size_t(w) * h * 3);
+        CHECK(session.set_format(0.0, 36.0));             // back to the chosen format: the image as before
+        CHECK_MSG(session.set_look(kPackDir, "warm400", "neutral", 5500.0, {}, err), err);
+        CHECK(render(off) == plain);
         // Development per job
         auto develop = [&](const nlg::preview::FilmSettings& s, const std::vector<std::string>& extra) {
             Request req;
