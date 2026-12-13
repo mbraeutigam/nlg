@@ -1,7 +1,8 @@
 # Radial distortion of the lens (Brown–Conrady, one coefficient): an image point at radius r is imaged at
 # r · (1 + k · r²). Purely geometric remap of the scene, no blur. The image is scaled so that the frame stays filled.
 # kind 1 to 3 reproject the scene (taken as a rectilinear image) onto other projections: fisheye (equisolid, full frame
-# or circular image) and the cylinder of a swing-lens panorama camera.
+# or circular image) and the cylinder of a swing-lens panorama camera. shift_v and shift_h make converging lines parallel
+# like the shift of a view camera (set by hand, no line detection); they also act without distortion (amount 0).
 id: distortion
 version: 1
 stage: scene
@@ -28,11 +29,29 @@ params:
     help:
       de: "0 Objektiv (Tonne oder Kissen), 1 Fischauge (füllt das Bild), 2 Fischauge rund (Bildkreis, außen schwarz), 3 Schwenkpanorama (Zylinder: Waagrechte biegen sich); die Schwenkrichtung ist die lange Bildseite."
       en: "0 lens (barrel or pincushion), 1 fisheye (fills the frame), 2 circular fisheye (image circle, black outside), 3 swing-lens panorama (cylinder: horizontals bend); the swing runs along the long side of the image."
+  shift_v:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-1, 1]
+    level: basic
+    label: {de: Shift senkrecht, en: Vertical shift}
+    help: {de: "Stellt stürzende Linien gerade wie der Shift einer Fachkamera: positiv für Senkrechte, die nach oben zusammenlaufen (Kamera nach oben gekippt), negativ für solche, die nach unten zusammenlaufen; 0 = aus. Das Bild wird vergrößert, damit keine leeren Ecken entstehen.", en: "Makes converging lines parallel like the shift of a view camera: positive for verticals that converge upwards (camera tilted up), negative for those that converge downwards; 0 = off. The image is enlarged so that no empty corners appear."}
+  shift_h:
+    kind: number
+    art: live
+    default: 0.0
+    range: [-1, 1]
+    level: basic
+    label: {de: Shift waagrecht, en: Horizontal shift}
+    help: {de: "Wie der senkrechte Shift, aber für Waagrechte: positiv, wenn sie nach rechts zusammenlaufen, negativ, wenn sie nach links zusammenlaufen; 0 = aus.", en: "Like the vertical shift, but for horizontals: positive if they converge to the right, negative if they converge to the left; 0 = off."}
+inputs:
+  - {name: orientation, default: 1}  # EXIF orientation of the photo (1, 3, 6, 8): development from the photo, viewfinder from the hold
 viewfinder: same
 textures: []
 reads: [scene.xyz]
 selectable: false
-uniforms: 1
+uniforms: 2
 parity:
   cases:
     - name: distortion_barrel

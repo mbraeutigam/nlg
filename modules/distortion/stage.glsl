@@ -11,7 +11,15 @@
 // so that rho_edge (half diagonal for kind 1, short half side for kind 2) holds the angle th_e of the scene there;
 // kind 2 is black outside the circle (edge ramp of one scene pixel). Cylinder (kind 3): swing along the long side, x = fc phi, y = fc Y / sqrt(X² + Z²);
 // fc from Phi / cos Phi = tan of the long half angle, so that the frame stays filled (6 Newton steps from atan).
-// mod_distortion[0] = (on, k, kind, th); th only for kind > 0
+// Shift (README): the lens images the upright view, the shift takes it from the tilted scene by the projective map
+// q = d / (1 + s · d), with d scaled by 1 / (1 + S), S = |s.x| · X + |s.y| · Y (half sides X, Y): the frame stays filled.
+// mod_distortion[0] = (on, k, kind, th); th only for kind > 0. [1] = (s.x, s.y in the axes of lens_aspect(), shift on, 0)
+vec2 distortion_shift(vec2 p, vec2 asp) {
+    vec2 s = f.mod_distortion[1].xy;
+    vec2 d = (p - 0.5) * asp / (1.0 + dot(abs(s), 0.5 * asp));
+    return 0.5 + d / (1.0 + dot(s, d)) / asp;
+}
+
 float distortion_wide(vec2 p, vec2 asp, int kind, float th, out vec2 q) {
     vec2 d = (p - 0.5) * asp;
     float R = length(0.5 * asp);
@@ -47,15 +55,8 @@ float distortion_wide(vec2 p, vec2 asp, int kind, float th, out vec2 q) {
     return cov;
 }
 
-vec3 distortion_scene_light(vec3 xyz, vec2 p, vec2 px) {
-    vec2 asp = lens_aspect();
-    int kind = int(f.mod_distortion[0].z);
-    if (kind > 0) {
-        vec2 q;
-        float cov = distortion_wide(p, asp, kind, f.mod_distortion[0].w, q);
-        if (cov <= 0.0) return vec3(0.0);
-        return cov * keep_light(xyz, scene_xyz(q), scene_xyz(p));
-    }
+// Scene position of the output position p for the lens (kind 0)
+vec2 distortion_lens(vec2 p, vec2 asp) {
     float k = f.mod_distortion[0].y;
     float e = min(asp.x, asp.y);
     float m = k < 0.0 ? 1.0 + k : 1.0 + k * e * e / dot(asp, asp);
@@ -63,5 +64,24 @@ vec3 distortion_scene_light(vec3 xyz, vec2 p, vec2 px) {
     float c = k * t * t;
     float u = 1.0 - c;
     for (int i = 0; i < 4; ++i) u -= (u + c * u * u * u - 1.0) / (1.0 + 3.0 * c * u * u);
-    return keep_light(xyz, scene_xyz(0.5 + (p - 0.5) * (m * u)), scene_xyz(p));
+    return 0.5 + (p - 0.5) * (m * u);
+}
+
+vec3 distortion_scene_light(vec3 xyz, vec2 p, vec2 px) {
+    vec2 asp = lens_aspect();
+    int kind = int(f.mod_distortion[0].z);
+    vec2 q;
+    // The shift has its own branch, so that the results without it stay bit-identical
+    if (f.mod_distortion[1].z > 0.5) {
+        float cov = 1.0;
+        if (kind > 0) cov = distortion_wide(p, asp, kind, f.mod_distortion[0].w, q);
+        else q = distortion_lens(p, asp);
+        return cov * keep_light(xyz, scene_xyz(distortion_shift(q, asp)), scene_xyz(p));
+    }
+    if (kind > 0) {
+        float cov = distortion_wide(p, asp, kind, f.mod_distortion[0].w, q);
+        if (cov <= 0.0) return vec3(0.0);
+        return cov * keep_light(xyz, scene_xyz(q), scene_xyz(p));
+    }
+    return keep_light(xyz, scene_xyz(distortion_lens(p, asp)), scene_xyz(p));
 }

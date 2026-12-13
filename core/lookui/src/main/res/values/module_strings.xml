@@ -123,6 +123,10 @@
     <string name="module_distortion_amount_help">Negative = barrel (straight lines near the edge bulge outwards), positive = pincushion (they bend towards the centre); 0 = off. The image is scaled so that it fills the frame. For kind 1 to 3 the magnitude sets the field of view the image is taken to cover (1 = 160° diagonal): larger = more curved.</string>
     <string name="module_distortion_kind_label">Kind</string>
     <string name="module_distortion_kind_help">0 lens (barrel or pincushion), 1 fisheye (fills the frame), 2 circular fisheye (image circle, black outside), 3 swing-lens panorama (cylinder: horizontals bend); the swing runs along the long side of the image.</string>
+    <string name="module_distortion_shift_v_label">Vertical shift</string>
+    <string name="module_distortion_shift_v_help">Makes converging lines parallel like the shift of a view camera: positive for verticals that converge upwards (camera tilted up), negative for those that converge downwards; 0 = off. The image is enlarged so that no empty corners appear.</string>
+    <string name="module_distortion_shift_h_label">Horizontal shift</string>
+    <string name="module_distortion_shift_h_help">Like the vertical shift, but for horizontals: positive if they converge to the right, negative if they converge to the left; 0 = off.</string>
     <string name="module_screen_print_title">Screen print</string>
     <string name="module_screen_print_amount_label">Strength</string>
     <string name="module_screen_print_amount_help">Share of the screen print (0 = off, 1 = full print).</string>

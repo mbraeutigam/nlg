@@ -212,3 +212,63 @@ def test_cylinder_corner_samples_the_scene_edge():
         q, _ = lab.wide_source(np.array([[1.0, 1.0], [1.0, 0.5]]), 3, lab.field_angle(amount), asp)
         assert q[0, 1] == pytest.approx(1.0, abs=1e-6)  # corner: top/bottom edge of the scene
         assert 0.5 < q[1, 0] < 1.0  # middle of the short edge: inside the scene
+
+
+def test_shift_corrects_a_tilted_camera():
+    """Pinhole camera with focal length f (long side = 1), tilted up by a: a vertical edge of a building has a constant
+    world X / Z. With s = tan a / f every vertical of the output samples such an edge."""
+    lab = reg.LAB["distortion"]
+    asp = np.array([1.0, H / W])
+    f, a = 0.72, np.radians(20.0)
+    p, _ = _grid()
+    q = lab.shift_source(p, lab.shift_vector(np.tan(a) / f / lab.SHIFT_MAX, 0.0), asp)
+    d = (q - 0.5) * asp  # y down: ray (x, −y, f)
+    ratio = d[..., 0] / (f * np.cos(a) + d[..., 1] * np.sin(a))
+    np.testing.assert_allclose(ratio, np.broadcast_to(ratio[:1], ratio.shape), atol=1e-7)
+    assert lab.SHIFT_MAX == pytest.approx(np.tan(np.radians(30.0)) / 0.72, rel=5e-3)
+
+
+@pytest.mark.parametrize("sv,sh", [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.4, -0.7), (1.0, 1.0)])
+@pytest.mark.parametrize("w,h", [(240, 160), (160, 240), (200, 200)])
+@pytest.mark.parametrize("o", [1, 3, 6, 8])
+def test_shift_fills_the_frame(sv, sh, w, h, o):
+    lab = reg.LAB["distortion"]
+    asp = np.array([w, h]) / max(w, h)
+    edge = np.linspace(0.0, 1.0, 101)
+    p = np.stack(np.meshgrid(edge, edge), -1)
+    q = lab.shift_source(p, lab.shift_vector(sv, sh, o), asp)
+    assert q.min() > -1e-12 and q.max() < 1 + 1e-12
+    corners = q[[0, 0, -1, -1], [0, -1, 0, -1]]
+    assert np.abs(corners - np.round(corners)).max(axis=1).min() < 1e-12  # one corner samples a scene corner: no waste
+    for k in (-0.25, 0.25):  # after the lens
+        q = lab.shift_source(lab.source_position(p, k, asp), lab.shift_vector(sv, sh, o), asp)
+        assert q.min() > -1e-9 and q.max() < 1 + 1e-9
+
+
+@pytest.mark.parametrize("o,turn", [(1, 0), (3, 2), (6, -1), (8, 1)])
+def test_shift_follows_the_orientation_of_the_photo(o, turn):
+    """The same upright scene in any hold: the turned result is the same; vertical means vertical in the photo."""
+    rng = np.random.default_rng(1)
+    up = rng.random((60, 90, 3)).astype(np.float32)
+    u = {"amount": -0.5, "shift_v": 0.7, "shift_h": -0.3}
+
+    def run(scene, orientation):
+        p, px = _grid(scene.shape[1], scene.shape[0])
+        return reg.LAB["distortion"].scene_light(scene, {"p": p, "px": px}, _u(scene, orientation=orientation, **u))
+
+    sensor = np.ascontiguousarray(np.rot90(up, -turn))  # np.rot90(sensor, turn) is the upright photo
+    np.testing.assert_allclose(np.rot90(run(sensor, o), turn), run(up, 1), atol=2e-5)
+
+
+def test_shift_acts_alone_and_widens_the_top():
+    lab = reg.LAB["distortion"]
+    p, px = _grid()
+    scene = np.random.default_rng(2).random((H, W, 3)).astype(np.float32)
+    ctx = {"p": p, "px": px}
+    assert np.array_equal(lab.scene_light(scene, ctx, _u(scene, shift_v=0.0, shift_h=0.0)), scene)
+    alone = lab.scene_light(scene, ctx, _u(scene, shift_v=0.5))
+    assert not np.array_equal(alone, scene)
+    # without amount the kind has no effect
+    assert np.array_equal(lab.scene_light(scene, ctx, _u(scene, shift_v=0.5, kind=2.0)), alone)
+    q = lab.shift_source(p, lab.shift_vector(0.5, 0.0), np.array([1.0, H / W]))
+    assert np.ptp(q[0, :, 0]) < np.ptp(q[-1, :, 0])  # the top row shows a narrower part of the scene

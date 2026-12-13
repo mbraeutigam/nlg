@@ -105,6 +105,8 @@
     X("anamorphic.saturation", "anamorphic.saturation", anamorphic_saturation, anamorphic_saturation, 0.8f, false)              \
     X("distortion.amount", "distortion.amount", distortion_amount, distortion_amount, 0.0f, false)                              \
     X("distortion.kind", "distortion.kind", distortion_kind, distortion_kind, 0.0f, false)                                      \
+    X("distortion.shift_v", "distortion.shift_v", distortion_shift_v, distortion_shift_v, 0.0f, false)                          \
+    X("distortion.shift_h", "distortion.shift_h", distortion_shift_h, distortion_shift_h, 0.0f, false)                          \
     X("screen_print.amount", "screen_print.amount", screen_print_amount, screen_print_amount, 0.0f, false)                      \
     X("screen_print.inks", "screen_print.inks", screen_print_inks, screen_print_inks, 2.0f, false)                              \
     X("screen_print.hue_first", "screen_print.hue_first", screen_print_hue_first, screen_print_hue_first, 45.0f, false)         \

@@ -24,8 +24,9 @@ class SpecialEffectsTest {
             assertFalse(e.id, e.isOn(film))
             for ((k, v) in e.on) {
                 val r = ModuleCatalog.param(k)!!.range!!
-                // not 0 (that is off); negative for two-sided controls such as distortion.amount (barrel)
-                assertTrue("${e.id}: $k = $v in $r", v != 0f && v.toDouble() in r)
+                // the strength is not 0 (that is off); negative for two-sided controls such as distortion.amount (barrel).
+                // Only a further control with its own slider may start at 0 (distortion.shift_v)
+                assertTrue("${e.id}: $k = $v in $r", (v != 0f || (k != e.main && k in e.extraNames)) && v.toDouble() in r)
             }
         }
     }
@@ -43,6 +44,14 @@ class SpecialEffectsTest {
             assertFalse(e.id, e.isOn(off))
             assertFalse(e.id, SpecialEffects.changed(off, film))
         }
+    }
+
+    @Test
+    fun shiftAloneKeepsTheDistortionRowOn() {
+        val e = SpecialEffects.ALL.single { it.id == "distortion" }
+        val shift = e.set(film, true).with("distortion.shift_v", 0.5f).with("distortion.amount", 0f)
+        assertTrue(e.isOn(shift))
+        assertEquals(0f, e.set(shift, false)["distortion.shift_v"])
     }
 
     @Test

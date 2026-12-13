@@ -7,13 +7,15 @@ import numpy as np
 
 from nlglab.scene_sample import aspect, keep_light, scene_at
 
-__all__ = ["scene_light", "fill_scale", "source_position", "wide_source", "field_angle"]
+__all__ = ["scene_light", "fill_scale", "source_position", "wide_source", "field_angle", "shift_vector", "shift_source"]
 
 K_MAX = 0.25  # k = K_MAX · amount
 NEWTON_STEPS = 4
 KINDS = 3  # 0 lens, 1 fisheye (full frame), 2 circular fisheye, 3 swing-lens cylinder
 TH_MAX_DEG = 80.0  # half-diagonal field angle of the scene at |amount| = 1 (kind > 0)
 CYL_STEPS = 6
+SHIFT_MAX = 0.8  # convergence per long side of the scene at |shift| = 1 (tilt of 30° with a lens of 26 mm on 36 mm)
+DOWN = {3: (0.0, -1.0), 6: (1.0, 0.0), 8: (-1.0, 0.0)}  # down of the photo in the scene image per EXIF code; 1: (0, 1)
 
 
 def field_angle(amount: float) -> float:
@@ -82,24 +84,48 @@ def wide_source(p: np.ndarray, kind: int, th: float, asp: np.ndarray, n_long: in
     return q, cov
 
 
+def shift_vector(shift_v: float, shift_h: float, orientation: int = 1) -> np.ndarray:
+    """Convergence s (2,) in the axes of the scene image (y down), like pack_distortion (float32). shift_v > 0: verticals
+    that converge upwards in the photo become parallel; shift_h > 0: horizontals that converge to the right."""
+    dx, dy = DOWN.get(int(round(orientation)), (0.0, 1.0))
+    sv, sh = np.float32(np.clip(shift_v, -1.0, 1.0)), np.float32(np.clip(shift_h, -1.0, 1.0))
+    s = np.float32([sh * np.float32(dy) - sv * np.float32(dx), -sh * np.float32(dx) - sv * np.float32(dy)])
+    return (np.float32(SHIFT_MAX) * s).astype(np.float64)
+
+
+def shift_source(p: np.ndarray, s: np.ndarray, asp: np.ndarray) -> np.ndarray:
+    """Scene position (..., 2) in uv for the position p (..., 2) of the upright view: q = d / (1 + s · d), d scaled by
+    1 / (1 + S), S = |s.x| X + |s.y| Y (half sides X, Y), so that the corner samples a scene corner, no point outside."""
+    d = (np.asarray(p, np.float64) - 0.5) * asp / (1.0 + float(np.dot(np.abs(s), 0.5 * asp)))
+    return 0.5 + d / (1.0 + d @ s)[..., None] / asp
+
+
 def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """xyz (h, w, 3) light after the lens; ctx: p (h, w, 2) position in uv. u: amount (−1 … 1, 0 = off, negative
-    barrel, positive pincushion; for kind > 0 the magnitude sets the field angle), kind (0 … 3, rounded), width, height
-    (aspect ratio like lens_aspect()), scene (unshifted scene)."""
+    barrel, positive pincushion; for kind > 0 the magnitude sets the field angle), kind (0 … 3, rounded), shift_v,
+    shift_h (−1 … 1, also without amount), orientation (EXIF code of the photo, default 1), width, height (aspect ratio
+    like lens_aspect()), scene (unshifted scene)."""
     amount = float(np.clip(u["amount"], -1.0, 1.0))
-    if amount == 0.0:  # off: like mod_distortion[0].x = 0
+    s = shift_vector(u.get("shift_v", 0.0), u.get("shift_h", 0.0), u.get("orientation", 1))
+    shifted = bool(np.any(s != 0.0))
+    if amount == 0.0 and not shifted:  # off: like mod_distortion[0].x = 0
         return xyz
-    kind = int(np.floor(float(np.clip(u.get("kind", 0.0), 0.0, KINDS)) + 0.5))
+    kind = int(np.floor(float(np.clip(u.get("kind", 0.0), 0.0, KINDS)) + 0.5)) if amount != 0.0 else 0
     if kind > 0:
         asp = aspect(u)
         p = np.asarray(ctx["p"], np.float64)
         scene = u["scene"]
         q, cov = wide_source(p, kind, field_angle(amount), asp, max(scene.shape[:2]))
+        if shifted:
+            q = shift_source(q, s, asp)
         out = cov[..., None] * keep_light(xyz, scene_at(scene, q), scene_at(scene, p))
         return out.astype(np.result_type(xyz, np.float32), copy=False)
     k = K_MAX * amount
     asp = aspect(u)
     p = np.asarray(ctx["p"], np.float64)
     scene = u["scene"]
-    out = keep_light(xyz, scene_at(scene, source_position(p, k, asp)), scene_at(scene, p))
+    q = source_position(p, k, asp)
+    if shifted:
+        q = shift_source(q, s, asp)
+    out = keep_light(xyz, scene_at(scene, q), scene_at(scene, p))
     return out.astype(np.result_type(xyz, np.float32), copy=False)

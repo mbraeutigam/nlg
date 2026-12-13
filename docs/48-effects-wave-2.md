@@ -43,7 +43,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 | `ground_fog` | `thickness` (0.5, range 0.1 … 3, scale height in units of the camera height), `horizon` (0.45, 0 = top, 1 = bottom of the upright frame), `brightness` (2 EV over middle grey, range −3 … 5, expert); input `orientation` (EXIF code 1, 3, 6, 8, default 1) |
 | `zoom_burst` | `dolly` (0, range 0 … 1: 0 = zoom, 1 = far objects keep their scale; reads `scene.depth`, `depth_when: dolly`); `protect` (0, range 0 … 0.9, level basic, added 9.12.2026: 0 = off; label „Mitte schützen“ / Protect center); `center_x`, `center_y` as before |
 | `coma` | `length` (0.03, range 0.01 … 0.06, comet length in the corner at amount 1 in half diagonals, expert) |
-| `distortion` | `kind` (0, range 0 … 3, added 12.12.2026 in docs/50 wave 3: 0 lens, 1 fisheye, 2 circular fisheye, 3 swing-lens cylinder; for 1 … 3 `amount` sets the field angle, `modules/distortion/README.md`) |
+| `distortion` | `kind` (0, range 0 … 3, added 12.12.2026 in docs/50 wave 3: 0 lens, 1 fisheye, 2 circular fisheye, 3 swing-lens cylinder; for 1 … 3 `amount` sets the field angle, `modules/distortion/README.md`); `shift_v`, `shift_h` (0, range −1 … 1, added 13.12.2026 in docs/50 #7: converging lines made parallel); input `orientation` |
 | `solarization` | `threshold` (turnover, 4 EV over middle grey of the film, range 1 … 10) |
 | `cyanotype` | `contrast` (1, range 0.5 … 2), `tea` (0, range 0 … 1, tannin toning) |
 | `scanner` | `streaks` (0.5), `shadow_noise` (0.5) |
@@ -54,7 +54,7 @@ Further controls (all with German and English labels in the `module.yaml`):
 - **Depth:** `ground_fog` (`depth_when: density`) and `zoom_burst` (`depth_when: dolly`) read `scene.depth` (1 = near, 0 = far). The app estimates the depth while the control is not 0 (docs/46 §5.3). Without a map (missing file, no map yet, release build) the modules keep a fallback:
   - `ground_fog`: flat ground below the horizon (distance from a soft band at the horizon, no edge), backdrop above it.
   - `zoom_burst`: the streaks stay uniform (same as without `dolly`).
-- **Orientation:** like `haze`, `ground_fog` has the input `orientation` (EXIF code of the photo). The film pass runs on the unrotated sensor image, so the module needs it to find "up". The app sets it in the development (`set_scene_orientation` in `engine/src/develop/develop.cpp`) and in the viewfinder (`ViewfinderController.pushHazeOrientation`, from `DeviceOrientation.exif`). Both now set it for `haze` and `ground_fog`.
+- **Orientation:** like `haze`, `ground_fog` has the input `orientation` (EXIF code of the photo). The film pass runs on the unrotated sensor image, so the module needs it to find "up". The app sets it in the development (`set_scene_orientation` in `engine/src/develop/develop.cpp`) and in the viewfinder (`ViewfinderController.pushOrientation`, from `DeviceOrientation.exif`). Both set it for every module with this input.
 - **`motion_blur` and `zoom_burst` rule:** the changes of earlier modules are kept with `keep_light(xyz, result, scene_xyz(p))` (difference, never below the ratio form).
 
 ## 3. Look card integration
@@ -70,7 +70,7 @@ Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The lis
 | 5 | `edge_smear` (docs/50 #1) | Optik | `clear`, `length_mm`, `angle` |
 | 6 | `lens_ghosts` | Optik | `coating` |
 | 7 | `anamorphic` | Optik | `length` |
-| 8 | `distortion` | Optik | `kind` |
+| 8 | `distortion` | Optik | `kind`, `shift_v`, `shift_h` (the row stays on with a shift alone) |
 | 9 | `coma` | Optik | `length` |
 | 10 | `motion_blur` | Optik | `angle`, `parallax` |
 | 11 | `zoom_burst` | Optik | `protect`, `dolly` |

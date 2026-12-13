@@ -875,22 +875,20 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
             val snapped = DeviceOrientation.snap(degrees, deviceOrientation)
             if (snapped == deviceOrientation) return
             deviceOrientation = snapped
-            pushHazeOrientation()
+            pushOrientation()
         }
     }
 
     /**
-     * Haze and ground fog need the up direction of the photo: the film pass runs on the camera image in sensor orientation, so
-     * it gets the EXIF orientation the photo would have with the current hold (as in [Capture]).
+     * Some modules (haze, light rays, the shift of the distortion) need the up direction of the photo: the film pass runs on the camera image in sensor
+     * orientation, so it gets the EXIF orientation the photo would have with the current hold (as in [Capture]).
      */
-    private fun pushHazeOrientation() {
+    private fun pushOrientation() {
         val info = cameraInfo ?: return
         val exif = DeviceOrientation.exif(info, deviceOrientation).toFloat()
-        runCatching { viewfinder.setModuleInputs(ModuleInputs.HAZE, ModuleInputs.HAZE_ORIENTATION, floatArrayOf(exif)) }
-            .onFailure { Log.w(TAG, "haze orientation: ${it.message}") }
-        runCatching {
-            viewfinder.setModuleInputs(ModuleInputs.GROUND_FOG, ModuleInputs.GROUND_FOG_ORIENTATION, floatArrayOf(exif))
-        }.onFailure { Log.w(TAG, "ground fog orientation: ${it.message}") }
+        for (m in ModuleInputs.ORIENTATION_MODULES)
+            runCatching { viewfinder.setModuleInputs(m, "orientation", floatArrayOf(exif)) }
+                .onFailure { Log.w(TAG, "$m orientation: ${it.message}") }
     }
 
     private fun startRegulation() {
@@ -949,7 +947,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
         // The app is fixed in portrait: device rotation 0
         val mapping = SensorMapping.of(info)
         viewfinder.setOrientation(mapping.rotation, mirror = mapping.mirror)
-        pushHazeOrientation()
+        pushOrientation()
         lateinit var cam: ViewfinderCamera
         var seenDropped = -1L
         var seenRequests = -1L

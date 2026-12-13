@@ -1687,7 +1687,7 @@ INPUTS_KT_REL = Path("core/engine/src/main/kotlin/app/nlg/core/engine/gen/Module
 def write_module_inputs_kt(mods: list[ModuleSpec]) -> str:
     """ModuleInputs.kt: module IDs and names of the inputs as constants for Viewfinder.setModuleInputs and
     DarkroomSession.setModuleInputs (package app.nlg.core.engine). <MODULE> = ID, <MODULE>_<INPUT> = name,
-    <MODULE>_<INPUT>_SIZE = number of values. Inputs with set_by: engine get no constant (the public API
+    <MODULE>_<INPUT>_SIZE = number of values, ORIENTATION_MODULES = modules with the input orientation. Inputs with set_by: engine get no constant (the public API
     rejects them), modules with only such inputs get no module ID either."""
     ins = [m for m in _input_modules(mods) if any(i.set_by == "caller" for i in m.inputs)]
     consts: dict[str, str] = {}
@@ -1713,6 +1713,10 @@ def write_module_inputs_kt(mods: list[ModuleSpec]) -> str:
             n = f"{up}_{i.name.upper()}"
             const(n, f'    const val {n}: String = "{i.name}"', m)
             const(f"{n}_SIZE", f"    const val {n}_SIZE: Int = {i.size}", m)
+    up = [m.id for m in ins if any(i.name == "orientation" and i.set_by == "caller" for i in m.inputs)]
+    if up:
+        out += ["", "    /** Modules with the input `orientation` (EXIF orientation of the photo); the app sets it for all of them. */",
+                f"    val ORIENTATION_MODULES: List<String> = listOf({', '.join(_kt_str(m) for m in up)})"]
     out.append("}")
     return "\n".join(out) + "\n"
 

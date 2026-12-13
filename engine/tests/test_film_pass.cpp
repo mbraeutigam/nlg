@@ -1380,15 +1380,18 @@ TEST(film_module_inputs_defaults_after_create) {
             for (int i = 0; i < 2; ++i) CHECK(in[kInput_multi_exposure_image_px + i] == 0.0f);
             for (int i = kInput_multi_exposure_image_px + 2; i < kModuleInputCount; ++i) CHECK(in[i] == 0.0f);
             for (int i = 0; i < kModuleInputCount; ++i) CHECK(pass.module_inputs(kModule_adjacency).v[i] == 0.0f);
-            // haze, ground_fog: EXIF orientation 1 (upright) until the development or the viewfinder sets it
-            CHECK(pass.module_inputs(kModule_haze).v[kInput_haze_orientation] == 1.0f);
-            CHECK(pass.module_inputs(kModule_ground_fog).v[kInput_ground_fog_orientation] == 1.0f);
+            // Inputs orientation (haze, ground_fog, light_rays, distortion): EXIF orientation 1 (upright) until the
+            // development or the viewfinder sets it
+            const std::pair<int, int> upright[] = {{kModule_haze, kInput_haze_orientation},
+                                                   {kModule_ground_fog, kInput_ground_fog_orientation},
+                                                   {kModule_light_rays, kInput_light_rays_orientation},
+                                                   {kModule_distortion, kInput_distortion_orientation}};
             for (int m = 0; m < kModuleCount; ++m) {
                 if (m == kModule_multi_exposure) continue;
-                for (int i = 0; i < kModuleInputCount; ++i)
-                    if (!(m == kModule_haze && i == kInput_haze_orientation) &&
-                        !(m == kModule_ground_fog && i == kInput_ground_fog_orientation))
-                        CHECK(pass.module_inputs(m).v[i] == 0.0f);
+                for (int i = 0; i < kModuleInputCount; ++i) {
+                    const bool one = std::find(std::begin(upright), std::end(upright), std::pair{m, i}) != std::end(upright);
+                    CHECK(pass.module_inputs(m).v[i] == (one ? 1.0f : 0.0f));
+                }
             }
         };
         CHECK_MSG(pass.create(tables, err), err);

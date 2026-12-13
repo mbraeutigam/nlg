@@ -1,7 +1,7 @@
 // Uniforms of the light rays (modules/light_rays/stage.glsl): [0] = (on = amount > 0, amount, threshold, length),
 // [1] = (sun position in uv of the scene image, 0, 0). The sun is given in the upright image crop (sun_x, sun_y); the
-// EXIF orientation comes from the input haze.orientation, which the app sets in the development and the viewfinder
-// (light_rays has no input of its own). Same as modules/light_rays/lab.py.
+// EXIF orientation comes from the input light_rays.orientation, which the app sets in the development and the
+// viewfinder. Same as modules/light_rays/lab.py.
 #include <algorithm>
 #include <cmath>
 
@@ -33,7 +33,7 @@ void pack_light_rays(const FilmSettings& s, const ModuleFrame& frame, float (*v)
     v[0][1] = amount;
     v[0][2] = std::clamp(s.light_rays_threshold, kMin_light_rays_threshold, kMax_light_rays_threshold);
     v[0][3] = std::clamp(s.light_rays_length, kMin_light_rays_length, kMax_light_rays_length);
-    const int o = static_cast<int>(std::lround(frame.inputs[kModule_haze].v[kInput_haze_orientation]));
+    const int o = static_cast<int>(std::lround(frame.inputs[kModule_light_rays].v[kInput_light_rays_orientation]));
     light_rays_scene_uv(std::clamp(s.light_rays_sun_x, kMin_light_rays_sun_x, kMax_light_rays_sun_x),
                         std::clamp(s.light_rays_sun_y, kMin_light_rays_sun_y, kMax_light_rays_sun_y), o,
                         std::clamp(frame.frame_w, 1e-3f, 1.0f), std::clamp(frame.frame_h, 1e-3f, 1.0f), v[1]);

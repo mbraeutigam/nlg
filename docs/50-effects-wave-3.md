@@ -294,7 +294,7 @@ Same selection rules as §1. Each entry is a candidate with one line of physics.
 | 4 | Lichtstrahlen | Crepuscular rays: light scattered in haze along rays from a bright source; radial streaks of the highlights only | new `light_rays`, `scene.light`, reads `scene.depth` for the haze | M. Built: light_rays, this commit. |
 | 5 | Fischauge | Fisheye projection (equisolid), circular image with a black outside or full-frame crop | `distortion`, new kind `fisheye` | S. Built: distortion (`kind` 1 full frame, 2 circular), this commit. |
 | 6 | Schwenkobjektiv-Panorama | Swing-lens panorama camera: cylindrical projection, straight horizontals bend | `distortion`, new kind `cylinder` | S. Built: distortion (`kind` 3), this commit. |
-| 7 | Shift | View-camera shift: verticals made parallel (manual keystone, no automatic line detection) | `distortion`, new controls `shift_v`, `shift_h` | S |
+| 7 | Shift | View-camera shift: verticals made parallel (manual keystone, no automatic line detection) | `distortion`, new controls `shift_v`, `shift_h` | S. Built: distortion (`shift_v`, `shift_h`), this commit. Every module with an input `orientation` now gets the orientation of the photo (docs/46 §3); `light_rays` has its own input. |
 | 8 | Stereo / Anaglyphe | Stereo pair from the depth map, printed as red-cyan anaglyph or as a stereo card | new `stereo`, `scene.light` + presentation | M ⚖ (depth-based view synthesis) |
 
 ### 11.2 Film, development, darkroom

@@ -55,7 +55,9 @@ object SpecialEffects {
         SpecialEffect("edge_smear", O, mapOf("edge_smear.amount" to 1f), listOf("clear", "length_mm", "angle")),
         SpecialEffect("lens_ghosts", O, mapOf("lens_ghosts.amount" to 1f, "lens_ghosts.coating" to 0.5f), listOf("coating")),
         SpecialEffect("anamorphic", O, mapOf("anamorphic.amount" to 0.5f), listOf("length")),
-        SpecialEffect("distortion", O, mapOf("distortion.amount" to -0.3f), listOf("kind")),
+        // The shift also acts without distortion, so it counts as "on" and the switch clears it; 0 when switched on
+        SpecialEffect("distortion", O, mapOf("distortion.amount" to -0.3f, "distortion.shift_v" to 0f, "distortion.shift_h" to 0f),
+            listOf("kind", "shift_v", "shift_h")),
         SpecialEffect("coma", O, mapOf("coma.amount" to 0.5f), listOf("length")),
         SpecialEffect("motion_blur", O, mapOf("motion_blur.length" to 0.02f), listOf("angle", "parallax")),
         SpecialEffect("zoom_burst", O, mapOf("zoom_burst.amount" to 0.15f), listOf("protect", "dolly")),

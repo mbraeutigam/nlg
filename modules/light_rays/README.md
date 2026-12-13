@@ -16,9 +16,8 @@ buildings. In perspective the parallel shafts radiate from the sun. Hook `scene.
   get a quarter of the light, the sky nearly all. Without a depth map f = 1. `depth_when: amount`.
 - Light added: xyz + `amount` · f · mean h. No light is taken away, the occluders stay as they are.
 - The sun is given in the upright image crop (`sun_x` from the left, `sun_y` from the top). The film pass runs on the
-  sensor image, so the module needs the EXIF orientation. It reads the input `haze.orientation`, which the app sets in
-  the development and in the viewfinder for `haze` and `ground_fog`; the module has no input of its own because the app
-  sets inputs by name only for those two. In the lab, `orientation` is a frame key for all modules.
+  sensor image, so the module needs the EXIF orientation. It has the input `orientation`, which the app sets in the
+  development and in the viewfinder (docs/46 §3). In the lab, `orientation` is a frame key for all modules.
 - Taps: 32 in the photo, 12 in the viewfinder (`viewfinder: approx`), offset per pixel by the integer R2 dither of the
   core, so the sampling steps turn into fine noise instead of copies of the gap.
 - Deterministic, exact parity.

@@ -66,17 +66,50 @@ wider scene and bend more. The scene focal length is fs = R / tan th, R the half
   cases of existing modules. A temporary case per new kind (`distortion.amount` 0.6, kinds 1, 2, 3) matched on the
   emulator and was removed again.
 
+## Shift: converging lines made parallel (docs/50 §11 #7)
+
+`shift_v` and `shift_h` correct converging lines like the shift of a view camera. The user sets them by hand; there is
+no line detection.
+
+- **Physics.** A view camera keeps the film parallel to the façade and moves the lens, so verticals stay parallel. A
+  phone has to be tilted instead; the film then stands at an angle and the verticals converge. The two images differ by a
+  projective map of the plane. For a pinhole camera with the focal length f tilted by a, a vertical edge has a constant
+  x / (f cos a + y sin a) (y down), so all verticals become parallel under q = d / (1 + s · d) with |s| = tan a / f.
+  d and q are measured from the centre in axes of equal length (long side = 1), s points towards the side where the lines
+  converge. The exact rotation of the camera differs from this map only by an affine part: a displacement and a stretch
+  along the tilt by 1 / cos a (2 % at 11°, 15 % at 30°). Both need the focal length, so they are left out: the subject
+  stays centred, and at a strong shift it looks a little squat, as with a plain keystone correction.
+- **Range.** s = 0.8 · shift. 0.8 = tan 30° / 0.72: a tilt of 30° with a lens of 26 mm on 36 mm, the usual field of a
+  phone main camera.
+- **Fill scale.** d is the output position scaled by m = 1 / (1 + S), S = |s.x| · X + |s.y| · Y with the half sides X, Y.
+  The smallest denominator is 1 − m S = m, in the corner where the scene is magnified least. There q = m X / m = X: the
+  corner samples exactly the scene corner, and every other point lies inside. (The scaling must come before the map;
+  q = p / (1 + s · p) with the same m applied afterwards would leave empty corners.) The centre is enlarged by 1 + S,
+  at most 1.4 for a vertical shift in portrait.
+- **Direction.** Vertical means vertical in the photo. The film pass runs in sensor orientation, so the module has the
+  input `orientation` (EXIF code 1, 3, 6, 8); the development sets it from the photo, the viewfinder from the hold.
+  `shift_v` > 0 widens the top (camera tilted up), < 0 the bottom; `shift_h` > 0 widens the right side, < 0 the left.
+- **Order.** The lens images the corrected view, so the output point goes first through the lens or projection (`amount`,
+  `kind`) and then through the shift into the scene. The shift also works with `amount` 0; `kind` has no effect then.
+- Without shift, `mod_distortion[1]` is 0 and the kinds compute as before.
+- No permanent parity case (see above). Temporary cases (shift alone with orientation 6, shift with the lens, with the
+  fisheye and with the cylinder) matched the lab on the emulator and were removed again.
+
 | Control | Default | Meaning |
 |---|---|---|
 | `distortion.amount` | 0 | −1 … 1: negative barrel, positive pincushion, 0 = off; k = 0.25 · amount (about 25 % of the corner radius at ±1). For kind 1 to 3: field angle th = abs(amount) · 80° |
 | `distortion.kind` | 0 | 0 lens, 1 fisheye (full frame), 2 circular fisheye, 3 swing-lens panorama (cylinder) |
+| `distortion.shift_v` | 0 | −1 … 1: makes verticals parallel that converge upwards (positive) or downwards (negative) |
+| `distortion.shift_h` | 0 | −1 … 1: the same for horizontals that converge to the right (positive) or left (negative) |
+| input `orientation` | 1 | EXIF orientation (1, 3, 6, 8) of the photo; not a control |
 
 - Tests: `test_distortion.py` (off = identity, inverse solves the model, line through the center stays straight, line
   near the edge bends outwards/inwards with the sign, no sample outside the frame for several aspect ratios, barrel
   magnifies the center and keeps the corner, earlier changes kept, no blur; kind 0 equals the default, kinds 1 and 3
   fill the frame for several aspect ratios and field angles, the fisheye is equisolid and keeps the corner, the circular
   fisheye is black outside the circle, the cylinder keeps lines across the swing straight, bends lines along it and its
-  corner samples the scene edge). Parity cases `distortion_barrel` and `distortion_pincushion` (color chart).
+  corner samples the scene edge; the shift makes the verticals of a tilted pinhole camera parallel, fills the frame, gives
+  the same photo in every hold and works without amount). Parity cases `distortion_barrel` and `distortion_pincushion` (color chart).
 
 ## Source and License
 
@@ -85,5 +118,6 @@ Photogrammetric Engineering 32 (1966), and "Close-Range Camera Calibration", Pho
 after A. E. Conrady (1919); textbook optics (Seidel distortion, third order). Only the formula of the radial term is
 used; the inversion, the fill scale and the code are own work. Fisheye and cylinder: the equisolid mapping
 r = 2 f sin(θ / 2) (K. Miyamoto, "Fish Eye Lens", J. Opt. Soc. Am. 54, 1964) and the cylindrical projection are
-textbook geometry; the fill conditions and the code are own work. Method implemented independently, no code or text taken
+textbook geometry; the fill conditions and the code are own work. Shift: projective map between two image planes through
+the same centre, textbook projective geometry and view camera movements; derivation, fill scale and code are own work. Method implemented independently, no code or text taken
 over. The code of the module is the project's own code and is under the repository's license.

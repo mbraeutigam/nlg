@@ -11,6 +11,14 @@ object ModuleInputs {
     const val GROUND_FOG_ORIENTATION: String = "orientation"
     const val GROUND_FOG_ORIENTATION_SIZE: Int = 1
 
+    const val LIGHT_RAYS: String = "light_rays"
+    const val LIGHT_RAYS_ORIENTATION: String = "orientation"
+    const val LIGHT_RAYS_ORIENTATION_SIZE: Int = 1
+
+    const val DISTORTION: String = "distortion"
+    const val DISTORTION_ORIENTATION: String = "orientation"
+    const val DISTORTION_ORIENTATION_SIZE: Int = 1
+
     const val MULTI_EXPOSURE: String = "multi_exposure"
     const val MULTI_EXPOSURE_EV_LAST: String = "ev_last"
     const val MULTI_EXPOSURE_EV_LAST_SIZE: Int = 1
@@ -20,4 +28,7 @@ object ModuleInputs {
     const val MULTI_EXPOSURE_MATRIX_SIZE: Int = 4
     const val MULTI_EXPOSURE_SHIFT: String = "shift"
     const val MULTI_EXPOSURE_SHIFT_SIZE: Int = 2
+
+    /** Modules with the input `orientation` (EXIF orientation of the photo); the app sets it for all of them. */
+    val ORIENTATION_MODULES: List<String> = listOf("haze", "ground_fog", "light_rays", "distortion")
 }

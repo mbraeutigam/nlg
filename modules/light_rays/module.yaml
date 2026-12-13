@@ -4,7 +4,7 @@
 # behind an occluder the line meets dark parts and the point stays dark, in a gap it meets the sun and gets a shaft.
 # The depth map of the scene (reads scene.depth) gives the amount of haze in front of each point: near objects get
 # little scattered light, the far background the most. The sun position is given in the upright frame; the EXIF
-# orientation comes from the input haze.orientation (the app sets it for haze and ground_fog). Hook scene.light after
+# orientation comes from the input orientation. Hook scene.light after
 # ground_fog (12), before motion_blur (20): scattering in the air, before the lens. Deterministic (integer R2 dither),
 # parity exact.
 id: light_rays
@@ -55,6 +55,8 @@ params:
     level: basic
     label: {de: Sonne senkrecht, en: Sun vertical}
     help: {de: "Lage der Sonne im aufrechten Bild von oben (0) nach unten (1).", en: "Position of the sun in the upright frame from the top (0) to the bottom (1)."}
+inputs:
+  - {name: orientation, default: 1}  # EXIF orientation of the photo (1, 3, 6, 8): development from the photo, viewfinder from the hold
 viewfinder: approx
 textures: []
 reads: [scene.xyz, scene.depth]

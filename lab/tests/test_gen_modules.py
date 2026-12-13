@@ -2380,6 +2380,11 @@ def test_inputs_named_slots_contiguous(tmp_path):
     assert '    const val SPIEL: String = "spiel"\n' in kt
     assert '    const val SPIEL_EV_LAST: String = "ev_last"\n' in kt
     assert "    const val SPIEL_MATRIX_SIZE: Int = 4\n" in kt
+    assert "ORIENTATION_MODULES" not in kt  # only with an input orientation
+    _stage_module(tmp_path, "dunst", "exposure", {"exposure.logh": 20}, inputs=[{"name": "orientation", "default": 1}])
+    assert ('    val ORIENTATION_MODULES: List<String> = listOf("dunst")\n'
+            in gen.write_module_inputs_kt(load_modules(tmp_path)))
+    shutil.rmtree(tmp_path / "dunst")
     # duplicate name and invalid name
     for bad, msg in [([{"name": "a"}, {"name": "a"}], "duplicate"), ([{"name": "Gross"}], "is not valid")]:
         shutil.rmtree(tmp_path / "spiel")

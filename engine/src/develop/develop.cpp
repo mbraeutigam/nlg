@@ -84,11 +84,14 @@ void learn_stripes(const preview::OffscreenRenderer& r, int width) {
 }  // namespace
 namespace {
 
-// Up direction of the photo for the haze: the film pass runs on the scene in sensor orientation, the photo is turned
-// upright only at the output (EXIF orientation of the scene)
+// Up direction of the photo for every module with an input orientation (module.yaml inputs): the film pass runs on the
+// scene in sensor orientation, the photo is turned upright only at the output (EXIF orientation of the scene)
 void set_scene_orientation(preview::FilmPass& pass, int orientation) {
     const float o = float(orientation);
-    for (const char* id : {"haze", "ground_fog"}) pass.set_module_inputs(id, "orientation", &o, 1);
+    int count = 0;
+    const preview::ModuleInputInfo* inputs = preview::module_input_table(&count);
+    for (int i = 0; i < count; ++i)
+        if (std::strcmp(inputs[i].name, "orientation") == 0) pass.set_module_inputs(inputs[i].module_id, "orientation", &o, 1);
 }
 
 // Depth map of the scene for the film pass (modules with reads: [scene.depth]): the map lies upright over the output
