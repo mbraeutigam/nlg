@@ -109,6 +109,14 @@ def kernels(weights: np.ndarray, kind: int) -> tuple[np.ndarray, np.ndarray, np.
     return cdf, mom, lo, hi
 
 
+def plate_mix(weights: np.ndarray, amount: float, plate_w: np.ndarray) -> np.ndarray:
+    """Wet plate (modules/collodion): one emulsion, so one image. Each layer (81, 3) moves by amount (0 … 1) from its own
+    distribution to that of the plate, the shares of the three layers by plate_w. Like ca_plate in engine.cpp."""
+    w = np.maximum(np.asarray(weights, float), 0.0)
+    w = w / np.maximum(w.sum(axis=0), 1e-30)
+    return w + ((w @ np.asarray(plate_w, float))[:, None] - w) * float(amount)
+
+
 def displacement(h: int, w: int, strength: float, center: float, profile: float) -> np.ndarray:
     """Displacement in uv per pixel at D = 1: (h, w, 2) as (Δu, Δv). As in the shader."""
     ts = np.array([w, h], float)

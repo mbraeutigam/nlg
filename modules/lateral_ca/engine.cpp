@@ -1,8 +1,10 @@
 // Uniforms of the lateral chromatic aberration (modules/lateral_ca/stage.glsl, docs/33 §3.1), like lab/nlglab/lateral_ca.py:
-// [0] = (on = strength ≠ 0, s = strength · 1e-3, q = clamp(profile, 0, 1), m = clamp(decentered element, 0, 1)),
+// [0] = (on = strength ≠ 0: 1, with a full wet plate 2 = one image for all layers, s = strength · 1e-3,
+//       q = clamp(profile, 0, 1), m = clamp(decentered element, 0, 1)),
 // [1 … 27] distribution, [28 … 54] first moment, [55] lo, [56] hi, [57 … 101] viewfinder samples (layout in stage.glsl).
-// Distributions and samples depend only on the tables (layer weights) and the lens type. They live in the
-// module's intermediate state (ModuleFrame::caches, key = lens type) and are recomputed only when it changes,
+// Distributions and samples depend only on the tables (layer weights), the lens type and the wet plate (collodion.amount,
+// collodion.ortho). They live in the module's intermediate state (ModuleFrame::caches, key = lens type, plate and ortho
+// behind the data) and are recomputed only when it changes,
 // not in every viewfinder frame; FilmPass::create clears it (new tables).
 #include <algorithm>
 #include <cmath>
@@ -41,13 +43,30 @@ double ca_scale(int kind) {
     return 2.0 / (hi - lo);
 }
 
+// Wet plate (modules/collodion): one emulsion, so one image. Each layer moves by `amount` from its own distribution to that
+// of the plate: shares of the red, green and blue layer by the weights PLATE_W_BLUE … PLATE_W_ORTHO (film_common.glsl)
+void ca_plate(double (&w)[81][3], float amount, float ortho) {
+    constexpr double kBlue[3] = {0.00, 0.12, 0.88}, kOrtho[3] = {0.02, 0.48, 0.50};
+    double sum[3] = {};
+    for (const auto& row : w)
+        for (int l = 0; l < 3; ++l) sum[l] += row[l];
+    for (auto& row : w) {
+        double plate = 0.0;
+        for (int l = 0; l < 3; ++l) {
+            row[l] /= std::max(sum[l], 1e-30);
+            plate += (kBlue[l] + (kOrtho[l] - kBlue[l]) * ortho) * row[l];
+        }
+        for (double& x : row) x += (plate - x) * amount;
+    }
+}
+
 struct CaKernels {
     float cdf[3][kCaBins + 1], mom[3][kCaBins + 1], lo[3], hi[3];
 };
 
 // Distribution per layer over t = (D − lo)/(hi − lo) and its first moment; weights (81 × 3) from the tables, if they are
 // missing (old tables), approximation by Gaussian curves at 610, 545 and 450 nm
-CaKernels ca_kernels(const std::vector<float>& weights, int kind) {
+CaKernels ca_kernels(const std::vector<float>& weights, int kind, float plate, float ortho) {
     kind = std::clamp(kind, 0, 2);
     const double sc = ca_scale(kind);
     double w[81][3];
@@ -60,6 +79,7 @@ CaKernels ca_kernels(const std::vector<float>& weights, int kind) {
                 w[i][l] = std::exp(-0.5 * z * z);
             }
         }
+    if (plate > 0.0f) ca_plate(w, plate, ortho);
     CaKernels k{};
     for (int l = 0; l < 3; ++l) {
         double wmax = 0.0;
@@ -105,11 +125,11 @@ CaKernels ca_kernels(const std::vector<float>& weights, int kind) {
 }
 
 // Distribution, moment, lo, hi and viewfinder samples as kCaVec4 vec4 (from [1] in the module's uniform block)
-void ca_uniforms(const std::vector<float>& weights, int type, float (*c)[4]) {
+void ca_uniforms(const std::vector<float>& weights, int type, float plate, float ortho, float (*c)[4]) {
     float (*cdf)[4] = c, (*mom)[4] = c + 27, *lo = c[54], *hi = c[55], (*tap)[4] = c + 56;
     for (int i = 0; i < kCaVec4; ++i)
         for (int k = 0; k < 4; ++k) c[i][k] = 0.0f;
-    const CaKernels k = ca_kernels(weights, type);
+    const CaKernels k = ca_kernels(weights, type, plate, ortho);
     float lo_all = 0.0f, hi_all = 0.0f;  // range over all layers including the d line (D = 0)
     for (int l = 0; l < 3; ++l) {
         for (int j2 = 0; j2 <= kCaBins; ++j2) {
@@ -157,10 +177,17 @@ void pack_lateral_ca(const FilmSettings& s, const ModuleFrame& frame, float (*v)
         return;
     }
     const int type = std::clamp(int(std::lround(s.lateral_ca_type)), 0, 2);
+    const float plate = std::isfinite(s.collodion_amount) ? std::clamp(s.collodion_amount, 0.0f, 1.0f) : 0.0f;
+    const float ortho = plate > 0.0f && std::isfinite(s.collodion_ortho) ? std::clamp(s.collodion_ortho, 0.0f, 1.0f) : 0.0f;
+    if (plate >= 1.0f) v[0][0] = 2.0f;  // the layers are the same image
     ModuleCache& cache = frame.caches[kModule_lateral_ca];
-    if (cache.key != type || cache.data.size() != size_t(kCaVec4) * 4) {  // only for a new film or lens type
-        cache.data.assign(size_t(kCaVec4) * 4, 0.0f);
-        ca_uniforms(frame.tables->layer_weights, type, reinterpret_cast<float (*)[4]>(cache.data.data()));
+    constexpr size_t kData = size_t(kCaVec4) * 4;  // behind it: plate, ortho
+    if (cache.key != type || cache.data.size() != kData + 2 || cache.data[kData] != plate ||
+        cache.data[kData + 1] != ortho) {  // only for a new film, lens type or plate
+        cache.data.assign(kData + 2, 0.0f);
+        ca_uniforms(frame.tables->layer_weights, type, plate, ortho, reinterpret_cast<float (*)[4]>(cache.data.data()));
+        cache.data[kData] = plate;
+        cache.data[kData + 1] = ortho;
         cache.key = type;
     }
     std::memcpy(v[1], cache.data.data(), sizeof(float) * 4 * kCaVec4);

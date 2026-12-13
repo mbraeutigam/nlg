@@ -1,4 +1,5 @@
-"""Lab reference of the wet-plate collodion (hook exposure.light), same computation as modules/collodion/stage.glsl and
+"""Lab reference of the wet-plate collodion (hooks exposure.light, print.color), same computation as
+modules/collodion/stage.glsl and
 pack_collodion (modules/collodion/engine.cpp)."""
 
 from __future__ import annotations
@@ -8,16 +9,34 @@ import numpy as np
 from nlglab.effects.plate import plate_weights
 from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB, aspect
 
-__all__ = ["exposure_light", "weights", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
+__all__ = ["exposure_light", "plate", "print_color", "weights", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
 
 WHITE = np.array([0.9505, 1.0, 1.089])  # SRGB_TO_XYZ_L · (1, 1, 1)
 EDGE_MIN = 0.1  # light factor at the border of the crop
+LUMA = np.array([0.2126, 0.7152, 0.0722])
 
 
 def weights(ortho: float) -> np.ndarray:
     """Sensitivity weights on linear sRGB (sum 1) for ortho 0 (collodion) … 1 (orthochromatic), shared with the
     daguerreotype (nlglab.effects.plate)."""
     return plate_weights(ortho)
+
+
+def plate(u: dict) -> tuple[float, np.ndarray]:
+    """One emulsion instead of three film layers: (share 0 … 1, its weights on red, green, blue). Frame entry plate for the
+    module lateral_ca, like its pack_lateral_ca."""
+    return float(np.clip(u["amount"], 0.0, 1.0)), weights(u["ortho"])
+
+
+def print_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
+    """c (N, 3) output (linear sRGB); u: amount (0 = off), manifest (output kind). Neutral gray of the same luminance,
+    mixed with amount; black-and-white paper stays (monochrome by itself, its color is the paper and its toning)."""
+    amount = float(np.float32(np.clip(u["amount"], 0.0, 1.0)))
+    if not amount > 0.0 or ((u.get("manifest") or {}).get("output") or {}).get("kind") == "paper":
+        return c
+    x = np.asarray(c, np.float64)
+    out = x + (np.maximum(x @ LUMA, 0.0)[..., None] - x) * amount
+    return out.astype(np.result_type(c, np.float32), copy=False)
 
 
 def _smoothstep(e0, e1, x):

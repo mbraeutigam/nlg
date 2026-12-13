@@ -1,6 +1,7 @@
 # Wet-plate collodion (tintype, ambrotype): silver iodide/bromide in collodion is sensitive only to UV and blue, almost
-# blind to green and red. The light becomes neutral light of the blue-weighted luminance, so the film renders it
-# monochrome. The hand-poured plate is thinner at its border: an irregular dark edge along the image crop.
+# blind to green and red. The light becomes neutral light of the blue-weighted luminance, and the output neutral gray of
+# the same luminance: one emulsion, no dye layers. The hand-poured plate is thinner at its border: an irregular dark
+# edge along the image crop.
 id: collodion
 version: 1
 stage: exposure
@@ -8,6 +9,7 @@ ui: standard
 title: {de: Kollodium, en: Wet plate}
 hooks:
   exposure.light: 200
+  print.color: 50  # before highlights, split toning and all other modules that color the image
 params:
   amount:
     kind: number
@@ -35,7 +37,7 @@ params:
     help: {de: "Unregelmäßiger dunkler Rand der gegossenen Platte (0 = kein Rand); wirkt nur bei Stärke > 0.", en: "Irregular dark border of the poured plate (0 = no border); acts only with strength > 0."}
 viewfinder: same
 textures: []
-reads: []
+reads: [output.kind]
 selectable: false
 uniforms: 2
 parity:
@@ -43,3 +45,8 @@ parity:
     - name: collodion
       settings: {collodion.amount: 1.0, collodion.ortho: 0.3, collodion.edge: 1.0}
       frame: {frame_w: 0.8, frame_h: 1.0}
+    # One emulsion, one image: lateral CA without color fringes; half strength keeps its share of them
+    - name: collodion_ca
+      settings: {collodion.amount: 1.0, collodion.ortho: 0.3, lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}
+    - name: collodion_ca_half
+      settings: {collodion.amount: 0.5, collodion.ortho: 0.3, lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}

@@ -54,10 +54,11 @@ PACKAGE = "nlg_modules"
 # of the sandwich, call site negative.second); orientation: EXIF code of the photo (the film pass runs on the unrotated
 # image; like the input haze.orientation in the engine); scene_white: XYZ of the scene light with Y = 1 (like
 # PreviewTables::scene_white_xyz, D65 for tables from a folder); base_glow: share 0 ... 1 by which the film lacks an
-# anti-halation layer (from the controls of infrared, for halation).
+# anti-halation layer (from the controls of infrared, for halation); plate: (share 0 ... 1, weights on red, green, blue) of
+# a single emulsion instead of three film layers (from the controls of collodion, for lateral_ca).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
-              "develop", "orientation", "scene_white", "depth", "base_glow")
+              "develop", "orientation", "scene_white", "depth", "base_glow", "plate")
 
 
 def _load(mod_id: str) -> ModuleType:
@@ -180,7 +181,7 @@ HOOKS: dict[str, list] = {
     "negative.density": [("crossover", LAB["crossover"].negative_density), ("adjacency", LAB["adjacency"].negative_density), ("grain", LAB["grain"].negative_density), ("reticulation", LAB["reticulation"].negative_density), ("uneven_dev", LAB["uneven_dev"].negative_density)],
     "print.ev": [("dodge", LAB["dodge"].print_ev), ("texture_screen", LAB["texture_screen"].print_ev)],
     "print.paper": [("sabattier_paper", LAB["sabattier_paper"].print_paper)],
-    "print.color": [("highlights", LAB["highlights"].print_color), ("split_tone", LAB["split_tone"].print_color), ("matte", LAB["matte"].print_color), ("lith", LAB["lith"].print_color), ("posterize", LAB["posterize"].print_color), ("metal_toning", LAB["metal_toning"].print_color), ("two_color", LAB["two_color"].print_color), ("dye_transfer", LAB["dye_transfer"].print_color), ("alt_print", LAB["alt_print"].print_color), ("anthotype", LAB["anthotype"].print_color), ("cyanotype", LAB["cyanotype"].print_color), ("gum_print", LAB["gum_print"].print_color), ("gravure", LAB["gravure"].print_color), ("chromo_litho", LAB["chromo_litho"].print_color), ("daguerreotype", LAB["daguerreotype"].print_color), ("opalotype", LAB["opalotype"].print_color), ("sequence", LAB["sequence"].print_color), ("mordancage", LAB["mordancage"].print_color), ("autochrome", LAB["autochrome"].print_color), ("hand_color", LAB["hand_color"].print_color)],
+    "print.color": [("collodion", LAB["collodion"].print_color), ("highlights", LAB["highlights"].print_color), ("split_tone", LAB["split_tone"].print_color), ("matte", LAB["matte"].print_color), ("lith", LAB["lith"].print_color), ("posterize", LAB["posterize"].print_color), ("metal_toning", LAB["metal_toning"].print_color), ("two_color", LAB["two_color"].print_color), ("dye_transfer", LAB["dye_transfer"].print_color), ("alt_print", LAB["alt_print"].print_color), ("anthotype", LAB["anthotype"].print_color), ("cyanotype", LAB["cyanotype"].print_color), ("gum_print", LAB["gum_print"].print_color), ("gravure", LAB["gravure"].print_color), ("chromo_litho", LAB["chromo_litho"].print_color), ("daguerreotype", LAB["daguerreotype"].print_color), ("opalotype", LAB["opalotype"].print_color), ("sequence", LAB["sequence"].print_color), ("mordancage", LAB["mordancage"].print_color), ("autochrome", LAB["autochrome"].print_color), ("hand_color", LAB["hand_color"].print_color)],
     "aging.color": [("carrier_border", LAB["carrier_border"].aging_color), ("aging", LAB["aging"].aging_color), ("halftone", LAB["halftone"].aging_color), ("screen_print", LAB["screen_print"].aging_color), ("photocopy", LAB["photocopy"].aging_color), ("spirit_copy", LAB["spirit_copy"].aging_color), ("paper_texture", LAB["paper_texture"].aging_color), ("dust", LAB["dust"].aging_color), ("instant_chem", LAB["instant_chem"].aging_color), ("image_transfer", LAB["image_transfer"].aging_color), ("lantern_slide", LAB["lantern_slide"].aging_color), ("scanner", LAB["scanner"].aging_color), ("projector", LAB["projector"].aging_color)],
 }
 # Per hook: names of the arguments in ctx (HOOK_SIGNATURES)
@@ -304,6 +305,8 @@ PARITY_CASES: dict[str, dict] = {
     'redscale': {'module': 'redscale', 'settings': {'redscale.amount': 1.0, 'redscale.ev': 1.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'redscale_half': {'module': 'redscale', 'settings': {'redscale.amount': 0.5, 'redscale.ev': 0.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'collodion': {'module': 'collodion', 'settings': {'collodion.amount': 1.0, 'collodion.ortho': 0.3, 'collodion.edge': 1.0}, 'frame': {'frame_w': 0.8, 'frame_h': 1.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'collodion_ca': {'module': 'collodion', 'settings': {'collodion.amount': 1.0, 'collodion.ortho': 0.3, 'lateral_ca.strength': 20.0, 'lateral_ca.type': 1.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'collodion_ca_half': {'module': 'collodion', 'settings': {'collodion.amount': 0.5, 'collodion.ortho': 0.3, 'lateral_ca.strength': 20.0, 'lateral_ca.type': 1.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'infrared': {'module': 'infrared', 'settings': {'infrared.amount': 1.0, 'infrared.foliage': 1.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'trichrome': {'module': 'trichrome', 'settings': {'trichrome.amount': 1.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'trichrome_half': {'module': 'trichrome', 'settings': {'trichrome.amount': 0.5, 'trichrome.interval_s': 2.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},

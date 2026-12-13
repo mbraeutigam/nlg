@@ -1,8 +1,12 @@
 """Lab test of the wet-plate collodion (modules/collodion/lab.py, via the generated registry nlglab.gen.modules)."""
 
 import numpy as np
+import pytest
 
+from nlglab import LAB_ROOT
 from nlglab.gen import modules as reg
+from nlglab.presets import PresetLibrary
+from nlglab.preview import PreviewRenderer, bake
 
 W, H = 120, 80
 
@@ -70,3 +74,82 @@ def test_plate_edge_dark_and_wavy():
     # wavy: the width of the dark border changes along the edge
     width = (ratio[:, : W // 2] < 0.5).sum(axis=1)[H // 4 : 3 * H // 4]
     assert width.max() > width.min() + 1
+
+
+# --- One emulsion: no color from the film -------------------------------------------------------------------------------
+
+LIB = PresetLibrary(LAB_ROOT)
+CA = {"lateral_ca.strength": 60.0, "lateral_ca.center": 0.03, "lateral_ca.type": 1.0, "lateral_ca.profile": 0.5,
+      "grain.strength": 0.0}
+PLATE = {"collodion.amount": 1.0, "collodion.edge": 0.0}
+EDGES = {"black_white": ([0.02] * 3, [0.8] * 3), "yellow_blue": ([0.7, 0.5, 0.05], [0.05, 0.1, 0.6]),
+         "red_cyan": ([0.6, 0.03, 0.03], [0.1, 0.5, 0.5])}
+
+
+def _corner(colors):
+    """Disc near the corner: edge between two linear sRGB colors in every direction."""
+    yy, xx = np.mgrid[0:160, 0:240] + 0.5
+    r = 0.5 * (1.0 + np.tanh(np.hypot(xx - 225.0, yy - 148.0) - 22.0))
+    a, b = (np.asarray(c) for c in colors)
+    return _xyz(a + r[..., None] * (b - a))
+
+
+def _spread(out):
+    """Largest difference between the channels in 8-bit sRGB steps."""
+    v = np.clip(out, 0.0, 1.0)
+    e = 255.0 * np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1.0 / 2.4) - 0.055)
+    return float((e.max(axis=-1) - e.min(axis=-1)).max())
+
+
+@pytest.fixture(scope="module")
+def warm200():
+    return bake(LIB, "warm200", illuminant="D55", width_px=240, height_px=160)
+
+
+@pytest.mark.parametrize("edge", EDGES)
+@pytest.mark.parametrize("extra", [{}, {"core.strength": 0.5}, {"collodion.ortho": 1.0},
+                                   {"edge_smear.amount": 0.5, "fringe.strength": 0.6, "misregister.r_x_um": 300.0}],
+                         ids=["plain", "strength", "ortho", "lens"])
+def test_no_color_fringes(warm200, edge, extra):
+    """Film with lateral CA: the plate has one emulsion, so the edge is displaced and soft, never colored. Before
+    13.12.2026 the spread was 72 to 113 steps."""
+    scene = _corner(EDGES[edge])
+    render = lambda s: PreviewRenderer(warm200).render(scene, settings=CA | s)  # noqa: E731
+    assert _spread(render(PLATE | extra)) < 0.5
+    assert _spread(render({})) > 20.0  # the film alone has fringes, otherwise the test is empty
+
+
+def test_one_image_for_all_layers(warm200):
+    """The lateral CA makes one image (no print.color involved): displaced, the same for every layer. Off: as before."""
+    lab = reg.LAB["lateral_ca"]
+    scene = _corner(EDGES["yellow_blue"])
+    L = {"xyz": scene, "ca_w": 0.0, "layer": [scene] * 3}
+    u = {"strength": 60.0, "center": 0.0, "type": 1.0, "profile": 0.5, "scene": scene, "manifest": warm200.manifest}
+    w = reg.LAB["collodion"].plate({"amount": 1.0, "ortho": 0.0})
+    one = lab.scene_layers(L, {}, u | {"plate": w})
+    assert one["ca_w"] == 0.0 and all(lay is one["xyz"] for lay in one["layer"])
+    assert np.abs(one["xyz"] - scene).max() > 0.05
+    film = lab.scene_layers(L, {}, u)
+    half = lab.scene_layers(L, {}, u | {"plate": (0.5, w[1])})
+    off = lab.scene_layers(L, {}, u | {"plate": (0.0, w[1])})
+    assert all(np.array_equal(a, b) for a, b in zip(off["layer"], film["layer"]))
+    apart = lambda x: np.abs(x["layer"][0] - x["layer"][2]).max()  # noqa: E731
+    assert 0.0 < apart(half) < apart(film)
+
+
+@pytest.mark.parametrize("film, output", [("warm400", None), ("warm400", "print-silk"), ("neon400", None),
+                                          ("bright100", None), ("cinemanight400", None), ("standard", None)])
+def test_neutral_on_every_output(film, output):
+    tables = bake(LIB, film, output, illuminant="D55", width_px=60, height_px=40)
+    ramp = np.broadcast_to(np.linspace(0.002, 1.5, 60)[None, :, None] * np.array([1.0, 0.8, 0.6]), (40, 60, 3))
+    render = lambda s: PreviewRenderer(tables).render(_xyz(ramp), settings={"grain.strength": 0.0} | s)  # noqa: E731
+    assert _spread(render(PLATE)) < 0.5
+    # Toning after the plate still colors the image
+    assert _spread(render(PLATE | {"split_tone.shadow": 0.5, "split_tone.shadow_hue": 30.0})) > 5.0
+
+
+def test_paper_keeps_its_color():
+    c = np.array([[0.4, 0.35, 0.3]])
+    run = lambda kind, a: reg.LAB["collodion"].print_color(c, {}, {"amount": a, "manifest": {"output": {"kind": kind}}})  # noqa: E731
+    assert run("paper", 1.0) is c and run("scan", 0.0) is c
+    np.testing.assert_allclose(run("scan", 1.0), [[c[0] @ [0.2126, 0.7152, 0.0722]] * 3])

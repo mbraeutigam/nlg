@@ -65,6 +65,22 @@ std::vector<float> grey(float y) {
 const float* px(const std::vector<float>& o, int x, int y) { return &o[(size_t(y) * W + x) * 3]; }
 float lum(const float* p) { return 0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2]; }
 
+// The scene as an sRGB-encoded camera image (D65, white Y = 1), for camera_input
+std::vector<float> camera_image(const std::vector<float>& scene) {
+    std::vector<float> enc(scene.size());
+    for (size_t i = 0; i < size_t(W) * H; ++i) {
+        const float* p = &scene[i * 3];
+        const float lin[3] = {3.2406f * p[0] - 1.5372f * p[1] - 0.4986f * p[2],
+                              -0.9689f * p[0] + 1.8758f * p[1] + 0.0415f * p[2],
+                              0.0557f * p[0] - 0.2040f * p[1] + 1.0570f * p[2]};
+        for (int c = 0; c < 3; ++c) {
+            const float v = std::max(lin[c], 0.0f);
+            enc[i * 3 + c] = v <= 0.0031308f ? 12.92f * v : 1.055f * std::pow(v, 1.0f / 2.4f) - 0.055f;
+        }
+    }
+    return enc;
+}
+
 }  // namespace
 
 // All new values at their default: bit-identical to the output without the blocks
@@ -403,18 +419,7 @@ TEST(lens_lateral_ca_viewfinder_matches_photo) {
     for (int y = 0; y < H; ++y)
         for (int x = 225; x < W; ++x)
             for (int c = 0; c < 3; ++c) scene[(size_t(y) * W + x) * 3 + c] = D65[c] * 1.0f;
-    // the same scene as an sRGB-encoded camera image (D65, white Y = 1)
-    std::vector<float> enc(scene.size());
-    for (size_t i = 0; i < size_t(W) * H; ++i) {
-        const float* p = &scene[i * 3];
-        const float lin[3] = {3.2406f * p[0] - 1.5372f * p[1] - 0.4986f * p[2],
-                              -0.9689f * p[0] + 1.8758f * p[1] + 0.0415f * p[2],
-                              0.0557f * p[0] - 0.2040f * p[1] + 1.0570f * p[2]};
-        for (int c = 0; c < 3; ++c) {
-            const float v = std::max(lin[c], 0.0f);
-            enc[i * 3 + c] = v <= 0.0031308f ? 12.92f * v : 1.055f * std::pow(v, 1.0f / 2.4f) - 0.055f;
-        }
-    }
+    const auto enc = camera_image(scene);
     double worst = 0.0, total = 0.0;
     for (float type : {0.0f, 1.0f}) {
         auto ca = [&](auto& s) { s.lateral_ca = 40.0f; s.lateral_ca_type = type; s.lateral_ca_profile = 0.5f; };
@@ -442,6 +447,69 @@ TEST(lens_lateral_ca_viewfinder_matches_photo) {
     std::printf("    Fringe in the photo up to %.4f, deviation viewfinder − photo at most %.4f\n", total, worst);
     CHECK(total > 0.02);
     CHECK(worst < 0.25 * total);
+}
+
+// Wet plate (modules/collodion) on a film with lateral CA: one emulsion, one image. Edges near the corner, neutral and
+// colored, stay neutral in the photo and in the viewfinder; the plate itself is still displaced, and equally in both.
+TEST(lens_collodion_no_color_fringes) {
+    const float edges[3][2][3] = {{{0.02f, 0.02f, 0.02f}, {0.8f, 0.8f, 0.8f}},
+                                  {{0.7f, 0.5f, 0.05f}, {0.05f, 0.1f, 0.6f}},
+                                  {{0.6f, 0.03f, 0.03f}, {0.1f, 0.5f, 0.5f}}};
+    auto spread = [](const std::vector<float>& o) {  // largest difference between the channels in 8-bit sRGB steps
+        auto enc = [](float v) {
+            v = std::clamp(v, 0.0f, 1.0f);
+            return 255.0f * (v <= 0.0031308f ? 12.92f * v : 1.055f * std::pow(v, 1.0f / 2.4f) - 0.055f);
+        };
+        float d = 0.0f;
+        for (size_t i = 0; i + 2 < o.size(); i += 3)
+            d = std::max(d, enc(std::max({o[i], o[i + 1], o[i + 2]})) - enc(std::min({o[i], o[i + 1], o[i + 2]})));
+        return d;
+    };
+    for (const auto& e : edges) {
+        std::vector<float> scene(size_t(W) * H * 3);
+        for (int y = 0; y < H; ++y)
+            for (int x = 0; x < W; ++x) {
+                const float r = 0.5f * (1.0f + std::tanh(std::hypot(x + 0.5f - 225.0f, y + 0.5f - 148.0f) - 22.0f));
+                float c[3];
+                for (int k = 0; k < 3; ++k) c[k] = e[0][k] + r * (e[1][k] - e[0][k]);
+                float* q = &scene[(size_t(y) * W + x) * 3];
+                q[0] = 0.4124f * c[0] + 0.3576f * c[1] + 0.1805f * c[2];
+                q[1] = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
+                q[2] = 0.0193f * c[0] + 0.1192f * c[1] + 0.9505f * c[2];
+            }
+        std::vector<float> shift[2];  // luminance with minus without lateral CA: photo, viewfinder
+        for (int view = 0; view < 2; ++view) {
+            Run run(view ? camera_image(scene) : scene);
+            if (!run.ok) return;
+            auto ca = [&](auto& s) {
+                s.camera_input = view == 1;
+                s.lateral_ca = 60.0f;
+                s.lateral_ca_type = 1.0f;
+                s.lateral_ca_profile = 0.5f;
+            };
+            auto plate = [&](auto& s) {
+                ca(s);
+                s.collodion_amount = 1.0f;
+                s.collodion_edge = 0.0f;
+            };
+            const auto film = run.render(ca), full = run.render(plate);
+            const auto half = run.render([&](auto& s) { plate(s); s.strength = 0.5f; });
+            const auto still = run.render([&](auto& s) { plate(s); s.lateral_ca = 0.0f; });
+            for (size_t i = 0; i < size_t(W) * H; ++i) shift[view].push_back(lum(&full[i * 3]) - lum(&still[i * 3]));
+            std::printf("    %s: film %.1f, plate %.2f, plate at strength 0.5 %.2f\n", view ? "viewfinder" : "photo", spread(film),
+                        spread(full), spread(half));
+            CHECK(spread(film) > 10.0f);
+            CHECK(spread(full) < 1.0f && spread(half) < 1.0f);
+        }
+        float total = 0.0f, worst = 0.0f;
+        for (size_t i = 0; i < shift[0].size(); ++i) {
+            total = std::max(total, std::fabs(shift[0][i]));
+            worst = std::max(worst, std::fabs(shift[1][i] - shift[0][i]));
+        }
+        std::printf("    displaced plate: luminance up to %.4f, viewfinder − photo at most %.4f\n", total, worst);
+        CHECK(total > 0.02f);
+        CHECK(worst < 0.25f * total);
+    }
 }
 
 // Bloom (FilmSettings::bloom): glow around a bright patch grows with the control; switched on after the renderer

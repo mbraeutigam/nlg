@@ -20,12 +20,15 @@ def scene_layers(L: dict, ctx: dict, u: dict) -> dict:
     unused) and layer (three fields (h, w, 3), equal to xyz without lateral CA). ctx: p, px, layers (unused; the lab
     always computes all three layers over the whole image).
 
-    u: strength (‰, 0 = off), center (share of the decentered element), type (0 single lens, 1 achromat, 2 apochromat),
+    u: plate (share 0 … 1 of a single emulsion and its weights on red, green, blue; frame entry from the module collodion,
+    default share 0), strength (‰, 0 = off), center (share of the decentered element), type (0 single lens, 1 achromat,
+    2 apochromat),
     profile (gradient), color_inner/color_outer (no effect), scene (undisplaced scene (h, w, 3)), manifest
     (exposure.layerWeights: light source × sensitivity per layer, 81 × 3).
 
     Returns: new dict; layer[l] = xyz + (layer scene − scene). The soft onset (ca_w in the shader per image point) is
-    already contained in layer_scenes; ca_w is 1 here as soon as the module computes.
+    already contained in layer_scenes; ca_w is 1 here as soon as the module computes. With a full plate there is one image: it
+    replaces xyz and all layers, ca_w = 0.
     """
     strength = float(u["strength"])
     if strength == 0.0 or not np.isfinite(strength):  # off (NaN too): like the dispatcher in the shader (mod_lateral_ca[0].x = 0)
@@ -37,6 +40,12 @@ def scene_layers(L: dict, ctx: dict, u: dict) -> dict:
     kind = int(np.clip(np.sign(t) * np.floor(abs(t) + 0.5), 0, 2))  # std::lround: halves round away from 0
     center = float(np.clip(u["center"], 0.0, 1.0))
     profile = float(np.clip(u["profile"], 0.0, 1.0))
+    share, plate_w = u.get("plate", (0.0, None))
+    if share > 0.0:
+        weights = ca.plate_mix(weights, np.float32(share), plate_w)
     layers = ca.layer_scenes(scene, weights, strength, kind, center, profile)
     xyz = L["xyz"]
+    if share >= 1.0:
+        one = np.maximum(keep_light(xyz, layers[0], scene), 0.0)
+        return {"xyz": one, "ca_w": 0.0, "layer": [one, one, one]}
     return {"xyz": xyz, "ca_w": 1.0, "layer": [keep_light(xyz, lay, scene) for lay in layers]}

@@ -855,7 +855,8 @@ vec3 image_transfer_aging_color(vec3 c, vec2 px) {
 // of the layer in its interval and at the centroid of that share; in the viewfinder fixed samples from the same
 // distribution. Geometry from the position in the scene image (uv, center 0.5): same in the viewfinder (rotated) and
 // in the photo.
-// mod_lateral_ca[0] = (on, s = strength · 1e-3, q = gradient (0 image height, 1 image height³), m = share of the
+// mod_lateral_ca[0] = (on: 1, or 2 = one image for all layers (full wet plate), s = strength · 1e-3,
+// q = gradient (0 image height, 1 image height³), m = share of the
 // decentered element); from LATERAL_CA_CDF and LATERAL_CA_MOM respectively 27 vec4 each: distribution over
 // t = (D − lo)/(hi − lo) at 33 points and its first moment, layer l from index 36 · l (9 vec4 each); LATERAL_CA_LO,
 // LATERAL_CA_HI: xyz range of D per layer, w range over all layers including the d line (D = 0); from LATERAL_CA_TAP
@@ -955,6 +956,15 @@ vec3 lateral_ca_layer_viewfinder(vec2 p, vec2 v, int l, vec3 s0) {
     return a;
 }
 
+// Full wet plate (modules/collodion): one emulsion, one image. The displaced and smeared image replaces the light of all
+// layers, and ca_w = 0 lets the core expose it once (photo and viewfinder exact, no fringes).
+LensLight lateral_ca_single(LensLight L) {
+    L.xyz = max(L.layer[0], vec3(0.0));
+    L.layer[0] = L.layer[1] = L.layer[2] = L.xyz;
+    L.ca_w = 0.0;
+    return L;
+}
+
 // Each layer exposes its own image; applied with keep_light (difference to the undisplaced scene, never below the ratio form;
 // film_common.glsl) onto the light after the lens (L.xyz): with light sources its softness stays (reads: scene.light).
 // layers: compute this many layers (photo); the others keep L.xyz.
@@ -963,7 +973,9 @@ LensLight lateral_ca_scene_layers(LensLight L, vec2 p, vec2 px, int layers) {
     L.ca_w = lateral_ca_weight(v);
     if (L.ca_w > 0.0) {
         vec3 s0 = scene_xyz(p);
-        for (int l = 0; l < layers; ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer(p, v, l, s0) - s0), s0);
+        bool single = f.mod_lateral_ca[0].x > 1.5;
+        for (int l = 0; l < (single ? 1 : layers); ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer(p, v, l, s0) - s0), s0);
+        if (single) L = lateral_ca_single(L);
     }
     return L;
 }
@@ -974,7 +986,9 @@ LensLight lateral_ca_scene_layers_viewfinder(LensLight L, vec2 p, vec2 px, int l
     L.ca_w = lateral_ca_weight(v);
     if (L.ca_w > 0.0) {
         vec3 s0 = scene_xyz(p);
-        for (int l = 0; l < 3; ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer_viewfinder(p, v, l, s0) - s0), s0);
+        bool single = f.mod_lateral_ca[0].x > 1.5;
+        for (int l = 0; l < (single ? 1 : 3); ++l) L.layer[l] = keep_light(L.xyz, s0 + L.ca_w * (lateral_ca_layer_viewfinder(p, v, l, s0) - s0), s0);
+        if (single) L = lateral_ca_single(L);
     }
     return L;
 }
@@ -1009,6 +1023,9 @@ vec3 redscale_exposure_light(vec3 xyz, vec2 p, vec2 px) {
 // COLLODION_EDGE_MIN at the border of the image crop to 1 at the width W = 0.06 · edge · (1 + 0.6 · n) (long side = 1),
 // n = sum of three fixed sines (wavy, deterministic). Weights are analytic, not measured, and shared with the
 // daguerreotype (PLATE_W_BLUE, PLATE_W_ORTHO in film_common.glsl).
+// Output (print.color, before all other modules): neutral gray of the same luminance, mixed with amount. One emulsion has no
+// dye layers, so the color balance of the film must not tint it. Black-and-white paper (out_kind 3) stays: it is
+// monochrome by itself, its color is the paper and its toning.
 // mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, 0, 0)
 const vec3 COLLODION_WHITE = vec3(0.9505, 1.0, 1.089);  // SRGB_TO_XYZ_L * (1, 1, 1)
 const float COLLODION_EDGE_MIN = 0.1;
@@ -1027,6 +1044,11 @@ vec3 collodion_exposure_light(vec3 xyz, vec2 p, vec2 px) {
         v *= mix(COLLODION_EDGE_MIN, 1.0, smoothstep(0.0, wdt, dist));
     }
     return v;
+}
+
+vec3 collodion_print_color(vec3 c, vec2 px) {
+    if (f.out_kind.x > 2.5 && f.out_kind.x < 3.5) return c;
+    return mix(c, vec3(max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0)), f.mod_collodion[0].y);
 }
 
 // Source: modules/infrared/stage.glsl
@@ -2562,6 +2584,7 @@ float hook_print_paper(float v, vec2 px) {
 
 // Hook print.color: modules in the order of order; a switched-off module is skipped
 vec3 hook_print_color(vec3 v, vec2 px) {
+    if (NLG_ON_collodion && f.mod_collodion[0].x > 0.5) v = collodion_print_color(v, px);
     if (NLG_ON_highlights && f.mod_highlights[0].x > 0.5) v = highlights_print_color(v, px);
     if (NLG_ON_split_tone && f.mod_split_tone[0].x > 0.5) v = split_tone_print_color(v, px);
     if (NLG_ON_matte && f.mod_matte[0].x > 0.5) v = matte_print_color(v, px);
