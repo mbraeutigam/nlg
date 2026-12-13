@@ -1,0 +1,13 @@
+{
+  "format": "nlg.effects/1",
+  "id": "magic_lantern",
+  "name": "Magic lantern show",
+  "settings": {
+    "dust.amount": 0.15,
+    "lantern_slide.amount": 1,
+    "projector.amount": 0.6,
+    "projector.warmth": 0.5
+  },
+  "modules": [],
+  "variants": {}
+}

@@ -1,0 +1,15 @@
+{
+  "format": "nlg.effects/1",
+  "id": "attic_film",
+  "name": "Attic film",
+  "settings": {
+    "core.contrast": 0.9,
+    "grain.strength": 2,
+    "matte.amount": 0.8,
+    "aging.yellowing": 0.3,
+    "crossover.shadow": 0.12,
+    "core.film_aging": "zimmer10"
+  },
+  "modules": [],
+  "variants": {}
+}

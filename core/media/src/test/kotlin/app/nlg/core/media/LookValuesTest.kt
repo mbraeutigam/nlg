@@ -1,5 +1,6 @@
 package app.nlg.core.media
 
+import app.nlg.core.engine.with
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.PluginSchema
@@ -74,5 +75,15 @@ class LookValuesTest {
         val old = Recipe.fromJson(JSONObject("""{"film":"warm400","output":"neutral","userPreset":null}"""))
         assertTrue(old.adjustments.isEmpty)
         assertEquals(null, old.userPreset)
+    }
+
+    /** An effect or a front filter ends "Original" (docs/51 §9); the value of the film itself does not. */
+    @Test
+    fun originalOnlyWithoutEffects() {
+        val d = Viewfinder.FilmSettings(bloom = 0.1f)
+        assertFalse(LookValues.isOriginal(d.with("projector.amount", 1f), d, Adjustments()))
+        assertFalse(LookValues.isOriginal(d.copy(vignetteEv = 1f), d, Adjustments()))
+        assertFalse(LookValues.isOriginal(d, d, Adjustments(), filter = "gelb"))
+        assertFalse(LookValues.isOriginal(d, d, Adjustments(), aging = "zimmer10"))
     }
 }

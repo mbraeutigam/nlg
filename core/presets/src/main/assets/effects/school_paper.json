@@ -1,0 +1,12 @@
+{
+  "format": "nlg.effects/1",
+  "id": "school_paper",
+  "name": "School paper",
+  "settings": {
+    "photocopy.amount": 1,
+    "photocopy.contrast": 1.8,
+    "photocopy.streaks": 0.5
+  },
+  "modules": [],
+  "variants": {}
+}

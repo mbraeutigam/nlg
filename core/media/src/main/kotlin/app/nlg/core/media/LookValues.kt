@@ -3,6 +3,7 @@ package app.nlg.core.media
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLayer
 import app.nlg.core.presets.PluginSchema
 import app.nlg.core.presets.UserPreset
 
@@ -46,12 +47,17 @@ object LookValues {
     }
 
     /**
-     * "Original" only for an unchanged film preset (01 §2, 09 §4.4): exposure and the values of scan or print
-     * (brightness, filtration, printing light) are lab work and do not change the status.
+     * "Original" only for an unchanged film preset (01 §2, 09 §4.4) without effects (docs/51 §9): exposure and the values
+     * of scan or print (brightness, filtration, printing light) are lab work and do not change the status. [filter] and
+     * [aging]: front filter and ageing of the look; either one ends "Original".
      */
-    fun isOriginal(s: Viewfinder.FilmSettings, defaults: Viewfinder.FilmSettings, adjustments: Adjustments): Boolean {
+    fun isOriginal(s: Viewfinder.FilmSettings, defaults: Viewfinder.FilmSettings, adjustments: Adjustments,
+                   filter: String? = null, aging: String? = null): Boolean {
         fun same(a: Float, b: Float) = kotlin.math.abs(a - b) <= 1e-4f
-        return adjustments.isEmpty && same(s.push, defaults.push) && same(s.contrast, defaults.contrast) &&
+        val film = RecipeSettings.modules(defaults)
+        val noEffects = filter == null && aging == null &&
+            RecipeSettings.modules(s).all { (k, v) -> !EffectLayer.isEffect(k) || same(v, film[k] ?: 0f) }
+        return noEffects && adjustments.isEmpty && same(s.push, defaults.push) && same(s.contrast, defaults.contrast) &&
             same(s.grain, defaults.grain) && same(s.halation, defaults.halation) && same(s.adjacency, defaults.adjacency)
     }
 

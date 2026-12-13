@@ -1,0 +1,11 @@
+{
+  "format": "nlg.effects/1",
+  "id": "daydream",
+  "name": "Daydream",
+  "settings": {
+    "haze.density": 0.05,
+    "edge_smear.amount": 0.6
+  },
+  "modules": ["diffusion"],
+  "variants": {"diffusion": "flou1-2"}
+}

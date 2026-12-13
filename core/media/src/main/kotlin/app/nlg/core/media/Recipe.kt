@@ -1,9 +1,11 @@
 package app.nlg.core.media
 
 import app.nlg.core.presets.Adjustments
+import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.LookFields
 import app.nlg.core.presets.LookFile
 import app.nlg.core.presets.LookSpec
+import app.nlg.core.presets.putEffects
 import app.nlg.core.settings.AppSettings
 import app.nlg.core.settings.Aspect
 import app.nlg.core.settings.Compression
@@ -70,6 +72,8 @@ data class Recipe(
     val extra: Map<String, Any?> = emptyMap(),
     /** Names and modules of the look that this version does not know; written back unchanged on saving (spec §5.4). */
     val unknown: LookFile.Unknown = LookFile.Unknown(),
+    /** Effect recipe that the look carries (docs/51 §2.2); null = none. */
+    val effects: EffectLabel? = null,
 ) : LookFields by look {
     /** Recipe from individual fields as before [LookSpec] (same order and defaults). */
     constructor(
@@ -129,6 +133,7 @@ data class Recipe(
         frame?.let { put("frame", it) }
         long?.let { put("long", it.toJson()) }
         bokeh?.let { put("bokeh", it.toJson()) }
+        putEffects(effects)
         extra.forEach { (k, v) -> if (!has(k)) put(k, v ?: JSONObject.NULL) }
     }
 
@@ -149,6 +154,9 @@ data class Recipe(
         fun fromJson(json: JSONObject): Recipe {
             val o = LookSpec.v3(json)
             val v = LookFile.read(o)
+            val effects = EffectLabel.of(o)
+            // A label that this version cannot read is kept like an unknown field
+            val known = if (effects != null) KNOWN + EffectLabel.KEY else KNOWN
             return Recipe(
                 look = LookSpec.of(o, v),
                 settings = v.live,
@@ -176,8 +184,9 @@ data class Recipe(
                 bokeh = if (app.nlg.core.engine.EngineFeatures.BOKEH) o.optJSONObject("bokeh")?.let(RecipeBokeh::fromJson) else null,
                 // Without indication it is a recipe from the time before the format indications, so format 1
                 format = o.optString("format").ifEmpty { OLD_FORMAT },
-                extra = o.keys().asSequence().filter { it !in KNOWN }.associateWith { k -> if (o.isNull(k)) null else o.get(k) },
+                extra = o.keys().asSequence().filter { it !in known }.associateWith { k -> if (o.isNull(k)) null else o.get(k) },
                 unknown = v.unknown,
+                effects = effects,
             )
         }
 

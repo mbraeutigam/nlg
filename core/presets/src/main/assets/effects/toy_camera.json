@@ -1,0 +1,17 @@
+{
+  "format": "nlg.effects/1",
+  "id": "toy_camera",
+  "name": "Toy camera",
+  "settings": {
+    "lateral_ca.strength": 25,
+    "distortion.amount": -0.15,
+    "vignette.ev": 1.2,
+    "fringe.strength": 0.6,
+    "fringe.mode": 1,
+    "light_leak.strength_ev": 3,
+    "light_leak.attenuation_green": 0.6,
+    "light_leak.attenuation_blue": 0.25
+  },
+  "modules": ["light_leak"],
+  "variants": {"light_leak": "rueckwand"}
+}

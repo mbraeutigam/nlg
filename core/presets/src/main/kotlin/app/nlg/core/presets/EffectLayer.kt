@@ -40,6 +40,14 @@ object EffectLayer {
     /** Layer of the module [module]; null for an unknown one. */
     fun of(module: String): Layer? = TABLE.entries.firstOrNull { module in it.value }?.key
 
+    /** Borrowing (docs/51 §2.2): a recipe may set every control of [BORROW_MODULES] and the single controls in [BORROW]. */
+    private val BORROW_MODULES = setOf("split_tone", "scene_optics", "lateral_ca")
+    private val BORROW = setOf("core.push", "core.contrast", "core.brightness_ev", "grain.strength", "halation.strength",
+        "adjacency.strength", "highlights.amount", "matte.amount")
+
+    /** Whether a recipe may set the control [name] although it belongs to another layer. */
+    fun mayBorrow(name: String): Boolean = name in BORROW || name.substringBefore('.') in BORROW_MODULES
+
     /** Whether the control [name] (`<module>.<control>`) belongs to a module of the effects layer. */
     fun isEffect(name: String): Boolean = name.substringBefore('.') in EFFECTS
 }

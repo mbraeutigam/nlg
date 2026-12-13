@@ -29,6 +29,8 @@ data class UserPreset(
      * docs/09 §2). Otherwise [FORMAT].
      */
     val format: String = FORMAT,
+    /** Effect recipe that the look carries (docs/51 §2.2); null = none. */
+    val effects: EffectLabel? = null,
 ) : LookFields by look {
     /** Preset from individual fields as before [LookSpec] (same order and defaults). */
     constructor(
@@ -57,6 +59,7 @@ data class UserPreset(
         put("createdAt", createdAt)
         put("order", order)
         put("basedOn", basedOn ?: JSONObject.NULL)
+        putEffects(effects)
     }
 
     companion object {
@@ -87,6 +90,7 @@ data class UserPreset(
                 unknown = v.unknown,
                 // Only a higher major version stays; older files are saved as format 3
                 format = format.takeIf { LookFile.major(it) > LookFile.MAJOR } ?: FORMAT,
+                effects = EffectLabel.of(o3),
             )
         }
 

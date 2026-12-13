@@ -1,0 +1,16 @@
+{
+  "format": "nlg.effects/1",
+  "id": "home_movie",
+  "name": "Home movie",
+  "settings": {
+    "grain.strength": 2.2,
+    "halation.strength": 3,
+    "vignette.ev": 1.2,
+    "aging.fade": 0.35,
+    "dust.amount": 0.4,
+    "dust.scratches": 0.6,
+    "projector.amount": 0.4
+  },
+  "modules": [],
+  "variants": {}
+}

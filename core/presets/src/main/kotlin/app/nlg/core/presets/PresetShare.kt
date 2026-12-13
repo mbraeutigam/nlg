@@ -72,6 +72,7 @@ object PresetShare {
         put("output", p.output)
         p.cctK?.let { put("cctK", it) }
         LookFile.write(this, LookFile.Values(p.settings, p.adjustments, p.look.coreFields, p.unknown))
+        putEffects(p.effects)
     }
 
     /**
@@ -113,7 +114,7 @@ object PresetShare {
         if (cctK != null && cctK !in SCENE_LIGHTS_K) throw InvalidPreset("Light $cctK K")
         val look = LookSpec(film, output, filters, aging, cross, cctK, checkAdjust(v.adjustments, catalog))
         return UserPreset(id = id, name = name, look = look, settings = checkLive(v.live), createdAt = createdAt,
-            order = order, basedOn = film, unknown = v.unknown)
+            order = order, basedOn = film, unknown = v.unknown, effects = EffectLabel.of(o3))
     }
 
     /**

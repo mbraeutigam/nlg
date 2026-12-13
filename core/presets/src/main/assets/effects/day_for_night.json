@@ -1,0 +1,14 @@
+{
+  "format": "nlg.effects/1",
+  "id": "day_for_night",
+  "name": "Day for night",
+  "settings": {
+    "core.brightness_ev": -1.5,
+    "vignette.ev": 0.5,
+    "split_tone.shadow_hue": 220,
+    "split_tone.shadow": 0.3,
+    "core.filters": ["kalt131"]
+  },
+  "modules": [],
+  "variants": {}
+}

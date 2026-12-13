@@ -1,0 +1,15 @@
+{
+  "format": "nlg.effects/1",
+  "id": "rainy_slides",
+  "name": "Rainy-day slide show",
+  "settings": {
+    "aging.fade": 0.35,
+    "dust.amount": 0.7,
+    "dust.scratches": 0.7,
+    "projector.amount": 1,
+    "projector.hotspot": 0.5,
+    "vignette.ev": 0.5
+  },
+  "modules": [],
+  "variants": {}
+}

@@ -137,6 +137,17 @@ class FilmLibrary(private val context: Context) {
         }
     }
 
+    /** Starter recipes for effects in the order of the tiles (docs/51 §5); a broken file is left out. */
+    val effectStacks: List<EffectStack> by lazy {
+        EffectStack.STARTERS.mapNotNull { id ->
+            runCatching {
+                EffectStack.fromJson(JSONObject(context.assets.open("effects/$id.json").bufferedReader().use { it.readText() }))
+            }.getOrNull()
+        }
+    }
+
+    fun effectStack(id: String): EffectStack? = effectStacks.firstOrNull { it.id == id }
+
     fun module(id: String): Module? = modules.firstOrNull { it.id == id }
 
     private fun creativeList(key: String): List<Creative> {

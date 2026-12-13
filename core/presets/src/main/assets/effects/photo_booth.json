@@ -1,0 +1,11 @@
+{
+  "format": "nlg.effects/1",
+  "id": "photo_booth",
+  "name": "Photo booth",
+  "settings": {
+    "sequence.interval_s": 1,
+    "sequence.kind": 4
+  },
+  "modules": [],
+  "variants": {}
+}

@@ -1,0 +1,14 @@
+{
+  "format": "nlg.effects/1",
+  "id": "wet_plate",
+  "name": "Wet plate",
+  "settings": {
+    "edge_smear.amount": 0.4,
+    "vignette.ev": 0.4,
+    "collodion.amount": 1,
+    "collodion.edge": 0.6,
+    "core.brightness_ev": 0.7
+  },
+  "modules": [],
+  "variants": {}
+}

@@ -1,0 +1,14 @@
+{
+  "format": "nlg.effects/1",
+  "id": "flea_market",
+  "name": "Flea market find",
+  "settings": {
+    "aging.fade": 0.2,
+    "aging.yellowing": 0.6,
+    "dust.scratches": 0.5,
+    "instant_chem.amount": 0.6,
+    "instant_chem.cast": 0.15
+  },
+  "modules": [],
+  "variants": {}
+}

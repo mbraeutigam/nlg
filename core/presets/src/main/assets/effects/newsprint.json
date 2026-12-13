@@ -1,0 +1,12 @@
+{
+  "format": "nlg.effects/1",
+  "id": "newsprint",
+  "name": "Newsprint",
+  "settings": {
+    "core.contrast": 1.4,
+    "halftone.amount": 1,
+    "halftone.kind": 1
+  },
+  "modules": [],
+  "variants": {}
+}

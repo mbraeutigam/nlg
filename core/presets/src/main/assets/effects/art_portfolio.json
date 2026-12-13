@@ -1,0 +1,13 @@
+{
+  "format": "nlg.effects/1",
+  "id": "art_portfolio",
+  "name": "Art portfolio",
+  "settings": {
+    "gravure.amount": 1,
+    "gravure.plate_mark": 0.7,
+    "paper_texture.amount": 0.4,
+    "paper_texture.kind": 1
+  },
+  "modules": [],
+  "variants": {}
+}

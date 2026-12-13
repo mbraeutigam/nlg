@@ -1,0 +1,13 @@
+{
+  "format": "nlg.effects/1",
+  "id": "stand_development",
+  "name": "Stand development",
+  "settings": {
+    "core.contrast": 0.9,
+    "adjacency.strength": 3,
+    "uneven_dev.mottle": 0.5,
+    "uneven_dev.surge": 0.5
+  },
+  "modules": [],
+  "variants": {}
+}
