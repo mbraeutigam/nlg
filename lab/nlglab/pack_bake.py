@@ -82,6 +82,10 @@ def filter_transmission(v: dict, wl: np.ndarray) -> np.ndarray:
         t2 = 1.0 / (1.0 / T_REF_K + v["mired"] * 1e-6)
         ratio = np.expm1(1.4388e-2 / (lam * T_REF_K)) / np.expm1(1.4388e-2 / (lam * t2))
         t = 0.95 * ratio / ratio.max()
+    elif kind == "kurve":  # own curve: the values are in creative.json, on the grid of the pack
+        t = np.asarray(v.get("transmission", []), dtype=float)
+        if t.shape != wl.shape:
+            raise ValueError(f"Filter kurve: transmission needs {len(wl)} values.")
     else:
         raise ValueError(f"Filter {kind} not in pack.")
     return np.clip(t, 0.0, 1.0)

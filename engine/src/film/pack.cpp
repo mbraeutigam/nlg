@@ -588,6 +588,15 @@ bool Pack::filter_transmission(const json::Value& v, std::vector<double>& t, std
     else if (kind == "dunkelrot") kante = 630.0;
     constexpr double kRefK = 5500.0;
     t.assign(kNW, 0.0);
+    if (kind == "kurve") {  // own curve: the values are in creative.json, on the grid of the pack
+        const json::Value& curve = v["transmission"];
+        if (curve.array.size() != size_t(kNW)) {
+            error = "Filter kurve: transmission needs " + std::to_string(kNW) + " values";
+            return false;
+        }
+        for (int i = 0; i < kNW; ++i) t[i] = std::clamp(curve[size_t(i)].num(), 0.0, 1.0);
+        return true;
+    }
     double peak = 0.0;
     for (int i = 0; i < kNW; ++i) {
         const double wl = 380.0 + 5.0 * i;

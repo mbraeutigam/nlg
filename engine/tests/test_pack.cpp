@@ -197,6 +197,7 @@ static BakeOptions creative_options(std::vector<std::string> filters, std::strin
 TEST(pack_bake_filters_match_lab) {
     compare_case("bwneutral400_rot", "bwneutral400", "neutral", 5503.0, creative_options({"rot"}, ""));
     compare_case("warm400_warm_nd", "warm400", "neutral", 5503.0, creative_options({"warm112", "grau-nd8"}, ""));
+    compare_case("warm400_didym", "warm400", "neutral", 5503.0, creative_options({"didym"}, ""));  // own curve
 }
 
 TEST(pack_bake_aging_matches_lab) {

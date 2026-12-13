@@ -14,6 +14,7 @@ Rules:
 | `data/film/<film>/PROVENANCE.yaml` | Film model data from our own parametric model, `eigene Näherung` (own approximation) (56 folders: 13 families × 100 / 200 / 400 / 800 and four Cinema Night Glow variants, which are derived presets; as of 14.11.2026) |
 | `data/print/<id>/PROVENANCE.yaml` | Print film and paper data from our own model (2 folders) |
 | `data/scan/neutral/`, `data/test/` | one dataset each |
+| `data/filter/<id>/PROVENANCE.yaml` | Transmission of lens filters with an own curve (`didym`), `own approximation` |
 | `data/packs/PROVENANCE.yaml` | Base pack of the app (CIE tables, upsampling); it is kept here and not in the app assets because everything under `packs/` is signed and shipped |
 
 ## Fields

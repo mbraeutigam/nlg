@@ -83,6 +83,7 @@ This is the physical form of "bloom". The physics is in 03 §5.3. The implementa
   - With "exposure through the filter" the virtual camera opens up by the filter factor, like a photographer. This is the default.
 - **Filters, named by effect (06):**
   - Yellow (edge 500 nm), orange (550 nm), red (590 nm), dark red (630 nm), green (maximum 530 nm, broad), blue.
+  - Didymium (13.12.2026, docs/50 #2): own curve with the absorption bands of neodymium and praseodymium, see modules/filter/README.md.
   - Conversion warm/cool in mired. Their transmission is exactly the ratio of two Planck spectra, `T(λ) ∝ B(λ, T₂) / B(λ, T₁)`.
   - The edge filters have their own smoothed curves that follow typical measured curves (model internal).
 - **Parameters:** basic filter, compensation on/off. Expert edge position, steepness, own transmission curve.

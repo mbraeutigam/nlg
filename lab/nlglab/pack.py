@@ -378,7 +378,8 @@ def export_creative(lib: PresetLibrary) -> dict:
             plugin = next(pl for pl in pipe.plugins if pl.id == plugin_id)
             values = {k: v for k, v in plugin.values.items() if k != "curve"}
             if role == "filter" and values.get("kind") == "kurve":
-                continue
+                plugin.prepare(Context(get_illuminant("D55"), "D55"))  # loads the curve file
+                values["transmission"] = [round(float(t), 5) for t in plugin.t]  # 380 ... 780 nm, every 5 nm
             entry = {"id": ref.split(".")[-1], "ref": ref, "name": doc.get("name", ref), "values": values,
                      "dataStatus": doc.get("dataStatus", "")}
             out[lists[key]].append(entry)

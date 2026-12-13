@@ -57,6 +57,7 @@ def test_pack_bake_matches_lab_bake(pack, film, output, output_id, cct):
 @pytest.mark.parametrize("film,output,output_id,filters,aging", [
     ("bwneutral400", "neutral", "nlg.scan.neutral", ["rot"], None),
     ("warm400", "neutral", "nlg.scan.neutral", ["warm112", "grau-nd8"], None),
+    ("warm400", "neutral", "nlg.scan.neutral", ["didym"], None),
     ("warm400", "neutral", "nlg.scan.neutral", [], "zimmer10"),
     ("cinemanight400", "cinema", "nlg.print.cinema", ["gruen"], "dachboden20"),
 ])
@@ -78,7 +79,7 @@ def test_pack_bake_creative_matches_lab_bake(pack, film, output, output_id, filt
 
 def test_creative_presets_in_pack(pack):
     ids = {f["id"] for f in pack.creative["filters"]}
-    assert {"gelb", "orange", "rot", "dunkelrot", "gruen", "blau", "warm112", "kalt131", "grau-nd8"} <= ids
+    assert {"gelb", "orange", "rot", "dunkelrot", "gruen", "blau", "warm112", "kalt131", "grau-nd8", "didym"} <= ids
     assert not any(i.startswith(("verlauf", "flou", "stern")) for i in ids)
     assert {"zimmer10", "kuehlschrank10", "dachboden20", "handschuhfach3"} <= {a["id"] for a in pack.creative["aging"]}
     # Creative blocks: every entry names its module (field module after plugin, as add_schema adds it)

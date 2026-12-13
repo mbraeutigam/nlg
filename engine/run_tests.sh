@@ -217,6 +217,7 @@ pack_ref standard_farbtreu standard farbtreu 3200
 pack_ref standard_farbtreu_kalt standard farbtreu 7500
 pack_ref bwneutral400_rot bwneutral400 neutral 5503 rot
 pack_ref warm400_warm_nd warm400 neutral 5503 warm112,grau-nd8
+pack_ref warm400_didym warm400 neutral 5503 didym
 pack_ref warm400_zimmer10 warm400 neutral 5503 "" zimmer10
 pack_ref teal100_dachboden20 teal100 lighttable 5503 "" dachboden20
 pack_ref cinemanight400_gruen_alt cinemanight400 cinema 3200 gruen handschuhfach3

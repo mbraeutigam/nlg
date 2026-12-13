@@ -32,6 +32,7 @@ object FilmLabels {
         "dunkelrot" -> R.string.filter_deep_red
         "gruen" -> R.string.filter_green
         "blau" -> R.string.filter_blue
+        "didym" -> R.string.filter_didymium
         "warm112" -> R.string.filter_warm112
         "kalt131" -> R.string.filter_cool131
         "grau-nd8" -> R.string.filter_nd8

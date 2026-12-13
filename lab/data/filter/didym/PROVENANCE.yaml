@@ -1,0 +1,20 @@
+# Provenance of the dataset, schema see lab/data/PROVENANCE.md
+dataset: "lab/data/filter/didym"
+kennung: keine
+beschreibung: "Spectral transmission of a didymium filter (neodymium and praseodymium glass). Own approximation, 1 CSV file."
+herkunft:
+  quelle: "Band positions: energy levels of Nd3+ and Pr3+, Carnall, Fields, Rajnak, J. Chem. Phys. 49 (1968) 4424 (facts, no table or figure taken over). Band densities and widths: own choices, no data sheet and no measurement."
+  art: "own approximation (synthetic: sum of Gaussian absorption bands)"
+lizenz:
+  rechtslage: "Own synthetic data, no third-party rights."
+  weitergabe: "Part of the repo; the 81 values are also in creative.json of the app pack."
+  kommerziell: "ja"
+verarbeitung:
+  schritte:
+    - "Add Gaussian absorption bands as densities, multiply with the transmission of clear glass (0.92), write as CSV."
+  skripte:
+    - lab/tools/make_didymium.py
+erzeugt_am: 2026-12-13
+stand: 2026-12-13
+offene_fragen:
+  - "Replace only with own measurement in the same format (AGENTS.md, Licenses and Sources); data sheets are not permitted."

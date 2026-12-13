@@ -1,0 +1,13 @@
+# Didym – didymium glass: absorbs the yellow near 583 nm, reds and oranges become cleaner (autumn leaves)
+preset: nlg.filter.didym
+version: 0.1.0
+kind: filter
+name: Didym
+dataStatus: estimate
+chain:
+- plugin: nlg.mod.filter@^0.1
+  group: filter
+  values:
+    kind: kurve
+    curve: asset:data/filter/didym/transmission.csv
+    compensate: true

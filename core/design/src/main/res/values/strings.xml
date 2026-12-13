@@ -23,6 +23,7 @@
     <string name="filter_deep_red">Deep red</string>
     <string name="filter_green">Green</string>
     <string name="filter_blue">Blue</string>
+    <string name="filter_didymium">Didymium (autumn)</string>
     <string name="filter_warm112">Warming +112 mired</string>
     <string name="filter_cool131">Cooling −131 mired</string>
     <string name="filter_nd8">ND 3 stops</string>

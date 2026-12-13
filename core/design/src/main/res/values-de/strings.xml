@@ -23,6 +23,7 @@
     <string name="filter_deep_red">Dunkelrot</string>
     <string name="filter_green">Grün</string>
     <string name="filter_blue">Blau</string>
+    <string name="filter_didymium">Didym (Herbst)</string>
     <string name="filter_warm112">Konversion warm +112 Mired</string>
     <string name="filter_cool131">Konversion kalt −131 Mired</string>
     <string name="filter_nd8">Grau 3 Blenden</string>
