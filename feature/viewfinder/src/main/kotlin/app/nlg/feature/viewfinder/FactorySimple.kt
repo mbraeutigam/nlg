@@ -26,6 +26,8 @@ import app.nlg.core.lookui.Character
 import app.nlg.core.lookui.LookCard
 import app.nlg.core.lookui.LookSteps
 import app.nlg.core.lookui.Warmth
+import app.nlg.core.lookui.handOverEffects
+import app.nlg.core.lookui.isMono
 import app.nlg.core.presets.OutputKind
 import app.nlg.core.lookui.R as LookuiR
 import kotlinx.coroutines.CoroutineScope
@@ -116,14 +118,14 @@ internal fun carried(s: Viewfinder.FilmSettings, from: Viewfinder.FilmSettings, 
 
 /**
  * Values after a dice of the card: card values at random on the film [d], character matte from [ch]; strength and
- * everything else from [old] (values on the film [from]), the special effects included.
+ * everything else from [old] (values on the film [from]). The effects stay as they are, except those that need a
+ * black-and-white image ([mono]).
  */
 internal fun diceCardValues(old: Viewfinder.FilmSettings, from: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings,
-                            kind: OutputKind, ch: Character, rnd: Random): Viewfinder.FilmSettings =
+                            kind: OutputKind, ch: Character, rnd: Random, mono: Boolean): Viewfinder.FilmSettings =
     carried(old, from, d).copy(strength = old.strength).let { base ->
-        // the dice leaves the special effects as they are
         withCardValues(base, SpecialEffects.copyFrom(LookSteps.random(d, d, kind, rnd).copy(matte = ch.matte), base), d, kind)
-    }
+    }.let { handOverEffects(old, it, mono) }
 
 /** Label of a Pro value for the sheet "Pro-Werte aktiv" (Pro values active), e.g. "Ausgabe: Baryt warm" (output: warm baryta). */
 @Composable
@@ -202,7 +204,8 @@ internal fun diceCard(c: ViewfinderController, f: FilmState, state: FactoryState
             if (state.generation != gen) return@launch  // undone or changed meanwhile
             val s = f.settings ?: return@launch
             val d = c.filmDefaults ?: s
-            f.change(diceCardValues(old ?: s, from ?: d, d, lib.outputKind(f.output), ch, rnd))
+            val kind = lib.outputKind(f.output)
+            f.change(diceCardValues(old ?: s, from ?: d, d, kind, ch, rnd, lib.isMono(f.selected, kind)))
         }
     }
 }

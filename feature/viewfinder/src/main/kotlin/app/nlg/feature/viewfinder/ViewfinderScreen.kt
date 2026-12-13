@@ -176,6 +176,7 @@ fun ViewfinderScreen(onBack: () -> Unit = {}, onGallery: () -> Unit = {}, onSett
             snackbar.showSnackbar(cameraLost, duration = SnackbarDuration.Long)
         }
     }
+    app.nlg.core.lookui.MonoOffHint(snackbar, film.monoOff) { film.monoOff = emptyList() }
     val switchMode = rememberModeSwitch(snackbar) { p ->
         settingsRepo.updateAsync { it.copy(uiMode = if (p) UiMode.PRO else UiMode.SIMPLE) }
     }

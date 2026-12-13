@@ -128,6 +128,7 @@ The plan defines settings, design, interface, operation and the switch. The user
 - **Section "Spezialeffekte" (since 8.12.2026):** One checkbox per effect module (docs/47, docs/48, docs/50). Switching on sets the module's values from `SpecialEffects.ALL`, switching off sets them to 0. Only while the checkbox is on, a strength slider for the main control of the module appears below it, followed by up to three extra controls of the module (since 12.12.2026, e.g. "Mitte schützen" and "Kamerafahrt" for the zoom effect, "Verfahren" for Edeldruck; list in docs/48 §3). Range, label and default of these sliders come from the generated catalog; a "Verfahren" (process) slider shows the name of the process. The other controls of the module stay as they are and are reachable in Pro.
 - **Sub-headings (since 12.12.2026):** The rows stand under "Optik", "Film", "Abzug & Druck" and "Präsentation" (docs/50 §4), an interim structure until docs/51.
 - **Vorbelichtung (since 12.12.2026):** In the section "Ton", below "Helligkeit", a slider for the pre-exposure (`preflash`, docs/50 F2). It belongs to the card values like the special effects (`SpecialEffects.PREFLASH`): the dice leaves it, and "geändert" of the section "Ton" counts it. The values belong to the preset like the other card values, the dice leaves them unchanged, and the section shows "geändert" (changed) when a value differs from the film. The rows are not part of the 18 rows above.
+- **Effects stay (since 13.12.2026, docs/51 §3.1):** Another film, speed or dice throw keeps the special effects, the vignette, dust and fading. On a color film "Metalltonung" and "Handkoloriert" go off, a snackbar says so. A tap in the preset bar still gives the pure film.
 - **All sections start expanded** (since 8.12.2026). Before, only "Film" was open at the start. A tap on the section header still collapses it.
 - **New compared with today:**
   - **Since 21.11.2026 the card has 18 rows instead of ten.** New compared with the first plan are development, highlights, toning shadows, toning highlights, balance shadows/highlights, bloom, bloom color, vignette and sharpness. The row count of the card is not shortened (§10).
@@ -142,7 +143,7 @@ The plan defines settings, design, interface, operation and the switch. The user
 - **Factory (Simple):**
   - Header as today: cancel, title, dice, save.
   - Above the image: Fill/Whole image, "Vorher" (before) (hold pressed, same wording as in the darkroom), undo.
-  - In Simple, the **dice** sets only the values of the card and leaves Pro values unchanged.
+  - In Simple, the **dice** sets only the values of the card and leaves Pro values and effects unchanged.
   - The save dialog stays as today (docs/15 §3.3).
 - **Darkroom (Simple):** "Vorher" hold pressed, "Entwickeln" (develop) in the header, "Als Preset speichern". The status shows only "Original" or "Angepasst" (adjusted) and the preset, without light in K and without "Schätzung" (estimate).
 - **End of the card:** "Ausgabe, Licht, Filter und weitere Effekte gibt es im Pro-Modus ›" (§2.1).

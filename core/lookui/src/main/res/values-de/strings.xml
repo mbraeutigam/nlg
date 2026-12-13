@@ -32,6 +32,7 @@
     <string name="look_special_print">Abzug &amp; Druck</string>
     <string name="look_special_presentation">Präsentation</string>
     <string name="look_special_mono_only">Nur mit Schwarzweißfilm oder -papier</string>
+    <string name="look_effect_mono_off">%1$s aus: nur mit Schwarzweißfilm oder -papier</string>
     <string name="look_film">Film</string>
     <string name="look_speed">Empfindlichkeit</string>
     <string name="look_strength">Stärke</string>

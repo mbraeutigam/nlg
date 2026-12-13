@@ -26,6 +26,7 @@ import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.FilmLibrary
+import app.nlg.core.presets.LookSpec
 import app.nlg.core.presets.UserPreset
 import app.nlg.core.settings.AutoFocusMode
 import app.nlg.core.settings.PreviewMode
@@ -556,6 +557,9 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
 
     /** Film currently baked in the viewfinder (for tests and displays); null = without film. */
     val selectedFilm: String? get() = selection?.film
+
+    /** Look currently baked in the viewfinder (for tests); null = without film. */
+    val selectedLook: LookSpec? get() = selection?.look
 
     // --- Scene light from the camera's white balance (docs/12 §9) ---------------------------------------------
     private val light = LightFollower(scope, selection = { selection }, lastPanMs = { motion.lastPanMs },

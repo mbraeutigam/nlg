@@ -262,9 +262,7 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
         // --- Special effects: optical and process modules, each switched on by a checkbox ---
         if (SpecialEffects.ALL.isNotEmpty()) Section(stringResource(R.string.look_section_special), "special",
             { drawSparkIcon(it) }, changed = SpecialEffects.changed(s, d)) {
-            // Black-and-white image: black-and-white film or black-and-white paper; unknown film = no lock
-            val currentFilm = film?.let { library.carouselFilmFor(it) }
-            val mono = currentFilm == null || currentFilm.type == "bw" || kind == OutputKind.PAPER
+            val mono = library.isMono(film, kind)
             var group: EffectGroup? = null
             for (e in SpecialEffects.ALL) {
                 if (e.group != group) {

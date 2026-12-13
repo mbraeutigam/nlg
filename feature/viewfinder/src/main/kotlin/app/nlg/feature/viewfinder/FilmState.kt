@@ -6,6 +6,12 @@ import androidx.compose.runtime.setValue
 import app.nlg.core.design.SceneLight
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.RecipeSettings
+import app.nlg.core.lookui.forOtherFilm
+import app.nlg.core.lookui.handOverEffects
+import app.nlg.core.lookui.isMono
+import app.nlg.core.lookui.monoEffectsOn
+import app.nlg.core.lookui.SpecialEffect
+import app.nlg.core.lookui.withOutputValues
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.FilmFamilies
 import app.nlg.core.presets.FilmLibrary
@@ -30,6 +36,9 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     var settings by mutableStateOf<Viewfinder.FilmSettings?>(null)
     var error by mutableStateOf<String?>(null)
     var baking by mutableStateOf(false)
+
+    /** Effects that the last film change switched off because they need a black-and-white image (for the hint). */
+    var monoOff by mutableStateOf(emptyList<SpecialEffect>())
 
     /** Baking one after another, intermediate requests are dropped (docs/17 §4.2). */
     private val worker = LatestWins(scope)
@@ -63,8 +72,23 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         apply(then = s.settings, filmGrain = filmGrain)
     }
 
+    /** What stays of the controls when a look is baked anew without explicit values (docs/51 §3.1). */
+    enum class Keep {
+        /** Nothing: the film's values (preset bar). */
+        NOTHING,
+        /** Another film: the effects. */
+        EFFECTS,
+        /** Another speed of the film: exposure, push, contrast, shadows, strength and the effects. */
+        SPEED,
+        /** Same film with another filter, light, output, cross or ageing: all controls; a new output replaces only its own values. */
+        ALL,
+    }
+
+    /** Film and output that the current [settings] belong to: (film, output, cross). */
+    private var baked: Triple<String?, String?, Boolean>? = null
+
     // A new baking does not cancel a running one; the last choice wins, requests in between are dropped
-    fun apply(then: Viewfinder.FilmSettings? = null, keep: Viewfinder.FilmSettings? = null, filmGrain: Boolean = false) {
+    fun apply(then: Viewfinder.FilmSettings? = null, keep: Keep = Keep.NOTHING, filmGrain: Boolean = false) {
         if (!c.filmLibrary.outputKind(output).isPaper)
             adjustments = adjustments.copy(modules = adjustments.modules.filterNot { c.filmLibrary.module(it)?.paperOnly == true })
         val wish = listOf(selected, output, light, filter, aging, cross, adjustments)
@@ -82,21 +106,34 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
             runCatching { c.selectFilm(id, out, cct, filters, age, crossed, adj) }
                 .onSuccess {
                     if (current()) {
-                        // Controls that were moved during baking keep their value
-                        // [keep]: adopt controls of the previous film (ISO gesture, chooseSpeed)
-                        val edited = settings.takeIf { edits != editsBefore && then == null }
-                        val user = edited ?: keep?.takeIf { then == null }
-                        // Grain: on an ISO change it comes from the new film; only grain moved during baking is kept
-                        val merged = user?.let { u -> it?.copy(ev = u.ev, push = u.push, contrast = u.contrast,
-                            grain = if (edited != null) u.grain else it.grain, shadows = u.shadows, strength = u.strength) }
+                        val look = Triple(id, out, crossed)
+                        // Current values, including controls moved during the baking
+                        val now = settings
+                        val sameFilm = baked?.first == id
+                        val stay = keep != Keep.NOTHING && now != null && it != null
                         // Remembered look at start (filmGrain): the grain comes from the film, not from the remembered state
                         val restored = then?.let { t -> if (filmGrain && it != null) t.copy(grain = it.grain) else t }
-                        // Freshly baked: strength that last applied for this film (docs/27 §5)
-                        val fresh = if (restored == null && merged == null && id != null) it?.let { d ->
-                            memory?.strength(id)?.takeIf { v -> kotlin.math.abs(v - 1f) >= 0.001f }?.let { v -> d.copy(strength = v) }
-                        } else null
-                        settings = restored ?: merged ?: fresh ?: it
-                        (restored ?: merged ?: fresh)?.let(c::setFilmSettings)
+                        val next = restored ?: if (stay && keep == Keep.ALL && sameFilm) {
+                            if (baked == look) now else withOutputValues(now!!, it!!)
+                        } else {
+                            // Controls that were moved during baking keep their value
+                            val edited = now.takeIf { edits != editsBefore }
+                            val user = edited ?: now.takeIf { keep == Keep.SPEED }
+                            // Grain: on an ISO change it comes from the new film; only grain moved during baking is kept
+                            val merged = user?.let { u -> it?.copy(ev = u.ev, push = u.push, contrast = u.contrast,
+                                grain = if (edited != null) u.grain else it.grain, shadows = u.shadows, strength = u.strength) }
+                            // Freshly baked: strength that last applied for this film (docs/27 §5)
+                            merged ?: if (id != null) it?.let { d ->
+                                memory?.strength(id)?.takeIf { v -> kotlin.math.abs(v - 1f) >= 0.001f }?.let { v -> d.copy(strength = v) }
+                            } else null
+                        }
+                        // Same film and output: the user may have chosen the effect on purpose, no check for black and white
+                        val full = if (stay && restored == null)
+                            handOverEffects(now!!, next ?: it!!, mono = baked == look || c.filmLibrary.isMono(id, c.filmLibrary.outputKind(out))) else next
+                        if (stay && restored == null) monoOff = monoEffectsOn(now!!) - monoEffectsOn(full!!).toSet()
+                        settings = full ?: it
+                        full?.let(c::setFilmSettings)
+                        baked = look
                         error = null
                     }
                 }
@@ -117,7 +154,7 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     }
 
     /**
-     * Different film in the Presets Factory (docs/15 §3.1): light, filter, aging and creative blocks stay, the
+     * Different film in the Presets Factory (docs/15 §3.1, docs/51 §3.1): light, filter, aging and the effects stay, the
      * film's own adjustments (groups, baked values) and output are new.
      */
     fun switchFilm(id: String) {
@@ -126,32 +163,31 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         selected = id
         if (film.crossOutputs.isEmpty()) cross = false
         output = if (cross) film.crossOutputs.first() else film.defaultOutput
-        adjustments = Adjustments(modules = adjustments.modules)
-        apply()
+        adjustments = adjustments.forOtherFilm()
+        apply(keep = Keep.EFFECTS)
     }
 
     /**
      * Different sensitivity of the same family (ISO gesture on the preset pill, docs/17 §3.1): only the film changes.
-     * Output (if the film has it), light, filter, aging, cross, adjustments, strength and controls stay, only
-     * the grain comes from the new film.
+     * Output (if the film has it), light, filter, aging, cross, adjustments, exposure, push, contrast, shadows,
+     * strength and the effects stay, the rest (with the grain) comes from the new film.
      * Not for own presets.
      */
     fun chooseSpeed(id: String) {
         if (userPreset != null || selected == id) return
-        val keep = settings
         selectKeeping(id)
         noteFamily(id, null)
-        apply(keep = keep)
+        apply(keep = Keep.SPEED)
     }
 
     /**
      * Different film, the rest of the look stays (dice of the look card): output if the film has it, cross, light,
-     * filter, aging and adjustments. The controls are baked new; the caller sets them afterwards.
+     * filter, aging, adjustments and the effects. The other controls are baked new; the caller sets them afterwards.
      */
     fun switchFilmKeeping(id: String) {
         userPreset = null
         selectKeeping(id)
-        apply()
+        apply(keep = Keep.EFFECTS)
     }
 
     private fun selectKeeping(id: String) {
@@ -203,7 +239,7 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         worker.submit {
             if (userPreset != p.id) return@submit  // meanwhile chosen differently
             runCatching { c.selectUserPreset(p) }
-                .onSuccess { if (userPreset == p.id) { settings = it; error = null } }
+                .onSuccess { if (userPreset == p.id) { settings = it; baked = Triple(p.film, p.output, p.cross); error = null } }
                 .onFailure { error = it.message; settings = null }
             if (userPreset == p.id) baking = false
         }

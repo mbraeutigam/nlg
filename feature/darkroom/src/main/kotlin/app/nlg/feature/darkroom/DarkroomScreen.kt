@@ -126,6 +126,7 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
     val switchMode = writeMode?.let { rememberModeSwitch(snackbar, it) }
     val onPro = switchMode?.let { sw -> { sw(true, null) } }
     val c = remember { DarkroomController(context) }
+    app.nlg.core.lookui.MonoOffHint(snackbar, c.monoOff) { c.monoOff = emptyList() }
     val service = c.service
     val library = c.library
     val full = pro  // Pro opens directly with all settings, Simple shows the look card (docs/34 §4)

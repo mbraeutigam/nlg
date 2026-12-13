@@ -14,6 +14,9 @@ import app.nlg.core.engine.ModuleInputs
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
 import app.nlg.core.lookui.Look
+import app.nlg.core.lookui.SpecialEffect
+import app.nlg.core.lookui.isMono
+import app.nlg.core.lookui.monoEffectsOn
 import app.nlg.core.media.DepthMap
 import app.nlg.core.media.DevelopService
 import app.nlg.core.media.LookValues
@@ -78,6 +81,8 @@ internal class DarkroomController(private val context: Context) {
     var before by mutableStateOf<Bitmap?>(null)
         private set
     var showBefore by mutableStateOf(false)
+    /** Effects that the last film change switched off because they need a black-and-white image (for the hint). */
+    var monoOff by mutableStateOf(emptyList<SpecialEffect>())
     var info by mutableStateOf<DarkroomSession.Info?>(null)
         private set
     var userPreset by mutableStateOf<UserPreset?>(null)
@@ -231,15 +236,11 @@ internal class DarkroomController(private val context: Context) {
                         val sameOutput = lastA?.output == job.look.output && lastA?.cross == job.look.cross
                         val old = defaults
                         if (latest()) defaults = d
-                        current = when {
-                            job.exact || current == null -> current ?: d
-                            // New look: exposure, push, contrast, grain, halation, adjacency stay; the values of the
-                            // output (brightness, filtration, printing light) only for the same output
-                            sameOutput -> if (old != null) carryOverLens(current, old, d) else current
-                            else -> d.copy(ev = current.ev, push = current.push, contrast = current.contrast,
-                                grain = current.grain, halation = current.halation, adjacency = current.adjacency,
-                                strength = current.strength)
-                        }
+                        current = if (job.exact || current == null) current ?: d
+                            else carryOver(current, old, d, sameFilm = lastA?.film == job.look.film, sameOutput,
+                                mono = library.isMono(job.look.film, library.outputKind(job.look.output))).also { n ->
+                                if (latest()) monoOff = monoEffectsOn(job.settings!!) - monoEffectsOn(n).toSet()
+                            }
                         if (latest()) lastA = job.look
                     }
                     format(current)

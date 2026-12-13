@@ -1,6 +1,7 @@
 # 51 – Separating Film and Effects (Concept)
 
-State of 13.12.2026, code at a08625a. Concept only, nothing is built. The user decides (§10).
+State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: package 1 (§9.1).
+The descriptions of "today" show the state before the packages.
 
 **Question:** Do the stylistic effects still belong in the film presets? Film and effects are two things, but a shared look needs both.
 
@@ -375,6 +376,16 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 | 3 | **Find and combine** | Section "Effekte" with active rows, sheet with search and groups, chip in the viewfinder, effects stay in the preset bar, pre-baking with the blocks of the recipe. Rows move between the sections | `LookCardUi.kt`, `SpecialEffects.kt` (rows for dust, fading, light leak …), new `EffectSheet.kt`, `SimpleViewfinder.kt`, `PresetCarousel.kt`, `ViewfinderController.kt`, strings | JVM: every effect of the layer has a row and a short text; search. Emulator: look card, chip, font scale 2.0, dark mode | medium (much UI, existing UI tests change) | **L** |
 | 4 | **Own recipes** | "Nur Effekte speichern", store, tab "Effekte" in My presets with rename and delete | new `EffectStacks.kt` (store like `UserPresets`), `PresetFactory.kt`, `MyPresetsScreen.kt`, `DarkroomScreen.kt` | JVM: store, name clash. Emulator: save, rename, delete | low | **M** |
 | 5 | **Share** | Share a recipe as file and QR code, import distinguishes look and recipe, smaller QR codes for looks | new `EffectShare.kt`, `PresetShare.kt`, `PresetSharing.kt`, `MyPresetsScreen.kt` | JVM: round trip, import checks, old reader rejects cleanly, QR code of a full look below the limit, values after the smaller code are identical (`PresetShareTest`, `PresetFormatGoldenTest`) | low | **S** to **M** |
+
+### 9.1 Built: package 1, effects stay (13.12.2026)
+
+- `EffectLayer` (core/presets) holds the table of §2.3. `EffectLayerTest` checks that every module has exactly one layer and that no film start value is an effect.
+- `handOverEffects` (core/lookui, `EffectValues.kt`) lays the live effects of the old state, read at the end of the baking, over the new film's values. On a colour image it switches off `metal_toning` and `hand_color`; a snackbar names them (`MonoOffHint`). With the same film and output there is no such check: the user may have set the value on purpose.
+- `FilmState.apply` takes what stays: nothing (preset bar, unchanged), effects (other film), effects and main values (ISO), everything (same film with another filter, light, output, cross or ageing). With a new output of the same film only brightness, filtration and printer points are new.
+- Baked blocks of the effects layer keep their own values at a film change; before only the block itself stayed.
+- Dice of the look card: same function, so a colour film no longer keeps `metal_toning` or `hand_color`. Vignette, dust and fading now stay too. The big dice in Pro still starts from a clean film.
+- Darkroom: `carryOver` (`FilmDefaults.kt`) does the same there. Another output of the same film keeps all controls except the three values of the output.
+- Tests: `EffectLayerTest`, `FactorySimpleTest`, `FilmDefaultsTest`, on the emulator `EffectsStayTest` (film, speed, filter, undo; it failed before the change).
 
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.

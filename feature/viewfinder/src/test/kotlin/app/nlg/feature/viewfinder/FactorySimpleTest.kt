@@ -1,6 +1,8 @@
 package app.nlg.feature.viewfinder
 
 import app.nlg.core.engine.Viewfinder
+import app.nlg.core.engine.get
+import app.nlg.core.engine.with
 import app.nlg.core.lookui.BloomColor
 import app.nlg.core.lookui.Character
 import app.nlg.core.lookui.LookSteps
@@ -57,7 +59,7 @@ class FactorySimpleTest {
             filtrationCc = listOf(10f, 22f, 30f))
         val next = d.copy(filtrationCc = listOf(5f, 15f, 40f), contrast = 0.9f)
         repeat(20) { seed ->
-            val n = diceCardValues(old, d, next, kind, Character.MATTE, Random(seed))
+            val n = diceCardValues(old, d, next, kind, Character.MATTE, Random(seed), mono = true)
             assertEquals(0.4f, n.brightnessEv, 1e-4f)
             assertEquals(2f, n.lateralCa, 1e-4f)
             assertEquals(0.5f, n.strength, 1e-4f)
@@ -68,6 +70,21 @@ class FactorySimpleTest {
             assertTrue(LookSteps.CONTRAST.any { kotlin.math.abs(it * next.contrast - n.contrast) < 1e-4f })
             assertFalse(tunedBeyondCard(n.copy(brightnessEv = 0f, lateralCa = 0f, filtrationCc = listOf(n.filtrationCc[0], 15f,
                 n.filtrationCc[2])), next, kind))
+        }
+    }
+
+    /** The dice may draw a color film: effects that need a black-and-white image switch off, all others stay (docs/51 §3.2). */
+    @Test
+    fun diceOnAColorFilmSwitchesMonoEffectsOff() {
+        val old = d.with("metal_toning.amount", 1f).with("hand_color.amount", 0.7f).with("projector.amount", 0.4f)
+            .with("dust.amount", 0.3f).copy(vignetteEv = 1f)
+        repeat(20) { seed ->
+            val n = diceCardValues(old, d, d, OutputKind.SCAN, Character.FRESH, Random(seed), mono = false)
+            assertEquals(0f, n["metal_toning.amount"]!!, 0f)
+            assertEquals(0f, n["hand_color.amount"]!!, 0f)
+            assertEquals(0.4f, n["projector.amount"]!!, 0f)
+            assertEquals(0.3f, n["dust.amount"]!!, 0f)
+            assertEquals(1f, n.vignetteEv, 0f)
         }
     }
 }

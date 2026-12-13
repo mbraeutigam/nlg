@@ -511,7 +511,7 @@ private fun factoryLook(c: ViewfinderController, f: FilmState): Look? {
     return Look(id, f.output ?: c.filmLibrary.film(id).defaultOutput, f.light, f.filter, f.aging, f.cross, f.adjustments)
 }
 
-/** New look from the shared blocks: one step in the history, then rebake. */
+/** New look of the same film from the shared blocks: one step in the history, then rebake; the controls stay. */
 private fun factoryOnLook(f: FilmState, state: FactoryState): (Look) -> Unit = { nl ->
     state.edit(f) {
         f.output = nl.output
@@ -520,7 +520,7 @@ private fun factoryOnLook(f: FilmState, state: FactoryState): (Look) -> Unit = {
         f.filter = nl.filter
         f.aging = nl.aging
         f.adjustments = nl.adjustments
-        f.apply()
+        f.apply(keep = FilmState.Keep.ALL)
     }
 }
 
