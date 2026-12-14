@@ -206,7 +206,7 @@
     <string name="presets_import_qr">Scan QR code</string>
     <string name="presets_share_file">Share as file</string>
     <string name="presets_show_qr">Show QR code</string>
-    <string name="presets_qr_hint">Scan with NLG on another phone: My presets → Import → Scan QR code.</string>
+    <string name="presets_qr_hint">Scan with NLG on another phone: Your presets → Import → Scan QR code.</string>
     <string name="presets_qr_too_large">Too large for a QR code. Share it as a file instead.</string>
     <string name="presets_scan_hint">Hold the QR code of an NLG preset or effect recipe in the frame</string>
     <string name="presets_close">Close</string>

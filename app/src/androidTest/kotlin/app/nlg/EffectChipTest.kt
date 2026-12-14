@@ -56,7 +56,8 @@ class EffectChipTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val toy = context.getString(LR.string.effect_recipe_toy_camera)
+    // Read late: the app language is applied only after the activity starts
+    private val toy by lazy { context.getString(LR.string.effect_recipe_toy_camera) }
 
     private fun exists(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 

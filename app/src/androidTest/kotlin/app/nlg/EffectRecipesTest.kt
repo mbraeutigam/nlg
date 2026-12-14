@@ -51,7 +51,8 @@ class EffectRecipesTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val slides = context.getString(LR.string.effect_recipe_rainy_slides)
+    // Read late: the app language is applied only after the activity starts
+    private val slides by lazy { context.getString(LR.string.effect_recipe_rainy_slides) }
 
     /** Opens the factory on a color film without effects. */
     private fun factory(): ViewfinderController {

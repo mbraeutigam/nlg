@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -273,47 +274,51 @@ internal fun sectionChanged(s: LookSection, cur: FilmState.Snapshot, base: FilmS
 @Composable
 internal fun BoxScope.FactoryImageControls(f: FilmState, state: FactoryState) {
     val context = LocalContext.current
-    Text(stringResource(if (state.imageFull) R.string.factory_image_fill else R.string.factory_image_full),
-        color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(NlgShapes.M)
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
-            .clickable(role = Role.Button) {
-                state.imageFull = !state.imageFull
-                FactoryModePref.setImageFull(context, state.imageFull)
-            }.testTag("factory_image_mode").padding(horizontal = 14.dp, vertical = 8.dp))
     if (state.comparing) {
         Text(stringResource(R.string.factory_compare_base), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp)
                 .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.9f), NlgShapes.S).padding(horizontal = 12.dp, vertical = 6.dp))
     }
-    Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val compare = stringResource(R.string.factory_compare)
-        Text(compare, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.clip(NlgShapes.M).background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
-                // Press and hold shows the starting point; for accessibility also a switch with a click action
-                .semantics {
-                    contentDescription = compare
-                    role = Role.Switch
-                    toggleableState = ToggleableState(state.comparing)
-                    onClick { toggleCompare(f, state); true }
-                }
-                .pointerInput(f, state) {
-                    detectTapGestures(onPress = {
-                        if (state.comparing) return@detectTapGestures  // switched on via TalkBack
-                        val base = state.base ?: return@detectTapGestures
-                        state.beforeCompare = f.snapshot()
-                        state.comparing = true
-                        f.restore(base)
-                        tryAwaitRelease()
-                        state.beforeCompare?.let(f::restore)
-                        state.beforeCompare = null
-                        state.comparing = false
-                    })
-                }.padding(horizontal = 14.dp, vertical = 8.dp))
-        if (state.canUndo) {
-            Text(stringResource(R.string.factory_undo), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
+    // Wraps into a second line when the buttons do not fit side by side (large font)
+    FlowRow(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(if (state.imageFull) R.string.factory_image_fill else R.string.factory_image_full),
+            color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.clip(NlgShapes.M)
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
+                .clickable(role = Role.Button) {
+                    state.imageFull = !state.imageFull
+                    FactoryModePref.setImageFull(context, state.imageFull)
+                }.testTag("factory_image_mode").padding(horizontal = 14.dp, vertical = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val compare = stringResource(R.string.factory_compare)
+            Text(compare, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.clip(NlgShapes.M).background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
-                    .clickable(role = Role.Button) { state.undo(f) }.padding(horizontal = 14.dp, vertical = 8.dp))
+                    // Press and hold shows the starting point; for accessibility also a switch with a click action
+                    .semantics {
+                        contentDescription = compare
+                        role = Role.Switch
+                        toggleableState = ToggleableState(state.comparing)
+                        onClick { toggleCompare(f, state); true }
+                    }
+                    .pointerInput(f, state) {
+                        detectTapGestures(onPress = {
+                            if (state.comparing) return@detectTapGestures  // switched on via TalkBack
+                            val base = state.base ?: return@detectTapGestures
+                            state.beforeCompare = f.snapshot()
+                            state.comparing = true
+                            f.restore(base)
+                            tryAwaitRelease()
+                            state.beforeCompare?.let(f::restore)
+                            state.beforeCompare = null
+                            state.comparing = false
+                        })
+                    }.padding(horizontal = 14.dp, vertical = 8.dp))
+            if (state.canUndo) {
+                Text(stringResource(R.string.factory_undo), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.clip(NlgShapes.M).background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
+                        .clickable(role = Role.Button) { state.undo(f) }.padding(horizontal = 14.dp, vertical = 8.dp))
+            }
         }
     }
 }
