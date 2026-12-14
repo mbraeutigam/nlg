@@ -628,7 +628,7 @@ class PreviewRenderer:
                                   for mod_id, mod in gen_modules.LAB.items() if hasattr(mod, "base_glow")),
                     plate=max((gen_modules.LAB[mod_id].plate(gen_modules.module_settings(mod_id, m))
                                for mod_id, _ in gen_modules.HOOKS["exposure.light"]
-                               if hasattr(gen_modules.LAB[mod_id], "plate")), key=lambda p: p[0]))
+                               if hasattr(gen_modules.LAB[mod_id], "plate")), key=lambda p: p[0], default=(0.0, None)))
 
     def _dim_ev(self, scene_xyz: np.ndarray, u: dict) -> dict[str, float]:
         """Light that the plate is missing, in EV, per module with the control auto_exposure (like develop::set_plate_light).

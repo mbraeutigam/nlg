@@ -57,3 +57,6 @@ parity:
   cases:
     - name: infrared
       settings: {infrared.amount: 1.0, infrared.foliage: 1.5}
+    # One emulsion, one image: black-and-white infrared film and a lens with lateral CA (modules/lateral_ca)
+    - name: lateral_ca_infrared_bw
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5, infrared.amount: 1.0, infrared.kind: 1.0, infrared.glow: 0.0}

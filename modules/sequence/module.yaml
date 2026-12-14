@@ -93,6 +93,8 @@ parity:
     - name: sequence_booth_dim  # longer exposure in low light
       settings: {sequence.interval_s: 1.0, sequence.kind: 4, sequence.auto_exposure: 1}
       frame: {frame_w: 1.0, frame_h: 0.458, dim_ev: 2.4}
+    - name: lateral_ca_photo_booth  # one emulsion, one image (modules/lateral_ca)
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5, sequence.interval_s: 1.0, sequence.kind: 4}
     - name: sequence_single
       settings: {sequence.interval_s: 0.1, sequence.kind: 1}
     - name: sequence_lenses_single

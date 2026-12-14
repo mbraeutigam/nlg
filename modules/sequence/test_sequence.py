@@ -167,6 +167,7 @@ def test_paper():
 def test_parity_info():
     assert LAB.parity_info("sequence_slit", {}) == {"burst_frames": 3}
     assert LAB.parity_info("sequence_single", {}) == {}
+    assert LAB.parity_info("lateral_ca_photo_booth", {}) == {}  # case with lateral CA: one frame
 
 
 def test_paper_exposes_longer_in_low_light():

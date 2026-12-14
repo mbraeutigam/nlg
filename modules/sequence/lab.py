@@ -186,5 +186,6 @@ def print_color(c: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
 
 
 def parity_info(case: str, manifest: dict) -> dict:
-    """Burst cases get further frames (cli._parity_burst, the chart moved sideways); the single cases have none."""
-    return {} if case.endswith("_single") else {"burst_frames": 3}
+    """Burst cases get further frames (cli._parity_burst, the chart moved sideways); the single cases and the case with
+    lateral CA have none."""
+    return {} if case.endswith(("_single", "_photo_booth")) else {"burst_frames": 3}
