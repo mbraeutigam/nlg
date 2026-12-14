@@ -266,7 +266,7 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
             { drawSparkIcon(it) }, changed = SpecialEffects.changed(s, d)) {
             val mono = library.isMono(film, kind)
             var group: EffectGroup? = null
-            for (e in SpecialEffects.ALL) {
+            for (e in SpecialEffects.ALL.filter { !it.isChoice }) {
                 if (e.group != group) {
                     group = e.group
                     SpecialGroupTitle(stringResource(e.group.label), e.group.name.lowercase())
@@ -832,7 +832,7 @@ private fun DrawScope.drawSparkIcon(color: Color) {
 @Composable
 private fun SpecialEffectRow(e: SpecialEffect, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit,
                              locked: Boolean = false) {
-    val title = ModuleStrings.title(e.id)?.let { stringResource(it) } ?: e.id
+    val title = effectTitle(e)
     val on = e.isOn(s)
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(NlgShapes.M)
@@ -869,11 +869,11 @@ private fun ModuleSlider(name: String, s: Viewfinder.FilmSettings, onSettings: (
                          reset: Float? = null, title: Int? = null, format: String = SpecialEffects.format(name),
                          display: Float = 1f, tag: String = "module_slider_$name") {
     val info = ModuleCatalog.param(name)
-    val range = info?.range?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
+    val range = SpecialEffects.range(name)?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
     val back = reset ?: (info?.default as? Number)?.toFloat() ?: range.start
-    val label = (title ?: ModuleStrings.label(name))?.let { stringResource(it) } ?: name
+    val label = (title ?: SpecialEffects.label(name))?.let { stringResource(it) } ?: name
     val whole = SpecialEffects.isWhole(name)
-    val kinds = if (SpecialEffects.isKind(name)) ModuleStrings.help(name)?.let { SpecialEffects.kindNames(stringResource(it)) }
+    val kinds = SpecialEffects.KINDS[name]?.map { stringResource(it) } ?: if (SpecialEffects.isKind(name)) ModuleStrings.help(name)?.let { SpecialEffects.kindNames(stringResource(it)) }
         .orEmpty() else emptyList()
     var value by androidx.compose.runtime.remember(name) { androidx.compose.runtime.mutableFloatStateOf(s[name] ?: back) }
     androidx.compose.runtime.LaunchedEffect(s[name]) { value = s[name] ?: back }

@@ -1,6 +1,7 @@
 package app.nlg.core.presets
 
 import android.content.Context
+import app.nlg.core.presets.gen.ModuleCatalog
 import org.json.JSONObject
 import java.io.File
 
@@ -50,14 +51,7 @@ class FilmLibrary(private val context: Context) {
      */
     data class Module(val id: String, val name: String, val plugin: String, val exposures: Int) {
         /** Kind for the selection (at most one block per kind). */
-        val kind: String
-            get() = when (plugin) {
-                "glow", "veil", "diffusion" -> "optics"
-                "graduated" -> "graduated"
-                "light-leak" -> "leak"
-                "multi-exposure" -> "multi"
-                else -> "darkroom"
-            }
+        val kind: String get() = kindOfPlugin(plugin)
 
         /** Only with black-and-white paper. */
         val paperOnly: Boolean get() = plugin == "toning" || plugin == "second-exposure-paper"
@@ -223,6 +217,17 @@ class FilmLibrary(private val context: Context) {
     companion object {
         private const val ROOT = "packs"
         const val DAYLIGHT_K = 5500.0
+
+        private fun kindOfPlugin(plugin: String): String = when (plugin) {
+            "glow", "veil", "diffusion" -> "optics"
+            "graduated" -> "graduated"
+            "light-leak" -> "leak"
+            "multi-exposure" -> "multi"
+            else -> "darkroom"
+        }
+
+        /** [Module.kind] of the blocks of the catalog module [id]; null if the module has no blocks. */
+        fun kindOfBlock(id: String): String? = ModuleCatalog.MODULES.firstOrNull { it.id == id && it.selectable }?.plugin?.let(::kindOfPlugin)
 
         private fun shortId(ref: String) = ref.substringAfterLast('.')
 

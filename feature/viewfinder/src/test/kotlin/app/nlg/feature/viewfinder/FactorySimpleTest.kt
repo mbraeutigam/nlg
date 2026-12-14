@@ -90,14 +90,15 @@ class FactorySimpleTest {
         }
     }
 
-    /** "Pro-Werte aktiv" does not count what the active recipe set, only what was changed beyond it (docs/51 §9). */
+    /** "Pro-Werte aktiv" (Pro values active) counts neither effects nor values borrowed by the active recipe, only changes beyond them (docs/51 §4.1). */
     @Test
-    fun recipeValuesAreNoProValues() {
+    fun effectsAndRecipeValuesAreNoProValues() {
         val e = EffectStack.fromJson(JSONObject("""{"format":"nlg.effects/1","id":"x","name":"X",
             "settings":{"dust.amount":0.35,"aging.fade":0.35,"core.brightness_ev":-1}}"""))
         val s = e.values.live.entries.fold(d) { acc, (n, v) -> acc.with(n, v) }
         assertTrue(tunedBeyondCard(s, d, OutputKind.SCAN))
         assertFalse(tunedBeyondCard(withoutRecipeValues(s, d, e), d, OutputKind.SCAN))
-        assertTrue(tunedBeyondCard(withoutRecipeValues(s.with("dust.amount", 0.6f), d, e), d, OutputKind.SCAN))
+        assertFalse(tunedBeyondCard(withoutRecipeValues(s.with("dust.amount", 0.6f), d, e), d, OutputKind.SCAN))
+        assertTrue(tunedBeyondCard(withoutRecipeValues(s.with("core.brightness_ev", -0.5f), d, e), d, OutputKind.SCAN))
     }
 }

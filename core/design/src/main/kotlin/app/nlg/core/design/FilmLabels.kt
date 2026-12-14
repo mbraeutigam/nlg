@@ -40,6 +40,18 @@ object FilmLabels {
         "kuehlschrank10" -> R.string.aging_fridge10
         "dachboden20" -> R.string.aging_attic20
         "handschuhfach3" -> R.string.aging_glovebox3
+        "eisenblau" -> R.string.block_iron_blue
+        "selen" -> R.string.block_selenium
+        "sepia-teil" -> R.string.block_sepia_partial
+        "sabattier-film" -> R.string.block_sabattier_film
+        "sabattier-papier" -> R.string.block_sabattier_paper
+        "verlauf-tabak" -> R.string.block_grad_tobacco
+        "verlauf-umgekehrt" -> R.string.block_grad_reverse
+        "verlauf2-weich" -> R.string.block_grad_soft
+        "verlauf3-hart" -> R.string.block_grad_hard
+        "balgen" -> R.string.block_leak_bellows
+        "filmanfang" -> R.string.block_leak_leader
+        "rueckwand" -> R.string.block_leak_back
         else -> null
     }
 }

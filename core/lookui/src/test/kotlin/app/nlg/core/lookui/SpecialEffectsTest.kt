@@ -13,16 +13,18 @@ import java.io.File
 
 /** Special effects of the look card: checkbox on/off, carried values, change marker. */
 class SpecialEffectsTest {
+    private val live = SpecialEffects.ALL.filter { !it.isChoice }
     private val film = Viewfinder.FilmSettings(filtrationCc = listOf(0f, 10f, 20f), printerPoints = listOf(25f, 25f, 25f))
 
     @Test
     fun everyEffectIsAModuleThatIsOffAtTheFilm() {
         assertTrue(SpecialEffects.ALL.isNotEmpty())
-        for (e in SpecialEffects.ALL) {
-            val m = ModuleCatalog.MODULES.single { it.id == e.id }
+        for (e in live) {
+            val m = ModuleCatalog.MODULES.single { it.id == e.module }
             for (k in e.on.keys) assertTrue("${e.id}: $k", k in m.params)
             assertFalse(e.id, e.isOn(film))
             for ((k, v) in e.on) {
+                if (k == "misregister.r_y_um" || k == "misregister.b_x_um") continue  // only switch off, as in the Pro tab
                 val r = ModuleCatalog.param(k)!!.range!!
                 // the strength is not 0 (that is off); negative for two-sided controls such as distortion.amount (barrel).
                 // Only a further control with its own slider may start at 0 (distortion.shift_v)
@@ -33,7 +35,7 @@ class SpecialEffectsTest {
 
     @Test
     fun checkboxSwitchesOnAndOff() {
-        for (e in SpecialEffects.ALL) {
+        for (e in live) {
             val on = e.set(film, true)
             assertTrue(e.id, e.isOn(on))
             assertEquals(e.on.getValue(e.main), on[e.main])
@@ -56,14 +58,14 @@ class SpecialEffectsTest {
 
     @Test
     fun copyFromTakesAllSpecialValues() {
-        val card = SpecialEffects.ALL.fold(film) { acc, e -> e.set(acc, true) }
+        val card = live.fold(film) { acc, e -> e.set(acc, true) }
         val t = SpecialEffects.copyFrom(film, card)
-        for (e in SpecialEffects.ALL) assertTrue(e.id, e.isOn(t))
+        for (e in live) assertTrue(e.id, e.isOn(t))
         assertFalse(SpecialEffects.changed(SpecialEffects.copyFrom(card, film), film))
     }
 
     @Test
-    fun rowsAreGroupedUnderTheFourSubHeadings() {
+    fun rowsFollowTheGroups() {
         val groups = SpecialEffects.ALL.map { it.group }
         // each group once, in the order of the enum, none empty
         assertEquals(EffectGroup.entries.toList(), groups.distinct())
@@ -71,17 +73,17 @@ class SpecialEffectsTest {
     }
 
     @Test
-    fun trichromeIsAFilmRowWithTheInterval() {
+    fun trichromeIsASeriesRowWithTheInterval() {
         val e = SpecialEffects.ALL.single { it.id == "trichrome" }
-        assertEquals(EffectGroup.FILM, e.group)
+        assertEquals(EffectGroup.SERIES, e.group)
         assertEquals(listOf("trichrome.interval_s"), e.extraNames)
         assertEquals("%.2f s", SpecialEffects.format("trichrome.interval_s"))
     }
 
     @Test
-    fun sequenceIsACameraRowWithTheIntervalAsItsSlider() {
+    fun sequenceIsASeriesRowWithTheIntervalAsItsSlider() {
         val e = SpecialEffects.ALL.single { it.id == "sequence" }
-        assertEquals(EffectGroup.OPTICS, e.group)
+        assertEquals(EffectGroup.SERIES, e.group)
         assertEquals("sequence.interval_s", e.main)
         assertEquals(listOf("sequence.kind", "sequence.slit", "sequence.reverse"), e.extraNames)
         assertEquals(3, SpecialEffects.steps("sequence.kind"))  // 0 … 4

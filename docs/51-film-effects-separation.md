@@ -408,6 +408,14 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - Same image as before: `PresetFormatGoldenTest`, `RecipeFormatGoldenTest` and `LookV1GoldenTest` are unchanged and green. A digest over 82 stored photo recipes (text) and 11 rendered looks is identical before and after.
 - Tests: `EffectStackTest`, `EffectRecipesTest`, `RecipeEffectsTest`, `LookMemoryTest`, `LookValuesTest`, `FactorySimpleTest`; on the emulator `EffectRecipesTest` (on, changed, replaced, undone, off; photo with a recipe, darkroom, film change there) and `LargeFontDarkTest`.
 
+### 9.3 Built: package 3, find and combine (14.12.2026)
+
+- `SpecialEffects.ALL` (core/lookui) has one row for every effect of the layer that the app can set: 68 rows in the six groups of §4.2. `dust` gives two rows (dust, scratches), `aging` three (fading, yellowing, silver mirroring). Only the L modules of §2.3 have none.
+- A row has a strength (live controls) or is a choice of a variant (front filter, expired film, blocks). A choice changes the look and bakes. At most one block of a kind is on, as before: diffusion, glow and veil replace each other, and so do toning, both Sabattier effects and dodging.
+- Another variant or switching off also drops the own values of the block, such as the light leak of the toy camera recipe. Off is then exactly the film.
+- Every row has a name and a short text in German and English. `matchesSearch` (`EffectSearch.kt`) finds both; "ü", "ue" and "u" are the same.
+- Tests: `EffectRowsTest`, `SpecialEffectsTest`.
+
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.
 - Packages 1 and 2 together are already a good stopping point: recipes exist, and the effects that only Pro shows become usable.
