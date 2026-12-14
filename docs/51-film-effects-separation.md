@@ -1,6 +1,6 @@
 # 51 – Separating Film and Effects (Concept)
 
-State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: packages 1 (§9.1) and 2 (§9.2).
+State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: packages 1 (§9.1), 2 (§9.2) and 3 (§9.3).
 The descriptions of "today" show the state before the packages.
 
 **Question:** Do the stylistic effects still belong in the film presets? Film and effects are two things, but a shared look needs both.
@@ -390,7 +390,7 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 
 - `EffectLayer` (core/presets) holds the table of §2.3. `EffectLayerTest` checks that every module has exactly one layer and that no film start value is an effect.
 - `handOverEffects` (core/lookui, `EffectValues.kt`) lays the live effects of the old state, read at the end of the baking, over the new film's values. On a colour image it switches off `metal_toning` and `hand_color`; a snackbar names them (`MonoOffHint`). With the same film and output there is no such check: the user may have set the value on purpose.
-- `FilmState.apply` takes what stays: nothing (preset bar, unchanged), effects (other film), effects and main values (ISO), everything (same film with another filter, light, output, cross or ageing). With a new output of the same film only brightness, filtration and printer points are new.
+- `FilmState.apply` takes what stays: nothing (preset bar until package 3), effects (other film), effects and main values (ISO), everything (same film with another filter, light, output, cross or ageing). With a new output of the same film only brightness, filtration and printer points are new.
 - Baked blocks of the effects layer keep their own values at a film change; before only the block itself stayed.
 - Dice of the look card: same function, so a colour film no longer keeps `metal_toning` or `hand_color`. Vignette, dust and fading now stay too. The big dice in Pro still starts from a clean film.
 - Darkroom: `carryOver` (`FilmDefaults.kt`) does the same there. Another output of the same film keeps all controls except the three values of the output.
@@ -402,7 +402,7 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - `EffectRecipes.kt` (core/lookui) switches recipes on and off as pure functions for viewfinder and darkroom. Off clears the effects layer and returns the borrowed values to the film. Dodging and multiple exposure stay, they are no effects.
 - `EffectTiles.kt`: row of tiles at the top of "Effekte" in the look card, in the viewfinder and the darkroom, with "Aktiv · <name> · geändert" above it. "Geändert" counts effects and borrowed values, not the tone. "Ohne" or a tap on the active tile switches off. Filter, ageing or a block bake once, all other recipes act at once.
 - The label `effects` is in the snapshot (undo), the remembered look, the photo recipe, own presets and shared looks. It is written only if a recipe is on, so files without one keep their exact text. It is not shown while all effects are switched off by hand.
-- A film change, also with the ISO gesture, keeps the recipe and its borrowed values. The preset bar still gives the pure film (package 3).
+- A film change, also with the ISO gesture, keeps the recipe and its borrowed values. The preset bar gives the pure film until package 3.
 - Saving suggests "Film · recipe" as the name. "Original" in the darkroom now respects effects, front filter and ageing. "Pro-Werte aktiv" does not count what the active recipe set.
 - The tabs of Pro have no tiles; the Pro switch is hidden at present.
 - Same image as before: `PresetFormatGoldenTest`, `RecipeFormatGoldenTest` and `LookV1GoldenTest` are unchanged and green. A digest over 82 stored photo recipes (text) and 11 rendered looks is identical before and after.
@@ -425,6 +425,12 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - Toning and Sabattier on paper stay locked in the simple mode as long as the output is not black-and-white paper, and only Pro can choose the output.
 - At a font scale above 1.5 the name of a slider has a line of its own.
 - Tests: `EffectRowsTest`, `SpecialEffectsTest`, `LookCardTest`, `FactorySimpleTest`, `DarkroomChangesTest`; on the device `EffectRowsUiTest`, `EffectRecipesTest`, `EffectsStayTest`.
+- **Chip** (`EffectChip` in `SimpleViewfinder.kt`): name of the recipe, otherwise "1 Effekt" or "3 Effekte". It stands beside the scrolling row of the header, so it is always in view. A tap opens the look card at "Effekte", × runs `clearEffects` and the snackbar "Effekte aus" offers Undo. The chip also counts the effects of an own preset.
+- **Preset bar:** `FilmState.chooseFilm` keeps filter, ageing, blocks and controls of the effects and the recipe with its borrowed values. Dodging, multiple exposure and all other settings go, as before. An own preset takes its effects with it. `choosePlain` still gives the pure film for the first start, "Neu" and "Auf den Film zurücksetzen".
+- On the way through a color film a black-and-white effect goes off and does not come back with the next black-and-white film. No starter recipe has one, so the rule of §3.2 about recipes has no case yet.
+- **Pre-baking:** the bar bakes `FilmState.barLook` in advance, and `chooseFilm` takes its values from the same function, so both ask for the same look. The number of looks baked in advance did not change.
+- **Controls moved during the baking** (§8): `FilmState` notes them by name and puts them on top when the film is ready. This holds for a film change, a restored look and an own preset. Before, six fixed values were taken over, also those that nobody had moved.
+- Tests: `BarEffectsTest`; on the device `EffectChipTest` and `PresetCarouselTest.neighborsArePrebakedWithTheEffects`.
 
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.

@@ -70,7 +70,7 @@ Pressing on the pill and dragging vertically changes the sensitivity within the 
   2. Otherwise adopt as soon as it has been the candidate for **80 ms** or the bar stands still.
   3. On snapping always adopt.
   So slow dragging shows every entry. A fast swipe shows only pre-baked entries and the target.
-- `choosePlain`, `chooseUser` and `apply` run through the same worker. The Factory and the full view therefore also benefit from the coalescing. The merging of the controls (values shifted during baking stay, `edits`) stays unchanged.
+- `choosePlain`, `chooseUser` and `apply` run through the same worker. The Factory and the full view therefore also benefit from the coalescing. The merging of the controls (values shifted during baking stay, `edits`) stays unchanged. Since 14.12.2026 the bar keeps the effects of the look, and every control moved during the baking stays (docs/51 §9.3).
 - Brightness and shadows: as today (new film → its default values. Own preset → its saved values).
 
 ### 4.3 Pre-baking with cache (engine, controller)

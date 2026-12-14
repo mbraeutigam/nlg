@@ -10,6 +10,7 @@ import app.nlg.core.lookui.forOtherFilm
 import app.nlg.core.lookui.handOverEffects
 import app.nlg.core.lookui.isMono
 import app.nlg.core.lookui.monoEffectsOn
+import app.nlg.core.lookui.onlyEffects
 import app.nlg.core.lookui.SpecialEffect
 import app.nlg.core.lookui.withOutputValues
 import app.nlg.core.presets.Adjustments
@@ -78,9 +79,9 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
 
     /** What stays of the controls when a look is baked anew without explicit values (docs/51 §3.1). */
     enum class Keep {
-        /** Nothing: the film's values (preset bar). */
+        /** Nothing: the film's values (first start, "Neu" (new), reset to the film). */
         NOTHING,
-        /** Another film: the effects. */
+        /** Another film (also from the preset bar): only the effects. */
         EFFECTS,
         /** Another speed of the film: exposure, push, contrast, shadows, strength and the effects. */
         SPEED,
@@ -91,10 +92,22 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     /** Film and output that the current [settings] belong to: (film, output, cross). */
     private var baked: Triple<String?, String?, Boolean>? = null
 
+    /** A look that is being baked: where its controls come from when it is done. */
+    private class Pending(val look: Triple<String?, String?, Boolean>, val then: Viewfinder.FilmSettings?, val keep: Keep,
+                          val filmGrain: Boolean = false) {
+        /** Controls that the user moved during the baking; they win over everything else. */
+        var moved: Map<String, Float> = emptyMap()
+    }
+
+    /** The newest look that is not finished yet. */
+    private var pending: Pending? = null
+
+    /** Counts the requests; only the newest one ends [pending]. */
+    private var requests = 0
+
     // A new baking does not cancel a running one; the last choice wins, requests in between are dropped
     fun apply(then: Viewfinder.FilmSettings? = null, keep: Keep = Keep.NOTHING, filmGrain: Boolean = false) {
-        if (!c.filmLibrary.outputKind(output).isPaper)
-            adjustments = adjustments.copy(modules = adjustments.modules.filterNot { c.filmLibrary.module(it)?.paperOnly == true })
+        adjustments = fitting(adjustments, output)
         val wish = listOf(selected, output, light, filter, aging, cross, adjustments)
         val id = selected
         val adj = adjustments
@@ -103,40 +116,38 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         val filters = listOfNotNull(filter)
         val age = aging
         val crossed = cross
+        val look = Triple(id, out, crossed)
         baking = id != null
-        val editsBefore = edits
+        // Same film changed once more before it was ready: the first request still says where the controls come from
+        val p = pending?.takeIf { keep == Keep.ALL && it.look.first == id } ?: Pending(look, then, keep, filmGrain)
+        pending = p
+        val request = ++requests
         worker.submit {
             val current = { listOf(selected, output, light, filter, aging, cross, adjustments) == wish }
             runCatching { c.selectFilm(id, out, cct, filters, age, crossed, adj) }
                 .onSuccess {
                     if (current()) {
-                        val look = Triple(id, out, crossed)
                         // Current values, including controls moved during the baking
                         val now = settings
-                        val sameFilm = baked?.first == id
-                        val stay = keep != Keep.NOTHING && now != null && it != null
+                        val stay = p.keep != Keep.NOTHING && now != null && it != null
                         // Remembered look at start (filmGrain): the grain comes from the film, not from the remembered state
-                        val restored = then?.let { t -> if (filmGrain && it != null) t.copy(grain = it.grain) else t }
-                        val next = restored ?: if (stay && keep == Keep.ALL && sameFilm) {
+                        val restored = p.then?.let { t -> if (p.filmGrain && it != null) t.copy(grain = it.grain) else t }
+                            ?.let { t -> if (p.look == look || it == null) t else withOutputValues(t, it) }
+                        val next = (restored ?: if (stay && p.keep == Keep.ALL && baked?.first == id) {
                             if (baked == look) now else withOutputValues(now!!, it!!)
-                        } else {
-                            // Controls that were moved during baking keep their value
-                            val edited = now.takeIf { edits != editsBefore }
-                            val user = edited ?: now.takeIf { keep == Keep.SPEED }
-                            // Grain: on an ISO change it comes from the new film; only grain moved during baking is kept
-                            val merged = user?.let { u -> it?.copy(ev = u.ev, push = u.push, contrast = u.contrast,
-                                grain = if (edited != null) u.grain else it.grain, shadows = u.shadows, strength = u.strength) }
+                        } else if (now != null && p.keep == Keep.SPEED) {
+                            // The grain comes from the new film
+                            it?.copy(ev = now.ev, push = now.push, contrast = now.contrast, shadows = now.shadows, strength = now.strength)
+                        } else it?.let { d ->
                             // Freshly baked: strength that last applied for this film (docs/27 §5)
-                            merged ?: if (id != null) it?.let { d ->
-                                memory?.strength(id)?.takeIf { v -> kotlin.math.abs(v - 1f) >= 0.001f }?.let { v -> d.copy(strength = v) }
-                            } else null
-                        }
+                            id?.let { memory?.strength(it) }?.takeIf { v -> kotlin.math.abs(v - 1f) >= 0.001f }?.let { v -> d.copy(strength = v) } ?: d
+                        })?.let { withMoved(it, p.moved) }
                         // Same film and output: the user may have chosen the effect on purpose, no check for black and white
                         val full = if (stay && restored == null)
-                            handOverEffects(now!!, next ?: it!!, mono = baked == look || c.filmLibrary.isMono(id, c.filmLibrary.outputKind(out)),
+                            handOverEffects(now!!, next!!, mono = baked == look || c.filmLibrary.isMono(id, c.filmLibrary.outputKind(out)),
                                 borrowed = effects?.borrowed.orEmpty()) else next
                         if (stay && restored == null) monoOff = monoEffectsOn(now!!) - monoEffectsOn(full!!).toSet()
-                        settings = full ?: it
+                        settings = full
                         full?.let(c::setFilmSettings)
                         baked = look
                         error = null
@@ -144,8 +155,13 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
                 }
                 .onFailure { error = it.message; settings = null }
             if (current()) baking = false
+            if (request == requests) pending = null
         }
     }
+
+    /** [a] without the blocks that need black-and-white paper if [output] is none. */
+    private fun fitting(a: Adjustments, output: String?): Adjustments = if (c.filmLibrary.outputKind(output).isPaper) a
+        else a.copy(modules = a.modules.filterNot { c.filmLibrary.module(it)?.paperOnly == true })
 
     fun choose(id: String?) {
         if (id == null) { filter = null; aging = null }
@@ -208,7 +224,7 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
     fun lookWith(id: String): FilmSelection? =
         output?.let { FilmSelection(id, it, light.cctK, listOfNotNull(filter), aging, cross, adjustments) }
 
-    /** Film as in the preset bar of the simple view: with default output, without further choice. */
+    /** The pure film with its default output, without effects, light or cross (first start, "Neu" (new), reset to the film). */
     fun choosePlain(id: String) {
         noteFamily(selected, userPreset)
         filter = null
@@ -216,6 +232,29 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         cross = false
         light = SceneLight.AUTO
         choose(id)
+    }
+
+    /**
+     * Film of the preset bar (docs/51 §3.1): as [choosePlain], but the effects stay, also the recipe with its borrowed
+     * values. The effects of an own preset belong to it: after one the film comes pure.
+     */
+    fun chooseFilm(id: String) {
+        if (userPreset != null) return choosePlain(id)
+        noteFamily(selected, null)
+        val look = barLook(id)
+        selected = id
+        output = look.output
+        light = SceneLight.AUTO
+        cross = false
+        adjustments = look.adjustments
+        apply(keep = Keep.EFFECTS)
+    }
+
+    /** Look that [chooseFilm] bakes for film [id]; the preset bar bakes it in advance. */
+    fun barLook(id: String): FilmSelection {
+        val plain = c.plainLook(id)
+        return if (userPreset != null) plain
+            else barSelection(plain, filter, aging, fitting(adjustments, plain.output))
     }
 
     /** Film that the bar entry [entry] shows: the last chosen member of its family, otherwise itself. */
@@ -243,21 +282,30 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         userPreset = p.id
         effects = p.effects
         baking = true
+        val look = Triple<String?, String?, Boolean>(p.film, p.output, p.cross)
+        val own = Pending(look, p.settings.takeIf { it.isNotEmpty() }?.let(RecipeSettings::fromNamed), Keep.NOTHING)
+        pending = own
+        val request = ++requests
         worker.submit {
             if (userPreset != p.id) return@submit  // meanwhile chosen differently
             runCatching { c.selectUserPreset(p) }
-                .onSuccess { if (userPreset == p.id) { settings = it; baked = Triple(p.film, p.output, p.cross); error = null } }
+                .onSuccess {
+                    if (userPreset == p.id) {
+                        settings = it?.let { s -> withMoved(s, own.moved) }
+                        if (own.moved.isNotEmpty()) settings?.let(c::setFilmSettings)
+                        baked = look
+                        error = null
+                    }
+                }
                 .onFailure { error = it.message; settings = null }
             if (userPreset == p.id) baking = false
+            if (request == requests) pending = null
         }
     }
 
-    /** Counts changes of the controls by the user (protection against overwriting by a running baking). */
-    private var edits = 0
-
     fun change(s: Viewfinder.FilmSettings) {
-        edits++
         settings?.let { o ->
+            pending?.let { it.moved += movedControls(o, s) }
             if (s.strength != o.strength && rememberStrength) selected?.let { memory?.setStrength(it, s.strength) }  // per film (docs/27 §5)
         }
         settings = s
@@ -323,3 +371,17 @@ class FilmState(private val c: ViewfinderController, private val scope: Coroutin
         memory?.save(withoutQuick(s))
     }
 }
+
+/** Controls of [s] that differ from [old], by name. */
+internal fun movedControls(old: Viewfinder.FilmSettings, s: Viewfinder.FilmSettings): Map<String, Float> {
+    val before = RecipeSettings.toNamed(old)
+    return RecipeSettings.toNamed(s).filter { (k, v) -> before[k] != v }
+}
+
+/** [s] with the [moved] controls on top. */
+internal fun withMoved(s: Viewfinder.FilmSettings, moved: Map<String, Float>): Viewfinder.FilmSettings =
+    if (moved.isEmpty()) s else RecipeSettings.fromNamed(RecipeSettings.toNamed(s) + moved)
+
+/** The [plain] film of the preset bar with the effects of the current look: [filter], [aging] and the effect blocks in [adjustments]. */
+internal fun barSelection(plain: FilmSelection, filter: String?, aging: String?, adjustments: Adjustments): FilmSelection =
+    plain.copy(look = plain.look.copy(filters = listOfNotNull(filter), aging = aging, adjustments = adjustments.onlyEffects()))

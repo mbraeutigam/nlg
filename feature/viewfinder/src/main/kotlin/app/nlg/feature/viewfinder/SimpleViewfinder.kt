@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
@@ -80,9 +81,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.nlg.core.presets.UserPreset
 import app.nlg.core.settings.Aspect
@@ -91,7 +94,11 @@ import app.nlg.core.settings.SettingsRepository
 import app.nlg.core.settings.UiMode
 import app.nlg.core.settings.R as SettingsR
 import app.nlg.core.camera.HdrMethod
+import app.nlg.core.lookui.SpecialEffects
 import app.nlg.core.lookui.Warmth
+import app.nlg.core.lookui.drawCross
+import app.nlg.core.lookui.effectName
+import app.nlg.core.lookui.shownEffects
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -107,6 +114,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.graphics.Shadow
 import app.nlg.core.design.R as DesignR
+import app.nlg.core.design.CappedFontScale
+import app.nlg.core.design.HEADER_CHIP_MAX_FONT_SCALE
 import app.nlg.core.design.HeaderChip
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -279,7 +288,8 @@ private fun DrawScope.drawThermometer(color: Color) {
 internal fun BoxScope.SimpleViewfinder(c: ViewfinderController, f: FilmState, hints: HintState, pro: Boolean,
                                        onFactory: (FactoryMode, UserPreset?, String?) -> Unit,
                                        onGallery: () -> Unit, onSettings: () -> Unit, onBottomHeight: (Int) -> Unit = {},
-                                       onOpenInPro: () -> Unit = {}, onLookReset: (FilmState.Snapshot) -> Unit = {}) {
+                                       onOpenInPro: () -> Unit = {}, onEffects: () -> Unit = {},
+                                       onLookReset: (FilmState.Snapshot, String) -> Unit = { _, _ -> }) {
     val onFull = { onFactory(FactoryMode.TRY, null, null) }
     LaunchedEffect(f) {
         f.ensureFilm()
@@ -292,14 +302,21 @@ internal fun BoxScope.SimpleViewfinder(c: ViewfinderController, f: FilmState, hi
     // Header: format (tap switches), hint about hidden adjustments
     // The header lies without background over the viewfinder image. Against large fonts: the chips run in a horizontally
     // scrollable row, the height is only a minimum, and every chip limits its font itself (HeaderChip).
-    // "Pro-Werte aktiv" (Pro values active) stands outside the row and always stays fully visible.
+    // The effects and "Pro-Werte aktiv" (Pro values active) stand outside the row and always stay visible.
     var sheet by rememberSaveable { mutableStateOf(false) }
+    val lookReset = stringResource(R.string.viewfinder_look_reset)
+    val effectsOff = stringResource(R.string.viewfinder_effects_off)
     Row(Modifier.align(Alignment.TopCenter).fillMaxWidth()
         .windowInsetsPadding(WindowInsets.statusBars).heightIn(min = SIMPLE_TOP_BAR).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             HeaderChips(c, hints, pro, appSettings.aspect, appSettings.hdr, appSettings.hdrSimpleOff, repo)
+        }
+        EffectChip(c, f, onOpen = onEffects) {
+            val before = f.snapshot()
+            clearEffects(c, f)
+            onLookReset(before, effectsOff)
         }
         if (!pro && hiddenInSimple(c, f)) {  // in Pro the control button at the bottom right opens the factory
             HeaderChip(stringResource(R.string.viewfinder_more_adjustments), onClick = { sheet = true },
@@ -313,7 +330,7 @@ internal fun BoxScope.SimpleViewfinder(c: ViewfinderController, f: FilmState, hi
             sheet = false
             val before = f.snapshot()  // state before resetting, for undo
             f.selected?.let(f::choosePlain)
-            onLookReset(before)
+            onLookReset(before, lookReset)
         })
 
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { onBottomHeight(it.height) }.background(Color.Black)
@@ -395,6 +412,41 @@ private fun HeaderChips(c: ViewfinderController, hints: HintState, pro: Boolean,
     // Double exposure and roll are chosen in the menu; here they appear only while they run (counter, cancel)
     ProChip(pro && c.doubleCount != null, 3) { DoubleChip(c) }
     ProChip(pro && c.roll != null, 4) { RollChip(c) }
+}
+
+/**
+ * Chip while effects are on (docs/51 §4.3): name of the recipe, otherwise the number of effects. A tap opens them in the
+ * look card ([onOpen]), × switches all off ([onOff]). Both targets are at least 48 dp; a long name is shortened.
+ */
+@Composable
+private fun EffectChip(c: ViewfinderController, f: FilmState, onOpen: () -> Unit, onOff: () -> Unit) {
+    val look = factoryLook(c, f) ?: return
+    val s = f.settings ?: return
+    val recipe = shownEffects(look, s, c.filmDefaults ?: s, f.effects)
+    val count = SpecialEffects.ALL.count { it.isOn(look, s) }
+    if (recipe == null && count == 0) return
+    val text = recipe?.let { effectName(it.id, it.name) } ?: pluralStringResource(R.plurals.viewfinder_effects, count, count)
+    val described = stringResource(R.string.viewfinder_effects_active, text)
+    val off = stringResource(R.string.viewfinder_effects_switch_off)
+    val cs = MaterialTheme.colorScheme
+    Box(Modifier.padding(start = 4.dp)) {
+        Box(Modifier.matchParentSize().padding(vertical = 8.dp).background(cs.primary, NlgShapes.S))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp, max = 160.dp)
+                .clickable(onClickLabel = stringResource(R.string.viewfinder_effects_open), role = Role.Button, onClick = onOpen)
+                .semantics { contentDescription = described }.testTag("effect_chip")
+                .padding(start = 10.dp, top = 12.dp, bottom = 12.dp), contentAlignment = Alignment.CenterStart) {
+                CappedFontScale(HEADER_CHIP_MAX_FONT_SCALE) {
+                    Text(text, color = cs.onPrimary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
+                }
+            }
+            Box(Modifier.size(48.dp).clickable(role = Role.Button, onClick = onOff).semantics { contentDescription = off }
+                .testTag("effect_chip_off"), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(12.dp)) { drawCross(cs.onPrimary) }
+            }
+        }
+    }
 }
 
 /**

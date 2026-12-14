@@ -11,7 +11,9 @@ import app.nlg.core.engine.with
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.EffectLayer
 import app.nlg.core.presets.FilmLibrary
+import app.nlg.core.presets.Layer
 import app.nlg.core.presets.OutputKind
+import app.nlg.core.presets.moduleId
 import app.nlg.core.lookui.gen.ModuleStrings
 import app.nlg.core.presets.gen.ModuleCatalog
 
@@ -57,6 +59,11 @@ fun withOutputValues(s: Viewfinder.FilmSettings, new: Viewfinder.FilmSettings): 
  */
 fun Adjustments.forOtherFilm(): Adjustments = Adjustments(modules = modules,
     moduleValues = moduleValues.filterKeys { k -> ModuleCatalog.byPackKey(k)?.let { EffectLayer.isEffect(it.name) } == true })
+
+/** Only the blocks of the effects layer with their values (preset bar), without dodging, multiple exposure and the film's own ones. */
+fun Adjustments.onlyEffects(): Adjustments = forOtherFilm().let { a ->
+    a.copy(modules = a.modules.filter { EffectLayer.of(it.moduleId) == Layer.EFFECTS })
+}
 
 /** Hint that the effects [off] were switched off because the new film gives a color image; [onShown] clears them. */
 @Composable

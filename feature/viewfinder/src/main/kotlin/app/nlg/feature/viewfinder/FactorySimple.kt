@@ -186,7 +186,7 @@ internal fun FactoryLookCard(c: ViewfinderController, f: FilmState, state: Facto
         onPro = onPro.takeIf { UiMode.SWITCH_VISIBLE }, modifier = modifier, filmPreview = preview,
         effects = factoryLook(c, f)?.let { look ->
             EffectPick(look, f.effects, onChange = { l, n -> state.edit(f) { changeEffects(f, look, l, n, f.effects) } },
-                onPick = { pickEffects(c, f, state, it) })
+                onPick = { pickEffects(c, f, state, it) }, onShown = if (state.showEffects) { { state.showEffects = false } } else null)
         })
 }
 
@@ -198,6 +198,14 @@ internal fun pickEffects(c: ViewfinderController, f: FilmState, state: FactorySt
     val (nl, ns) = if (stack == null) withoutEffects(look, s, d, f.effects)
         else withEffects(look, s, d, f.effects, stack, c.filmLibrary.isMono(f.selected, c.filmLibrary.outputKind(f.output)))
     state.edit(f) { changeEffects(f, look, nl, ns, stack?.label()) }
+}
+
+/** All effects off; the borrowed values of the recipe return to the film (× of the chip in the viewfinder). */
+internal fun clearEffects(c: ViewfinderController, f: FilmState) {
+    val look = factoryLook(c, f) ?: return
+    val s = f.settings ?: return
+    val (nl, ns) = withoutEffects(look, s, c.filmDefaults ?: s, f.effects)
+    changeEffects(f, look, nl, ns, null)
 }
 
 /**

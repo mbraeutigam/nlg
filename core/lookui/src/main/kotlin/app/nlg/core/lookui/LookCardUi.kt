@@ -260,7 +260,7 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
  * the title shows "geändert" (changed) with [changed], also for TalkBack.
  */
 @Composable
-internal fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit, initiallyOpen: Boolean = true,
+internal fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit, modifier: Modifier = Modifier, initiallyOpen: Boolean = true,
                     changed: Boolean = false, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var open by androidx.compose.runtime.saveable.rememberSaveable(tag) { androidx.compose.runtime.mutableStateOf(initiallyOpen) }
@@ -269,7 +269,7 @@ internal fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit
     val showChanged = changed && !open
     val openState = stringResource(if (open) R.string.look_section_expanded else R.string.look_section_collapsed)
     val state = if (showChanged) "$openState, $changedLabel" else openState
-    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(cs.surfaceContainerHigh)
+    Column(modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(cs.surfaceContainerHigh)
         .padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clip(NlgShapes.L).clickable { open = !open }

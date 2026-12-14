@@ -142,6 +142,8 @@ class FactoryState(val mode: FactoryMode, val editing: UserPreset? = null) {
     var section by mutableStateOf(LookSection.FILM)
     /** Viewfinder image in full (with margin left and right) instead of fitted to the width (cropped top and bottom). */
     var imageFull by mutableStateOf(false)
+    /** Opened from the chip of the effects: the look card scrolls to them once. */
+    var showEffects by mutableStateOf(false)
     var comparing by mutableStateOf(false)
     var canUndo by mutableStateOf(false)
         private set

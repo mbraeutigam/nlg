@@ -59,6 +59,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import app.nlg.core.media.PhotoFrame
 import app.nlg.core.presets.UserPreset
+import app.nlg.core.lookui.LookSection
 import app.nlg.core.settings.Grid
 import app.nlg.core.settings.Horizon
 import app.nlg.core.settings.PreviewMode
@@ -166,7 +167,6 @@ fun ViewfinderScreen(onBack: () -> Unit = {}, onGallery: () -> Unit = {}, onSett
     val view = LocalView.current
     var askDiscardDouble by remember { mutableStateOf(false) }
     val undo = stringResource(DesignR.string.mode_undo)
-    val lookReset = stringResource(R.string.viewfinder_look_reset)
     // Camera failed, also after the automatic retry: otherwise the viewfinder would stay black without explanation
     val cameraLost = stringResource(R.string.viewfinder_error_camera_lost)
     val cameraError = c.cameraError
@@ -346,10 +346,14 @@ fun ViewfinderScreen(onBack: () -> Unit = {}, onGallery: () -> Unit = {}, onSett
             SimpleViewfinder(c, film, hints, pro, onFactory = { mode, preset, filmId -> openFactory(mode, preset, filmId) },
                 onGallery = onGallery, onSettings = { menu = true }, onBottomHeight = { bottomPanel = it },
                 onOpenInPro = { applyMode(true) { openFactory(FactoryMode.TRY) } },
-                onLookReset = { before ->
+                onEffects = {
+                    openFactory(FactoryMode.TRY)
+                    factory?.apply { section = LookSection.EFFECTS; showEffects = true }
+                },
+                onLookReset = { before, text ->
                     scope.launch {
                         snackbar.currentSnackbarData?.dismiss()
-                        val r = snackbar.showSnackbar(lookReset, undo, duration = SnackbarDuration.Short)
+                        val r = snackbar.showSnackbar(text, undo, duration = SnackbarDuration.Short)
                         if (r == SnackbarResult.ActionPerformed) film.restore(before)
                     }
                 })

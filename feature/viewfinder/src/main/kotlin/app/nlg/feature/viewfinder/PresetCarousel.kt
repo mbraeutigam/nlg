@@ -157,15 +157,16 @@ internal fun PresetCarousel(c: ViewfinderController, f: FilmState, hints: HintSt
     // Bar entry for the chosen film: once per choice instead of once per film in the loop
     val curCarousel = remember(c, cur) { cur?.let { c.filmLibrary.carouselFilmFor(it) } }
     // Key: everything that flows into the entries (also the callbacks they hold on to)
-    val entries = remember(c, f, userPresets, films, cur, userPreset, curCarousel, strength, newLabel, onFactory) {
+    val entries = remember(c, f, userPresets, films, cur, userPreset, curCarousel, strength, newLabel, onFactory,
+        f.filter, f.aging, f.adjustments) {
         userPresets.map { p ->
             CarouselEntry(named(p.name, userPreset == p.id), userPreset == p.id, false, c.presetLook(p), { f.chooseUser(p) },
                 { onFactory(FactoryMode.EDIT, p, null) }, user = true)
         } + films.map { film ->
             val here = userPreset == null && cur != null && curCarousel?.id == film.id
             val shown = if (here) c.filmLibrary.film(cur!!) else f.carouselMember(film)
-            CarouselEntry(named(shown.name, here), here, false, c.plainLook(shown.id),
-                { if (!(f.userPreset == null && f.selected == shown.id)) f.choosePlain(shown.id) },
+            CarouselEntry(named(shown.name, here), here, false, f.barLook(shown.id),
+                { if (!(f.userPreset == null && f.selected == shown.id)) f.chooseFilm(shown.id) },
                 { onFactory(FactoryMode.NEW, null, shown.id) })
         } + CarouselEntry(newLabel, false, true, null, { onFactory(FactoryMode.NEW, null, null) },
             { onFactory(FactoryMode.NEW, null, null) })

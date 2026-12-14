@@ -776,7 +776,7 @@ class ViewfinderController(private val context: Context, secureSince: Long? = nu
     private val prebakeDispatcher = Dispatchers.Default.limitedParallelism(1)
     private var prebakeJob: Job? = null
 
-    /** Look of a film with default output, as the preset bar chooses it. */
+    /** Look of the pure film with default output; the preset bar adds the effects ([FilmState.barLook]). */
     fun plainLook(filmId: String): FilmSelection =
         filmLibrary.film(filmId).let { FilmSelection(it.id, it.defaultOutput, null, emptyList(), null, false) }
 

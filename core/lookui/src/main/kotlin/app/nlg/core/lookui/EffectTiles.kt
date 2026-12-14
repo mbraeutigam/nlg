@@ -57,11 +57,13 @@ import kotlin.random.Random
 
 /**
  * Effects of the look card: the current [look] and the recipe in it ([label]). [onChange] gets look and controls after a
- * change of a single effect, [onPick] the tapped recipe (null = switch off). [series]: further
+ * change of a single effect, [onPick] the tapped recipe (null = switch off). With [onShown] the card scrolls to the section once
+ * and then calls [onShown]. [series]: further
  * frames exist or can be taken (always true in the viewfinder).
  */
 class EffectPick(val look: Look, val label: EffectLabel?, val series: Boolean = true,
-                 val onChange: (Look, Viewfinder.FilmSettings) -> Unit, val onPick: (EffectStack?) -> Unit)
+                 val onChange: (Look, Viewfinder.FilmSettings) -> Unit, val onPick: (EffectStack?) -> Unit,
+                 val onShown: (() -> Unit)? = null)
 
 @StringRes
 private fun recipeNameRes(id: String): Int? = when (id) {

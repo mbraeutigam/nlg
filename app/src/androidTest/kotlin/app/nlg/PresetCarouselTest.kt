@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
+import app.nlg.core.engine.get
 import app.nlg.core.settings.AppSettings
 import app.nlg.core.settings.Horizon
 import app.nlg.core.settings.SettingsRepository
@@ -60,6 +62,9 @@ class PresetCarouselTest {
     }
 
     @get:Rule(order = 2)
+    val plain = PlainLookRule()
+
+    @get:Rule(order = 3)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun started(): ViewfinderController {
@@ -149,6 +154,34 @@ class PresetCarouselTest {
         // Neighbors are then ready, prebaked
         val neighbor = c.plainLook(filmAt(c, 1))
         if (!hot()) compose.waitUntil(20_000) { c.isPrebaked(neighbor) }
+    }
+
+    /** Effects stay in the bar (docs/51 §3.1), and the neighbor is prebaked with their filter, ageing and block. */
+    @Test
+    fun neighborsArePrebakedWithTheEffects() {
+        val c = started()
+        compose.onNodeWithContentDescription(compose.activity.getString(app.nlg.feature.viewfinder.R.string.viewfinder_open_factory)).performClick()
+        compose.openLookSections()
+        for (id in listOf("front_filter", "expired_film", "light_leak", "dust")) compose.toggleEffect(id)
+        compose.waitUntil(20_000) { c.selectedLook?.let { it.filters.size == 1 && it.aging != null && it.adjustments.modules.size == 1 } == true }
+        compose.onNodeWithTag("factory_save").performClick()
+        compose.onNodeWithTag("factory_try_only").performClick()
+        compose.waitForIdle()
+        val look = c.selectedLook!!
+        fun expected(film: String) = c.plainLook(film).look.copy(filters = look.filters, aging = look.aging, adjustments = look.adjustments)
+        val first = visibleFilmAt(c, 1)
+        tapVisible(c, first)
+        compose.waitUntil(20_000) { c.selectedFilm == first }
+        assertEquals(expected(first), c.selectedLook)
+        if (hot()) return
+        val next = filmAt(c, 1)
+        compose.waitUntil(30_000) { c.isPrebaked(c.plainLook(next).copy(look = expected(next))) }
+        val hits = c.stats().prebakeHits
+        tapVisible(c, next)
+        compose.waitUntil(20_000) { c.selectedFilm == next }
+        assertEquals("the look that was prebaked", expected(next), c.selectedLook)
+        assertTrue("no hit in the cache", c.stats().prebakeHits > hits)
+        assertEquals(0.4f, c.effectiveSettings()!!["dust.amount"]!!, 1e-4f)
     }
 
     /** Accessibility (TalkBack): position is announced, "next/previous preset" selects the neighbor and brings it to the center. */

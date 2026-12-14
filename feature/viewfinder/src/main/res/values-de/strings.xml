@@ -23,6 +23,14 @@
     </plurals>
     <string name="viewfinder_more_adjustments">Pro-Werte aktiv</string>
     <string name="viewfinder_look_reset">Auf den Film zurückgesetzt</string>
+    <plurals name="viewfinder_effects">
+        <item quantity="one">%d Effekt</item>
+        <item quantity="other">%d Effekte</item>
+    </plurals>
+    <string name="viewfinder_effects_active">Aktiv: %1$s</string>
+    <string name="viewfinder_effects_open">Effekte anpassen</string>
+    <string name="viewfinder_effects_switch_off">Alle Effekte ausschalten</string>
+    <string name="viewfinder_effects_off">Effekte aus</string>
     <string name="viewfinder_settings">Einstellungen</string>
     <string name="viewfinder_last_photo">Letztes Foto</string>
     <string name="viewfinder_aspect">%1$d:%2$d</string>

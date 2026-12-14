@@ -14,21 +14,26 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -62,7 +67,15 @@ internal fun EffectsSection(library: FilmLibrary, pick: EffectPick, s: Viewfinde
         val (l, n) = e.toggle(pick.look, s, scope)
         pick.onChange(l, n)
     }
-    Section(stringResource(R.string.look_section_effects), "effects", { drawSparkIcon(it) },
+    val view = remember { BringIntoViewRequester() }
+    pick.onShown?.let { shown ->
+        LaunchedEffect(Unit) {
+            withFrameNanos { }  // wait for the layout
+            view.bringIntoView(Rect(0f, 0f, 1f, 1e5f))  // taller than any screen: the title goes to the top
+            shown()
+        }
+    }
+    Section(stringResource(R.string.look_section_effects), "effects", { drawSparkIcon(it) }, Modifier.bringIntoViewRequester(view),
         changed = rows.any { it.isOn(pick.look, s) } || shownEffects(pick.look, s, d, pick.label) != null) {
         EffectTiles(library, pick, s, d, scope.mono) { kept = emptySet() }
         for (e in rows) key(e.id) {
@@ -149,7 +162,7 @@ private fun GlyphButton(label: String, modifier: Modifier, onClick: () -> Unit, 
 private fun DrawScope.stroke(color: Color, x0: Float, y0: Float, x1: Float, y1: Float) =
     drawLine(color, Offset(size.width * x0, size.height * y0), Offset(size.width * x1, size.height * y1), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
 
-internal fun DrawScope.drawCross(color: Color) {
+fun DrawScope.drawCross(color: Color) {
     stroke(color, 0.15f, 0.15f, 0.85f, 0.85f)
     stroke(color, 0.85f, 0.15f, 0.15f, 0.85f)
 }
