@@ -9,6 +9,7 @@
     "collodion.edge": 0.6,
     "core.brightness_ev": 1.2,
     "collodion.ortho": 0.35,
+    "collodion.auto_exposure": 0.7,
     "core.contrast": 0.88,
     "split_tone.shadow": 0,
     "split_tone.high": 0

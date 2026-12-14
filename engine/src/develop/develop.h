@@ -10,6 +10,7 @@
 
 #include "develop/bokeh.h"
 #include "develop/output.h"
+#include "develop/plate_light.h"
 #include "develop/raw.h"
 #include "film/film_pass.h"
 #include "film/pack.h"
@@ -117,6 +118,7 @@ public:
 private:
     Developer& dev_;
     Scene scene_;
+    LightGrid light_;  // of scene_, for the module input dim_ev; the region uses the same
     double aspect_ = 0.0, zoom_ = 1.0, format_long_mm_ = 36.0;
     Rect crop_;  // crop of the output in scene_
     std::vector<uint8_t> uncropped_;  // whole preview image before the crop (reused)

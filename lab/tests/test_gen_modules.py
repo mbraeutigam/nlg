@@ -2437,7 +2437,7 @@ def test_inputs_checked_in_modules():
     # Engine-own inputs (Plan 4b, task 3); what Kotlin sets (DoubleExposure, DarkroomController) stays caller
     engine = {(m.id, i.name) for m in mods.values() for i in m.inputs if i.set_by == "engine"}
     assert engine == {("multi_exposure", "count"), ("multi_exposure", "image_px"), ("adjacency", "amount"),
-                      ("sequence", "folded")}
+                      ("sequence", "folded"), ("sequence", "dim_ev"), ("collodion", "dim_ev")}
     module_h = (REPO / "engine/src/film/module.h").read_text(encoding="utf-8")
     assert f"inline constexpr int kModuleInputCount = {MODULE_INPUT_COUNT};" in module_h
 

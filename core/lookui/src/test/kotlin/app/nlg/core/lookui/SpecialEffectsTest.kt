@@ -88,6 +88,17 @@ class SpecialEffectsTest {
         assertEquals("%.2f s", SpecialEffects.format("sequence.interval_s"))
     }
 
+    /** Wet plate and photo booth expose longer in low light when the card turns them on (the booth without a slider). */
+    @Test
+    fun platesStartWithTheLongerExposure() {
+        for (id in listOf("collodion", "sequence")) {
+            val e = SpecialEffects.ALL.single { it.id == id }
+            assertEquals(1f, e.on["$id.auto_exposure"])
+            assertTrue("$id.auto_exposure" in e.names)
+        }
+        assertTrue("collodion.auto_exposure" in SpecialEffects.ALL.single { it.id == "collodion" }.extraNames)
+    }
+
     @Test
     fun lanternSlideIsAPresentationRow() {
         val e = SpecialEffects.ALL.single { it.id == "lantern_slide" }

@@ -1184,10 +1184,11 @@ PACKAGE = "nlg_modules"
 # image; like the input haze.orientation in the engine); scene_white: XYZ of the scene light with Y = 1 (like
 # PreviewTables::scene_white_xyz, D65 for tables from a folder); base_glow: share 0 ... 1 by which the film lacks an
 # anti-halation layer (from the controls of infrared, for halation); plate: (share 0 ... 1, weights on red, green, blue) of
-# a single emulsion instead of three film layers (from the controls of collodion, infrared and sequence, for lateral_ca).
+# a single emulsion instead of three film layers (from the controls of collodion, infrared and sequence, for lateral_ca);
+# dim_ev: per module the light that its plate is missing, in EV (for the control auto_exposure; like the engine input).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
-              "develop", "orientation", "scene_white", "depth", "base_glow", "plate")
+              "develop", "orientation", "scene_white", "depth", "base_glow", "plate", "dim_ev")
 
 
 def _load(mod_id: str) -> ModuleType:

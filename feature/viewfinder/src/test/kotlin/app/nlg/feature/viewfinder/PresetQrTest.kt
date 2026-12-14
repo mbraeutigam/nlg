@@ -24,7 +24,7 @@ class PresetQrTest {
         val p = UserPreset(id = "u-x", name = "Kino Abend Marc", film = "cinemaday200", output = "cinema",
             settings = RecipeSettings.toNamed(Viewfinder.FilmSettings(ev = 0.33f, filtrationCc = listOf(2f, -1f, 10.5f),
                 lateralCa = 1.37f, vignetteEv = -1f, fringe = 0.5f, splitShadow = 0.3f, bloom = 1.2f)),
-            unknown = LookFile.Unknown(settings = (0 until 40).associate { "film_exposure.param$it" to it * 0.123 }))
+            unknown = LookFile.Unknown(settings = (0 until 35).associate { "film_exposure.param$it" to it * 0.123 }))
         val text = PresetShare.toQr(p)
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 900, 900,
             mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 2))

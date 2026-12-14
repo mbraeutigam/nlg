@@ -62,8 +62,10 @@ object SpecialEffects {
         SpecialEffect("motion_blur", O, mapOf("motion_blur.length" to 0.02f), listOf("angle", "parallax")),
         SpecialEffect("zoom_burst", O, mapOf("zoom_burst.amount" to 0.15f), listOf("protect", "dolly")),
         // Cameras with several frames in one picture (docs/50 #41 to #45): on = the shutter takes a burst, strength = interval
-        SpecialEffect("sequence", O, mapOf("sequence.interval_s" to 0.2f), listOf("kind", "slit", "reverse")),
-        SpecialEffect("collodion", F, mapOf("collodion.amount" to 1f), listOf("ortho", "edge")),
+        SpecialEffect("sequence", O, mapOf("sequence.interval_s" to 0.2f, "sequence.auto_exposure" to 1f),
+            listOf("kind", "slit", "reverse")),
+        SpecialEffect("collodion", F, mapOf("collodion.amount" to 1f, "collodion.auto_exposure" to 1f),
+            listOf("ortho", "edge", "auto_exposure")),
         SpecialEffect("daguerreotype", F, mapOf("daguerreotype.amount" to 1f), listOf("tarnish")),
         SpecialEffect("infrared", F, mapOf("infrared.amount" to 1f), listOf("kind", "foliage", "glow")),
         SpecialEffect("redscale", F, mapOf("redscale.amount" to 1f), listOf("ev")),

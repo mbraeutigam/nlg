@@ -35,9 +35,19 @@ params:
     level: basic
     label: {de: Plattenrand, en: Plate edge}
     help: {de: "Unregelmäßiger dunkler Rand der gegossenen Platte (0 = kein Rand); wirkt nur bei Stärke > 0.", en: "Irregular dark border of the poured plate (0 = no border); acts only with strength > 0."}
+  auto_exposure:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Bei wenig Licht länger belichten, en: Expose longer in low light}
+    help: {de: "Die Platte sieht kaum warmes Licht. Bei Lampenlicht und bei Nacht belichtet sie deshalb länger, bis zu 1,7 Blenden (0 = nie). Am Tag ändert sich nichts.", en: "The plate hardly sees warm light. In lamp light and at night it therefore exposes longer, up to 1.7 stops (0 = never). Daylight photos do not change."}
 viewfinder: same
 textures: []
 reads: [output.kind]
+inputs:
+  - {name: dim_ev, set_by: engine, default: 0}  # how much light the plate is missing, in EV (effects/plate.py)
 selectable: false
 uniforms: 2
 parity:
@@ -45,6 +55,10 @@ parity:
     - name: collodion
       settings: {collodion.amount: 1.0, collodion.ortho: 0.3, collodion.edge: 1.0}
       frame: {frame_w: 0.8, frame_h: 1.0}
+    # Longer exposure in low light: the missing light is given as a number (measuring formula: test_collodion.py)
+    - name: collodion_dim
+      settings: {collodion.amount: 1.0, collodion.ortho: 0.35, collodion.auto_exposure: 0.7}
+      frame: {dim_ev: 2.4}
     # One emulsion, one image: lateral CA without color fringes; half strength keeps its share of them
     - name: collodion_ca
       settings: {collodion.amount: 1.0, collodion.ortho: 0.3, lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}

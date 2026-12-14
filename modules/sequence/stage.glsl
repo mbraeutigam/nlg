@@ -2,7 +2,7 @@
 // Positions p are uv of the scene image (sensor orientation); ux, uy map p to the upright image crop: x = ux.xy · p +
 // ux.z (0 left … 1 right), y = uy.xy · p + uy.z (0 top … 1 bottom). size = scene image in pixels.
 // mod_sequence[0] = (on, kind, slit, reverse), [1] = (ux, 1 = single frame shown in the cells of kind 3 or 4),
-// [2] = (uy, 0)
+// [2] = (uy, factor of the longer exposure in low light, kind 4)
 const float SEQUENCE_GAP = 0.012;         // unexposed gap between two cells, share of the short side of the crop
 const float SEQUENCE_CELL_ASPECT = 1.25;  // photo booth: a cell is at most 5:4; the output has the format of the strip
 const float SEQUENCE_PAPER_MIN = 0.012;   // direct-positive paper: reflectance of the black and of the white
@@ -75,7 +75,9 @@ vec3 sequence_scene_light(vec3 xyz, vec2 p, vec2 px) {
 // Kind 4: the paper is orthochromatic, the light counts as neutral light of its blue and green part
 vec3 sequence_exposure_light(vec3 xyz, vec2 p, vec2 px) {
     if (f.mod_sequence[0].y < 3.5) return xyz;
-    return max(dot(PLATE_W_ORTHO, XYZ_TO_SRGB_L * xyz), 0.0) * SEQUENCE_WHITE;
+    vec3 v = max(dot(PLATE_W_ORTHO, XYZ_TO_SRGB_L * xyz), 0.0) * SEQUENCE_WHITE;
+    if (f.mod_sequence[2].w > 1.0) v *= f.mod_sequence[2].w;
+    return v;
 }
 
 // Kind 4: direct-positive paper, black-and-white and hard: reflectance min + (max − min) · s, s = v / (1 + v), v = K ·

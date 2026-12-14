@@ -308,6 +308,13 @@ static void check_parity(const std::string& dir_name) {
                         CHECK(pass.set_module_inputs(inputs[i].module_id, "orientation", &o, 1));
             };
             set_orientation(1.0f);
+            // dim_ev (light that a plate is missing) goes to every module input of that name
+            auto set_dim = [&](float ev) {
+                for (int i = 0; i < inputs_count; ++i)
+                    if (std::string(inputs[i].name) == "dim_ev")
+                        CHECK(pass.set_module_inputs(inputs[i].module_id, "dim_ev", &ev, 1));
+            };
+            set_dim(0.0f);
             // depth: synthetic depth map of the scene like nlglab.scene_depth.parity_depth (24 × 32, rows rising from 0 at
             // the top edge to the value at the bottom edge); without it each case runs without a depth map
             CHECK_MSG(pass.set_scene_depth(nullptr, 0, 0, err), err);
@@ -316,6 +323,7 @@ static void check_parity(const std::string& dir_name) {
                     if (key == "frame_w") s.frame_w = static_cast<float>(v.num());
                     else if (key == "frame_h") s.frame_h = static_cast<float>(v.num());
                     else if (key == "orientation") set_orientation(static_cast<float>(v.num()));
+                    else if (key == "dim_ev") set_dim(static_cast<float>(v.num()));
                     else if (key == "um_per_px") s.um_per_px = static_cast<float>(v.num());
                     else if (key == "depth") {
                         constexpr int kRows = 24, kCols = 32;
@@ -1150,6 +1158,9 @@ TEST(film_standard_modules_change_image) {
         for (const auto& frame : burst) CHECK_MSG(r.add_exposure(frame, w, h, err, 3), err);
         // Controls that only the capture reads (interval of the burst): no effect on the rendering by design
         const std::vector<std::string> capture_only = {"trichrome.interval_s"};
+        // Light that a plate is missing: otherwise auto_exposure of collodion and sequence has nothing to do
+        const float dim = 3.0f;
+        for (const char* m : {"collodion", "sequence"}) CHECK(pass.set_module_inputs(m, "dim_ev", &dim, 1));
         auto render = [&](const FilmSettings& s) {
             pass.update(s);
             if (r.exposures_stale()) {  // sequence: the fold depends on its controls, like DarkroomSession

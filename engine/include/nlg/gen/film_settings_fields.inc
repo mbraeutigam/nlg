@@ -2,7 +2,7 @@
 // Fields of nlg_film_settings (nlg/nlg.h includes this file in the struct), in the order of the
 // control table engine/src/film/film_settings_fields.h. Comment: qualified name and label.de.
 #ifndef NLG_FILM_SETTING_COUNT
-#define NLG_FILM_SETTING_COUNT 225
+#define NLG_FILM_SETTING_COUNT 227
 #endif
 float ev;  // core.ev
 float push;  // core.push
@@ -21,6 +21,7 @@ float sequence_interval_s;  // sequence.interval_s: Abstand
 float sequence_kind;  // sequence.kind: Kamera
 float sequence_slit;  // sequence.slit: Schlitz
 float sequence_reverse;  // sequence.reverse: Gegenrichtung
+float sequence_auto_exposure;  // sequence.auto_exposure: Bei wenig Licht länger belichten
 float haze_density;  // haze.density: Dichte
 float haze_horizon;  // haze.horizon: Horizont
 float haze_blue;  // haze.blue: Blaustich
@@ -115,6 +116,7 @@ float redscale_ev;  // redscale.ev: Mehrbelichtung
 float collodion_amount;  // collodion.amount: Stärke
 float collodion_ortho;  // collodion.ortho: Orthochromatisch
 float collodion_edge;  // collodion.edge: Plattenrand
+float collodion_auto_exposure;  // collodion.auto_exposure: Bei wenig Licht länger belichten
 float infrared_amount;  // infrared.amount: Stärke
 float infrared_foliage;  // infrared.foliage: Laub
 float infrared_kind;  // infrared.kind: Film

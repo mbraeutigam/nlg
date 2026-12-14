@@ -415,10 +415,12 @@ namespace {
 constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
 
 constexpr float kInputDefault_sequence_folded[] = {0.0f};
+constexpr float kInputDefault_sequence_dim_ev[] = {0.0f};
 constexpr float kInputDefault_haze_orientation[] = {1.0f};
 constexpr float kInputDefault_ground_fog_orientation[] = {1.0f};
 constexpr float kInputDefault_light_rays_orientation[] = {1.0f};
 constexpr float kInputDefault_distortion_orientation[] = {1.0f};
+constexpr float kInputDefault_collodion_dim_ev[] = {0.0f};
 constexpr float kInputDefault_multi_exposure_count[] = {0.0f};
 constexpr float kInputDefault_multi_exposure_ev_last[] = {kNaN};
 constexpr float kInputDefault_multi_exposure_ev_others[] = {kNaN};
@@ -433,6 +435,8 @@ constexpr float kInputDefault_dust_orientation[] = {1.0f};
 constexpr ModuleInputInfo kInputs[] = {
     {kModule_sequence, "sequence", "folded", kInput_sequence_folded,
      kInputSize_sequence_folded, kInputDefault_sequence_folded, true},
+    {kModule_sequence, "sequence", "dim_ev", kInput_sequence_dim_ev,
+     kInputSize_sequence_dim_ev, kInputDefault_sequence_dim_ev, true},
     {kModule_haze, "haze", "orientation", kInput_haze_orientation,
      kInputSize_haze_orientation, kInputDefault_haze_orientation, false},
     {kModule_ground_fog, "ground_fog", "orientation", kInput_ground_fog_orientation,
@@ -441,6 +445,8 @@ constexpr ModuleInputInfo kInputs[] = {
      kInputSize_light_rays_orientation, kInputDefault_light_rays_orientation, false},
     {kModule_distortion, "distortion", "orientation", kInput_distortion_orientation,
      kInputSize_distortion_orientation, kInputDefault_distortion_orientation, false},
+    {kModule_collodion, "collodion", "dim_ev", kInput_collodion_dim_ev,
+     kInputSize_collodion_dim_ev, kInputDefault_collodion_dim_ev, true},
     {kModule_multi_exposure, "multi_exposure", "count", kInput_multi_exposure_count,
      kInputSize_multi_exposure_count, kInputDefault_multi_exposure_count, true},
     {kModule_multi_exposure, "multi_exposure", "ev_last", kInput_multi_exposure_ev_last,
@@ -646,6 +652,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "sequence.reverse") {
         s.sequence_reverse = v;
+        return true;
+    }
+    if (name == "sequence.auto_exposure") {
+        s.sequence_auto_exposure = v;
         return true;
     }
     if (name == "haze.density") {
@@ -1022,6 +1032,10 @@ bool set_module_param(FilmSettings& s, std::string_view name, float v) {
     }
     if (name == "collodion.edge") {
         s.collodion_edge = v;
+        return true;
+    }
+    if (name == "collodion.auto_exposure") {
+        s.collodion_auto_exposure = v;
         return true;
     }
     if (name == "infrared.amount") {
@@ -1523,6 +1537,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"sequence.kind", 0.0f, 4.0f, 0.0f},
     {"sequence.slit", 0.0f, 1.0f, 0.5f},
     {"sequence.reverse", 0.0f, 1.0f, 0.0f},
+    {"sequence.auto_exposure", 0.0f, 1.0f, 0.0f},
     {"haze.density", 0.0f, 0.5f, 0.0f},
     {"haze.horizon", 0.0f, 1.0f, 0.45f},
     {"haze.blue", 0.0f, 4.0f, 1.5f},
@@ -1600,6 +1615,7 @@ constexpr StandardLiveParam kStandardLiveParams[] = {
     {"collodion.amount", 0.0f, 1.0f, 0.0f},
     {"collodion.ortho", 0.0f, 1.0f, 0.0f},
     {"collodion.edge", 0.0f, 1.0f, 0.5f},
+    {"collodion.auto_exposure", 0.0f, 1.0f, 0.0f},
     {"infrared.amount", 0.0f, 1.0f, 0.0f},
     {"infrared.foliage", 0.0f, 2.0f, 1.0f},
     {"infrared.kind", 0.0f, 1.0f, 0.0f},

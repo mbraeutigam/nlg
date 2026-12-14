@@ -979,6 +979,8 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     if (camera_start_.load(std::memory_order_relaxed) && gpu_idle_locked() && camera_start_.exchange(false)) {
         clear_imports();
         meter_retry_.reset();
+        light_ = {};
+        plate_dim_.reset();
     }
     // Values of the main thread for this frame (own locks, docs/38 §13)
     const bool hq = hq_.load();
@@ -1093,6 +1095,8 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
         lift_.reset();
         lift_ts_ = 0;
         lift_need_.store(0.0, std::memory_order_relaxed);
+        light_ = {};
+        plate_dim_.reset();
     }
     timing_->stamp(cmd_, 1);
     // Camera exposure for this frame (docs/22 §6): the viewfinder shows the image of the camera auto mode, back-calculates its
@@ -1125,6 +1129,7 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
     preview::FilmSettings shown{}, fade_shown{};
     if (use_film) {
         shown = shown_of(settings);
+        apply_plate(shown, timestamp_ns);
         film_->update(shown);
     }
     if (fade) {
@@ -1414,6 +1419,8 @@ bool Viewfinder::frame(AHardwareBuffer* buffer, int64_t timestamp_ns, std::strin
             lift_ts_ = timestamp_ns;
             if (film_) lift_.update(scene, dt);
             lift_need_.store(lift_.need(), std::memory_order_relaxed);
+            store_light();
+            light_ev_ = PlateDim::light_ev(comp_ev, lift_.need());
         }
     }
     if (lost(r)) return fail(kDeviceLost);
@@ -1660,6 +1667,36 @@ void Viewfinder::calib_apply(int64_t timestamp_ns) {
     const float(*lut)[3] = CameraCalib::kApply && calib_.active() ? reinterpret_cast<const float(*)[3]>(calib_.applied().data()) : nullptr;
     if (film_) film_->set_camera_correction(lut, CameraCalib::kLo, CameraCalib::kStep);
     if (fading_ && fading_->film) fading_->film->set_camera_correction(lut, CameraCalib::kLo, CameraCalib::kStep);
+}
+
+// Grid of the metered frame like the film sees it: with the camera calibration (cam_corr in scene_xyz, film_common.glsl)
+void Viewfinder::store_light() {
+    light_ = {meter_->rgb_grid(), meter_->grid_w(), meter_->grid_h()};
+    std::lock_guard<std::mutex> lock(calib_mutex_);
+    if (!CameraCalib::kApply || !calib_.active()) return;
+    const CameraCalib::Lut& lut = calib_.applied();
+    for (size_t k = 0; k + 2 < light_.rgb.size(); k += 3) {
+        float* c = &light_.rgb[k];
+        const float y = std::max(0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2], 1e-6f);
+        const float tr = (std::log2(y) - CameraCalib::kLo) / CameraCalib::kStep;
+        const float t = std::clamp(tr, 0.0f, float(CameraCalib::kBins - 1));
+        const int i = int(t), j = std::min(i + 1, CameraCalib::kBins - 1);
+        const float fade = std::clamp(1.0f + tr, 0.0f, 1.0f);
+        for (int r = 0; r < 3; ++r) c[r] *= std::exp2(fade * (lut[i][r] + (lut[j][r] - lut[i][r]) * (t - float(i))));
+    }
+}
+
+// The plate exposes longer in low light like in the photo (develop::set_plate_light), smoothed over time. The fading film
+// keeps its last value.
+void Viewfinder::apply_plate(const preview::FilmSettings& s, int64_t timestamp_ns) {
+    const develop::PlateUse use = develop::plate_use(s);
+    if (use.on && !light_.rgb.empty())
+        plate_dim_.update(develop::plate_dim_ev(light_, use.w) - light_ev_,
+                          plate_ts_ > 0 ? double(timestamp_ns - plate_ts_) * 1e-9 : 0.0);
+    else
+        plate_dim_.reset();
+    plate_ts_ = timestamp_ns;
+    develop::set_plate_dim(*film_, use, plate_dim_.ev());
 }
 
 // Exposure for the timestamp; if it is missing (result comes after the image), the newest older one or the newest.

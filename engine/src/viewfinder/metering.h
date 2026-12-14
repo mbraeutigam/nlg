@@ -74,6 +74,28 @@ private:
     bool started_ = false;
 };
 
+// Light that the plate is missing (develop::plate_dim_ev) for the viewfinder image, in EV, smoothed like the lift. It is
+// measured with the goal of the lift, not with the lift of the moment: otherwise the exposure of the plate would first rise
+// and then fall again when the scene gets darker. Only read: it does not change the meter value, the lift or the camera.
+class PlateDim {
+public:
+    static constexpr double kTauS = 0.3;
+    // Shift from the grid of the camera image to the light of the photo: without the compensation of the camera, with the
+    // full lift for need (DisplayLift::need)
+    static double light_ev(double comp_ev, double need);
+    // goal: missing light in EV; dt: seconds since the last call. The first value counts immediately.
+    double update(double goal, double dt);
+    double ev() const { return ev_; }
+    void reset() {
+        ev_ = 0.0;
+        started_ = false;
+    }
+
+private:
+    double ev_ = 0.0;
+    bool started_ = false;
+};
+
 // Retry after an error (exposure meter, swapchain): the next try at most every interval_ns; reset() allows it at once.
 class Retry {
 public:

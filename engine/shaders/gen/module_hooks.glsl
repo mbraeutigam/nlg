@@ -16,7 +16,7 @@ vec3 scene_optics_scene_source(vec2 p, vec2 px) {
 // Positions p are uv of the scene image (sensor orientation); ux, uy map p to the upright image crop: x = ux.xy · p +
 // ux.z (0 left … 1 right), y = uy.xy · p + uy.z (0 top … 1 bottom). size = scene image in pixels.
 // mod_sequence[0] = (on, kind, slit, reverse), [1] = (ux, 1 = single frame shown in the cells of kind 3 or 4),
-// [2] = (uy, 0)
+// [2] = (uy, factor of the longer exposure in low light, kind 4)
 const float SEQUENCE_GAP = 0.012;         // unexposed gap between two cells, share of the short side of the crop
 const float SEQUENCE_CELL_ASPECT = 1.25;  // photo booth: a cell is at most 5:4; the output has the format of the strip
 const float SEQUENCE_PAPER_MIN = 0.012;   // direct-positive paper: reflectance of the black and of the white
@@ -89,7 +89,9 @@ vec3 sequence_scene_light(vec3 xyz, vec2 p, vec2 px) {
 // Kind 4: the paper is orthochromatic, the light counts as neutral light of its blue and green part
 vec3 sequence_exposure_light(vec3 xyz, vec2 p, vec2 px) {
     if (f.mod_sequence[0].y < 3.5) return xyz;
-    return max(dot(PLATE_W_ORTHO, XYZ_TO_SRGB_L * xyz), 0.0) * SEQUENCE_WHITE;
+    vec3 v = max(dot(PLATE_W_ORTHO, XYZ_TO_SRGB_L * xyz), 0.0) * SEQUENCE_WHITE;
+    if (f.mod_sequence[2].w > 1.0) v *= f.mod_sequence[2].w;
+    return v;
 }
 
 // Kind 4: direct-positive paper, black-and-white and hard: reflectance min + (max − min) · s, s = v / (1 + v), v = K ·
@@ -1027,7 +1029,8 @@ vec3 redscale_exposure_light(vec3 xyz, vec2 p, vec2 px) {
 // Output (print.color, before all other modules): neutral gray of the same luminance, mixed with amount. One emulsion has no
 // dye layers, so the color balance of the film must not tint it. Black-and-white paper (out_kind 3) stays: it is
 // monochrome by itself, its color is the paper and its toning.
-// mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, 0, 0)
+// mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, factor of the longer exposure in
+// low light, 0)
 const vec3 COLLODION_WHITE = vec3(0.9505, 1.0, 1.089);  // SRGB_TO_XYZ_L * (1, 1, 1)
 const float COLLODION_EDGE_MIN = 0.1;
 
@@ -1035,6 +1038,7 @@ vec3 collodion_exposure_light(vec3 xyz, vec2 p, vec2 px) {
     vec3 w = mix(PLATE_W_BLUE, PLATE_W_ORTHO, f.mod_collodion[0].z);
     float s = max(dot(w, XYZ_TO_SRGB_L * xyz), 0.0);
     vec3 v = mix(xyz, s * COLLODION_WHITE, f.mod_collodion[0].y);
+    if (f.mod_collodion[1].z > 1.0) v *= f.mod_collodion[1].z;
     if (f.mod_collodion[0].w > 0.0) {
         vec2 asp = lens_aspect();
         vec2 d = (p - 0.5) * asp;

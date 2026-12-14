@@ -64,6 +64,10 @@ it is (kind 0).
   (Y / 0.18)². K keeps 0.18. The slope there is 1.5 in the logarithm: harder than normal paper. Slightly warm base.
   The paper has one emulsion, so a lens with lateral color gives one displaced image (`plate(u)`, computed by
   `modules/lateral_ca`). Before 14.12.2026 color fringes showed below 100 % film strength.
+- **Longer exposure in low light** (`auto_exposure`, kind 4 only): the paper does not see red light and its curve squares the
+  rest, so a night photo would sink into black. The light of the paper is multiplied by up to 2^1.7. Measurement and formula
+  are those of the wet plate (`modules/collodion/README.md`, input `dim_ev`), with the weights of the paper. All frames of a
+  burst get the value of the first one.
 
 | Control | Default | Meaning |
 |---|---|---|
@@ -71,6 +75,7 @@ it is (kind 0).
 | `sequence.kind` | 0 | camera, see above (whole steps) |
 | `sequence.slit` | 0.5 | 0 … 1, kinds 0 and 1 |
 | `sequence.reverse` | 0 | 0 or 1, kinds 0 and 1: from the bottom, or time from right to left |
+| `sequence.auto_exposure` | 0 | Kind 4: longer exposure in low light, 0 = never, 1 = up to 1.7 EV |
 
 - Without further frames (a photo taken without the burst, and the viewfinder): a still scene. Kinds 0 to 2 change nothing,
   kinds 3 and 4 show the one frame in all cells (hook `scene.light`, order 5, before all other modules of the hook). The

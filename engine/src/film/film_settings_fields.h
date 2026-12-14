@@ -46,6 +46,7 @@
     X("sequence.kind", "sequence.kind", sequence_kind, sequence_kind, 0.0f, false)                                              \
     X("sequence.slit", "sequence.slit", sequence_slit, sequence_slit, 0.5f, false)                                              \
     X("sequence.reverse", "sequence.reverse", sequence_reverse, sequence_reverse, 0.0f, false)                                  \
+    X("sequence.auto_exposure", "sequence.auto_exposure", sequence_auto_exposure, sequence_auto_exposure, 0.0f, false)          \
     X("haze.density", "haze.density", haze_density, haze_density, 0.0f, false)                                                  \
     X("haze.horizon", "haze.horizon", haze_horizon, haze_horizon, 0.45f, false)                                                 \
     X("haze.blue", "haze.blue", haze_blue, haze_blue, 1.5f, false)                                                              \
@@ -140,6 +141,7 @@
     X("collodion.amount", "collodion.amount", collodion_amount, collodion_amount, 0.0f, false)                                  \
     X("collodion.ortho", "collodion.ortho", collodion_ortho, collodion_ortho, 0.0f, false)                                      \
     X("collodion.edge", "collodion.edge", collodion_edge, collodion_edge, 0.5f, false)                                          \
+    X("collodion.auto_exposure", "collodion.auto_exposure", collodion_auto_exposure, collodion_auto_exposure, 0.0f, false)      \
     X("infrared.amount", "infrared.amount", infrared_amount, infrared_amount, 0.0f, false)                                      \
     X("infrared.foliage", "infrared.foliage", infrared_foliage, infrared_foliage, 1.0f, false)                                  \
     X("infrared.kind", "infrared.kind", infrared_kind, infrared_kind, 0.0f, false)                                              \

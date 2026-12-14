@@ -167,3 +167,17 @@ def test_paper():
 def test_parity_info():
     assert LAB.parity_info("sequence_slit", {}) == {"burst_frames": 3}
     assert LAB.parity_info("sequence_single", {}) == {}
+
+
+def test_paper_exposes_longer_in_low_light():
+    """Only kind 4 with the control and missing light; the other kinds have no paper."""
+    xyz = _random()
+    p, px = pixel_grid(H, W)
+    run = lambda **kw: reg.LAB["sequence"].exposure_light(xyz, {"p": p, "px": px}, _u(interval_s=1.0, **kw))  # noqa: E731
+    booth = run(kind=4)
+    dim = {"dim_ev": {"sequence": 2.3}}
+    np.testing.assert_allclose(run(kind=4, auto_exposure=1.0, **dim), booth * 2.0, rtol=1e-6)  # 1.25 * (2.3 - 1.5) = 1 EV
+    assert np.array_equal(run(kind=4, auto_exposure=0.0, **dim), booth)
+    assert np.array_equal(run(kind=4, auto_exposure=1.0), booth)  # not measured
+    assert np.array_equal(run(kind=4, auto_exposure=1.0, dim_ev={"collodion": 3.0}), booth)  # light for the wet plate
+    assert run(kind=3, auto_exposure=1.0, **dim) is xyz

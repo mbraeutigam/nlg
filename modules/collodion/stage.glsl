@@ -6,7 +6,8 @@
 // Output (print.color, before all other modules): neutral gray of the same luminance, mixed with amount. One emulsion has no
 // dye layers, so the color balance of the film must not tint it. Black-and-white paper (out_kind 3) stays: it is
 // monochrome by itself, its color is the paper and its toning.
-// mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, 0, 0)
+// mod_collodion[0] = (on, amount, ortho, edge), mod_collodion[1] = (frame_w, frame_h, factor of the longer exposure in
+// low light, 0)
 const vec3 COLLODION_WHITE = vec3(0.9505, 1.0, 1.089);  // SRGB_TO_XYZ_L * (1, 1, 1)
 const float COLLODION_EDGE_MIN = 0.1;
 
@@ -14,6 +15,7 @@ vec3 collodion_exposure_light(vec3 xyz, vec2 p, vec2 px) {
     vec3 w = mix(PLATE_W_BLUE, PLATE_W_ORTHO, f.mod_collodion[0].z);
     float s = max(dot(w, XYZ_TO_SRGB_L * xyz), 0.0);
     vec3 v = mix(xyz, s * COLLODION_WHITE, f.mod_collodion[0].y);
+    if (f.mod_collodion[1].z > 1.0) v *= f.mod_collodion[1].z;
     if (f.mod_collodion[0].w > 0.0) {
         vec2 asp = lens_aspect();
         vec2 d = (p - 0.5) * asp;

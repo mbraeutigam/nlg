@@ -44,6 +44,22 @@ double DisplayLift::update(double meter, double dt) {
     return ev_;
 }
 
+double PlateDim::light_ev(double comp_ev, double need) {
+    return std::clamp(need, 0.0, DisplayLift::kMaxEv) - (std::isfinite(comp_ev) ? comp_ev : 0.0);
+}
+
+double PlateDim::update(double goal, double dt) {
+    if (!std::isfinite(goal)) return ev_;
+    if (!started_) {
+        ev_ = goal;
+        started_ = true;
+        return ev_;
+    }
+    const double t = std::clamp(std::isfinite(dt) ? dt : 0.0, 0.0, 0.5);
+    ev_ += (goal - ev_) * (1.0 - std::exp(-t / kTauS));
+    return ev_;
+}
+
 double DisplayLift::shown(double comp_ev) const {
     const double c = std::isfinite(comp_ev) ? comp_ev : 0.0;
     return std::clamp(ev_, 0.0, kMaxShownEv + std::max(c, 0.0));

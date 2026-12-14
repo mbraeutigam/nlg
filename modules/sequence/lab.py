@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from nlglab import modkit
+from nlglab.effects.plate import auto_exposure
 from nlglab.scene_sample import XYZ_TO_SRGB, keep_light, scene_at
 
 __all__ = ["fold_burst", "scene_light", "exposure_light", "print_color", "plate", "parity_info", "band", "cells", "axes"]
@@ -162,11 +163,13 @@ def plate(u: dict) -> tuple[float, np.ndarray]:
 
 
 def exposure_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
-    """xyz (..., 3) light; kind 4: neutral light of the blue and green part (orthochromatic paper)."""
+    """xyz (..., 3) light; kind 4: neutral light of the blue and green part (orthochromatic paper), with the
+    longer exposure in low light (auto_exposure, dim_ev)."""
     st = _state(u)
     if st is None or st[0] != 4:
         return xyz
     s = np.maximum(np.asarray(xyz, np.float64) @ (W_ORTHO @ XYZ_TO_SRGB), 0.0)
+    s = s * auto_exposure(u.get("auto_exposure", 0.0), (u.get("dim_ev") or {}).get(KEY, 0.0))
     return (s[..., None] * WHITE).astype(np.result_type(xyz, np.float32), copy=False)
 
 

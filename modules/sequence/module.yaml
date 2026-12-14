@@ -50,11 +50,20 @@ params:
     level: basic
     label: {de: Gegenrichtung, en: Reverse}
     help: {de: "Laufrichtung des Verschlusses oder der Zeitachse: 0 = von oben oder von links, 1 = von unten oder von rechts (Spaltkamera: 1 für Bewegung nach rechts).", en: "Direction of the shutter or of the time axis: 0 = from the top or the left, 1 = from the bottom or the right (slit camera: 1 for movement to the right)."}
+  auto_exposure:
+    kind: number
+    art: live
+    default: 0.0
+    range: [0, 1]
+    level: basic
+    label: {de: Bei wenig Licht länger belichten, en: Expose longer in low light}
+    help: {de: "Nur Fotoautomat: Das Papier sieht kein rotes Licht. Bei Lampenlicht und bei Nacht belichtet es deshalb länger, bis zu 1,7 Blenden (0 = nie). Am Tag ändert sich nichts.", en: "Photo booth only: the paper does not see red light. In lamp light and at night it therefore exposes longer, up to 1.7 stops (0 = never). Daylight photos do not change."}
 viewfinder: same
 textures: []
 reads: [scene.xyz]
 inputs:
   - {name: folded, set_by: engine, default: 0}
+  - {name: dim_ev, set_by: engine, default: 0}  # how much light the paper is missing, in EV (effects/plate.py)
 selectable: false
 uniforms: 3
 parity:
@@ -81,6 +90,9 @@ parity:
     - name: sequence_booth_turned  # the same in portrait, zoom 1.25
       settings: {sequence.interval_s: 1.0, sequence.kind: 4}
       frame: {frame_w: 0.8, frame_h: 0.367, orientation: 6}
+    - name: sequence_booth_dim  # longer exposure in low light
+      settings: {sequence.interval_s: 1.0, sequence.kind: 4, sequence.auto_exposure: 1}
+      frame: {frame_w: 1.0, frame_h: 0.458, dim_ev: 2.4}
     - name: sequence_single
       settings: {sequence.interval_s: 0.1, sequence.kind: 1}
     - name: sequence_lenses_single

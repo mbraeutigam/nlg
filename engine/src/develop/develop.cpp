@@ -209,6 +209,7 @@ bool DarkroomSession::open(const std::string& dng_path, int max_size, Meter mete
     // Crop as in Developer::develop (output_crop on the scene before rotating), so the preview shows the format
     // of the photo
     crop_ = output_crop(scene_.width, scene_.height, aspect_, zoom_);
+    light_ = light_grid(scene_.xyz, scene_.width, scene_.height, zoom_);
     return true;
 }
 
@@ -373,6 +374,7 @@ bool DarkroomSession::prepare_render(const preview::FilmSettings* settings, bool
     // Relate the vignette to the crop of the photo (format, zoom), as in Developer::develop
     s.frame_w = float(crop_.w) / float(std::max(scene_.width, 1));
     s.frame_h = float(crop_.h) / float(std::max(scene_.height, 1));
+    set_plate_light(*pass_, s, light_);
     pass_->update(s);
     if (renderer_ && renderer_->exposures_stale()) {  // controls of the module sequence changed: fold the burst again
         renderer_->clear_exposures();
@@ -479,6 +481,7 @@ bool DarkroomSession::render_detail_into(const preview::FilmSettings* settings, 
     s.encode_srgb = false;
     // Grain, halation and adjacency effects at the scale of the photo at full resolution (full_ is already cropped)
     s.um_per_px = detail_um();
+    set_plate_light(*detail_pass_, s, light_);  // of the whole scene, not of the region
     detail_pass_->update(s);
     return detail_renderer_->render_region_rgba8(x, y, dst, capacity, ox, oy, error);
 }
@@ -527,6 +530,7 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
     out.orientation = scene.orientation;
     out.clipped_share = scene.clipped_share;
     out.cct_k = req.cct_k > 0.0 ? req.cct_k : scene.cct;
+    const LightGrid light = light_grid(scene.xyz, scene.width, scene.height, req.file.zoom);
 #if NLG_BOKEH
     if (req.bokeh.on) {  // Bokeh in the OPTIK slot, before the film (docs/03 §2); pixel size like the film pass
         const auto t_b = std::chrono::steady_clock::now();
@@ -594,6 +598,7 @@ bool Developer::develop(const Request& req, Result& out, std::string& error) {
     // The whole scene is rendered, cropped only afterwards: the vignette relates to the crop (docs/34)
     s.frame_w = float(crop.w) / float(std::max(scene.width, 1));
     s.frame_h = float(crop.h) / float(std::max(scene.height, 1));
+    set_plate_light(pass, s, light);
     pass.update(s);
     // Memory (12 M3): scene as fp16 directly into the staging buffer, then free it; result directly as 8 bit
     preview::OffscreenRenderer renderer(ctx(), pass);

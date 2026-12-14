@@ -116,6 +116,7 @@ add_library(nlg_core STATIC
   src/develop/jpegdec.cpp
   src/develop/merge.cpp
   src/develop/opcodes.cpp
+  src/develop/plate_light.cpp
   src/develop/raw.cpp
   src/util/json.cpp
   src/film/tables.cpp
@@ -189,6 +190,7 @@ if(NLG_BUILD_TESTS)
     tests/test_bokeh.cpp
     tests/test_stack.cpp
     tests/test_metering.cpp
+    tests/test_plate_light.cpp
     tests/test_camera_calib.cpp
     tests/test_strength.cpp
     tests/test_lens.cpp

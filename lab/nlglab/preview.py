@@ -33,12 +33,14 @@ import numpy as np
 from . import __version__, modkit
 from .hue import LN10, keep_hue_lin, keep_hue_log, look_spread, scan_gamma
 from .context import Context, VirtualCamera
+from .effects.plate import dim_ev
 from .gen import modules as gen_modules
 from .modkit import Lut3D, bilinear, half, lerp1d
 from .module_bake import BakeContext, BakeOut, baked_plugins, exclusive_keep
 from .modules_schema import RETIRED_MANIFEST_KEYS
 from .pipeline import Pipeline, build, prepare
 from .presets import PresetLibrary
+from .sources.raw import luma_grid
 from .spectral import illuminant as get_illuminant
 from .upsampling import SHAPE_S
 
@@ -57,7 +59,7 @@ RECIP_LOG_E = (-7.0, 5.0)  # range of the reciprocity table, log10 lx
 # Frame entries of the lab that are not controls (PreviewRenderer.uniforms(**frame)): exposure time, paper times and
 # EV offset of the print, source of the prepasses, viewfinder instead of photo, image crop
 LAB_FRAME_INPUTS = ("frame_w", "frame_h", "shutter_s", "paper_times", "print_ev_offset", "prepass_source", "viewfinder",
-                    "orientation", "scene_white", "depth", "um_per_px")
+                    "orientation", "scene_white", "depth", "um_per_px", "dim_ev")
 # Controls of the core without lab computation: only the neutral value (tolerance) is allowed, otherwise ValueError (R58).
 # Empty since docs/49 TST-16: core.shadows is computed in _film_out like film_pass.cpp.
 LAB_UNSUPPORTED: dict[str, tuple[float, float]] = {}
@@ -530,11 +532,12 @@ class PreviewRenderer:
         # photo; the film pass runs on the unrotated image, like the input haze.orientation in the engine), scene_white
         # (XYZ of the scene light, Y = 1; the engine takes it from the pack, PreviewTables::scene_white_xyz, D65 for tables
         # from a folder), depth (depth map of the scene over the film-pass image, 1 = near; None = without, a number = the
-        # synthetic map of the parity cases, nlglab.scene_depth)
+        # synthetic map of the parity cases, nlglab.scene_depth), dim_ev (light that a plate is missing, in EV; None =
+        # measured from the scene)
         u.update({"frame_w": 1.0, "frame_h": 1.0, "shutter_s": m.get("reciprocity", {}).get("exposureTimeS", 1 / 125),
                   "paper_times": out.get("times", [0.5, 0.5]), "print_ev_offset": 0.0, "prepass_source": "current",
                   "viewfinder": False, "orientation": 1,
-                  "scene_white": (0.95047, 1.0, 1.08883), "depth": None, "um_per_px": None})
+                  "scene_white": (0.95047, 1.0, 1.08883), "depth": None, "um_per_px": None, "dim_ev": None})
         u.update({k: v for k, v in settings.items() if v is not None})
         u.update({k: v for k, v in frame.items() if v is not None})
         for k, (neutral, tol) in LAB_UNSUPPORTED.items():
@@ -560,6 +563,7 @@ class PreviewRenderer:
         p, px = modkit.pixel_grid(h, w)
         pxf = px.reshape(-1, 2)
         hs = self._settings(u, um, h, w)
+        hs["dim_ev"] = self._dim_ev(scene_xyz, u)
         # Inputs of the call sites only in the lab (gen_modules.LAB_ONLY_HOOKS, modules with lab_hook)
         lab_inputs = dict(frames=frames, sandwich=sandwich)
 
@@ -625,6 +629,26 @@ class PreviewRenderer:
                     plate=max((gen_modules.LAB[mod_id].plate(gen_modules.module_settings(mod_id, m))
                                for mod_id, _ in gen_modules.HOOKS["exposure.light"]
                                if hasattr(gen_modules.LAB[mod_id], "plate")), key=lambda p: p[0]))
+
+    def _dim_ev(self, scene_xyz: np.ndarray, u: dict) -> dict[str, float]:
+        """Light that the plate is missing, in EV, per module with the control auto_exposure (like develop::set_plate_light).
+        Measured on the whole scene before all modules (a burst: its first frame). Only the first single emulsion in the
+        order of the hook exposure.light: the others get its light."""
+        m = dict(u, manifest=self.m)
+        for mod_id, _ in gen_modules.HOOKS["exposure.light"]:
+            if f"{mod_id}.auto_exposure" not in gen_modules.DEFAULTS:
+                continue
+            s = gen_modules.module_settings(mod_id, m)
+            share, weights = gen_modules.LAB[mod_id].plate(s)
+            if not share > 0.0:
+                continue
+            if not float(s["auto_exposure"]) > 0.0:
+                return {}
+            if u["dim_ev"] is not None:
+                return {mod_id: float(u["dim_ev"])}
+            grid = np.stack([luma_grid(np.asarray(scene_xyz)[..., c]) for c in range(3)], axis=-1)
+            return {mod_id: dim_ev(grid @ XYZ_TO_SRGB.T, weights)}
+        return {}
 
     def _expose(self, scene_xyz: np.ndarray, u: dict, p: np.ndarray, px: np.ndarray, pxf: np.ndarray,
                 settings: dict) -> tuple[np.ndarray, dict, dict]:

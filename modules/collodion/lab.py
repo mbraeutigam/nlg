@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from nlglab.effects.plate import plate_weights
+from nlglab.effects.plate import auto_exposure, plate_weights
 from nlglab.scene_sample import SRGB_TO_XYZ, XYZ_TO_SRGB, aspect
 
 __all__ = ["exposure_light", "plate", "print_color", "weights", "XYZ_TO_SRGB", "SRGB_TO_XYZ"]
@@ -46,7 +46,8 @@ def _smoothstep(e0, e1, x):
 
 def exposure_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     """xyz (..., 3) scene light; ctx: p (..., 2) position in uv. u: amount (0 … 1, 0 = off), ortho (0 … 1), edge
-    (0 … 1), frame_w, frame_h (image crop), width, height (aspect ratio like lens_aspect())."""
+    (0 … 1), auto_exposure (0 … 1) with dim_ev (longer exposure in low light), frame_w, frame_h (image crop), width, height
+    (aspect ratio like lens_aspect())."""
     amount = float(np.clip(u["amount"], 0.0, 1.0))
     if not amount > 0.0:  # off: like mod_collodion[0].x = 0
         return xyz
@@ -54,6 +55,7 @@ def exposure_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     x = np.asarray(xyz, np.float64)
     s = np.maximum((x @ XYZ_TO_SRGB.T) @ weights(u["ortho"]), 0.0)
     v = x + (s[..., None] * WHITE - x) * amount
+    v = v * auto_exposure(u.get("auto_exposure", 0.0), (u.get("dim_ev") or {}).get("collodion", 0.0))
     if edge > 0.0:
         frame = np.array([np.clip(u.get("frame_w", 1.0), 1e-3, 1.0), np.clip(u.get("frame_h", 1.0), 1e-3, 1.0)])
         asp = aspect(u)

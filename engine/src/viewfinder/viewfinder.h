@@ -16,6 +16,7 @@
 #include <string>
 #include <vector>
 
+#include "develop/plate_light.h"
 #include "film/film_pass.h"
 #include "film/film_extras.h"
 #include "multi_exposure/prepass/multi_exposure.h"  // Viewfinder holds MultiExposure (Plan 5b, scope cut 4)
@@ -230,6 +231,14 @@ private:
     std::atomic<double> lift_need_{0.0};  // lift_.need() for lift_need() without mutex_
     DisplayLift lift_;      // global lift (docs/22 §6)
     int64_t lift_ts_ = 0;   // timestamp of the last meter value for smoothing
+    // Longer exposure of a plate in low light (module input dim_ev): grid of the last metered frame with the camera
+    // calibration, its shift to the light of the photo (PlateDim::light_ev) and the smoothed value
+    develop::LightGrid light_;
+    double light_ev_ = 0.0;
+    PlateDim plate_dim_;
+    int64_t plate_ts_ = 0;
+    void store_light();                                                     // light_ from the meter
+    void apply_plate(const preview::FilmSettings& s, int64_t timestamp_ns);  // input dim_ev of film_
     // Exposure per frame (docs/22 §6)
     // protects frame_exposures_; mutex_ is held in frame() for up to 0.7 s and blocked the camera thread
     mutable std::mutex exposures_mutex_;

@@ -19,6 +19,7 @@
 
 #include "color_util.h"
 #include "develop/bokeh.h"
+#include "develop/plate_light.h"
 #include "film/pack.h"  // float_to_half
 #include "film/view_bokeh.h"
 #include "film/film_extras.h"
@@ -406,6 +407,79 @@ TEST(viewfinder_spirit_copy_starts_at_the_top) {
             std::printf("    %s EXIF %.0f: green at the start %.1f, at the end %.1f\n", front ? "front" : "rear ", exif, start, end);
             CHECK_MSG(end - start > 15.0, std::string(front ? "front" : "rear") + " EXIF " + std::to_string(int(exif)));
         }
+    }
+}
+
+// A wet plate in lamp light exposes longer in the viewfinder as in the photo of the same scene (develop::set_plate_light),
+// in daylight not at all. The camera image is dark: the viewfinder lifts it, the plate only adds its own part.
+TEST(viewfinder_plate_exposes_like_photo) {
+    constexpr int W = 192, H = 192;
+    nlg::preview::PreviewTables tables;
+    std::string skip;
+    if (!load_set("warm400_neutral", tables, skip)) SKIP(skip);
+    Harness hs(W, H);
+    if (!hs.skip.empty()) SKIP(hs.skip);
+    const Quads lamp{{{110, 70, 30}, {90, 60, 30}, {120, 70, 35}, {100, 55, 25}}};
+    const Quads day{{{110, 110, 120}, {90, 100, 110}, {130, 125, 120}, {110, 110, 110}}};
+    std::string err;
+    CHECK_MSG(hs.vf->set_film(&tables, err), err);
+    auto settings = hs.vf->film_settings();
+    settings.grain = settings.halation = settings.bloom = settings.lateral_ca = 0.0f;
+    settings.collodion_amount = 1.0f;
+    settings.collodion_ortho = 0.35f;
+    settings.collodion_edge = 0.0f;
+    for (const bool night : {true, false}) {
+        const Quads& q = night ? lamp : day;
+        CameraBuffer cam(W, H, quadrant_pattern(q, W, H));
+        CHECK(cam.buffer != nullptr);
+        if (!cam.buffer) return;
+        double shown[2] = {};
+        for (const bool on : {false, true}) {
+            settings.collodion_auto_exposure = on ? 1.0f : 0.0f;
+            hs.vf->set_film_settings(settings);
+            std::vector<uint8_t> img;
+            for (int i = 0; i < 60; ++i) {  // 2 s: lift and plate are settled
+                bool drawn = false;
+                CHECK_MSG(hs.frame(cam, img, drawn, err), err);
+            }
+            CHECK_MSG(hs.settle(cam, q, img, err), err);
+            if (img.empty()) return;
+            for (const Rgb& c : quads_of(img, W, H)) shown[on] += std::pow(c[1] / 255.0, 2.2) / 4.0;
+        }
+        // Photo of the same scene: the light of the camera image with the full lift, measured like the development
+        const double need = std::clamp(hs.vf->lift_need(), 0.0, 5.0);
+        std::vector<float> in(size_t(W) * H * 3), xyz(in.size());
+        const auto pattern = quadrant_pattern(q, W, H);
+        for (int y = 0; y < H; ++y)
+            for (int x = 0; x < W; ++x) {
+                double lin[3];
+                const size_t i = (size_t(y) * W + x) * 3;
+                for (int k = 0; k < 3; ++k) {
+                    in[i + k] = float(pattern(x, y)[size_t(k)] / 255.0);
+                    lin[k] = std::pow((in[i + k] + 0.055) / 1.055, 2.4) * std::exp2(need);
+                }
+                xyz[i] = float(0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]);
+                xyz[i + 1] = float(0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]);
+                xyz[i + 2] = float(0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]);
+            }
+        nlg::preview::FilmPass pass(hs.ctx);
+        CHECK_MSG(pass.create(tables, err), err);
+        settings.encode_srgb = pass.defaults().encode_srgb;
+        auto s = shown_like_viewfinder(settings, W, H);
+        s.ev += float(need);
+        nlg::develop::set_plate_light(pass, s, nlg::develop::light_grid(xyz, W, H, 1.0));
+        pass.update(s);
+        nlg::preview::OffscreenRenderer r(hs.ctx, pass);
+        CHECK_MSG(r.set_input(in, W, H, err), err);
+        std::vector<uint8_t> ref;
+        CHECK_MSG(r.render_rgba8(ref, nullptr, err), err);
+        double photo = 0.0;
+        for (const Rgb& c : quads_of(ref, W, H)) photo += std::pow(c[1] / 255.0, 2.2) / 4.0;
+        const double gain = std::log2(shown[1] / shown[0]), apart = std::log2(shown[1] / photo);
+        std::printf("    %s: lift %.2f EV, plate in the viewfinder %+.2f EV, against the photo %+.3f EV\n",
+                    night ? "lamp" : "day ", need, gain, apart);
+        CHECK(night ? gain > 0.5 : std::fabs(gain) < 0.02);
+        CHECK(std::fabs(apart) <= 0.1);
     }
 }
 

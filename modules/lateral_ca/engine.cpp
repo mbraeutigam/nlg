@@ -7,13 +7,13 @@
 // (ModuleFrame::caches, key = lens type, the plate behind the data) and are recomputed only when it changes, not in every
 // viewfinder frame; FilmPass::create clears it (new tables).
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstring>
 #include <vector>
 
 #include "film/film_pass.h"
 #include "film/module.h"
+#include "film/plate.h"
 #include "film/tables.h"
 
 namespace nlg::preview {
@@ -47,22 +47,19 @@ double ca_scale(int kind) {
 // One emulsion instead of three film layers: its share 0 … 1 and its weights on the red, green and blue layer
 struct CaPlate {
     float share = 0.0f;
-    std::array<double, 3> w{};
+    PlateWeights w{};
 };
 
 // The largest share wins, at the same share the first in the order of the hook exposure.light (collodion, sequence,
 // infrared), because its light reaches the others already neutral. Like plate(u) in the lab.py of these modules.
 CaPlate ca_plate_of(const FilmSettings& s, const ModuleFrame& frame) {
-    constexpr double kBlue[3] = {0.00, 0.12, 0.88}, kOrtho[3] = {0.02, 0.48, 0.50};  // PLATE_W_BLUE, PLATE_W_ORTHO
     auto unit = [](float v) { return std::isfinite(v) ? std::clamp(v, 0.0f, 1.0f) : 0.0f; };
     CaPlate p;
     p.share = unit(s.collodion_amount);
-    const float ortho = unit(s.collodion_ortho);
-    if (p.share > 0.0f)
-        for (int l = 0; l < 3; ++l) p.w[l] = kBlue[l] + (kOrtho[l] - kBlue[l]) * ortho;
+    if (p.share > 0.0f) p.w = plate_weights(unit(s.collodion_ortho));
     const bool booth = s.sequence_interval_s > 0.0f && s.sequence_kind >= 3.5f &&
                        !frame.tables->modules[kModule_multi_exposure].selected;  // like pack_sequence
-    if (booth && p.share < 1.0f) p = {1.0f, {kOrtho[0], kOrtho[1], kOrtho[2]}};
+    if (booth && p.share < 1.0f) p = {1.0f, kPlateOrtho};
     const float infrared = unit(s.infrared_amount) * unit(s.infrared_kind);
     if (infrared > p.share) p = {infrared, {0.6, 0.3, 0.1}};  // INFRARED_BASE: mostly red light
     return p;

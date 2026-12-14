@@ -10,6 +10,8 @@
     <string name="module_sequence_slit_help">Focal-plane shutter: crossfade between the bands of rows (0 = hard steps). Slit camera: width of the slit; narrow stretches the movement and draws the background into stripes. No effect otherwise.</string>
     <string name="module_sequence_reverse_label">Reverse</string>
     <string name="module_sequence_reverse_help">Direction of the shutter or of the time axis: 0 = from the top or the left, 1 = from the bottom or the right (slit camera: 1 for movement to the right).</string>
+    <string name="module_sequence_auto_exposure_label">Expose longer in low light</string>
+    <string name="module_sequence_auto_exposure_help">Photo booth only: the paper does not see red light. In lamp light and at night it therefore exposes longer, up to 1.7 stops (0 = never). Daylight photos do not change.</string>
     <string name="module_haze_title">Haze</string>
     <string name="module_haze_density_label">Density</string>
     <string name="module_haze_density_help">Extinction per unit of distance; the nearest object (without a depth map the bottom edge of the frame) is at 1, the sky is farthest (0 = off).</string>
@@ -184,6 +186,8 @@
     <string name="module_collodion_ortho_help">0 = collodion (blue only), 1 = orthochromatic (blue and green, blind to red).</string>
     <string name="module_collodion_edge_label">Plate edge</string>
     <string name="module_collodion_edge_help">Irregular dark border of the poured plate (0 = no border); acts only with strength &gt; 0.</string>
+    <string name="module_collodion_auto_exposure_label">Expose longer in low light</string>
+    <string name="module_collodion_auto_exposure_help">The plate hardly sees warm light. In lamp light and at night it therefore exposes longer, up to 1.7 stops (0 = never). Daylight photos do not change.</string>
     <string name="module_infrared_title">Infrared</string>
     <string name="module_infrared_amount_label">Strength</string>
     <string name="module_infrared_amount_help">Share of the false colors (0 = off, 1 = full infrared film).</string>

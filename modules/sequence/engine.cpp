@@ -1,13 +1,15 @@
 // Uniforms of the frame sequence (modules/sequence/stage.glsl): [0] = (on, kind, slit, reverse), [1] = (upright x axis of
-// the crop, 1 = show the single frame in the cells), [2] = (upright y axis of the crop, 0). On with interval_s > 0 and the
-// multiple exposure not selected (its partial exposures are not frames of a burst). The same values drive the fold
-// of the burst (OffscreenRenderer::add_exposure, MultiExposure::record_fold). The EXIF orientation comes from the input
-// haze.orientation, which the app sets in the development and the viewfinder. Same as modules/sequence/lab.py.
+// the crop, 1 = show the single frame in the cells), [2] = (upright y axis of the crop, kind 4: factor of the longer
+// exposure in low light). On with interval_s > 0 and the multiple exposure not selected (its partial exposures are not
+// frames of a burst). The same values drive the fold of the burst (OffscreenRenderer::add_exposure,
+// MultiExposure::record_fold). The EXIF orientation comes from the input haze.orientation, which the app sets in the
+// development and the viewfinder. Same as modules/sequence/lab.py.
 #include <algorithm>
 #include <cmath>
 
 #include "film/film_pass.h"
 #include "film/module.h"
+#include "film/plate.h"
 #include "film/tables.h"
 
 namespace nlg::preview {
@@ -37,6 +39,8 @@ void pack_sequence(const FilmSettings& s, const ModuleFrame& frame, float (*v)[4
     sequence_right_axis(frame, o, v[1]);
     v[1][3] = kind > 2.5f && !(frame.inputs[kModule_sequence].v[kInput_sequence_folded] > 0.5f) ? 1.0f : 0.0f;
     up_axis(frame, o, v[2]);
+    if (kind > 3.5f)
+        v[2][3] = plate_auto_exposure(s.sequence_auto_exposure, frame.inputs[kModule_sequence].v[kInput_sequence_dim_ev]);
 }
 
 }  // namespace nlg::preview
