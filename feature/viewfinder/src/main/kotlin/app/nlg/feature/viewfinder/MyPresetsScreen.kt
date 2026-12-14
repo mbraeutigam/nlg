@@ -70,10 +70,12 @@ import app.nlg.core.lookui.effectSummary
 import app.nlg.core.lookui.saveOwnEffects
 import app.nlg.core.lookui.starterNames
 import app.nlg.core.lookui.R as LookuiR
+import app.nlg.core.presets.EffectShare
 import app.nlg.core.presets.EffectStack
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.PresetNames
 import app.nlg.core.presets.PresetShare
+import app.nlg.core.presets.Shared
 import app.nlg.core.presets.UserPreset
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.CancellationException
@@ -83,10 +85,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.nlg.core.design.R as DesignR
 import app.nlg.core.design.NlgPage
+import org.json.JSONObject
 import java.io.IOException
 
 /**
- * My presets (docs/15 §6): in the tab "Effekte" (effects) the own effect recipes (docs/51 §9.4) with rename and delete, in
+ * My presets (docs/15 §6): in the tab "Effekte" (effects) the own effect recipes (docs/51 §9.4) with rename, share and delete, in
  * the tab "Looks" a list with preview image and origin; edit (opens the factory in the viewfinder),
  * rename, duplicate, delete with undo, order of the preset bar. In the paid version ([Pro]):
  * share as a file or QR code and import from a file or via QR scanner ([PresetSharing]).
@@ -104,27 +107,38 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
     var renamingRecipe by remember { mutableStateOf<EffectStack?>(null) }
     var deleted by remember { mutableStateOf<Deleted?>(null) }
     fun changed() { version++ }
-    var qrFor by remember { mutableStateOf<UserPreset?>(null) }
+    var qrFor by remember { mutableStateOf<Pair<String, String>?>(null) }  // name and QR content
     var scanning by remember { mutableStateOf(false) }
     var importMenu by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val catalog = remember { PresetShare.LibraryCatalog(library) }
     val importedText = stringResource(R.string.presets_imported)
+    val recipeImportedText = stringResource(R.string.presets_effects_imported)
     val failedText = stringResource(R.string.presets_import_failed)
     val saveFailedText = stringResource(R.string.presets_save_failed)
     val recipeFailedText = stringResource(LookuiR.string.effect_save_failed)
     val starters = starterNames()
     val scope = rememberCoroutineScope()
 
-    // Take in a shared preset: unique name, at the front of the bar
+    /** Saves an imported look (at the front of the bar) or recipe under a unique name; null if saving fails. */
+    fun keep(x: Shared): Shared? = when (x) {
+        is Shared.Look -> {
+            val p = x.preset.copy(name = PresetNames.unique(x.preset.name, store.all().map { it.name }), order = store.frontOrder())
+            Shared.Look(p).takeIf { presetWritten { store.save(p) } }
+        }
+        is Shared.Effects -> {
+            val e = x.stack.copy(name = PresetNames.unique(x.stack.name, library.ownEffects.all().map { it.name } + starters))
+            Shared.Effects(e).takeIf { library.saveOwnEffects(e) }
+        }
+    }
+
+    // Take in shared content, a look or a recipe; [read] gives its JSON
     // Reading and saving in the background, message afterwards on the main thread
-    fun import(read: () -> UserPreset) {
+    fun import(read: () -> JSONObject) {
         scope.launch {
             val saved = withContext(Dispatchers.IO) {
                 try {
-                    val p = read()
-                    p.copy(name = PresetNames.unique(p.name, store.all().map { it.name }), order = store.frontOrder())
-                        .takeIf { presetWritten { store.save(it) } }
+                    keep(Shared.read(read(), catalog))
                 } catch (e: PresetShare.InvalidPreset) {
                     android.util.Log.w("nlg.presets", "Import rejected: ${e.message}")
                     null
@@ -137,15 +151,19 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
                 }
             }
             if (saved != null) changed()
-            message = saved?.let { importedText.format(it.name) } ?: failedText
+            message = when (saved) {
+                null -> failedText
+                is Shared.Look -> importedText.format(saved.preset.name).also { tab = PresetsTab.LOOKS }
+                is Shared.Effects -> recipeImportedText.format(saved.stack.name).also { tab = PresetsTab.EFFECTS }
+            }
         }
     }
     val openFile = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) import { PresetSharing.readFile(context, uri, catalog, 0) }
+        if (uri != null) import { PresetSharing.readFile(context, uri) }
     }
     if (scanning) {
-        PresetQrScanner(onResult = { text -> scanning = false; import { PresetShare.fromQr(text, catalog) } },
+        PresetQrScanner(onResult = { text -> scanning = false; import { PresetShare.unpackQr(text) } },
             onCancel = { scanning = false })
         return
     }
@@ -180,11 +198,14 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 text = { Text(stringResource(t.label), maxLines = 1) })
         }
-        if (tab == PresetsTab.EFFECTS) RecipeList(recipes, Modifier.weight(1f), onRename = { renamingRecipe = it }, onDelete = { e ->
-            library.ownEffects.delete(e.id)
-            deleted = Deleted(e.id, e.name) { if (!library.saveOwnEffects(e)) message = recipeFailedText }
-            changed()
-        })
+        if (tab == PresetsTab.EFFECTS) RecipeList(recipes, Modifier.weight(1f), onRename = { renamingRecipe = it },
+            onShareFile = { if (!PresetSharing.shareFile(context, it)) message = recipeFailedText },
+            onShowQr = { qrFor = it.name to EffectShare.toQr(it) },
+            onDelete = { e ->
+                library.ownEffects.delete(e.id)
+                deleted = Deleted(e.id, e.name) { if (!library.saveOwnEffects(e)) message = recipeFailedText }
+                changed()
+            })
         if (tab == PresetsTab.LOOKS && presets.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -221,7 +242,7 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
                     },
                     onUp = { move(i, i - 1) }, onDown = { move(i, i + 1) },
                     onShareFile = { if (!PresetSharing.shareFile(context, p)) message = saveFailedText },
-                    onShowQr = { qrFor = p })
+                    onShowQr = { qrFor = p.name to PresetShare.toQr(p) })
                 HorizontalDivider()
             }
         }
@@ -236,7 +257,7 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
         }
     }
     }
-    qrFor?.let { p -> PresetQrDialog(p) { qrFor = null } }
+    qrFor?.let { (name, content) -> PresetQrDialog(name, content) { qrFor = null } }
     message?.let { m ->
         AlertDialog(onDismissRequest = { message = null }, text = { Text(m) },
             confirmButton = { TextButton(onClick = { message = null }) { Text(stringResource(R.string.presets_close)) } })
@@ -280,22 +301,26 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.factory_cancel)) } })
 }
 
-/** Own effect recipes, newest first. Test tags `recipe_<id>`, `recipe_more_<id>`, `recipe_rename_<id>`, `recipe_delete_<id>`. */
+/**
+ * Own effect recipes, newest first. Test tags: `recipe_<id>` for the row and in its menu `recipe_more_<id>`, `recipe_rename_<id>`,
+ * `recipe_file_<id>`, `recipe_qr_<id>`, `recipe_delete_<id>`.
+ */
 @Composable
-private fun RecipeList(recipes: List<EffectStack>, modifier: Modifier, onRename: (EffectStack) -> Unit, onDelete: (EffectStack) -> Unit) {
+private fun RecipeList(recipes: List<EffectStack>, modifier: Modifier, onRename: (EffectStack) -> Unit, onShareFile: (EffectStack) -> Unit,
+                       onShowQr: (EffectStack) -> Unit, onDelete: (EffectStack) -> Unit) {
     if (recipes.isEmpty()) Box(modifier.fillMaxWidth().padding(top = 48.dp)) {
         Text(stringResource(R.string.presets_effects_empty), style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().testTag("recipes_empty"))
     } else LazyColumn(modifier) {
         items(recipes, key = { it.id }) { e ->
-            RecipeRow(e, onRename = { onRename(e) }, onDelete = { onDelete(e) })
+            RecipeRow(e, onRename = { onRename(e) }, onShareFile = { onShareFile(e) }, onShowQr = { onShowQr(e) }, onDelete = { onDelete(e) })
             HorizontalDivider()
         }
     }
 }
 
 @Composable
-private fun RecipeRow(e: EffectStack, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun RecipeRow(e: EffectStack, onRename: () -> Unit, onShareFile: () -> Unit, onShowQr: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("recipe_${e.id}"), verticalAlignment = Alignment.CenterVertically) {
         OwnRecipeImage(Modifier.size(64.dp).clip(NlgShapes.S))
@@ -313,6 +338,10 @@ private fun RecipeRow(e: EffectStack, onRename: () -> Unit, onDelete: () -> Unit
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.presets_rename)) }, onClick = { menu = false; onRename() },
                     modifier = Modifier.testTag("recipe_rename_${e.id}"))
+                DropdownMenuItem(text = { Text(stringResource(R.string.presets_share_file)) }, onClick = { menu = false; onShareFile() },
+                    modifier = Modifier.testTag("recipe_file_${e.id}"))
+                DropdownMenuItem(text = { Text(stringResource(R.string.presets_show_qr)) }, onClick = { menu = false; onShowQr() },
+                    modifier = Modifier.testTag("recipe_qr_${e.id}"))
                 DropdownMenuItem(text = { Text(stringResource(R.string.presets_delete), color = MaterialTheme.colorScheme.error) },
                     onClick = { menu = false; onDelete() }, modifier = Modifier.testTag("recipe_delete_${e.id}"))
             }

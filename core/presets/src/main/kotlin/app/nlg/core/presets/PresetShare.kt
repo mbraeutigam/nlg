@@ -144,7 +144,7 @@ object PresetShare {
      * Live controls: finite, clamped to the range if the catalog has one (R48), without a range at most
      * [ModuleValueCheck.MAX_LIVE] in magnitude. [LookFile.read] has already limited core.strength to 0 … 2.
      */
-    private fun checkLive(live: Map<String, Float>): Map<String, Float> = live.mapValues { (k, x) ->
+    internal fun checkLive(live: Map<String, Float>): Map<String, Float> = live.mapValues { (k, x) ->
         if (ModuleCatalog.param(k)?.range == null && abs(x) > ModuleValueCheck.MAX_LIVE) throw InvalidPreset("Control $k: value")
         ModuleValueCheck.clampLive(k, x) ?: throw InvalidPreset("Control $k: value")
     }
@@ -186,9 +186,43 @@ object PresetShare {
         return a.copy(values = values, moduleValues = moduleValues)
     }
 
-    /** QR content: prefix + Base45(Deflate(JSON)). */
+    private const val STRENGTH = "core.strength"
+
+    /** General defaults of all live controls, as [app.nlg.core.engine.RecipeSettings] fills them in for missing names. */
+    private val LIVE_DEFAULTS: Map<String, Float> by lazy {
+        ModuleCatalog.PARAMS.filter { it.art == ParamArt.LIVE }.associate { p ->
+            p.name to when (val d = p.default) {
+                is Number -> d.toFloat()
+                is Boolean -> if (d) 1f else 0f
+                else -> error("${p.name}: default $d")
+            }
+        }
+    }
+
+    /**
+     * QR content of a look. To keep the code small it leaves out every control at its general default ([LIVE_DEFAULTS]);
+     * a value that merely equals the start value of the film is still written. Every reader, also an older one, fills in the
+     * same defaults. [STRENGTH] is always written: without any control the look would have the start values of its film. A
+     * list without it (a partial one from tests or old files) is written unchanged.
+     */
     fun toQr(p: UserPreset): String {
-        val bytes = toJson(p).toString().toByteArray(Charsets.UTF_8)
+        val full = STRENGTH !in p.settings
+        return pack(toJson(p.copy(settings = p.settings.filter { (k, v) -> full || k == STRENGTH || v != LIVE_DEFAULTS[k] })))
+    }
+
+    /**
+     * Counterpart to [toQr]: writes the omitted defaults into the JSON, so the imported preset keeps the full list and a
+     * later change of a default does not alter it.
+     */
+    private fun fillDefaults(o: JSONObject) {
+        if (!o.optString("format").startsWith(PREFIX) || RecipeV1.isOld(o)) return
+        val s = o.optJSONObject("settings")?.takeIf { it.has(STRENGTH) } ?: return
+        LIVE_DEFAULTS.forEach { (k, v) -> if (!s.has(k)) s.put(k, v.toDouble()) }
+    }
+
+    /** QR content: prefix + Base45(Deflate(JSON)). */
+    internal fun pack(o: JSONObject): String {
+        val bytes = o.toString().toByteArray(Charsets.UTF_8)
         val d = Deflater(Deflater.BEST_COMPRESSION, true)
         d.setInput(bytes)
         d.finish()
@@ -200,7 +234,11 @@ object PresetShare {
     }
 
     /** Read QR content; [InvalidPreset] if it is not an NLG preset. */
-    fun fromQr(text: String, catalog: Catalog, id: String = UserPreset.newId(), order: Int = 0): UserPreset {
+    fun fromQr(text: String, catalog: Catalog, id: String = UserPreset.newId(), order: Int = 0): UserPreset =
+        fromJson(unpackQr(text), catalog, id, order)
+
+    /** JSON in the QR content [text], not yet checked for its kind ([Shared.read]); [InvalidPreset] if there is none. */
+    fun unpackQr(text: String): JSONObject {
         if (!text.startsWith(QR_PREFIX)) throw InvalidPreset("not an NLG preset")
         val packed = try {
             Base45.decode(text.substring(QR_PREFIX.length))
@@ -223,7 +261,7 @@ object PresetShare {
         } finally {
             inf.end()
         }
-        return fromJson(parseJson(out.toString(Charsets.UTF_8.name())), catalog, id, order)
+        return parseJson(out.toString(Charsets.UTF_8.name())).also(::fillDefaults)
     }
 
     /** Largest content of a shared preset (characters), as a file like unpacked from the QR code. */

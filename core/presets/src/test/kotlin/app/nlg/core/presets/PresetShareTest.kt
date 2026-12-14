@@ -91,6 +91,78 @@ class PresetShareTest {
         assertEquals(p.adjustments, back.adjustments)
     }
 
+    /** Text inside a QR code as an app from before the small codes sees it: no defaults are filled in. */
+    private fun textOf(qr: String): String {
+        val inf = java.util.zip.Inflater(true)
+        inf.setInput(Base45.decode(qr.removePrefix(PresetShare.QR_PREFIX)))
+        val buf = ByteArray(PresetShare.MAX_TEXT)
+        return String(buf, 0, inf.inflate(buf), Charsets.UTF_8).also { inf.end() }
+    }
+
+    /**
+     * The small QR code of every film, without and with effects, gives the same preset as the full text, in this version and
+     * in an older one; also for values at the general default where the film has another start value.
+     */
+    @Test
+    fun smallQrGivesTheSamePresetForEveryFilm() {
+        val all = object : PresetShare.Catalog by catalog {
+            override fun hasFilm(id: String) = true
+            override fun outputsOf(film: String) = listOf("neutral")
+        }
+        val recipes = listOf(null, "newsprint", "rainy_slides", "day_for_night").map { id ->
+            id?.let { EffectStack.fromJson(JSONObject(java.io.File("src/main/assets/effects/$it.json").readText())) }
+        }
+        val before = ArrayList<Int>()
+        val after = ArrayList<Int>()
+        var atDefault = 0
+        val films = java.io.File("src/main/assets/packs/films").listFiles()!!.filter { java.io.File(it, "film.json").exists() }
+        assertTrue(films.size > 40)
+        for (dir in films) {
+            val start = JSONObject(java.io.File(dir, "film.json").readText()).optJSONObject("defaults") ?: JSONObject()
+            val film = start.keys().asSequence().associateWith { start.getDouble(it).toFloat() }
+            for (e in recipes) for (reset in listOf(false, true)) {
+                var values = film + e?.values?.live.orEmpty()
+                if (reset) {  // the user set everything that the film changes back to the general default
+                    values = values - film.keys
+                    atDefault += film.size
+                }
+                val p = full().copy(look = full().look.copy(film = dir.name, output = "neutral", adjustments = Adjustments()), id = "u-x", order = 0,
+                    basedOn = dir.name, createdAt = 1L, settings = RecipeSettings.toNamed(RecipeSettings.fromNamed(values)), effects = e?.label())
+                val text = PresetShare.toJson(p).toString()
+                val small = PresetShare.toQr(p)
+                val where = "${dir.name} ${e?.id} $reset"
+                assertEquals(where, p, PresetShare.fromQr(small, all, "u-x").copy(createdAt = 1L))
+                assertEquals("full code of an older app, $where", p, PresetShare.fromQr(qrOf(text), all, "u-x").copy(createdAt = 1L))
+                val older = PresetShare.fromJson(JSONObject(textOf(small)), all, "u-x", createdAt = 1L)
+                assertTrue(where, "core.strength" in older.settings)
+                assertEquals("read by an older app, $where", RecipeSettings.fromNamed(p.settings), RecipeSettings.fromNamed(older.settings))
+                assertEquals(where, p, older.copy(settings = p.settings))
+                before += qrOf(text).length
+                after += small.length
+            }
+        }
+        assertTrue(atDefault > 0)
+        println("QR characters over ${before.size} looks: full ${before.min()} to ${before.max()}, small ${after.min()} to ${after.max()}")
+        assertTrue(after.max() < before.min() / 2)
+    }
+
+    /** The defaults that the QR code leaves out are those that the app fills in; the shared file keeps the full list. */
+    @Test
+    fun onlyTheQrLeavesOutDefaults() {
+        val defaults = RecipeSettings.toNamed(FilmSettings())
+        val p = full().copy(settings = defaults)
+        assertEquals(setOf("core.strength"), PresetShare.fromJson(JSONObject(textOf(PresetShare.toQr(p))), catalog).settings.keys)
+        assertEquals(defaults, PresetShare.fromQr(PresetShare.toQr(p), catalog).settings)
+        assertEquals(defaults, PresetShare.fromJson(PresetShare.toJson(p), catalog).settings)
+        // Without any control the look has the start values of its film; that must not become a list of defaults
+        val plain = full().copy(settings = emptyMap())
+        assertEquals(emptyMap<String, Float>(), PresetShare.fromQr(PresetShare.toQr(plain), catalog).settings)
+        for (v in listOf(0f, 0.5f, 1f)) {
+            val q = full().copy(settings = defaults + ("core.strength" to v))
+            assertEquals(q.settings, PresetShare.fromQr(PresetShare.toQr(q), catalog).settings)
+        }
+    }
+
     @Test
     fun importAcceptsCrossOutput() {
         val p = full().copy(look = full().look.copy(film = "warm400", output = "lighttable", cross = true))

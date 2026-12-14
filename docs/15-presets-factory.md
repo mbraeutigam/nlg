@@ -118,7 +118,7 @@ The format stays readable for old presets (missing fields = no preview, order by
 
 From the menu: list with preview image, name, "aus Warm 400" (from Warm 400). Per entry: edit (factory), rename, duplicate, delete (with undo as a notice at the bottom, 5 s), order by dragging.
 
-Since 14.12.2026 the list has two tabs: "Looks" (this list) and "Effekte" with the own effect recipes (rename, delete with undo; docs/51 §9.4).
+Since 14.12.2026 the list has two tabs: "Looks" (this list) and "Effekte" with the own effect recipes (rename, share, delete with undo; docs/51 §9.4, §9.5).
 
 ### Sharing and Importing (10.11.2026)
 
@@ -135,7 +135,8 @@ Decided: only in the paid version, without server and community area, direct exc
   - Keys of the baked values with a dot, at most 500 baked values.
   - The app trims the name and shortens it to 60 characters (trademark rules: user names are free, docs/06 §1).
   - File at most 256 KB, unpacked QR content at most 256 KB.
-- **QR code:** content `NLGP1:` + Base45 (RFC 9285) of raw deflate of the JSON. Alphanumeric QR mode, error correction M. A full preset has ≈ 1030–1150 characters (limit 3391), so it fits into one code. The app needs no several codes or deviations from the film.
+- **QR code:** content `NLGP1:` + Base45 (RFC 9285) of raw deflate of the JSON. Alphanumeric QR mode, error correction M. Since 14.12.2026 the code leaves out controls at their general default (docs/51 §9.5): a look has 260 to 670 characters instead of about 3000 (limit 3391), so it fits into one code. The app needs no several codes or deviations from the film.
+- **Effect recipes** (since 14.12.2026, docs/51 §9.5): same ways and checks, format `nlg.effects-share/1`, file `<name>.nlgeffects.json`. "Importieren" reads both kinds and changes to the tab of the kind.
 - **Unlocking:** via `Pro.unlocked` (`core/presets/src/debug|release`): always `true` in the debug build, `false` in release until the in-app purchase (Google Play Billing, one-time purchase) is connected. Sharing and import exist only with Pro.
 - **Libraries:** ZXing core 3.5.3 and CameraX 1.4.2, both Apache-2.0, in the app's license list.
 

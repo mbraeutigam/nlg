@@ -1,6 +1,6 @@
 # 51 – Separating Film and Effects (Concept)
 
-State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: packages 1 (§9.1), 2 (§9.2), 3 (§9.3) and 4 (§9.4).
+State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. All five packages are built: §9.1 to §9.5.
 The descriptions of "today" show the state before the packages.
 
 **Question:** Do the stylistic effects still belong in the film presets? Film and effects are two things, but a shared look needs both.
@@ -443,6 +443,17 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - **My presets:** tabs "Looks" and "Effekte". A row shows name and effects, its menu has rename and delete (with undo, 5 s). There is no edit button: switch the recipe on, change it and overwrite it.
 - **Looks and photos never change** when a recipe is renamed, overwritten or deleted. The app shows the current name while the recipe exists, otherwise the name in the label. Without the recipe nothing is "geändert", "Ohne" and × still work, and what it borrowed does not count as Pro values.
 - Tests: `EffectStacksTest`, `EffectRecipesTest` (save, off, on again gives the same look); on the device `OwnRecipesTest`.
+
+### 9.5 Built: package 5, share (14.12.2026)
+
+- **Recipe as a file or QR code:** `EffectShare` (core/presets) writes `nlg.effects-share/1`: name and values, no ID and no creation time. The menu in the tab "Effekte" has "Als Datei teilen" (`<name>.nlgeffects.json`, FileProvider) and "QR-Code zeigen". The QR code has the prefix `NLGP1:` like a look.
+- **One import for both kinds:** `Shared.read` looks at `format` and gives a look or a recipe, from a file and from a QR code. A recipe becomes an own recipe with a new ID and a unique name. The screen changes to the tab of the kind, and the message names it.
+- **Checks:** size, depth, number and value checks are those of a look (`parseJson`, `checkLive`, `checkAdjust`). Filter and ageing must exist, there must be at least one value, and the name is cleaned. Only names of the effects layer and the borrowed ones of §2.2 are allowed. Other known names are an error, also those that `LookFile` only sets aside, and so are film, output and light. Unknown names are kept. The same rule holds for stored recipes (`EffectStack.read`).
+- **Older apps** reject a recipe with their normal message. `EffectShareTest.theLookReaderRejectsARecipe` ran against the look reader of 8ad93fc before it was changed.
+- **Smaller QR codes for looks** (§6.4): `PresetShare.toQr` leaves out the controls at their general default and always writes `core.strength`. `unpackQr` fills them in again, so an imported preset keeps the full list. An older app fills in the same values. Only the QR code is smaller, the shared file and own presets are complete.
+- **A list without `core.strength` is written as it is.** The app itself always writes this control, only partial lists from tests and old files lack it. An empty list stays empty (start values of the film).
+- **Sizes** (characters in the QR code, 61 films × 4 recipes × 2, limit 3391): a look 2955 to 3084 before, 260 to 666 now. The 14 starter recipes need 203 to 387.
+- Tests: `EffectShareTest`, `PresetShareTest` (every film, with and without effects, new and older reader); `PresetFormatGoldenTest` is unchanged; on the device `OwnRecipesTest.sharedAndImported` (file, QR code read from the screen, import of both kinds and of a broken file). The scan with the camera is not tested.
 
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.

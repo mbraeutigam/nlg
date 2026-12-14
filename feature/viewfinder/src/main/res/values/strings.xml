@@ -207,11 +207,12 @@
     <string name="presets_share_file">Share as file</string>
     <string name="presets_show_qr">Show QR code</string>
     <string name="presets_qr_hint">Scan with NLG on another phone: My presets → Import → Scan QR code.</string>
-    <string name="presets_qr_too_large">This preset is too large for a QR code. Share it as a file instead.</string>
-    <string name="presets_scan_hint">Hold the QR code of an NLG preset in the frame</string>
+    <string name="presets_qr_too_large">Too large for a QR code. Share it as a file instead.</string>
+    <string name="presets_scan_hint">Hold the QR code of an NLG preset or effect recipe in the frame</string>
     <string name="presets_close">Close</string>
-    <string name="presets_imported">Imported “%1$s”</string>
-    <string name="presets_import_failed">This is not a valid NLG preset, or it does not match the films in this app.</string>
+    <string name="presets_imported">Look “%1$s” imported</string>
+    <string name="presets_effects_imported">Effect recipe “%1$s” imported</string>
+    <string name="presets_import_failed">This is not a valid NLG preset or effect recipe, or it does not match the films and effects in this app.</string>
     <string name="presets_save_failed">The preset could not be saved. Is the storage full?</string>
     <string name="bokeh_chip">Bokeh</string>
     <string name="bokeh_chip_lens">%1$s f/%2$s</string>

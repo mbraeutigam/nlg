@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import app.nlg.core.presets.EffectShare
+import app.nlg.core.presets.EffectStack
 import app.nlg.core.presets.PresetShare
 import app.nlg.core.presets.UserPreset
 import com.google.zxing.BarcodeFormat
@@ -57,6 +59,7 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -64,25 +67,32 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
 
 /**
- * Share own presets (docs/15 §6, paid version only): as a JSON file via Android's share menu or as a
+ * Share own presets and effect recipes (docs/15 §6, docs/51 §6): as a JSON file via Android's share menu or as a
  * QR code to scan; import from a file or with the QR scanner (CameraX, ZXing). Content and validation:
- * [PresetShare].
+ * [PresetShare], [app.nlg.core.presets.EffectShare].
  */
 object PresetSharing {
-    /** Open a file in cache/share (FileProvider) and the share menu; false if the file cannot be written (full storage). */
-    fun shareFile(context: Context, p: UserPreset): Boolean {
+    fun shareFile(context: Context, p: UserPreset): Boolean = shareFile(context, p.name, "nlgpreset", PresetShare.toJson(p))
+
+    fun shareFile(context: Context, e: EffectStack): Boolean = shareFile(context, e.name, "nlgeffects", EffectShare.toJson(e))
+
+    /**
+     * Open a file `<name>.<kind>.json` in cache/share (FileProvider) and the share menu; false if the file cannot be written
+     * (full storage).
+     */
+    private fun shareFile(context: Context, name: String, kind: String, content: JSONObject): Boolean {
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
-        val safe = p.name.replace(Regex("[^A-Za-z0-9ÄÖÜäöüß _-]"), "").trim().ifEmpty { "Preset" }
-        val f = File(dir, "$safe.nlgpreset.json")
+        val safe = name.replace(Regex("[^A-Za-z0-9ÄÖÜäöüß _-]"), "").trim().ifEmpty { "Preset" }
+        val f = File(dir, "$safe.$kind.json")
         try {
-            f.writeText(PresetShare.toJson(p).toString(2))
+            f.writeText(content.toString(2))
         } catch (e: IOException) {
             android.util.Log.w("nlg.presets", "Share file not written", e)
             return false
         }
         val uri = FileProvider.getUriForFile(context, context.packageName + ".files", f)
         val send = Intent(Intent.ACTION_SEND).setType("application/json")
-            .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, p.name)
+            .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, name)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         // Without ClipData createChooser does not pass FLAG_GRANT_READ_URI_PERMISSION on to the chooser;
         // it then cannot read the URI and shows no preview image (permission denial in the log).
@@ -94,8 +104,8 @@ object PresetSharing {
     /** Largest preset file on import. */
     internal const val MAX_FILE = 256 * 1024
 
-    /** Read a file (at most [MAX_FILE]) and validate it as a new preset; throws [PresetShare.InvalidPreset]. */
-    fun readFile(context: Context, uri: Uri, catalog: PresetShare.Catalog, order: Int): UserPreset {
+    /** Read a file (at most [MAX_FILE]) as JSON, not yet checked for its kind; throws [PresetShare.InvalidPreset]. */
+    fun readFile(context: Context, uri: Uri): JSONObject {
         val text = try {
             context.contentResolver.openInputStream(uri)?.use { s -> String(readLimited(s), Charsets.UTF_8) }
         } catch (e: PresetShare.InvalidPreset) {
@@ -108,7 +118,7 @@ object PresetSharing {
             // IOException and anything else a foreign provider throws (e.g. IllegalArgumentException, NullPointerException)
             throw PresetShare.InvalidPreset("File not readable: ${e.message}")
         } ?: throw PresetShare.InvalidPreset("File not readable")
-        return PresetShare.fromJson(PresetShare.parseJson(text), catalog, order = order)
+        return PresetShare.parseJson(text)
     }
 
     /**
@@ -140,12 +150,12 @@ object PresetSharing {
     }
 }
 
-/** QR code of a preset to scan on another phone. */
+/** QR code with the [content] of the preset or recipe [name] to scan on another phone. */
 @Composable
-fun PresetQrDialog(p: UserPreset, onDismiss: () -> Unit) {
-    val bitmap = remember(p) { PresetSharing.qrBitmap(PresetShare.toQr(p)) }
+fun PresetQrDialog(name: String, content: String, onDismiss: () -> Unit) {
+    val bitmap = remember(content) { PresetSharing.qrBitmap(content) }
     AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(p.name) },
+        title = { Text(name) },
         text = {
             Column {
                 // Preset too large (e.g. long lens array): hint instead of crash

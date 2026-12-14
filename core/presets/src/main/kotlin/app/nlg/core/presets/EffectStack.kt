@@ -40,19 +40,30 @@ data class EffectStack(val id: String, val name: String, val values: LookFile.Va
         fun fromJson(o: JSONObject): EffectStack = try {
             val format = o.optString("format")
             require(format.startsWith(PREFIX)) { "unknown recipe format: $format" }
-            val v = LookFile.read(o)
-            v.live.keys.forEach { require(EffectLayer.isEffect(it) || EffectLayer.mayBorrow(it)) { "$it is not an effect" } }
-            require(v.core.filters.size <= 1) { "${v.core.filters.size} filters" }
-            require(!v.core.crossProcess) { "${LookFile.CROSS_PROCESS} is not an effect" }
-            val a = v.adjustments
-            require(a.groups.isEmpty() && a.values.isEmpty()) { "groups and baked values belong to the film" }
-            (a.modules.map { it.moduleId } + a.moduleValues.keys.map { ModuleCatalog.byPackKey(it)?.module ?: it }).forEach {
-                require(EffectLayer.of(it) == Layer.EFFECTS) { "module $it is not an effect" }
-            }
+            val v = read(o)
             EffectStack(o.getString("id"), o.getString("name"), v.copy(live = ModuleValueCheck.clampLive(v.live)),
                 o.optLong("createdAt", 0L))
         } catch (e: JSONException) {
             throw IllegalArgumentException(e.message, e)
+        }
+
+        /** Reads the values of a recipe, all names must be allowed in it; not clamped yet. Used by [EffectShare] too. */
+        internal fun read(o: JSONObject): LookFile.Values {
+            val v = LookFile.read(o)
+            // Also check the names that LookFile knows but sets aside because the engine does not accept them
+            (v.live.keys + v.unknown.settings.keys.filter { ModuleCatalog.param(it) != null }).forEach {
+                require(EffectLayer.isEffect(it) || EffectLayer.mayBorrow(it)) { "$it is not an effect" }
+            }
+            require(v.core.filters.size <= 1) { "${v.core.filters.size} filters" }
+            require(!v.core.crossProcess) { "${LookFile.CROSS_PROCESS} is not an effect" }
+            val a = v.adjustments
+            require(a.groups.isEmpty() && a.values.isEmpty()) { "groups and baked values belong to the film" }
+            val setAside = v.unknown.modules.filterIsInstance<String>() + v.unknown.variants.keys
+            (a.modules.map { it.moduleId } + a.moduleValues.keys.map { ModuleCatalog.byPackKey(it)?.module ?: it } +
+                setAside.filter { id -> ModuleCatalog.MODULES.any { it.id == id } }).forEach {
+                require(EffectLayer.of(it) == Layer.EFFECTS) { "module $it is not an effect" }
+            }
+            return v
         }
 
         /** Starter recipes in the order of the row of tiles; assets `effects/<id>.json` (docs/51 §5). */

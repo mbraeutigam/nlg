@@ -45,7 +45,7 @@ under its own key (`SettingsCatalog.entries`). The rows are in `SettingsCatalog.
   - **No reading backwards:** The app writes only format 3. The app reads files before format 3 (also without format information) once via a frozen migration table (`RecipeV1`). Then it writes them as format 3.
   - `settings` is a flat map name → value (number, bool, text or list). The names are `<module>.<control>` (e.g. `vignette.ev`, `scene_optics.bloom`). The file contains live controls completely. It contains baked values and module values only if they changed.
   - In addition there are `modules` (module IDs of the chosen blocks in recipe order), `variants` (module → variant) and `groups` (group → film, as before).
-  - Own effect recipes (`filesDir/effects`, `nlg.effects/1`) have the same body but only the values that the recipe sets (docs/51 §2.2).
+  - Own effect recipes (`filesDir/effects`, `nlg.effects/1`) have the same body but only the values that the recipe sets (docs/51 §2.2). The shared form is `nlg.effects-share/1`, without ID and creation time.
   - The core fields of the look have the names `core.filters` (list of filter IDs), `core.film_aging` (text or null) and `core.cross_process` (bool).
   - **Unknown names** in `settings` and unknown entries in `modules` and `variants` stay in the recipe and in own and shared presets. The app writes them back unchanged. Only the recipe keeps unknown top-level fields (`Recipe.extra`). `UserPreset` and `PresetShare` discard them. The remembered look (`LookMemory`) keeps nothing unknown. **Missing names** count as default.
   - The app does not clamp values again when it reads them (only `core.strength` to 0 … 2). Exception: When it imports a shared preset, it clamps the values to their range (R48).

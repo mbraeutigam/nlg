@@ -114,6 +114,7 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.espresso)
+    androidTestImplementation(libs.zxing.core)  // read the QR code of a shared recipe
     debugImplementation(libs.compose.ui.test.manifest)
 }
 

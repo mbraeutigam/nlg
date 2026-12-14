@@ -1,12 +1,18 @@
 package app.nlg
 
 import android.Manifest
+import android.app.Activity
+import android.app.Instrumentation
 import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -18,6 +24,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.content.IntentCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -26,11 +33,21 @@ import app.nlg.core.engine.get
 import app.nlg.core.lookui.sameLookSettings
 import app.nlg.core.media.DevelopService
 import app.nlg.core.presets.EffectStack
+import app.nlg.core.presets.EffectStacks
+import app.nlg.core.presets.PresetNames
+import app.nlg.core.presets.PresetShare
+import app.nlg.core.presets.Shared
+import app.nlg.core.presets.UserPreset
 import app.nlg.core.settings.UiMode
 import app.nlg.feature.viewfinder.CaptureState
 import app.nlg.feature.viewfinder.ViewfinderController
 import app.nlg.feature.viewfinder.ViewfinderDiagnostics
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.qrcode.QRCodeReader
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -38,10 +55,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import app.nlg.core.lookui.R as LR
 import app.nlg.feature.viewfinder.R as VR
 
-/** Own effect recipes in the app (docs/51 §9.4): save, overwrite, rename, delete with undo, and the label of a deleted recipe. */
+/**
+ * Own effect recipes in the app (docs/51 §9.4): save, overwrite, rename, delete with undo, the label of a deleted recipe,
+ * share and import.
+ */
 @RunWith(AndroidJUnit4::class)
 class OwnRecipesTest {
     @get:Rule(order = 0)
@@ -269,6 +290,102 @@ class OwnRecipesTest {
             }
         } finally {
             runBlocking { service.store.delete(dng) }
+        }
+    }
+
+    /** Runs [act] while [file] answers the file picker and the share menu stays closed; gives what would have been shared. */
+    private fun withFiles(file: Uri?, act: () -> Unit): Intent? {
+        var shared: Intent? = null
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? = when (intent.action) {
+                Intent.ACTION_CHOOSER -> Instrumentation.ActivityResult(Activity.RESULT_OK, null).also {
+                    shared = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
+                }
+                Intent.ACTION_OPEN_DOCUMENT -> Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(file))
+                else -> null
+            }
+        }
+        val ins = InstrumentationRegistry.getInstrumentation()
+        ins.addMonitor(monitor)
+        try {
+            act()
+            compose.waitForIdle()
+        } finally {
+            ins.removeMonitor(monitor)
+        }
+        return shared
+    }
+
+    private fun import(file: Uri, message: String) {
+        withFiles(file) {
+            compose.onNodeWithTag("presets_import").performClick()
+            compose.onNodeWithText(context.getString(VR.string.presets_import_file)).performClick()
+        }
+        compose.waitUntil(10_000) { compose.onAllNodes(hasText(message)).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(context.getString(VR.string.presets_close)).performClick()
+        compose.waitForIdle()
+    }
+
+    /** Recipe as a file and as a QR code out of the app and back in; a look through the same import goes to the other tab. */
+    @Test
+    fun sharedAndImported() {
+        compose.activityRule.scenario.close()
+        val presets = service.library.userPresets
+        val looksBefore = presets.all().map { it.id }.toSet()
+        val starter = service.library.effectStack("rainy_slides")!!
+        val own = starter.copy(id = EffectStacks.newId(), name = "Opas Dias", createdAt = System.currentTimeMillis())
+        store.save(own)
+        val broken = File(context.cacheDir, "share/broken.json").apply { parentFile!!.mkdirs(); writeText("{\"format\":\"nlg.effects-share/1\"}") }
+        try {
+            launch(Screen.PRESETS) {
+                waitFor("presets_tab_effects")
+                compose.onNodeWithTag("presets_tab_effects").performClick()
+                waitFor("recipe_${own.id}")
+
+                // File
+                compose.onNodeWithTag("recipe_more_${own.id}").performClick()
+                val send = withFiles(null) { compose.onNodeWithTag("recipe_file_${own.id}").performClick() }!!
+                val uri = IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java)!!
+                assertEquals("Opas Dias.nlgeffects.json", uri.lastPathSegment)
+                val text = context.contentResolver.openInputStream(uri)!!.use { String(it.readBytes()) }
+                assertEquals("nlg.effects-share/1", JSONObject(text).getString("format"))
+
+                // QR code: the bitmap on the screen, read by the same library as the scanner
+                compose.onNodeWithTag("recipe_more_${own.id}").performClick()
+                compose.onNodeWithTag("recipe_qr_${own.id}").performClick()
+                waitFor("preset_qr")
+                val bmp = compose.onNodeWithTag("preset_qr").captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                val px = IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }
+                val qr = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bmp.width, bmp.height, px)))).text
+                val read = Shared.read(PresetShare.unpackQr(qr), PresetShare.LibraryCatalog(service.library)) as Shared.Effects
+                assertEquals(own.name to own.values, read.stack.name to read.stack.values)
+                compose.onNodeWithText(context.getString(VR.string.presets_close)).performClick()
+
+                // Import from the tab "Looks": the recipe appears in the tab "Effekte" under a new unique name
+                compose.onNodeWithTag("presets_tab_looks").performClick()
+                import(uri, context.getString(VR.string.presets_effects_imported, "Opas Dias (2)"))
+                compose.onNodeWithTag("presets_tab_effects").assertIsSelected()
+                val copy = created().single { it.id != own.id }
+                assertEquals(own.values, copy.values)
+                waitFor("recipe_${copy.id}")
+
+                // A look through the same menu entry
+                val look = UserPreset(id = "u-x", name = "Testlook", film = "warm400", output = service.library.films.first { it.id == "warm400" }.outputs.first(),
+                    settings = mapOf("core.strength" to 1f))
+                val lookFile = File(context.cacheDir, "share/look.json").apply { writeText(PresetShare.toJson(look).toString()) }
+                val name = PresetNames.unique("Testlook", presets.all().map { it.name })
+                import(Uri.fromFile(lookFile), context.getString(VR.string.presets_imported, name))
+                compose.onNodeWithTag("presets_tab_looks").assertIsSelected()
+                assertEquals(1, presets.all().count { it.id !in looksBefore })
+                lookFile.delete()
+
+                import(Uri.fromFile(broken), context.getString(VR.string.presets_import_failed))
+                assertEquals(2, created().size)
+            }
+        } finally {
+            broken.delete()
+            File(context.cacheDir, "share/Opas Dias.nlgeffects.json").delete()
+            presets.all().filter { it.id !in looksBefore }.forEach { presets.delete(it.id) }
         }
     }
 }
