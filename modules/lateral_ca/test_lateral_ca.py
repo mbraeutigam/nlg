@@ -212,3 +212,58 @@ def test_dark_shift_into_bright_is_capped(tables):
     layers = ca.layer_scenes(scene, w, 40.0, 1, 1.0, 0.5)
     bright = np.stack([lay[:, wd // 2 :, 1] for lay in layers])
     assert bright.min() < 0.5
+
+
+# --- One emulsion (black-and-white films of the modules collodion, infrared, sequence): no color fringes ------------------
+
+EDGES = {"black_white": ([0.02] * 3, [0.8] * 3), "yellow_blue": ([0.7, 0.5, 0.05], [0.05, 0.1, 0.6]),
+         "red_cyan": ([0.6, 0.03, 0.03], [0.1, 0.5, 0.5]), "leaf_sky": ([0.1, 0.35, 0.05], [0.25, 0.45, 0.8])}
+EMULSIONS = {"infrared": {"infrared.amount": 1.0, "infrared.kind": 1.0},
+             "photo_booth": {"sequence.interval_s": 1.0, "sequence.kind": 4.0}}
+
+
+@pytest.fixture(scope="module")
+def warm200():
+    return bake(PresetLibrary(LAB_ROOT), "warm200", illuminant="D55", width_px=240, height_px=160)
+
+
+def _fringes(tables, edge, settings):
+    """Largest difference between the channels in 8-bit sRGB steps, with lateral CA and without. The scene is a grid of
+    edges, so that the small frames of the photo booth have edges too."""
+    yy, xx = np.mgrid[0:160, 0:240] + 0.5
+    r = 0.5 * (1.0 + np.tanh(np.hypot((xx % 40.0) - 20.0, (yy % 40.0) - 20.0) - 12.0))
+    a, b = (np.asarray(c) for c in EDGES[edge])
+    scene = (a + r[..., None] * (b - a)) @ reg.LAB["collodion"].SRGB_TO_XYZ.T
+    out = []
+    for strength in (60.0, 0.0):
+        s = {"lateral_ca.strength": strength, "lateral_ca.center": 0.03, "lateral_ca.type": 1.0, "lateral_ca.profile": 0.5,
+             "grain.strength": 0.0}
+        v = np.clip(PreviewRenderer(tables).render(scene, settings=s | settings), 0.0, 1.0)
+        e = 255.0 * np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1.0 / 2.4) - 0.055)
+        out.append(float((e.max(axis=-1) - e.min(axis=-1)).max()))
+    return out
+
+
+@pytest.mark.parametrize("film_strength", [1.0, 0.5])
+@pytest.mark.parametrize("emulsion", EMULSIONS)
+@pytest.mark.parametrize("edge", ["black_white", "yellow_blue", "red_cyan", "leaf_sky"])
+def test_one_emulsion_has_no_fringes(warm200, edge, emulsion, film_strength):
+    s = EMULSIONS[emulsion] | {"core.strength": film_strength}
+    with_ca, without = _fringes(warm200, edge, s)
+    assert with_ca < without + 1.0
+
+
+def test_single_emulsion_of_several_modules(warm200):
+    """The largest share wins, at the same share the first in the order of the hook exposure.light. False color infrared
+    (kind 0) keeps its three layers."""
+    plate = lambda s: PreviewRenderer(warm200)._settings(reg.DEFAULTS | {"core.ev": 0.0} | s, 10.0, 160, 240)["plate"]  # noqa: E731
+    blue, ortho, red = [0.0, 0.12, 0.88], [0.02, 0.48, 0.5], [0.6, 0.3, 0.1]
+    wet, ir, booth = {"collodion.amount": 1.0}, EMULSIONS["infrared"], EMULSIONS["photo_booth"]
+    for s, share, w in ((wet | ir | booth, 1.0, blue), (wet | ir | {"collodion.amount": 0.5}, 1.0, red),
+                        (booth | ir, 1.0, ortho), (wet | booth | {"collodion.amount": 0.5}, 1.0, ortho),
+                        (ir | {"infrared.amount": 0.5}, 0.5, red)):
+        got = plate(s)
+        assert got[0] == share
+        np.testing.assert_allclose(got[1], w)
+    assert plate({"infrared.amount": 1.0})[0] == 0.0
+    assert plate({"sequence.interval_s": 1.0, "sequence.kind": 3.0})[0] == 0.0

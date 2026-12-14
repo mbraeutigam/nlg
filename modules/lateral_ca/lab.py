@@ -20,7 +20,7 @@ def scene_layers(L: dict, ctx: dict, u: dict) -> dict:
     unused) and layer (three fields (h, w, 3), equal to xyz without lateral CA). ctx: p, px, layers (unused; the lab
     always computes all three layers over the whole image).
 
-    u: plate (share 0 … 1 of a single emulsion and its weights on red, green, blue; frame entry from the module collodion,
+    u: plate (share 0 … 1 of a single emulsion and its weights on red, green, blue; frame entry from collodion, infrared or sequence,
     default share 0), strength (‰, 0 = off), center (share of the decentered element), type (0 single lens, 1 achromat,
     2 apochromat),
     profile (gradient), color_inner/color_outer (no effect), scene (undisplaced scene (h, w, 3)), manifest

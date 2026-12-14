@@ -614,14 +614,17 @@ class PreviewRenderer:
         """settings for apply_hook: uniforms and image details (FRAME_KEYS), state of the modules, baked tables.
         exposure_offset like f.expo.y in the shader, frame = frame number (grain), base_glow = share by which the film lacks an
         anti-halation layer: the largest base_glow(u) among the modules that define one in their lab.py; plate = (share, weights)
-        of a single emulsion instead of three film layers: plate(u) of the modules that define one, the largest share."""
+        of a single emulsion instead of three film layers: plate(u) of the modules that define one, the largest share; at the same
+        share the first in the order of the hook exposure.light, because its light reaches the others already neutral."""
         offset = float(np.log10(self.m["exposure"]["hWhite"]) + u["core.ev"] * np.log10(2.0))
+        m = dict(u, manifest=self.m)
         return dict(u, width=w, height=h, um_per_px=um, manifest=self.m, state=self.state.modules, arrays=self.a,
                     exposure_offset=offset, frame=self.state.frame,
                     base_glow=max(mod.base_glow(gen_modules.module_settings(mod_id, u))
                                   for mod_id, mod in gen_modules.LAB.items() if hasattr(mod, "base_glow")),
-                    plate=max((mod.plate(gen_modules.module_settings(mod_id, u))
-                               for mod_id, mod in gen_modules.LAB.items() if hasattr(mod, "plate")), key=lambda p: p[0]))
+                    plate=max((gen_modules.LAB[mod_id].plate(gen_modules.module_settings(mod_id, m))
+                               for mod_id, _ in gen_modules.HOOKS["exposure.light"]
+                               if hasattr(gen_modules.LAB[mod_id], "plate")), key=lambda p: p[0]))
 
     def _expose(self, scene_xyz: np.ndarray, u: dict, p: np.ndarray, px: np.ndarray, pxf: np.ndarray,
                 settings: dict) -> tuple[np.ndarray, dict, dict]:

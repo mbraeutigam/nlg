@@ -105,3 +105,8 @@ parity:
       settings: {lateral_ca.strength: 20.0, lateral_ca.type: 0.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}
     - name: lateral_ca_apochromat
       settings: {lateral_ca.strength: 20.0, lateral_ca.type: 2.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5}
+    # Single emulsions: black-and-white infrared film and the paper of the photo booth
+    - name: lateral_ca_infrared_bw
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5, infrared.amount: 1.0, infrared.kind: 1.0, infrared.glow: 0.0}
+    - name: lateral_ca_photo_booth
+      settings: {lateral_ca.strength: 20.0, lateral_ca.type: 1.0, lateral_ca.center: 0.1, lateral_ca.profile: 0.5, sequence.interval_s: 1.0, sequence.kind: 4}

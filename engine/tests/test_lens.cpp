@@ -81,6 +81,39 @@ std::vector<float> camera_image(const std::vector<float>& scene) {
     return enc;
 }
 
+// Edges between two linear sRGB colors (neutral, yellow/blue, red/cyan)
+constexpr float kEdges[3][2][3] = {{{0.02f, 0.02f, 0.02f}, {0.8f, 0.8f, 0.8f}},
+                                   {{0.7f, 0.5f, 0.05f}, {0.05f, 0.1f, 0.6f}},
+                                   {{0.6f, 0.03f, 0.03f}, {0.1f, 0.5f, 0.5f}}};
+
+// Disc near the corner: the edge in every direction
+std::vector<float> edge_scene(const float (&e)[2][3]) {
+    std::vector<float> scene(size_t(W) * H * 3);
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) {
+            const float r = 0.5f * (1.0f + std::tanh(std::hypot(x + 0.5f - 225.0f, y + 0.5f - 148.0f) - 22.0f));
+            float c[3];
+            for (int k = 0; k < 3; ++k) c[k] = e[0][k] + r * (e[1][k] - e[0][k]);
+            float* q = &scene[(size_t(y) * W + x) * 3];
+            q[0] = 0.4124f * c[0] + 0.3576f * c[1] + 0.1805f * c[2];
+            q[1] = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
+            q[2] = 0.0193f * c[0] + 0.1192f * c[1] + 0.9505f * c[2];
+        }
+    return scene;
+}
+
+// Largest difference between the channels in 8-bit sRGB steps
+float spread(const std::vector<float>& o) {
+    auto enc = [](float v) {
+        v = std::clamp(v, 0.0f, 1.0f);
+        return 255.0f * (v <= 0.0031308f ? 12.92f * v : 1.055f * std::pow(v, 1.0f / 2.4f) - 0.055f);
+    };
+    float d = 0.0f;
+    for (size_t i = 0; i + 2 < o.size(); i += 3)
+        d = std::max(d, enc(std::max({o[i], o[i + 1], o[i + 2]})) - enc(std::min({o[i], o[i + 1], o[i + 2]})));
+    return d;
+}
+
 }  // namespace
 
 // All new values at their default: bit-identical to the output without the blocks
@@ -478,31 +511,8 @@ TEST(lens_lateral_ca_viewfinder_matches_photo) {
 // Wet plate (modules/collodion) on a film with lateral CA: one emulsion, one image. Edges near the corner, neutral and
 // colored, stay neutral in the photo and in the viewfinder; the plate itself is still displaced, and equally in both.
 TEST(lens_collodion_no_color_fringes) {
-    const float edges[3][2][3] = {{{0.02f, 0.02f, 0.02f}, {0.8f, 0.8f, 0.8f}},
-                                  {{0.7f, 0.5f, 0.05f}, {0.05f, 0.1f, 0.6f}},
-                                  {{0.6f, 0.03f, 0.03f}, {0.1f, 0.5f, 0.5f}}};
-    auto spread = [](const std::vector<float>& o) {  // largest difference between the channels in 8-bit sRGB steps
-        auto enc = [](float v) {
-            v = std::clamp(v, 0.0f, 1.0f);
-            return 255.0f * (v <= 0.0031308f ? 12.92f * v : 1.055f * std::pow(v, 1.0f / 2.4f) - 0.055f);
-        };
-        float d = 0.0f;
-        for (size_t i = 0; i + 2 < o.size(); i += 3)
-            d = std::max(d, enc(std::max({o[i], o[i + 1], o[i + 2]})) - enc(std::min({o[i], o[i + 1], o[i + 2]})));
-        return d;
-    };
-    for (const auto& e : edges) {
-        std::vector<float> scene(size_t(W) * H * 3);
-        for (int y = 0; y < H; ++y)
-            for (int x = 0; x < W; ++x) {
-                const float r = 0.5f * (1.0f + std::tanh(std::hypot(x + 0.5f - 225.0f, y + 0.5f - 148.0f) - 22.0f));
-                float c[3];
-                for (int k = 0; k < 3; ++k) c[k] = e[0][k] + r * (e[1][k] - e[0][k]);
-                float* q = &scene[(size_t(y) * W + x) * 3];
-                q[0] = 0.4124f * c[0] + 0.3576f * c[1] + 0.1805f * c[2];
-                q[1] = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
-                q[2] = 0.0193f * c[0] + 0.1192f * c[1] + 0.9505f * c[2];
-            }
+    for (const auto& e : kEdges) {
+        const auto scene = edge_scene(e);
         std::vector<float> shift[2];  // luminance with minus without lateral CA: photo, viewfinder
         for (int view = 0; view < 2; ++view) {
             Run run(view ? camera_image(scene) : scene);
@@ -535,6 +545,42 @@ TEST(lens_collodion_no_color_fringes) {
         std::printf("    displaced plate: luminance up to %.4f, viewfinder − photo at most %.4f\n", total, worst);
         CHECK(total > 0.02f);
         CHECK(worst < 0.25f * total);
+    }
+}
+
+// The other single emulsions (black-and-white infrared film, paper of the photo booth) on a film with lateral CA: no more
+// color at an edge than without lateral CA (the even tint of the film or the paper), photo and viewfinder, also at half
+// film strength. False color infrared has three layers and keeps its fringes.
+TEST(lens_single_emulsion_no_color_fringes) {
+    for (const auto& e : kEdges) {
+        const auto scene = edge_scene(e);
+        for (int view = 0; view < 2; ++view) {
+            Run run(view ? camera_image(scene) : scene);
+            if (!run.ok) return;
+            for (int kind = 0; kind < 3; ++kind)  // infrared black-and-white, photo booth, infrared false color
+                for (float strength : {1.0f, 0.5f}) {
+                    auto out = [&](float ca) {
+                        return spread(run.render([&](auto& s) {
+                            s.camera_input = view == 1;
+                            s.lateral_ca = ca;
+                            s.lateral_ca_type = 1.0f;
+                            s.lateral_ca_profile = 0.5f;
+                            s.strength = strength;
+                            if (kind == 1) {
+                                s.sequence_interval_s = 1.0f;
+                                s.sequence_kind = 4.0f;
+                            } else {
+                                s.infrared_amount = 1.0f;
+                                s.infrared_kind = kind == 0 ? 1.0f : 0.0f;
+                            }
+                        }));
+                    };
+                    const float with = out(60.0f), without = out(0.0f);
+                    std::printf("    %s, %s, strength %.1f: %.1f, without lateral CA %.1f\n", view ? "viewfinder" : "photo",
+                                kind == 0 ? "infrared" : kind == 1 ? "booth" : "false color", strength, with, without);
+                    if (kind < 2) CHECK(with < without + 1.0f);
+                }
+        }
     }
 }
 

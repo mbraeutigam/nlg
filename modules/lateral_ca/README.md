@@ -22,10 +22,20 @@ is deliberately coupled to the light after the light sources: `reads: [scene.xyz
 read name for `L.xyz`; without it the generator aborts).
 The defect remains until the technical fix; the module changes nothing about it.
 
-Wet plate (`modules/collodion`): a plate has one emulsion, so there is one image. `collodion.amount` moves the normalized
-distribution of each layer to that of the plate, the shares of the red, green and blue layer by `PLATE_W_BLUE` …
-`PLATE_W_ORTHO` (`collodion.ortho`). At amount 1 only one image is computed; it replaces `L.xyz` and all layers, and
-`L.ca_w = 0` lets the core expose it once, in the photo and in the viewfinder. Amount 0 changes nothing.
+Single emulsion: a black-and-white material has one emulsion instead of three film layers, so there is one image and no
+color fringe. The share of the emulsion moves the normalized distribution of each layer to that of the emulsion, the shares
+of the red, green and blue layer by its weights. At share 1 only one image is computed; it replaces `L.xyz` and all layers,
+and `L.ca_w = 0` lets the core expose it once, in the photo and in the viewfinder. Share 0 changes nothing.
+
+| Emulsion | Share | Weights on red, green, blue |
+|---|---|---|
+| Wet plate (`collodion`) | `amount` | `PLATE_W_BLUE` … `PLATE_W_ORTHO` by `ortho` |
+| Paper of the photo booth (`sequence`, kind 4) | 1 | `PLATE_W_ORTHO` |
+| Black-and-white infrared film (`infrared`) | `amount` · `kind` | `INFRARED_BASE` 0.6, 0.3, 0.1: mostly red light |
+
+With several of them on, the largest share wins. At the same share it is the first in the table (the order of the hook
+`exposure.light`), because its light reaches the others already neutral. False color infrared (`kind` 0) has three layers
+and keeps its fringes. Lab: `plate(u)` in the `lab.py` of these modules, frame entry `plate`; engine: `ca_plate_of`.
 
 | Control | Default | Meaning | formerly |
 |---|---|---|---|
@@ -42,14 +52,14 @@ distribution of each layer to that of the plate, the shares of the red, green an
 - `stage.glsl`: `lateral_ca_scene_layers` (photo) and `lateral_ca_scene_layers_viewfinder` (viewfinder), plus the
   helper functions `lateral_ca_*` and the constants `LATERAL_CA_*` (formerly `ca_*` and `CA_*` in `film_common.glsl`,
   moved verbatim). Uniforms `mod_lateral_ca[102]`:
-  - `[0] = (on = strength ≠ 0: 1, with a full wet plate 2, s = strength · 1e-3, q = clamp(profile, 0, 1), m = clamp(decentered element, 0, 1))`
+  - `[0] = (on = strength ≠ 0: 1, with a full single emulsion 2, s = strength · 1e-3, q = clamp(profile, 0, 1), m = clamp(decentered element, 0, 1))`
   - `[1 … 27]` distribution (`LATERAL_CA_CDF`), `[28 … 54]` first moment (`LATERAL_CA_MOM`), per layer l from index
     36 · l
   - `[55]` lo, `[56]` hi (`LATERAL_CA_LO`, `LATERAL_CA_HI`): xyz per layer, w over all layers including the d line
   - `[57 … 101]` viewfinder samples (`LATERAL_CA_TAP`), per layer 2 + 4 + 8 + 16 of them as (D, weight)
 - `engine.cpp`: `pack_lateral_ca` with `ca_raw`, `ca_scale`, `CaKernels`, `ca_kernels` (formerly in `film_pass.cpp`).
-  Distributions and samples depend only on the layer weights of the tables, the lens type and the wet plate. They live in
-  the intermediate state `ModuleFrame::caches[kModule_lateral_ca]` (key = lens type, amount and ortho of the plate behind
+  Distributions and samples depend only on the layer weights of the tables, the lens type and the single emulsion. They live in
+  the intermediate state `ModuleFrame::caches[kModule_lateral_ca]` (key = lens type, share and weights of the emulsion behind
   the data) and are recomputed only when it
   changes, not in every viewfinder frame. `FilmPass::create` clears the intermediate state (new tables).
 - Viewfinder (`viewfinder: approx`): fixed samples precomputed on the CPU from the same distribution in four levels
@@ -64,8 +74,8 @@ distribution of each layer to that of the plate, the shares of the red, green an
   no glass or lens data. The lab does not mirror the viewfinder levels; the device test
   `lens_lateral_ca_viewfinder_matches_photo` checks them against the photo.
 - Tests: `test_lateral_ca.py` (lab, including the physics of the approximation),
-  `test_gen_modules.py::test_lateral_ca_declares_light_coupling`, parity case `lateral_ca`
-  (`preview-export --parity`), device tests `lens_lateral_ca*`, `lens_collodion_no_color_fringes` and `viewfinder_without_hq_skips_extras_and_ca`,
+  `test_gen_modules.py::test_lateral_ca_declares_light_coupling`, parity cases `lateral_ca*`
+  (`preview-export --parity`), device tests `lens_lateral_ca*`, `lens_collodion_no_color_fringes`, `lens_single_emulsion_no_color_fringes` and `viewfinder_without_hq_skips_extras_and_ca`,
   golden cases `all_on`, `tiled`, `strength_half`, `viewfinder_ca` and `everything`.
 
 ## Source and License

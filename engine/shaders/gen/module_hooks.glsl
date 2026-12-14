@@ -855,7 +855,7 @@ vec3 image_transfer_aging_color(vec3 c, vec2 px) {
 // of the layer in its interval and at the centroid of that share; in the viewfinder fixed samples from the same
 // distribution. Geometry from the position in the scene image (uv, center 0.5): same in the viewfinder (rotated) and
 // in the photo.
-// mod_lateral_ca[0] = (on: 1, or 2 = one image for all layers (full wet plate), s = strength · 1e-3,
+// mod_lateral_ca[0] = (on: 1, or 2 = one image for all layers (full single emulsion), s = strength · 1e-3,
 // q = gradient (0 image height, 1 image height³), m = share of the
 // decentered element); from LATERAL_CA_CDF and LATERAL_CA_MOM respectively 27 vec4 each: distribution over
 // t = (D − lo)/(hi − lo) at 33 points and its first moment, layer l from index 36 · l (9 vec4 each); LATERAL_CA_LO,
@@ -956,8 +956,9 @@ vec3 lateral_ca_layer_viewfinder(vec2 p, vec2 v, int l, vec3 s0) {
     return a;
 }
 
-// Full wet plate (modules/collodion): one emulsion, one image. The displaced and smeared image replaces the light of all
-// layers, and ca_w = 0 lets the core expose it once (photo and viewfinder exact, no fringes).
+// Full single emulsion (wet plate, black-and-white infrared film, paper of the photo booth): one image. The displaced and
+// smeared image replaces the light of all layers, and ca_w = 0 lets the core expose it once (photo and viewfinder exact,
+// no fringes).
 LensLight lateral_ca_single(LensLight L) {
     L.xyz = max(L.layer[0], vec3(0.0));
     L.layer[0] = L.layer[1] = L.layer[2] = L.xyz;

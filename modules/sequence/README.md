@@ -62,6 +62,8 @@ it is (kind 0).
   blind to red, the weights of the wet plate) and gives a positive by reversal, without a negative. The light counts as neutral
   light of its blue and green part; the output luminance Y becomes the reflectance 0.012 + 0.858 · v / (1 + v), v = K ·
   (Y / 0.18)². K keeps 0.18. The slope there is 1.5 in the logarithm: harder than normal paper. Slightly warm base.
+  The paper has one emulsion, so a lens with lateral color gives one displaced image (`plate(u)`, computed by
+  `modules/lateral_ca`). Before 14.12.2026 color fringes showed below 100 % film strength.
 
 | Control | Default | Meaning |
 |---|---|---|

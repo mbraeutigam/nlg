@@ -55,7 +55,7 @@ PACKAGE = "nlg_modules"
 # image; like the input haze.orientation in the engine); scene_white: XYZ of the scene light with Y = 1 (like
 # PreviewTables::scene_white_xyz, D65 for tables from a folder); base_glow: share 0 ... 1 by which the film lacks an
 # anti-halation layer (from the controls of infrared, for halation); plate: (share 0 ... 1, weights on red, green, blue) of
-# a single emulsion instead of three film layers (from the controls of collodion, for lateral_ca).
+# a single emulsion instead of three film layers (from the controls of collodion, infrared and sequence, for lateral_ca).
 FRAME_KEYS = ("frame_w", "frame_h", "width", "height", "um_per_px", "manifest", "state", "prepass_source",
               "viewfinder", "arrays", "scene", "expose", "extra_scenes", "exposure_offset", "frame", "dens_src",
               "develop", "orientation", "scene_white", "depth", "base_glow", "plate")
@@ -301,6 +301,8 @@ PARITY_CASES: dict[str, dict] = {
     'lateral_ca': {'module': 'lateral_ca', 'settings': {'lateral_ca.strength': 20.0, 'lateral_ca.type': 1.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'lateral_ca_singlet': {'module': 'lateral_ca', 'settings': {'lateral_ca.strength': 20.0, 'lateral_ca.type': 0.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'lateral_ca_apochromat': {'module': 'lateral_ca', 'settings': {'lateral_ca.strength': 20.0, 'lateral_ca.type': 2.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'lateral_ca_infrared_bw': {'module': 'lateral_ca', 'settings': {'lateral_ca.strength': 20.0, 'lateral_ca.type': 1.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5, 'infrared.amount': 1.0, 'infrared.kind': 1.0, 'infrared.glow': 0.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
+    'lateral_ca_photo_booth': {'module': 'lateral_ca', 'settings': {'lateral_ca.strength': 20.0, 'lateral_ca.type': 1.0, 'lateral_ca.center': 0.1, 'lateral_ca.profile': 0.5, 'sequence.interval_s': 1.0, 'sequence.kind': 4.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'vignette': {'module': 'vignette', 'settings': {'vignette.ev': -1.5, 'vignette.shape': 0.7}, 'frame': {'frame_w': 0.8, 'frame_h': 1.0}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'redscale': {'module': 'redscale', 'settings': {'redscale.amount': 1.0, 'redscale.ev': 1.5}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},
     'redscale_half': {'module': 'redscale', 'settings': {'redscale.amount': 0.5, 'redscale.ev': 0.0}, 'frame': {}, 'input': 'chart', 'when': {}, 'compare': 'exact', 'stats': {}},

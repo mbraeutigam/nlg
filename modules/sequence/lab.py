@@ -12,7 +12,7 @@ import numpy as np
 from nlglab import modkit
 from nlglab.scene_sample import XYZ_TO_SRGB, keep_light, scene_at
 
-__all__ = ["fold_burst", "scene_light", "exposure_light", "print_color", "parity_info", "band", "cells", "axes"]
+__all__ = ["fold_burst", "scene_light", "exposure_light", "print_color", "plate", "parity_info", "band", "cells", "axes"]
 
 KINDS = 4  # 0 focal-plane shutter, 1 slit camera, 2 chronophotography, 3 multi-lens camera, 4 photo booth
 GAP = 0.012  # unexposed gap between two cells, share of the short side of the crop
@@ -152,6 +152,13 @@ def scene_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:
     _, q, tap, cov = cells(p, np.array(scene.shape[1::-1], np.float64), st[0], *axes(u))
     out = cov[..., None] * keep_light(xyz, _box(scene, q, tap), scene_at(scene, p))
     return out.astype(np.result_type(xyz, np.float32), copy=False)
+
+
+def plate(u: dict) -> tuple[float, np.ndarray]:
+    """The paper of kind 4 has one emulsion instead of three film layers: (share 0 or 1, its weights on red, green, blue).
+    Frame entry plate for the module lateral_ca, like its pack_lateral_ca."""
+    st = _state(u)
+    return float(st is not None and st[0] == 4), W_ORTHO
 
 
 def exposure_light(xyz: np.ndarray, ctx: dict, u: dict) -> np.ndarray:

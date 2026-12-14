@@ -27,7 +27,11 @@ bw = max(nir − 1 · max(0, b − max(r, g)), 0.1 · nir), with the 10 % as the
   `modules/halation/README.md`). This also works on films whose own halation is switched off. w = 0 (kind 0, module off)
   leaves the halation bit-identical. Photos made with kind 1 before 13.12.2026 get the glow when they are developed
   again; `glow` 0 gives the earlier image.
-- No permanent parity case for `kind` (the parity cases of the modules before wave 3 are frozen); a temporary case with
+- **One emulsion.** The film has one emulsion, so a lens with lateral color gives one displaced image of the red light and no
+  color fringe (`plate(u)`, share `amount` · `kind`, computed by `modules/lateral_ca`). Before 14.12.2026 an edge near the
+  corner had a fringe of up to 106 of 255 steps at `lateral_ca.strength` 60. A color film still gives the gray image its even
+  tint (up to about 14 steps between the channels on `warm200`); kind 0 keeps the fringes of a three-layer film.
+- No permanent parity case for `kind` in this module (the parity cases of the modules before wave 3 are frozen); a temporary case with
   kind 1 matched the lab on the emulator and was removed, likewise cases for `glow` (chart and lamp).
 
 | Control | Default | Meaning |
