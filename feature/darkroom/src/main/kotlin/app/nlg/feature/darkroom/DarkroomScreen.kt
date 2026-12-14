@@ -390,7 +390,8 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
                 }
                 LookCard(library, l.film, s, d, kind, onFilm = onFilm, onSpeed = onFilm, onSettings = { c.change(s = it) },
                     onPro = onPro, filmPreview = filmPreview, effects = EffectPick(l, c.effects, series = c.hasSeries,
-                        onChange = { nl, ns -> c.change(nl, ns, exact = true) }, onPick = c::pickEffects))
+                        onChange = { nl, ns -> c.change(nl, ns, exact = true) }, onPick = c::pickEffects,
+                        onSaved = { c.change(exact = true, recipe = it) }))
             }
             if (busy) Text(stringResource(R.string.darkroom_developing))
             OutlinedButton(enabled = l != null && s != null, onClick = { naming = true },
@@ -436,7 +437,7 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
         val d = c.defaults
         val recipe = if (l != null && s != null && d != null) shownEffects(l, s, d, c.effects) else null
         val filmName = library.films.firstOrNull { it.id == l?.film }?.name.orEmpty()
-        val suggestion = recipe?.let { PresetNames.suggest(filmName, effectName(it.id, it.name), emptyList()) } ?: filmName
+        val suggestion = recipe?.let { PresetNames.suggest(filmName, effectName(library, it.id, it.name), emptyList()) } ?: filmName
         var name by remember { mutableStateOf(suggestion) }
         // Own preset with the same name: overwrite after confirmation (docs/15 §4)
         var overwrite by remember { mutableStateOf<UserPreset?>(null) }

@@ -2,8 +2,6 @@ package app.nlg.feature.viewfinder
 
 import app.nlg.core.design.NlgShapes
 import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.RadioButton
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,6 +98,7 @@ import app.nlg.core.lookui.LightControls
 import app.nlg.core.lookui.Look
 import app.nlg.core.lookui.LookSection
 import app.nlg.core.lookui.LookSectionTabs
+import app.nlg.core.lookui.SaveChoice
 import app.nlg.core.lookui.lookSectionChanged
 import app.nlg.core.lookui.resetLookSection
 import app.nlg.core.lookui.SettingsEdit
@@ -687,16 +686,6 @@ private fun SavePresetDialog(c: ViewfinderController, f: FilmState, state: Facto
     overwrite?.let { o -> OverwritePresetDialog(o.name, onConfirm = { overwrite = null; save(confirmed = true) }, onDismiss = { overwrite = null }) }
 }
 
-/** Choice in the save dialog: circle with text, the whole row tappable. */
-@Composable
-private fun SaveChoice(text: String, selected: Boolean, tag: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().testTag(tag).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected = selected, onClick = null)
-        Text(text, Modifier.padding(start = 8.dp))
-    }
-}
-
 /** Most noticeable change compared to the film for the name suggestion: the effect recipe, "Push 1", "Cross", "Gelb" … */
 @Composable
 private fun mainChange(c: ViewfinderController, f: FilmState): String? {
@@ -705,7 +694,7 @@ private fun mainChange(c: ViewfinderController, f: FilmState): String? {
     val look = factoryLook(c, f)
     val recipe = if (s != null && look != null) shownEffects(look, s, c.filmDefaults ?: s, f.effects) else null
     return when {
-        recipe != null -> effectName(recipe.id, recipe.name)
+        recipe != null -> effectName(c.filmLibrary, recipe.id, recipe.name)
         s != null && abs(s.push) >= 0.5f -> pushLabel(s.push)
         f.cross -> stringResource(DesignR.string.process_cross)
         f.filter != null -> c.filmLibrary.filters.firstOrNull { it.id == f.filter }?.let { creativeLabel(it.id, it.name) }

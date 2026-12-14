@@ -131,6 +131,13 @@
     <string name="effect_recipe_inactive">Kein Rezept aktiv</string>
     <string name="effect_recipe_active">Aktiv · %1$s</string>
     <string name="effect_recipe_changed">Aktiv · %1$s · geändert</string>
+    <string name="effect_save">Als Rezept speichern</string>
+    <string name="effect_save_hint">Speichert nur die Effekte, ohne den Film.</string>
+    <string name="effect_save_name">Name</string>
+    <string name="effect_save_as_new">Als neues Rezept</string>
+    <string name="effect_save_overwrite">„%1$s“ überschreiben</string>
+    <string name="effect_save_confirm">Speichern</string>
+    <string name="effect_save_failed">Das Rezept ließ sich nicht speichern. Ist der Speicher voll?</string>
     <string name="effect_recipe_toy_camera">Spielzeugkamera</string>
     <string name="effect_recipe_day_for_night">Amerikanische Nacht</string>
     <string name="effect_recipe_newsprint">Zeitungsdruck</string>

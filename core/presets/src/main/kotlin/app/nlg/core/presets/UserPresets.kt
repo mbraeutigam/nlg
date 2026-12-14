@@ -116,14 +116,7 @@ class UserPresets(private val dir: File) {
     @Synchronized
     fun save(preset: UserPreset) {
         cache = null
-        dir.mkdirs()
-        val tmp = File(dir, "${preset.id}.json.tmp")
-        // Write to a temp file and secure it with fsync before renaming, so that no half file remains after a crash.
-        FileOutputStream(tmp).use { out ->
-            out.write(preset.toJson().toString(2).toByteArray(Charsets.UTF_8))
-            out.fd.sync()
-        }
-        check(tmp.renameTo(file(preset.id))) { "cannot save preset ${preset.id}" }
+        writeSynced(file(preset.id), preset.toJson().toString(2))
     }
 
     @Synchronized
@@ -146,4 +139,15 @@ class UserPresets(private val dir: File) {
         require(id.matches(Regex("[A-Za-z0-9_-]+"))) { "invalid preset id: $id" }
         return File(dir, "$id.json")
     }
+}
+
+/** Writes [text] to a temp file and secures it with fsync before renaming, so that no half [file] remains after a crash. */
+internal fun writeSynced(file: File, text: String) {
+    file.parentFile?.mkdirs()
+    val tmp = File(file.path + ".tmp")
+    FileOutputStream(tmp).use { out ->
+        out.write(text.toByteArray(Charsets.UTF_8))
+        out.fd.sync()
+    }
+    check(tmp.renameTo(file)) { "cannot save ${file.name}" }
 }

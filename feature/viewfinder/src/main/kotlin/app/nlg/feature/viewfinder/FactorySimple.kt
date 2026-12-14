@@ -74,7 +74,14 @@ internal fun proValues(c: ViewfinderController, f: FilmState): List<ProValue> {
     val film = runCatching { lib.film(id) }.getOrNull() ?: return emptyList()
     val d = c.filmDefaults
     val recipe = f.effects?.let { lib.effectStack(it.id) }
-    val s = f.settings?.let { s -> if (recipe == null || d == null) s else withoutRecipeValues(s, d, recipe) }
+    val s = f.settings?.let { s ->
+        when {
+            d == null -> s
+            recipe != null -> withoutRecipeValues(s, d, recipe)
+            // The recipe is gone (deleted, or a look from another phone): the label still says what it borrowed
+            else -> f.effects?.borrowed.orEmpty().fold(s) { acc, n -> d[n]?.let { acc.with(n, it) } ?: acc }
+        }
+    }
     val out = mutableListOf<ProValue>()
     if (f.output != null && f.output != film.defaultOutput && !f.cross)
         out += ProValue.Output(f.output!!, lib.outputs.firstOrNull { it.id == f.output }?.name ?: f.output!!)
@@ -186,7 +193,8 @@ internal fun FactoryLookCard(c: ViewfinderController, f: FilmState, state: Facto
         onPro = onPro.takeIf { UiMode.SWITCH_VISIBLE }, modifier = modifier, filmPreview = preview,
         effects = factoryLook(c, f)?.let { look ->
             EffectPick(look, f.effects, onChange = { l, n -> state.edit(f) { changeEffects(f, look, l, n, f.effects) } },
-                onPick = { pickEffects(c, f, state, it) }, onShown = if (state.showEffects) { { state.showEffects = false } } else null)
+                onPick = { pickEffects(c, f, state, it) }, onShown = if (state.showEffects) { { state.showEffects = false } } else null,
+                onSaved = { label -> state.edit(f) { f.effects = label } })
         })
 }
 

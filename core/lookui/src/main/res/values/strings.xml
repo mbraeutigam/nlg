@@ -131,6 +131,13 @@
     <string name="effect_recipe_inactive">No recipe active</string>
     <string name="effect_recipe_active">Active · %1$s</string>
     <string name="effect_recipe_changed">Active · %1$s · changed</string>
+    <string name="effect_save">Save as recipe</string>
+    <string name="effect_save_hint">Saves only the effects, without the film.</string>
+    <string name="effect_save_name">Name</string>
+    <string name="effect_save_as_new">As a new recipe</string>
+    <string name="effect_save_overwrite">Overwrite “%1$s”</string>
+    <string name="effect_save_confirm">Save</string>
+    <string name="effect_save_failed">The recipe could not be saved. Is the storage full?</string>
     <string name="effect_recipe_toy_camera">Toy camera</string>
     <string name="effect_recipe_day_for_night">Day for night</string>
     <string name="effect_recipe_newsprint">Newsprint</string>

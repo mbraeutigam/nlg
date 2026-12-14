@@ -1,6 +1,8 @@
 package app.nlg.feature.viewfinder
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.Button
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -37,6 +40,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +65,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.nlg.core.lookui.OwnRecipeImage
+import app.nlg.core.lookui.effectSummary
+import app.nlg.core.lookui.saveOwnEffects
+import app.nlg.core.lookui.starterNames
+import app.nlg.core.lookui.R as LookuiR
+import app.nlg.core.presets.EffectStack
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.PresetNames
 import app.nlg.core.presets.PresetShare
@@ -74,7 +86,8 @@ import app.nlg.core.design.NlgPage
 import java.io.IOException
 
 /**
- * My presets (docs/15 §6): list with preview image and origin; edit (opens the factory in the viewfinder),
+ * My presets (docs/15 §6): in the tab "Effekte" (effects) the own effect recipes (docs/51 §9.4) with rename and delete, in
+ * the tab "Looks" a list with preview image and origin; edit (opens the factory in the viewfinder),
  * rename, duplicate, delete with undo, order of the preset bar. In the paid version ([Pro]):
  * share as a file or QR code and import from a file or via QR scanner ([PresetSharing]).
  */
@@ -86,7 +99,10 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
     var version by remember { mutableStateOf(0) }
     val presets = remember(version) { store.all() }
     var renaming by remember { mutableStateOf<UserPreset?>(null) }
-    var deleted by remember { mutableStateOf<Pair<UserPreset, ByteArray?>?>(null) }
+    val recipes = remember(version) { library.ownEffects.all() }
+    var tab by rememberSaveable { mutableStateOf(PresetsTab.LOOKS) }
+    var renamingRecipe by remember { mutableStateOf<EffectStack?>(null) }
+    var deleted by remember { mutableStateOf<Deleted?>(null) }
     fun changed() { version++ }
     var qrFor by remember { mutableStateOf<UserPreset?>(null) }
     var scanning by remember { mutableStateOf(false) }
@@ -96,6 +112,8 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
     val importedText = stringResource(R.string.presets_imported)
     val failedText = stringResource(R.string.presets_import_failed)
     val saveFailedText = stringResource(R.string.presets_save_failed)
+    val recipeFailedText = stringResource(LookuiR.string.effect_save_failed)
+    val starters = starterNames()
     val scope = rememberCoroutineScope()
 
     // Take in a shared preset: unique name, at the front of the bar
@@ -157,7 +175,17 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
         }
     }) { inner ->
     Column(Modifier.fillMaxSize().padding(inner).padding(horizontal = 16.dp)) {
-        if (presets.isEmpty()) {
+        PrimaryTabRow(tab.ordinal, containerColor = Color.Transparent) {
+            for (t in PresetsTab.entries) Tab(selected = t == tab, onClick = { tab = t }, modifier = Modifier.testTag("presets_tab_${t.name.lowercase()}"),
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = { Text(stringResource(t.label), maxLines = 1) })
+        }
+        if (tab == PresetsTab.EFFECTS) RecipeList(recipes, Modifier.weight(1f), onRename = { renamingRecipe = it }, onDelete = { e ->
+            library.ownEffects.delete(e.id)
+            deleted = Deleted(e.id, e.name) { if (!library.saveOwnEffects(e)) message = recipeFailedText }
+            changed()
+        })
+        if (tab == PresetsTab.LOOKS && presets.isEmpty()) {
             Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.presets_empty), style = MaterialTheme.typography.bodyLarge,
@@ -167,7 +195,7 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
                 }
             }
         }
-        LazyColumn(Modifier.weight(1f)) {
+        if (tab == PresetsTab.LOOKS) LazyColumn(Modifier.weight(1f)) {
             itemsIndexed(presets, key = { _, p -> p.id }) { i, p ->
                 PresetRow(library, p, first = i == 0, last = i == presets.lastIndex,
                     onEdit = { onEdit(p.id) }, onRename = { renaming = p },
@@ -183,7 +211,12 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
                     onDelete = {
                         val thumb = store.thumbnail(p.id).takeIf { it.exists() }?.readBytes()
                         store.delete(p.id)
-                        deleted = p to thumb
+                        deleted = Deleted(p.id, p.name) {
+                            if (!presetWritten {
+                                    store.save(p)
+                                    thumb?.let { store.thumbnail(p.id).writeBytes(it) }
+                                }) message = saveFailedText
+                        }
                         changed()
                     },
                     onUp = { move(i, i - 1) }, onDown = { move(i, i + 1) },
@@ -193,13 +226,10 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
             }
         }
         // Deleted: undoable for 5 s
-        deleted?.let { (p, thumb) ->
-            LaunchedEffect(p.id) { delay(5_000); if (deleted?.first?.id == p.id) deleted = null }
-            NlgUndoBar(stringResource(R.string.presets_deleted, p.name), onUndo = {
-                if (!presetWritten {
-                        store.save(p)
-                        thumb?.let { store.thumbnail(p.id).writeBytes(it) }
-                    }) message = saveFailedText
+        deleted?.let { d ->
+            LaunchedEffect(d.id) { delay(5_000); if (deleted?.id == d.id) deleted = null }
+            NlgUndoBar(stringResource(R.string.presets_deleted, d.name), onUndo = {
+                d.restore()
                 deleted = null
                 changed()
             })
@@ -212,19 +242,81 @@ fun MyPresetsScreen(onBack: () -> Unit, onEdit: (String) -> Unit) {
             confirmButton = { TextButton(onClick = { message = null }) { Text(stringResource(R.string.presets_close)) } })
     }
     renaming?.let { p ->
-        var name by remember(p.id) { mutableStateOf(p.name) }
-        AlertDialog(onDismissRequest = { renaming = null },
-            title = { Text(stringResource(R.string.presets_rename)) },
-            text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true,
-                label = { Text(stringResource(R.string.factory_name)) }) },
-            confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = {
-                if (!presetWritten {
-                        store.save(p.copy(name = PresetNames.unique(name, presets.filter { it.id != p.id }.map { it.name })))
-                    }) message = saveFailedText
-                renaming = null
-                changed()
-            }) { Text(stringResource(R.string.factory_save)) } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text(stringResource(R.string.factory_cancel)) } })
+        RenameDialog(p.name, onDismiss = { renaming = null }) { name ->
+            if (!presetWritten {
+                    store.save(p.copy(name = PresetNames.unique(name, presets.filter { it.id != p.id }.map { it.name })))
+                }) message = saveFailedText
+            renaming = null
+            changed()
+        }
+    }
+    renamingRecipe?.let { e ->
+        RenameDialog(e.name, onDismiss = { renamingRecipe = null }) { name ->
+            val clean = PresetShare.cleanName(name).ifEmpty { e.name }
+            val others = recipes.filter { it.id != e.id }.map { it.name } + starters
+            if (!library.saveOwnEffects(e.copy(name = PresetNames.unique(clean, others)))) message = recipeFailedText
+            renamingRecipe = null
+            changed()
+        }
+    }
+}
+
+/** Tabs of "Meine Presets" (my presets): complete looks and own effect recipes (docs/51 §4.3). */
+private enum class PresetsTab(@StringRes val label: Int) { LOOKS(R.string.presets_tab_looks), EFFECTS(R.string.presets_tab_effects) }
+
+/** The entry deleted last; [restore] writes it again. */
+private class Deleted(val id: String, val name: String, val restore: () -> Unit)
+
+/** Dialog with the name of a preset or recipe, starting with [current]. */
+@Composable
+private fun RenameDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(current) }
+    AlertDialog(onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.presets_rename)) },
+        text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true,
+            label = { Text(stringResource(R.string.factory_name)) }, modifier = Modifier.testTag("presets_rename_name")) },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onSave(name) },
+            modifier = Modifier.testTag("presets_rename_confirm")) { Text(stringResource(R.string.factory_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.factory_cancel)) } })
+}
+
+/** Own effect recipes, newest first. Test tags `recipe_<id>`, `recipe_more_<id>`, `recipe_rename_<id>`, `recipe_delete_<id>`. */
+@Composable
+private fun RecipeList(recipes: List<EffectStack>, modifier: Modifier, onRename: (EffectStack) -> Unit, onDelete: (EffectStack) -> Unit) {
+    if (recipes.isEmpty()) Box(modifier.fillMaxWidth().padding(top = 48.dp)) {
+        Text(stringResource(R.string.presets_effects_empty), style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().testTag("recipes_empty"))
+    } else LazyColumn(modifier) {
+        items(recipes, key = { it.id }) { e ->
+            RecipeRow(e, onRename = { onRename(e) }, onDelete = { onDelete(e) })
+            HorizontalDivider()
+        }
+    }
+}
+
+@Composable
+private fun RecipeRow(e: EffectStack, onRename: () -> Unit, onDelete: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("recipe_${e.id}"), verticalAlignment = Alignment.CenterVertically) {
+        OwnRecipeImage(Modifier.size(64.dp).clip(NlgShapes.S))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(e.name, style = MaterialTheme.typography.titleMedium)
+            val effects = effectSummary(e)
+            if (effects.isNotEmpty()) Text(effects, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Box {
+            val more = stringResource(R.string.presets_more)
+            TextButton(onClick = { menu = true }, modifier = Modifier.testTag("recipe_more_${e.id}")
+                .semantics { contentDescription = more }) { Text("⋮", Modifier.clearAndSetSemantics {}) }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.presets_rename)) }, onClick = { menu = false; onRename() },
+                    modifier = Modifier.testTag("recipe_rename_${e.id}"))
+                DropdownMenuItem(text = { Text(stringResource(R.string.presets_delete), color = MaterialTheme.colorScheme.error) },
+                    onClick = { menu = false; onDelete() }, modifier = Modifier.testTag("recipe_delete_${e.id}"))
+            }
+        }
     }
 }
 

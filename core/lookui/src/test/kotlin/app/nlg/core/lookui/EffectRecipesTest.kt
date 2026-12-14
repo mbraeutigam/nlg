@@ -90,4 +90,54 @@ class EffectRecipesTest {
         assertEquals(1f, moved.halation)
         assertTrue(sameLookSettings(other, withoutEffects(l, moved, other, e.label()).second))
     }
+
+    /** Saved, switched off and applied again: exactly the same on the same film, the same effects on another one. */
+    @Test
+    fun savedEffectsGiveTheSameLook() {
+        val other = Viewfinder.FilmSettings(halation = 1f, bloom = 0.05f)
+        for (e in stacks + null) {
+            val label = e?.label()
+            val (l0, s0) = e?.let { withEffects(look, film, film, null, it, mono = true) } ?: (look to film)
+            // Changed by hand: own effects and blocks, a borrowed value of the recipe, and tone values that are no effects
+            val l = l0.copy(aging = "zimmer10", adjustments = l0.adjustments.copy(
+                modules = (l0.adjustments.modules + listOf("verlauf2-weich", "himmel-nachbelichten")).distinct(),
+                moduleValues = l0.adjustments.moduleValues + ("graduated.angleDeg" to 12.5)))
+            val s = s0.with("dust.amount", 0.33f).with("halftone.kind", 2f).copy(ev = 0.5f, shadows = 0.2f, push = 1f)
+                .let { x -> if ("core.contrast" in label?.borrowed.orEmpty()) x.copy(contrast = 1.11f) else x }
+            val id = e?.id ?: "none"
+
+            val written = savedEffects(l, s, label, "e-1", "Eigenes", 5L)
+            val saved = EffectStack.fromJson(JSONObject(written.toJson().toString()))
+            assertEquals(id, written, saved)
+            assertEquals(id, label?.borrowed.orEmpty().toSet(), saved.borrowed.toSet())
+            assertFalse(id, effectsDiffer(l, s, film, saved, mono = true))
+
+            val (offLook, off) = withoutEffects(l, s, film, saved.label())
+            assertEquals(id, listOf("himmel-nachbelichten"), offLook.adjustments.modules)
+            val (back, on) = withEffects(offLook, off, film, null, saved, mono = true)
+            assertEquals(id, l.adjustments.modules.sorted(), back.adjustments.modules.sorted())
+            assertEquals(id, l.copy(adjustments = l.adjustments.copy(modules = emptyList())),
+                back.copy(adjustments = back.adjustments.copy(modules = emptyList())))
+            assertEquals(id, s, on)
+
+            val (otherLook, onOther) = withEffects(look.copy(film = "warm400"), other, other, null, saved, mono = true)
+            assertEquals(id, effectsIn(saved), SpecialEffects.ALL.filter { it.isOn(otherLook, onOther) })
+            for ((n, v) in saved.values.live) assertEquals("$id: $n", v, onOther[n])
+        }
+    }
+
+    /** Nothing but effects is saved, also from a full look without a recipe. */
+    @Test
+    fun onlyEffectsAreSaved() {
+        val full = look.copy(cross = true, filter = "gelb", adjustments = Adjustments(groups = mapOf("grain" to "warm400"),
+            values = mapOf("grain.sizeFactor" to 0.8), modules = listOf("himmel-nachbelichten", "doppel", "rueckwand")))
+        val s = Viewfinder.FilmSettings(ev = 1f, contrast = 1.3f, strength = 0.5f, matte = 0.4f)
+            .with("preflash.amount", 0.2f).with("vignette.ev", 1f)
+        val e = savedEffects(full, s, null, "e-1", "X", 1L)
+        assertEquals(mapOf("vignette.ev" to 1f), e.values.live)
+        assertEquals(Adjustments(modules = listOf("rueckwand")), e.values.adjustments)
+        assertEquals("gelb", e.filter)
+        assertEquals(setOf("vignette", SpecialEffects.FILTER, "light_leak"), effectsIn(e).map { it.id }.toSet())
+        EffectStack.fromJson(e.toJson())  // valid
+    }
 }

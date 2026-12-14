@@ -90,6 +90,9 @@
     <string name="factory_new_entry">+ Neu</string>
     <string name="presets_title">Meine Presets</string>
     <string name="presets_empty">Bau dein erstes Preset im Sucher: Tippe auf „+ Neu“ am Ende der Preset-Leiste oder halte einen Film in der Leiste gedrückt.</string>
+    <string name="presets_tab_looks">Looks</string>
+    <string name="presets_tab_effects">Effekte</string>
+    <string name="presets_effects_empty">Schalte unter „Look anpassen“ Effekte ein und tippe auf „Als Rezept speichern“, dann stehen sie hier.</string>
     <string name="presets_to_viewfinder">Zum Sucher</string>
     <string name="presets_from">aus %1$s</string>
     <string name="presets_edit">Bearbeiten</string>

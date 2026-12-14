@@ -90,6 +90,9 @@
     <string name="factory_new_entry">+ New</string>
     <string name="presets_title">Your presets</string>
     <string name="presets_empty">Build your first preset in the viewfinder: tap + New at the end of the preset strip, or hold a film in the strip.</string>
+    <string name="presets_tab_looks">Looks</string>
+    <string name="presets_tab_effects">Effects</string>
+    <string name="presets_effects_empty">Switch on effects under “Adjust look” and tap “Save as recipe” to see them here.</string>
     <string name="presets_to_viewfinder">To the camera</string>
     <string name="presets_from">from %1$s</string>
     <string name="presets_edit">Edit</string>

@@ -425,7 +425,7 @@ private fun EffectChip(c: ViewfinderController, f: FilmState, onOpen: () -> Unit
     val recipe = shownEffects(look, s, c.filmDefaults ?: s, f.effects)
     val count = SpecialEffects.ALL.count { it.isOn(look, s) }
     if (recipe == null && count == 0) return
-    val text = recipe?.let { effectName(it.id, it.name) } ?: pluralStringResource(R.plurals.viewfinder_effects, count, count)
+    val text = recipe?.let { effectName(c.filmLibrary, it.id, it.name) } ?: pluralStringResource(R.plurals.viewfinder_effects, count, count)
     val described = stringResource(R.string.viewfinder_effects_active, text)
     val off = stringResource(R.string.viewfinder_effects_switch_off)
     val cs = MaterialTheme.colorScheme

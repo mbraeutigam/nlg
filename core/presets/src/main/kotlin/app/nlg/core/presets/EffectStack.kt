@@ -7,9 +7,10 @@ import org.json.JSONObject
 
 /**
  * Effect recipe (docs/51 §2.2): a named set of effect values without film, output and light; it fits any film. [values]
- * is sparse: only what the recipe sets, always laid over the values of the current film.
+ * is sparse: only what the recipe sets, always laid over the values of the current film. [createdAt] only for own recipes
+ * ([EffectStacks]), 0 = not in the file.
  */
-data class EffectStack(val id: String, val name: String, val values: LookFile.Values) {
+data class EffectStack(val id: String, val name: String, val values: LookFile.Values, val createdAt: Long = 0L) {
     val filter: String? get() = values.core.filters.firstOrNull()
     val aging: String? get() = values.core.filmAging
 
@@ -25,6 +26,7 @@ data class EffectStack(val id: String, val name: String, val values: LookFile.Va
         put("name", name)
         LookFile.write(this, values)
         remove("groups")  // belong to the film
+        if (createdAt > 0) put("createdAt", createdAt)
     }
 
     companion object {
@@ -47,7 +49,8 @@ data class EffectStack(val id: String, val name: String, val values: LookFile.Va
             (a.modules.map { it.moduleId } + a.moduleValues.keys.map { ModuleCatalog.byPackKey(it)?.module ?: it }).forEach {
                 require(EffectLayer.of(it) == Layer.EFFECTS) { "module $it is not an effect" }
             }
-            EffectStack(o.getString("id"), o.getString("name"), v.copy(live = ModuleValueCheck.clampLive(v.live)))
+            EffectStack(o.getString("id"), o.getString("name"), v.copy(live = ModuleValueCheck.clampLive(v.live)),
+                o.optLong("createdAt", 0L))
         } catch (e: JSONException) {
             throw IllegalArgumentException(e.message, e)
         }

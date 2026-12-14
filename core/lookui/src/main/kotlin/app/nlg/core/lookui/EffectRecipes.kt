@@ -1,5 +1,6 @@
 package app.nlg.core.lookui
 
+import app.nlg.core.design.SceneLight
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
@@ -9,6 +10,7 @@ import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.EffectLayer
 import app.nlg.core.presets.EffectStack
 import app.nlg.core.presets.Layer
+import app.nlg.core.presets.LookFile
 import app.nlg.core.presets.gen.ModuleCatalog
 import app.nlg.core.presets.moduleId
 
@@ -43,6 +45,28 @@ fun withEffects(look: Look, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettin
     return l.copy(filter = stack.filter, aging = stack.aging, adjustments = l.adjustments.copy(
         modules = l.adjustments.modules + a.modules, moduleValues = l.adjustments.moduleValues + a.moduleValues)) to
         (if (mono) on else withoutMonoEffects(on))
+}
+
+/**
+ * The current effects as an own recipe (docs/51 §3.3): every control of the effects layer that is not at its module default,
+ * plus front filter, ageing and blocks with their values. Of the borrowed controls only those that the active recipe
+ * [label] set, with their current values. Film, output, light, tone, dodging and multiple exposure are not part of it.
+ * [unknown]: values from a newer app version that the replaced recipe held; they are kept.
+ */
+fun savedEffects(look: Look, s: Viewfinder.FilmSettings, label: EffectLabel?, id: String, name: String, createdAt: Long,
+                 unknown: LookFile.Unknown = LookFile.Unknown()): EffectStack {
+    val off = RecipeSettings.modules(RecipeSettings.fromNamed(emptyMap()))
+    val on = RecipeSettings.modules(s).filter { (k, v) -> EffectLayer.isEffect(k) && k in off && v != off[k] }
+    val borrowed = label?.borrowed.orEmpty().mapNotNull { n -> s[n]?.let { n to it } }
+    return EffectStack(id, name, LookFile.Values(on + borrowed, look.adjustments.onlyEffects(),
+        LookFile.CoreFields(listOfNotNull(look.filter), look.aging), unknown), createdAt)
+}
+
+/** The effects that the recipe [stack] switches on, in the order of the sheet. */
+internal fun effectsIn(stack: EffectStack): List<SpecialEffect> {
+    val look = Look("", "", SceneLight.AUTO, stack.filter, stack.aging, false, stack.values.adjustments)
+    val s = RecipeSettings.fromNamed(stack.values.live)
+    return SpecialEffects.ALL.filter { it.isOn(look, s) }
 }
 
 /** [label] as long as the look still differs from the plain film in effects or borrowed values; otherwise null. */

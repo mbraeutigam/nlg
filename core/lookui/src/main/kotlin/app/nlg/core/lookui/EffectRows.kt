@@ -21,10 +21,12 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,8 +52,8 @@ import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.moduleId
 
 /**
- * Section "Effekte" (effects) of the look card (docs/51 §4.1): the recipes, one row per effect that is on, and the button
- * for the sheet with all effects.
+ * Section "Effekte" (effects) of the look card (docs/51 §4.1): the recipes, one row per effect that is on, the button
+ * for the sheet with all effects and, while effects are on, "Als Rezept speichern" (save as recipe).
  */
 @Composable
 internal fun EffectsSection(library: FilmLibrary, pick: EffectPick, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings,
@@ -59,6 +61,10 @@ internal fun EffectsSection(library: FilmLibrary, pick: EffectPick, s: Viewfinde
     // Effects that the user set to 0: their rows stay until × or until the card closes
     var kept by remember { mutableStateOf(emptySet<String>()) }
     var sheet by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    // Overwriting a recipe changes neither the look nor its label, so [saves] makes the tiles read the recipes again
+    var saves by remember { mutableIntStateOf(0) }
+    val stacks = remember(saves, pick.label) { library.effectStacks }
     val rows = SpecialEffects.rows(pick.look, s, kept, scope)
     fun switch(e: SpecialEffect, on: Boolean) {
         kept -= e.id
@@ -67,6 +73,7 @@ internal fun EffectsSection(library: FilmLibrary, pick: EffectPick, s: Viewfinde
         val (l, n) = e.toggle(pick.look, s, scope)
         pick.onChange(l, n)
     }
+    val active = rows.any { it.isOn(pick.look, s) } || shownEffects(pick.look, s, d, pick.label) != null
     val view = remember { BringIntoViewRequester() }
     pick.onShown?.let { shown ->
         LaunchedEffect(Unit) {
@@ -76,8 +83,8 @@ internal fun EffectsSection(library: FilmLibrary, pick: EffectPick, s: Viewfinde
         }
     }
     Section(stringResource(R.string.look_section_effects), "effects", { drawSparkIcon(it) }, Modifier.bringIntoViewRequester(view),
-        changed = rows.any { it.isOn(pick.look, s) } || shownEffects(pick.look, s, d, pick.label) != null) {
-        EffectTiles(library, pick, s, d, scope.mono) { kept = emptySet() }
+        changed = active) {
+        EffectTiles(library, stacks, pick, s, d, scope.mono) { kept = emptySet() }
         for (e in rows) key(e.id) {
             EffectRow(library, e, pick, s, scope, onSettings = { n ->
                 kept += e.id
@@ -88,7 +95,16 @@ internal fun EffectsSection(library: FilmLibrary, pick: EffectPick, s: Viewfinde
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp).testTag("effect_add")) {
             Text(stringResource(R.string.effect_add))
         }
+        if (active && pick.onSaved != null) TextButton(onClick = { saving = true },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("effect_save")) {
+            Text(stringResource(R.string.effect_save))
+        }
     }
+    if (saving && pick.onSaved != null) SaveEffectsDialog(library, pick, s, d, scope.mono, onSaved = {
+        saving = false
+        saves++
+        pick.onSaved.invoke(it)
+    }) { saving = false }
     if (sheet) EffectSheet(pick.look, s, scope, onToggle = { switch(it, !it.isOn(pick.look, s)) }) { sheet = false }
 }
 

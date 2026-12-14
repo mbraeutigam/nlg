@@ -132,13 +132,19 @@ class FilmLibrary(private val context: Context) {
     }
 
     /** Starter recipes for effects in the order of the tiles (docs/51 §5); a broken file is left out. */
-    val effectStacks: List<EffectStack> by lazy {
+    private val starterStacks: List<EffectStack> by lazy {
         EffectStack.STARTERS.mapNotNull { id ->
             runCatching {
                 EffectStack.fromJson(JSONObject(context.assets.open("effects/$id.json").bufferedReader().use { it.readText() }))
             }.getOrNull()
         }
     }
+
+    /** Own effect recipes, stored in filesDir/effects. */
+    val ownEffects: EffectStacks by lazy { EffectStacks(File(context.filesDir, "effects")) }
+
+    /** Recipes in the order of the tiles: the own ones (newest first), then the starters. */
+    val effectStacks: List<EffectStack> get() = ownEffects.all() + starterStacks
 
     fun effectStack(id: String): EffectStack? = effectStacks.firstOrNull { it.id == id }
 

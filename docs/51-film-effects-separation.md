@@ -1,6 +1,6 @@
 # 51 – Separating Film and Effects (Concept)
 
-State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: packages 1 (§9.1), 2 (§9.2) and 3 (§9.3).
+State of 13.12.2026, code at a08625a. The user accepted all six recommendations of §10. Built so far: packages 1 (§9.1), 2 (§9.2), 3 (§9.3) and 4 (§9.4).
 The descriptions of "today" show the state before the packages.
 
 **Question:** Do the stylistic effects still belong in the film presets? Film and effects are two things, but a shared look needs both.
@@ -189,7 +189,7 @@ Sum: 8 + 7 + 68 + 3 = 86. `filter`, `film_aging` and `cross_process` are L, but 
 - **Baking:** a recipe with only live values acts at once. With a filter, ageing or a block the film is baked once, like "Charakter" today.
 - **Undo:** unchanged. The snapshot holds look, blocks and all controls (`FilmState.kt:47–51`). It only gets the label as a new field. One tap on a recipe is one step.
 - **Dice:** unchanged, it leaves the effects alone. A dice for effects is not planned.
-- **Save as preset:** saves the whole look as today. The name suggestion uses the name of the recipe ("Warm 400 · Zeitungsdruck"). A second entry "Nur Effekte speichern" comes with package 4.
+- **Save as preset:** saves the whole look as today. The name suggestion uses the name of the recipe ("Warm 400 · Zeitungsdruck"). The effects alone are saved in the look card, under the active effects ("Als Rezept speichern", §9.4), not in this dialog: one clear place, and it also exists in the darkroom.
 - **Intensity:** there is no control for the recipe as a whole. `core.strength` does not serve as one because it fades the film too (§1.4). A common factor on all values is not useful: half a `kind` or half a mask width has no meaning, and 50 % halftone is a double image. Each effect keeps its own strength slider. Left out for good.
 
 ### 3.4 Factory presets
@@ -431,6 +431,18 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - **Pre-baking:** the bar bakes `FilmState.barLook` in advance, and `chooseFilm` takes its values from the same function, so both ask for the same look. The number of looks baked in advance did not change.
 - **Controls moved during the baking** (§8): `FilmState` notes them by name and puts them on top when the film is ready. This holds for a film change, a restored look and an own preset. Before, six fixed values were taken over, also those that nobody had moved.
 - Tests: `BarEffectsTest`; on the device `EffectChipTest` and `PresetCarouselTest.neighborsArePrebakedWithTheEffects`.
+
+### 9.4 Built: package 4, own recipes (14.12.2026)
+
+- **Store:** `EffectStacks` (core/presets) keeps own recipes in `filesDir/effects/<id>.json`, format `nlg.effects/1` with an optional `createdAt`. Writing is shared with `UserPresets` (`writeSynced`: temp file, fsync, rename). Own IDs start with `e-`, so they never collide with a starter. A broken file, or one whose content has another ID than its name, is skipped. Like own presets they are not in the Android backup.
+- `FilmLibrary.effectStacks` gives the own recipes (newest first), then the starters. The tiles show "Ohne", own recipes, starters. Every own recipe has the same drawn tile: three sliders in the system colors.
+- **Place:** "Als Rezept speichern" stands in the section "Effekte" of the look card, below "Effekt hinzufügen", in the viewfinder and the darkroom. It is there only while effects are on.
+- **Content** (`savedEffects` in `EffectRecipes.kt`): every live control of the effects layer that differs from its module default, front filter, ageing, and blocks of the layer with their values. Of the borrowed controls it stores only those that the active recipe had set, with their current values. A `core.contrast` that the user moved without a recipe belongs to the look and is not saved.
+- **Name:** the suggestion is the name of the recipe, or of the effect if only one is on. The app cleans the name and makes it unique among the own recipes and the translated starters. After saving, the new recipe is the active one.
+- **Overwrite:** only if an own recipe is active and changed. ID, name and place in the list stay. Starters cannot be overwritten.
+- **My presets:** tabs "Looks" and "Effekte". A row shows name and effects, its menu has rename and delete (with undo, 5 s). There is no edit button: switch the recipe on, change it and overwrite it.
+- **Looks and photos never change** when a recipe is renamed, overwritten or deleted. The app shows the current name while the recipe exists, otherwise the name in the label. Without the recipe nothing is "geändert", "Ohne" and × still work, and what it borrowed does not count as Pro values.
+- Tests: `EffectStacksTest`, `EffectRecipesTest` (save, off, on again gives the same look); on the device `OwnRecipesTest`.
 
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.

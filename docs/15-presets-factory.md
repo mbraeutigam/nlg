@@ -118,6 +118,8 @@ The format stays readable for old presets (missing fields = no preview, order by
 
 From the menu: list with preview image, name, "aus Warm 400" (from Warm 400). Per entry: edit (factory), rename, duplicate, delete (with undo as a notice at the bottom, 5 s), order by dragging.
 
+Since 14.12.2026 the list has two tabs: "Looks" (this list) and "Effekte" with the own effect recipes (rename, delete with undo; docs/51 §9.4).
+
 ### Sharing and Importing (10.11.2026)
 
 Decided: only in the paid version, without server and community area, direct exchange from phone to phone. Built (code: `PresetShare.kt` in `core/presets`, `PresetSharing.kt` and `MyPresetsScreen.kt` in `feature/viewfinder`).

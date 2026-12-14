@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -52,18 +54,19 @@ import app.nlg.core.design.NlgShapes
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.presets.EffectLabel
 import app.nlg.core.presets.EffectStack
+import app.nlg.core.presets.EffectStacks
 import app.nlg.core.presets.FilmLibrary
 import kotlin.random.Random
 
 /**
  * Effects of the look card: the current [look] and the recipe in it ([label]). [onChange] gets look and controls after a
  * change of a single effect, [onPick] the tapped recipe (null = switch off). With [onShown] the card scrolls to the section once
- * and then calls [onShown]. [series]: further
- * frames exist or can be taken (always true in the viewfinder).
+ * and then calls [onShown]. [series]: further frames exist or can be taken (always true in the viewfinder). [onSaved] gets
+ * the label of the own recipe that the current effects were saved as; null = the card cannot save.
  */
 class EffectPick(val look: Look, val label: EffectLabel?, val series: Boolean = true,
                  val onChange: (Look, Viewfinder.FilmSettings) -> Unit, val onPick: (EffectStack?) -> Unit,
-                 val onShown: (() -> Unit)? = null)
+                 val onShown: (() -> Unit)? = null, val onSaved: ((EffectLabel) -> Unit)? = null)
 
 @StringRes
 private fun recipeNameRes(id: String): Int? = when (id) {
@@ -84,30 +87,41 @@ private fun recipeNameRes(id: String): Int? = when (id) {
     else -> null
 }
 
-/** Name of the recipe [id] in the app's language; [fallback] (the name in the file) for one that is no starter recipe. */
-@Composable
-fun effectName(id: String, fallback: String): String = recipeNameRes(id)?.let { stringResource(it) } ?: fallback
-
 /**
- * Row of recipe tiles with the line "Aktiv · <name> · geändert" (active · name · changed) above it (docs/51 §4.1). A tap on
- * the active tile or on "Ohne" (none) switches the recipe off. [onPicked] runs before every pick or switch-off.
- * Test tags `effect_recipe_<id>` and `effect_recipe_state`.
+ * Name of the recipe [id]: a starter in the app's language, an own one as it is called now, otherwise [fallback] (the name in
+ * the look or file), for example after the recipe was deleted.
  */
 @Composable
-internal fun EffectTiles(library: FilmLibrary, pick: EffectPick, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, mono: Boolean,
-                         onPicked: () -> Unit) {
+fun effectName(library: FilmLibrary, id: String, fallback: String): String =
+    recipeNameRes(id)?.let { stringResource(it) } ?: library.ownEffects.get(id)?.name ?: fallback
+
+/** Names of the starter recipes in the app's language; own recipes must not take them. */
+@Composable
+fun starterNames(): List<String> = EffectStack.STARTERS.mapNotNull { id -> recipeNameRes(id)?.let { stringResource(it) } }
+
+/** Names of the effects in the recipe [stack], separated by commas; empty if it only has borrowed or unknown values. */
+@Composable
+fun effectSummary(stack: EffectStack): String = effectsIn(stack).map { effectTitle(it) }.joinToString()
+
+/**
+ * Row of the recipes [stacks] as tiles with the line "Aktiv · <name> · geändert" (active · name · changed) above it
+ * (docs/51 §4.1). A tap on the active tile or on "Ohne" (none) switches the recipe off. [onPicked] runs before every pick or
+ * switch-off. Test tags `effect_recipe_<id>` and `effect_recipe_state`.
+ */
+@Composable
+internal fun EffectTiles(library: FilmLibrary, stacks: List<EffectStack>, pick: EffectPick, s: Viewfinder.FilmSettings,
+                         d: Viewfinder.FilmSettings, mono: Boolean, onPicked: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val stacks = library.effectStacks
     val label = shownEffects(pick.look, s, d, pick.label)
-    val active = label?.let { library.effectStack(it.id) }
+    val active = label?.let { l -> stacks.firstOrNull { it.id == l.id } }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text(stringResource(R.string.effect_recipes), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
             modifier = Modifier.semantics { heading() })
         Text(when {
             label == null -> stringResource(R.string.effect_recipe_inactive)
             active != null && effectsDiffer(pick.look, s, d, active, mono) ->
-                stringResource(R.string.effect_recipe_changed, effectName(label.id, label.name))
-            else -> stringResource(R.string.effect_recipe_active, effectName(label.id, label.name))
+                stringResource(R.string.effect_recipe_changed, effectName(library, label.id, label.name))
+            else -> stringResource(R.string.effect_recipe_active, effectName(library, label.id, label.name))
         }, style = MaterialTheme.typography.bodyMedium, color = if (label != null) cs.primary else cs.onSurfaceVariant,
             modifier = Modifier.testTag("effect_recipe_state"))
         val chosen = stacks.indexOfFirst { it.id == label?.id } + 1  // 0 = "Ohne" (none)
@@ -119,7 +133,7 @@ internal fun EffectTiles(library: FilmLibrary, pick: EffectPick, s: Viewfinder.F
             items(stacks.size + 1) { i ->
                 val stack = stacks.getOrNull(i - 1)
                 val selected = if (stack == null) label == null else stack.id == label?.id
-                EffectTile(stack?.id, stack?.let { effectName(it.id, it.name) } ?: stringResource(R.string.effect_recipe_none), selected) {
+                EffectTile(stack?.id, stack?.let { effectName(library, it.id, it.name) } ?: stringResource(R.string.effect_recipe_none), selected) {
                     if (stack != null || label != null) {
                         onPicked()
                         pick.onPick(stack.takeIf { !selected })
@@ -143,12 +157,27 @@ private fun EffectTile(id: String?, name: String, selected: Boolean, onClick: ()
         .padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(84.dp, 64.dp).clip(NlgShapes.M)
             .border(if (selected) 3.dp else 0.dp, if (selected) cs.primary else Color.Transparent, NlgShapes.M)) {
-            Canvas(Modifier.fillMaxSize()) { drawRecipe(id) }
+            if (id != null && EffectStacks.isOwn(id)) OwnRecipeImage(Modifier.fillMaxSize()) else Canvas(Modifier.fillMaxSize()) { drawRecipe(id) }
         }
         Spacer(Modifier.height(6.dp))
         // Always two lines: the row keeps its height while scrolling
         Text(name, style = MaterialTheme.typography.labelMedium, minLines = 2, maxLines = 2, textAlign = TextAlign.Center,
             color = if (selected) cs.primary else cs.onSurface, fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
+    }
+}
+
+/** Image of every own recipe: three sliders in the colors of the system, unlike the little scenes of the starters. */
+@Composable
+fun OwnRecipeImage(modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Canvas(modifier.background(cs.primaryContainer)) {
+        val w = size.minDimension * 0.07f
+        for ((i, x) in listOf(0.62f, 0.34f, 0.74f).withIndex()) {
+            val y = size.height * (0.26f + 0.24f * i)
+            drawLine(cs.onPrimaryContainer, Offset(size.width * 0.2f, y), Offset(size.width * 0.8f, y), w, StrokeCap.Round)
+            drawCircle(cs.primaryContainer, w * 2.2f, Offset(size.width * x, y))
+            drawCircle(cs.onPrimaryContainer, w * 1.5f, Offset(size.width * x, y))
+        }
     }
 }
 

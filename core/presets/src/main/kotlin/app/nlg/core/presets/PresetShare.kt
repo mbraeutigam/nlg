@@ -121,7 +121,7 @@ object PresetShare {
      * Name for the UI and XMP: without control characters (line breaks and tabs become a space) and unpaired
      * surrogates, runs of whitespace as one space, at most [MAX_NAME] code points (a surrogate pair is never split).
      */
-    internal fun cleanName(raw: String): String {
+    fun cleanName(raw: String): String {
         val sb = StringBuilder(raw.length)
         var i = 0
         while (i < raw.length) {
