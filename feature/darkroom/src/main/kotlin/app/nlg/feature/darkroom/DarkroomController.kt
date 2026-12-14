@@ -31,6 +31,7 @@ import app.nlg.core.media.Recipe
 import app.nlg.core.engine.RecipeSettings
 import app.nlg.core.presets.FilmLibrary
 import app.nlg.core.presets.UserPreset
+import app.nlg.core.presets.moduleId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.roundToInt
+
+/** Whether the further frames of [r] come from a burst and not from a multiple exposure. */
+internal fun isSeries(r: Recipe): Boolean = r.exposures.isNotEmpty() && r.adjustments.modules.none { it.moduleId == "multi_exposure" }
 
 /** Second look for the A/B comparison (04 §7). */
 internal data class Compare(val name: String, val look: Look, val settings: Viewfinder.FilmSettings?)
@@ -75,6 +79,8 @@ internal class DarkroomController(private val context: Context) {
         private set
     var multi by mutableStateOf<MultiState?>(null)  // multiple exposure (docs/26 §6)
         private set
+    /** The photo has the further frames of a burst, which the effects of the group "Serie" (series) need. */
+    val hasSeries: Boolean get() = recipe?.let(::isSeries) == true
     var look by mutableStateOf<Look?>(null)
         private set
     var settings by mutableStateOf<Viewfinder.FilmSettings?>(null)

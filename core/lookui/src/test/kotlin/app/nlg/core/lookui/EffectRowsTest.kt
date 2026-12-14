@@ -75,6 +75,55 @@ class EffectRowsTest {
         }
     }
 
+    private val everything = EffectScope(mono = true, paper = true, series = true)
+
+    @Test
+    fun onlyActiveEffectsHaveARow() {
+        assertEquals(emptyList<SpecialEffect>(), SpecialEffects.rows(look, film, emptySet(), everything))
+        val s = row("dust").set(row("vignette").set(film, true), true)
+        assertEquals(listOf("vignette", "front_filter", "dust"),
+            SpecialEffects.rows(look.copy(filter = "gelb"), s, emptySet(), everything).map { it.id })
+    }
+
+    /** A strength dragged to 0 must not take the row away under the finger. */
+    @Test
+    fun aKeptRowStaysAtZeroUnlessItsEffectIsLocked() {
+        for (id in listOf("vignette", "distortion", "dust")) {
+            val zero = row(id).withStrength(row(id).set(film, true), 0f)
+            assertEquals(id, listOf(id), SpecialEffects.rows(look, zero, setOf(id), everything).map { it.id })
+        }
+        val kept = setOf("metal_toning")
+        assertEquals(1, SpecialEffects.rows(look, film, kept, everything).size)
+        assertEquals(0, SpecialEffects.rows(look, film, kept, everything.copy(mono = false)).size)
+        // an effect that is on always has its row, so it can be switched off
+        assertEquals(1, SpecialEffects.rows(look, row("metal_toning").set(film, true), emptySet(), everything.copy(mono = false)).size)
+    }
+
+    @Test
+    fun lockedEffectsSayWhy() {
+        fun locked(scope: EffectScope) = SpecialEffects.ALL.mapNotNull { e -> e.locked(scope)?.let { e.id to it } }.toMap()
+        assertEquals(emptyMap<String, Int>(), locked(everything))
+        assertEquals(mapOf("metal_toning" to R.string.look_special_mono_only, "hand_color" to R.string.look_special_mono_only),
+            locked(everything.copy(mono = false)))
+        assertEquals(mapOf("toning" to R.string.look_special_paper_only, "sabattier_paper" to R.string.look_special_paper_only),
+            locked(everything.copy(paper = false)))
+        assertEquals(mapOf("trichrome" to R.string.look_special_capture_only), locked(everything.copy(series = false)))
+    }
+
+    /** Kinds 3 and 4 of the sequence also arrange a single frame (docs/51 §3.2). */
+    @Test
+    fun sequenceOnASingleFrameStartsWithAKindThatWorks() {
+        val e = row("sequence")
+        assertEquals(0f, e.toggle(look, film, everything).second["sequence.kind"] ?: 0f)
+        val single = everything.copy(series = false)
+        assertEquals(3..4, e.kinds(single))
+        val on = e.toggle(look, film, single).second
+        assertEquals(3f, on["sequence.kind"])
+        assertEquals(4f, e.toggle(look, film.with("sequence.kind", 4f), single).second["sequence.kind"])
+        assertFalse(e.isOn(e.toggle(look, on, single).second))
+        assertNull(row("trichrome").kinds(single))
+    }
+
     @Test
     fun everyControlOfARowHasALabel() {
         for (e in SpecialEffects.ALL.filter { !it.isChoice }) for (n in listOf(e.main) + e.extraNames) {

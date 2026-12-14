@@ -26,7 +26,6 @@
     <string name="look_section_film">Film</string>
     <string name="look_section_tone">Tone</string>
     <string name="look_section_effects">Effects</string>
-    <string name="look_section_special">Special effects</string>
     <string name="look_special_optics">Optics</string>
     <string name="look_special_film">Film</string>
     <string name="look_special_print">Print &amp; press</string>
@@ -34,6 +33,17 @@
     <string name="look_special_presentation">Presentation</string>
     <string name="look_special_series">Series</string>
     <string name="look_special_mono_only">Black-and-white film or paper only</string>
+    <string name="look_special_paper_only">Black-and-white paper output only</string>
+    <string name="look_special_capture_only">Works only when shooting</string>
+    <string name="look_special_burst">several pictures</string>
+    <string name="effect_add">Add effect</string>
+    <string name="effect_search">Search effects</string>
+    <string name="effect_none_found">No effect found</string>
+    <string name="effect_group_all">All</string>
+    <string name="effect_switch_off">Switch off %1$s</string>
+    <string name="effect_more">More</string>
+    <string name="effect_less">Less</string>
+    <string name="look_matte">Matte</string>
     <string name="look_effect_mono_off">%1$s off: black-and-white film or paper only</string>
     <!-- Rows of the effects layer (docs/51 §4.2): names that no module has, then two or three words on the result -->
     <string name="effect_title_diffusion">Diffusion filter</string>
@@ -149,11 +159,6 @@
     <string name="look_tone_more_shadows">more shadows</string>
     <string name="look_tone_more_highlights">more highlights</string>
     <string name="look_push">Development</string>
-    <string name="look_vignette">Vignette</string>
-    <string name="look_vignette_lighter">Lighter</string>
-    <string name="look_vignette_light">Light</string>
-    <string name="look_vignette_medium">Medium</string>
-    <string name="look_vignette_strong">Strong</string>
     <string name="look_sharpness">Sharpness</string>
     <string name="look_tone_off">Off</string>
     <string name="look_tone_blue">Blue</string>
@@ -168,13 +173,9 @@
     <string name="look_bloom_natural">Natural</string>
     <string name="look_bloom_white">White</string>
     <string name="look_bloom_tint">Bloom colour</string>
-    <string name="look_character">Character</string>
     <string name="look_section_expanded">expanded</string>
     <string name="look_section_collapsed">collapsed</string>
     <string name="look_section_changed">changed</string>
-    <string name="look_character_fresh">Fresh</string>
-    <string name="look_character_aged">Aged</string>
-    <string name="look_character_matte">Matte</string>
     <string name="look_row_description">%1$s, %2$s</string>
     <!-- Unschärfe aus der Tiefe (docs/35 K6) -->
     <string name="darkroom_bokeh_clear">Clear</string>

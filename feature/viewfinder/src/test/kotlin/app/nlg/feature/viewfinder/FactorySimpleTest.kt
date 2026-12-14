@@ -6,7 +6,6 @@ import app.nlg.core.engine.Viewfinder
 import app.nlg.core.engine.get
 import app.nlg.core.engine.with
 import app.nlg.core.lookui.BloomColor
-import app.nlg.core.lookui.Character
 import app.nlg.core.lookui.LookSteps
 import app.nlg.core.lookui.ToneColor
 import app.nlg.core.lookui.Warmth
@@ -49,7 +48,6 @@ class FactorySimpleTest {
         assertTrue(tunedBeyondCard(s.copy(brightnessEv = 0.5f), d, OutputKind.SCAN))
         assertTrue(tunedBeyondCard(s.copy(lateralCa = 1f), d, OutputKind.SCAN))
         assertTrue(tunedBeyondCard(s.copy(filtrationCc = listOf(s.filtrationCc[0], 25f, s.filtrationCc[2])), d, OutputKind.SCAN))
-        assertTrue(tunedBeyondCard(s.copy(matte = 0.5f), d, OutputKind.SCAN))
         // Red filtration without the matching blue is not the card's warmth
         assertTrue(tunedBeyondCard(d.copy(filtrationCc = listOf(12f, 20f, 30f)), d, OutputKind.SCAN))
     }
@@ -61,11 +59,11 @@ class FactorySimpleTest {
             filtrationCc = listOf(10f, 22f, 30f))
         val next = d.copy(filtrationCc = listOf(5f, 15f, 40f), contrast = 0.9f)
         repeat(20) { seed ->
-            val n = diceCardValues(old, d, next, kind, Character.MATTE, Random(seed), mono = true)
+            val n = diceCardValues(old, d, next, kind, Random(seed), mono = true)
             assertEquals(0.4f, n.brightnessEv, 1e-4f)
             assertEquals(2f, n.lateralCa, 1e-4f)
             assertEquals(0.5f, n.strength, 1e-4f)
-            assertEquals(1f, n.matte, 1e-4f)
+            assertTrue("${n.matte}", n.matte == 1f || n.matte == next.matte)
             // Green keeps its offset from the film, the card values are steps relative to the new film
             assertEquals(17f, n.filtrationCc[1], 1e-3f)
             assertTrue(LookSteps.WARMTH.any { kotlin.math.abs(it - Warmth.of(n, next, kind)) < 1e-2f })
@@ -81,7 +79,7 @@ class FactorySimpleTest {
         val old = d.with("metal_toning.amount", 1f).with("hand_color.amount", 0.7f).with("projector.amount", 0.4f)
             .with("dust.amount", 0.3f).copy(vignetteEv = 1f)
         repeat(20) { seed ->
-            val n = diceCardValues(old, d, d, OutputKind.SCAN, Character.FRESH, Random(seed), mono = false)
+            val n = diceCardValues(old, d, d, OutputKind.SCAN, Random(seed), mono = false)
             assertEquals(0f, n["metal_toning.amount"]!!, 0f)
             assertEquals(0f, n["hand_color.amount"]!!, 0f)
             assertEquals(0.4f, n["projector.amount"]!!, 0f)

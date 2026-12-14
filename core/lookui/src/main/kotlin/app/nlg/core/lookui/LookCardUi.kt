@@ -50,8 +50,6 @@ import app.nlg.core.engine.with
 import app.nlg.core.engine.get
 import app.nlg.core.presets.gen.ModuleCatalog
 import app.nlg.core.lookui.gen.ModuleStrings
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -109,14 +107,13 @@ private val Bouncy = spring<Float>(dampingRatio = Spring.DampingRatioMediumBounc
 
 /**
  * The look card. [film]: selected film; [s] the values, [d] those of the film (reference for 0 and "Normal"); [kind] kind of the
- * output. [onFilm] selects a film, [onSpeed] another speed of the same family, [onSettings] new values, [onCharacter] a
- * character. [onPro]: hint "… gibt es im Pro-Modus ›" (… is available in pro mode ›) at the end; null = without. [filmPreview]: delivers the photo in the respective
- * film for the tiles; null = without preview. [effects]: the effect recipes (docs/51); null = without the row.
+ * output. [onFilm] selects a film, [onSpeed] another speed of the same family, [onSettings] new values. [onPro]: hint "… gibt es im Pro-Modus ›" (… is available in pro mode ›) at the end; null = without. [filmPreview]: delivers the photo in the respective
+ * film for the tiles; null = without preview. [effects]: the effects of the look (docs/51 §4.1); null = without the section.
  */
 @Composable
 fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, kind: OutputKind,
-             aging: String?, onFilm: (String) -> Unit, onSpeed: (String) -> Unit, onSettings: (Viewfinder.FilmSettings) -> Unit,
-             onCharacter: (Character) -> Unit, onPro: (() -> Unit)?, modifier: Modifier = Modifier,
+             onFilm: (String) -> Unit, onSpeed: (String) -> Unit, onSettings: (Viewfinder.FilmSettings) -> Unit,
+             onPro: (() -> Unit)?, modifier: Modifier = Modifier,
              filmPreview: (suspend (String) -> Bitmap?)? = null, effects: EffectPick? = null) {
     Column(modifier.fillMaxWidth().testTag("simple_card"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // --- Film ---
@@ -160,6 +157,20 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
             StepRow(LookRow.PUSH, stringResource(R.string.look_push), pu.map { pushLabel(it) },
                 LookSteps.nearest(pu, s.push), neutral = pu.indexOf(0f), swatch = { k, _ -> drawPush(k, pu.size) }) {
                 onSettings(s.copy(push = pu[it]))
+            }
+            val levels = listOf(R.string.darkroom_level_off, R.string.darkroom_level_low, R.string.darkroom_level_normal,
+                R.string.darkroom_level_more, R.string.darkroom_level_strong).map { stringResource(it) }
+            StepRow(LookRow.GRAIN, stringResource(MediaR.string.look_grain), levels,
+                LookSteps.nearest(LookSteps.GRAIN, s.grain), neutral = 2, swatch = { k, _ -> drawGrain(k) }) {
+                onSettings(s.copy(grain = LookSteps.GRAIN[it]))
+            }
+            StepRow(LookRow.GLOW, stringResource(R.string.look_glow), levels,
+                LookSteps.nearest(LookSteps.GLOW, s.halation), neutral = 2, swatch = { k, _ -> drawGlow(k) }) {
+                onSettings(s.copy(halation = LookSteps.GLOW[it]))
+            }
+            StepRow(LookRow.SHARPNESS, stringResource(R.string.look_sharpness), levels,
+                LookSteps.nearest(LookSteps.SHARPNESS, s.adjacency), neutral = 2, swatch = { k, _ -> drawSharpness(k) }) {
+                onSettings(s.copy(adjacency = LookSteps.SHARPNESS[it]))
             }
         }
 
@@ -215,23 +226,6 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
                 swatch = { k, _ -> drawToneBalance(k, tb.size, toneLo, toneHi) }) {
                 onSettings(s.copy(splitBalance = tb[it]))
             }
-        }
-
-        // --- Effects ---
-        Section(stringResource(R.string.look_section_effects), "effects", { drawSparkIcon(it) },
-            changed = LookSteps.effectsChanged(s, d, aging) ||
-                effects != null && shownEffects(effects.look, s, d, effects.label) != null) {
-            effects?.let { EffectTiles(library, it, s, d, library.isMono(film, kind)) }
-            val levels = listOf(R.string.darkroom_level_off, R.string.darkroom_level_low, R.string.darkroom_level_normal,
-                R.string.darkroom_level_more, R.string.darkroom_level_strong).map { stringResource(it) }
-            StepRow(LookRow.GRAIN, stringResource(MediaR.string.look_grain), levels,
-                LookSteps.nearest(LookSteps.GRAIN, s.grain), neutral = 2, swatch = { k, _ -> drawGrain(k) }) {
-                onSettings(s.copy(grain = LookSteps.GRAIN[it]))
-            }
-            StepRow(LookRow.GLOW, stringResource(R.string.look_glow), levels,
-                LookSteps.nearest(LookSteps.GLOW, s.halation), neutral = 2, swatch = { k, _ -> drawGlow(k) }) {
-                onSettings(s.copy(halation = LookSteps.GLOW[it]))
-            }
             val bl = LookSteps.BLOOM
             StepRow(LookRow.BLOOM, stringResource(R.string.look_bloom), bl.map(LookSteps::percent),
                 LookSteps.nearest(bl, s.bloom), neutral = 0, swatch = { k, _ -> drawBloom(bl[k]) }) {
@@ -241,39 +235,15 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
             if (s.bloom > 0f) BloomColorRow(stringResource(R.string.look_bloom_tint), BloomColor.of(s)) {
                 onSettings(LookSteps.withBloomColor(s, it))
             }
-            val vg = LookSteps.VIGNETTE
-            val vgLabels = listOf(R.string.look_vignette_lighter, R.string.darkroom_level_off, R.string.look_vignette_light,
-                R.string.look_vignette_medium, R.string.look_vignette_strong).map { stringResource(it) }
-            StepRow(LookRow.VIGNETTE, stringResource(R.string.look_vignette), vgLabels,
-                LookSteps.nearest(vg, s.vignetteEv), neutral = vg.indexOf(0f), swatch = { k, _ -> drawVignette(vg[k]) }) {
-                onSettings(s.copy(vignetteEv = vg[it]))
-            }
-            StepRow(LookRow.SHARPNESS, stringResource(R.string.look_sharpness), levels,
-                LookSteps.nearest(LookSteps.SHARPNESS, s.adjacency), neutral = 2, swatch = { k, _ -> drawSharpness(k) }) {
-                onSettings(s.copy(adjacency = LookSteps.SHARPNESS[it]))
-            }
-            val now = Character.of(aging, s.matte)
-            RowHeader(LookRow.CHARACTER, stringResource(R.string.look_character), now?.let { stringResource(it.label) } ?: "–")
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (c in Character.entries) {
-                    CharacterTile(c, c == now, Modifier.weight(1f)) { onCharacter(c) }
-                }
+            val mt = LookSteps.matte(d)
+            StepRow(LookRow.MATTE, stringResource(R.string.look_matte), mt.map(LookSteps::percent),
+                LookSteps.nearest(mt, s.matte), neutral = LookSteps.nearest(mt, d.matte), swatch = { k, _ -> drawMatte(mt[k]) }) {
+                onSettings(s.copy(matte = mt[it]))
             }
         }
 
-        // --- Special effects: optical and process modules, each switched on by a checkbox ---
-        if (SpecialEffects.ALL.isNotEmpty()) Section(stringResource(R.string.look_section_special), "special",
-            { drawSparkIcon(it) }, changed = SpecialEffects.changed(s, d)) {
-            val mono = library.isMono(film, kind)
-            var group: EffectGroup? = null
-            for (e in SpecialEffects.ALL.filter { !it.isChoice }) {
-                if (e.group != group) {
-                    group = e.group
-                    SpecialGroupTitle(stringResource(e.group.label), e.group.name.lowercase())
-                }
-                SpecialEffectRow(e, s, onSettings, locked = e.monoOnly && !mono && !e.isOn(s))
-            }
-        }
+        // --- Effects ---
+        effects?.let { EffectsSection(library, it, s, d, EffectScope(library.isMono(film, kind), kind.isPaper, it.series), onSettings) }
 
         if (onPro != null) {
             OutlinedButton(onClick = onPro, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("look_more_in_pro"),
@@ -290,7 +260,7 @@ fun LookCard(library: FilmLibrary, film: String?, s: Viewfinder.FilmSettings, d:
  * the title shows "geändert" (changed) with [changed], also for TalkBack.
  */
 @Composable
-private fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit, initiallyOpen: Boolean = true,
+internal fun Section(title: String, tag: String, icon: DrawScope.(Color) -> Unit, initiallyOpen: Boolean = true,
                     changed: Boolean = false, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var open by androidx.compose.runtime.saveable.rememberSaveable(tag) { androidx.compose.runtime.mutableStateOf(initiallyOpen) }
@@ -543,28 +513,10 @@ private fun SpeedPill(text: String, selected: Boolean, tag: String, modifier: Mo
     }
 }
 
-/** Character as a small image: fresh landscape, faded with scratches, or with a light leak at the edge. */
-@Composable
-private fun CharacterTile(c: Character, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val scale by animateFloatAsState(if (selected) 1.06f else 1f, Bouncy, label = "character")
-    Column(modifier.scale(scale).clip(NlgShapes.L).clickable(onClick = onClick)
-        .semantics { this.selected = selected; role = Role.RadioButton }
-        .testTag("simple_character_${c.name.lowercase()}"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(76.dp).clip(NlgShapes.L)
-            .border(if (selected) 3.dp else 0.dp, if (selected) cs.primary else Color.Transparent, NlgShapes.L)) {
-            Canvas(Modifier.fillMaxSize()) { drawCharacter(c) }
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(c.label), style = MaterialTheme.typography.labelLarge,
-            color = if (selected) cs.primary else cs.onSurface, fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
-    }
-}
-
 // --- Images of the beads and tiles ---------------------------------------------------------------------------------
 
 /**
- * Fixed colors of the little images: they show image content and film (grays, light, grain, halation, sky, hills,
+ * Fixed colors of the little images: they show image content and film (grays, light, grain, halation,
  * film strip) and therefore stay the same in dark mode. Surfaces, outlines and text of the UI come from
  * `MaterialTheme.colorScheme`.
  */
@@ -582,24 +534,12 @@ private object Motif {
     val GLOW_LIGHT = Color(0xFFFFF4E0)
     val PUSH_GRAIN_DARK = Color(0xFF6E6A64)
     val PUSH_GRAIN_LIGHT = Color(0xFFE8E4DC)
-    val VIGNETTE_MID = Color(0xFFC4BFB7)
-    val VIGNETTE_EDGE = Color(0xFF141519)
     val BLOOM_NIGHT = Color(0xFF1E1F24)
     val BLOOM_WHITE = Color(0xFFF7F5F0)
     val BLOOM_NATURAL = listOf(Color(0xFFE8A0A0), Color(0xFFE8DFA0), Color(0xFFA0E8B0), Color(0xFFA0C8E8), Color(0xFFD0A0E8),
         Color(0xFFE8A0A0))
     val FILM_BASE = Color(0xFF2B2622)
     val FILM_PERFORATION = Color(0xFFF4EFE6)
-    val SKY_FRESH = listOf(Color(0xFF7EC8F2), Color(0xFFE6F4FB))
-    val SKY_AGED = listOf(Color(0xFFC9B48E), Color(0xFFEDE0C4))
-    val SKY_MATTE = listOf(Color(0xFF9FC3D6), Color(0xFFE3ECF0))
-    val SUN = Color(0xFFFFE07A)
-    val SUN_AGED = Color(0xFFF5E6C2)
-    val HILL = Color(0xFF5FA36A)
-    val HILL_AGED = Color(0xFF8F8566)
-    val HILL_MATTE = Color(0xFF7FA085)
-    val DUST = Color(0xFF3A3020)
-    val MATTE_VEIL = Color(0xFF8C8C8C)
 }
 
 /** Strength: disc in the surface color [disc] (follows light/dark), on it a growing circle in [primary]. */
@@ -685,16 +625,10 @@ private fun DrawScope.drawPush(k: Int, n: Int) {
     }
 }
 
-/** Vignette: bright center, edge darker (EV > 0) or brighter (EV < 0). */
-private fun DrawScope.drawVignette(ev: Float) {
-    val r = size.minDimension / 2
-    val mid = Motif.VIGNETTE_MID
-    val t = (ev / 1.5f).coerceIn(-1f, 1f)
-    val edge = if (t >= 0f) lerp(mid, Motif.VIGNETTE_EDGE, 0.15f + 0.85f * t) else lerp(mid, Color.White, 0.9f)
-    if (t == 0f) return drawCircle(mid)
-    // The stronger, the further the dark edge reaches inward
-    val inner = if (t > 0f) 0.7f - 0.35f * t else 0.55f
-    drawCircle(Brush.radialGradient(0f to mid, inner to mid, 1f to edge, center = center, radius = r))
+/** Matte: gradient from black to white whose black lifts to gray with [v]. */
+private fun DrawScope.drawMatte(v: Float) {
+    val black = 0.02f + 0.45f * v
+    drawCircle(Brush.verticalGradient(listOf(Motif.LIGHT, Color(black, black, black))))
 }
 
 /** Sharpness: edge light/dark; per step a light and a dark fringe at the edge (adjacency effect). */
@@ -764,37 +698,6 @@ private fun filmStripColors(id: String, bw: Boolean): Pair<Color, Color> {
     return FILM_STRIP_COLORS[family] ?: if (bw) Motif.PALE_GRAY to Motif.DARK_GRAY else FILM_STRIP_COLORS.getValue("standard")
 }
 
-private fun DrawScope.drawCharacter(c: Character) {
-    val sky = when (c) {
-        Character.FRESH -> Motif.SKY_FRESH
-        Character.AGED -> Motif.SKY_AGED
-        Character.MATTE -> Motif.SKY_MATTE
-    }
-    drawRect(Brush.verticalGradient(sky))
-    val sun = if (c == Character.AGED) Motif.SUN_AGED else Motif.SUN
-    drawCircle(sun, size.minDimension * 0.14f, Offset(size.width * 0.72f, size.height * 0.32f))
-    val hill = when (c) {
-        Character.AGED -> Motif.HILL_AGED
-        Character.MATTE -> Motif.HILL_MATTE
-        else -> Motif.HILL
-    }
-    drawArc(hill, 180f, 180f, true, Offset(-size.width * 0.2f, size.height * 0.55f), Size(size.width * 0.95f, size.height * 0.9f))
-    drawArc(hill.copy(alpha = 0.8f), 180f, 180f, true, Offset(size.width * 0.35f, size.height * 0.62f), Size(size.width, size.height * 0.8f))
-    when (c) {
-        Character.AGED -> {  // scratches and dust
-            val rnd = Random(3)
-            repeat(5) {
-                val x = rnd.nextFloat() * size.width
-                drawLine(Color.White.copy(alpha = 0.55f), Offset(x, 0f), Offset(x + rnd.nextFloat() * 6f, size.height),
-                    strokeWidth = 1.2f)
-            }
-            repeat(14) { drawCircle(Motif.DUST.copy(alpha = 0.5f), 1.6f, Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height)) }
-        }
-        Character.MATTE -> drawRect(Motif.MATTE_VEIL.copy(alpha = 0.35f))  // black lifted: milky veil
-        Character.FRESH -> Unit
-    }
-}
-
 // --- Icons of the sections ------------------------------------------------------------------------------------------
 
 private fun DrawScope.drawFilmIcon(color: Color) {
@@ -813,7 +716,7 @@ private fun DrawScope.drawSunIcon(color: Color) {
     }
 }
 
-private fun DrawScope.drawSparkIcon(color: Color) {
+internal fun DrawScope.drawSparkIcon(color: Color) {
     val s = size.minDimension
     fun star(cx: Float, cy: Float, r: Float) {
         drawLine(color, Offset(cx, cy - r), Offset(cx, cy + r), strokeWidth = s * 0.11f, cap = StrokeCap.Round)
@@ -824,53 +727,19 @@ private fun DrawScope.drawSparkIcon(color: Color) {
 }
 
 /**
- * Row of a special effect: checkbox, and while it is on the strength slider and the extra controls of the effect
- * ([SpecialEffect.extras]). [locked]: the checkbox cannot be switched on (effect for black-and-white only on a colour film);
- * a hint says why. Test tags `special_<id>` (checkbox), `special_<id>_amount` (strength) and `special_<module>_<control>`
- * (extra controls).
- */
-@Composable
-private fun SpecialEffectRow(e: SpecialEffect, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit,
-                             locked: Boolean = false) {
-    val title = effectTitle(e)
-    val on = e.isOn(s)
-    val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(NlgShapes.M)
-        .toggleable(value = on, enabled = !locked, role = Role.Checkbox) { onSettings(e.set(s, it)) }.testTag("special_${e.id}"),
-        verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked = on, onCheckedChange = null, enabled = !locked)
-        Spacer(Modifier.width(8.dp))
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (locked) cs.onSurface.copy(alpha = 0.38f) else cs.onSurface)
-            if (locked) Text(stringResource(R.string.look_special_mono_only), style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant, modifier = Modifier.testTag("special_${e.id}_hint"))
-        }
-    }
-    if (on) Column(Modifier.padding(start = 40.dp)) {
-        ModuleSlider(e.main, s, onSettings, reset = e.on.getValue(e.main), tag = "special_${e.id}_amount")
-        for (n in e.extraNames) ModuleSlider(n, s, onSettings, tag = "special_${n.replace('.', '_')}")
-    }
-}
-
-/** Sub-heading inside the special-effects section (docs/50 §4). */
-@Composable
-private fun SpecialGroupTitle(text: String, tag: String) {
-    Text(text, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() }.testTag("special_group_$tag"))
-}
-
-/**
  * Slider for the module control [name] with range, label and value text from the generated catalog and strings: whole
  * numbers snap ([SpecialEffects.isWhole]), a process kind shows its name. "Zurück" (back) returns to [reset] (default:
- * the module default). [title] replaces the label of the control.
+ * the module default). [title] replaces the label of the control, [limit] the range; [set] puts a value into the controls.
  */
 @Composable
-private fun ModuleSlider(name: String, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit,
-                         reset: Float? = null, title: Int? = null, format: String = SpecialEffects.format(name),
-                         display: Float = 1f, tag: String = "module_slider_$name") {
+internal fun ModuleSlider(name: String, s: Viewfinder.FilmSettings, onSettings: (Viewfinder.FilmSettings) -> Unit,
+                          reset: Float? = null, title: Int? = null, format: String = SpecialEffects.format(name),
+                          display: Float = 1f, tag: String = "module_slider_$name", limit: ClosedFloatingPointRange<Float>? = null,
+                          set: (Float) -> Viewfinder.FilmSettings = { s.with(name, it) }) {
     val info = ModuleCatalog.param(name)
-    val range = SpecialEffects.range(name)?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
-    val back = reset ?: (info?.default as? Number)?.toFloat() ?: range.start
+    val full = SpecialEffects.range(name)?.let { it.start.toFloat()..it.endInclusive.toFloat() } ?: 0f..1f
+    val range = limit ?: full
+    val back = (reset ?: (info?.default as? Number)?.toFloat() ?: range.start).coerceIn(range)
     val label = (title ?: SpecialEffects.label(name))?.let { stringResource(it) } ?: name
     val whole = SpecialEffects.isWhole(name)
     val kinds = SpecialEffects.KINDS[name]?.map { stringResource(it) } ?: if (SpecialEffects.isKind(name)) ModuleStrings.help(name)?.let { SpecialEffects.kindNames(stringResource(it)) }
@@ -878,8 +747,7 @@ private fun ModuleSlider(name: String, s: Viewfinder.FilmSettings, onSettings: (
     var value by androidx.compose.runtime.remember(name) { androidx.compose.runtime.mutableFloatStateOf(s[name] ?: back) }
     androidx.compose.runtime.LaunchedEffect(s[name]) { value = s[name] ?: back }
     ValueSlider(label, value, back, range, format, display, onValue = { value = if (whole) it.roundToInt().toFloat() else it },
-        onDone = { onSettings(s.with(name, value)) }, onReset = { onSettings(s.with(name, back)) },
-        modifier = Modifier.testTag(tag), steps = SpecialEffects.steps(name),
-        text = kinds.getOrNull(value.roundToInt() - range.start.roundToInt()))
+        onDone = { onSettings(set(value)) }, onReset = { onSettings(set(back)) },
+        modifier = Modifier.testTag(tag), steps = if (limit == null) SpecialEffects.steps(name) else 0,
+        text = kinds.getOrNull(value.roundToInt() - full.start.roundToInt()))
 }
-

@@ -11,10 +11,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Special effects of the look card: checkbox on/off, carried values, change marker. */
+/** Special effects of the look card: on/off, carried values. */
 class SpecialEffectsTest {
     private val live = SpecialEffects.ALL.filter { !it.isChoice }
     private val film = Viewfinder.FilmSettings(filtrationCc = listOf(0f, 10f, 20f), printerPoints = listOf(25f, 25f, 25f))
+
+    private fun values(s: Viewfinder.FilmSettings) = SpecialEffects.NAMES.associateWith { s[it] ?: 0f }
 
     @Test
     fun everyEffectIsAModuleThatIsOffAtTheFilm() {
@@ -34,17 +36,16 @@ class SpecialEffectsTest {
     }
 
     @Test
-    fun checkboxSwitchesOnAndOff() {
+    fun switchesOnAndOff() {
         for (e in live) {
             val on = e.set(film, true)
             assertTrue(e.id, e.isOn(on))
             assertEquals(e.on.getValue(e.main), on[e.main])
-            assertTrue(e.id, SpecialEffects.changed(on, film))
             // the value is a block control, so presets store it
             assertEquals(e.on.getValue(e.main), RecipeSettings.toNamed(on)[e.main])
             val off = e.set(on, false)
             assertFalse(e.id, e.isOn(off))
-            assertFalse(e.id, SpecialEffects.changed(off, film))
+            assertEquals(e.id, values(film), values(off))
         }
     }
 
@@ -61,7 +62,7 @@ class SpecialEffectsTest {
         val card = live.fold(film) { acc, e -> e.set(acc, true) }
         val t = SpecialEffects.copyFrom(film, card)
         for (e in live) assertTrue(e.id, e.isOn(t))
-        assertFalse(SpecialEffects.changed(SpecialEffects.copyFrom(card, film), film))
+        assertEquals(values(film), values(SpecialEffects.copyFrom(card, film)))
     }
 
     @Test

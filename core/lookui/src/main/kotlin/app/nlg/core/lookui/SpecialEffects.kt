@@ -27,12 +27,12 @@ enum class EffectGroup(@StringRes val label: Int) {
  * (qualified name → value, 0 when off), the first entry is the strength. The other controls of the module keep their
  * values. [extras]: further controls (short names) behind "Mehr" (more). [linked]: controls that always get the value of the strength.
  * Baked effects (front filter, expired film, blocks) are a choice: switching on selects [variant] in the [Look]. [module]: the module if it has several rows, otherwise its ID is [id]. [title]: name if the module has none of its own; [hint]: two or three
- * words on the visible result.
+ * words on the visible result. [stillKinds]: kinds of a [series][EffectGroup.SERIES] effect that also work on a single frame.
  */
 data class SpecialEffect(val id: String, val group: EffectGroup, @StringRes val hint: Int, val on: Map<String, Float> = emptyMap(),
                          val extras: List<String> = emptyList(), val monoOnly: Boolean = false, val paperOnly: Boolean = false,
                          val linked: List<String> = emptyList(), val module: String = id, val variant: String? = null,
-                         @StringRes val title: Int? = null) {
+                         @StringRes val title: Int? = null, val stillKinds: IntRange? = null) {
     /** Whether the row selects a variant instead of a strength. */
     val isChoice: Boolean get() = variant != null
 
@@ -88,7 +88,30 @@ data class SpecialEffect(val id: String, val group: EffectGroup, @StringRes val 
     /** Look and controls with the effect switched on (with the values of the row) or off. */
     fun set(look: Look, s: Viewfinder.FilmSettings, enabled: Boolean): Pair<Look, Viewfinder.FilmSettings> =
         if (isChoice) choose(look, variant.takeIf { enabled }) to s else look to set(s, enabled)
+
+    /** Why the effect cannot be switched on in [scope]; null = it can. */
+    @StringRes
+    fun locked(scope: EffectScope): Int? = when {
+        monoOnly && !scope.mono -> R.string.look_special_mono_only
+        paperOnly && !scope.paper -> R.string.look_special_paper_only
+        group == EffectGroup.SERIES && !scope.series && stillKinds == null -> R.string.look_special_capture_only
+        else -> null
+    }
+
+    /** Kinds to choose from in [scope]; null = all. */
+    fun kinds(scope: EffectScope): IntRange? = stillKinds.takeIf { !scope.series }
+
+    /** Like [set], but without further frames the effect starts with a kind that works on a single one. */
+    fun toggle(look: Look, s: Viewfinder.FilmSettings, scope: EffectScope): Pair<Look, Viewfinder.FilmSettings> {
+        val on = !isOn(look, s)
+        val (l, n) = set(look, s, on)
+        val kinds = kinds(scope)?.takeIf { on } ?: return l to n
+        return l to n.with("$module.kind", (n["$module.kind"] ?: 0f).coerceIn(kinds.first.toFloat(), kinds.last.toFloat()))
+    }
 }
+
+/** What the look and the photo allow: a black-and-white image, black-and-white paper, several frames (always in the viewfinder). */
+data class EffectScope(val mono: Boolean, val paper: Boolean, val series: Boolean = true)
 
 object SpecialEffects {
     /** Row of the front filter ([Look.filter]). */
@@ -185,7 +208,7 @@ object SpecialEffects {
         SpecialEffect("projector", S, R.string.effect_hint_projector, mapOf("projector.amount" to 1f), listOf("hotspot", "warmth")),
         // Cameras with several frames in one picture (docs/50 #41 to #45): on = the shutter takes a burst, strength = interval
         SpecialEffect("sequence", B, R.string.effect_hint_sequence, mapOf("sequence.interval_s" to 0.2f, "sequence.auto_exposure" to 1f),
-            listOf("kind", "slit", "reverse")),
+            listOf("kind", "slit", "reverse"), stillKinds = 3..4),
         // Three-colour separation (docs/50 C1): on = the shutter takes a burst of three frames
         SpecialEffect("trichrome", B, R.string.effect_hint_trichrome, mapOf("trichrome.amount" to 1f), listOf("interval_s")),
     )
@@ -196,9 +219,12 @@ object SpecialEffects {
     /** Controls of the pre-exposure slider in the tone section (docs/50 F2); the card owns them too. */
     val PREFLASH: List<String> = listOf("preflash.amount", "preflash.ev").filter { ModuleCatalog.param(it) != null }
 
-    /** Whether a special effect differs from the film [d] (title "geändert" (changed) of the collapsed section). */
-    fun changed(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings): Boolean =
-        NAMES.any { abs((s[it] ?: 0f) - (d[it] ?: 0f)) > 1e-3f }
+    /**
+     * Rows of the section "Effekte" (effects): the effects that are on, and those in [kept] that the user set to 0 a moment
+     * ago. A kept row goes when its effect is locked in [scope].
+     */
+    fun rows(look: Look, s: Viewfinder.FilmSettings, kept: Collection<String>, scope: EffectScope): List<SpecialEffect> =
+        ALL.filter { it.isOn(look, s) || it.id in kept && it.locked(scope) == null }
 
     /** [s] with all special-effect controls and the pre-exposure taken from [card]. */
     fun copyFrom(s: Viewfinder.FilmSettings, card: Viewfinder.FilmSettings): Viewfinder.FilmSettings =

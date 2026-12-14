@@ -1,13 +1,18 @@
 package app.nlg.core.lookui
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.nlg.core.lookui.gen.ModuleStrings
 import java.text.Normalizer
 
+/** Name of the effect: its own or that of the module. */
+@StringRes
+internal fun titleRes(e: SpecialEffect): Int? = e.title ?: ModuleStrings.title(e.id)
+
 /** Name of the effect in the app's language. */
 @Composable
-fun effectTitle(e: SpecialEffect): String = (e.title ?: ModuleStrings.title(e.id))?.let { stringResource(it) } ?: e.id
+fun effectTitle(e: SpecialEffect): String = titleRes(e)?.let { stringResource(it) } ?: e.id
 
 /**
  * Whether the [texts] of an effect (name, short text) match the search [query]: every word of the query occurs in one of them.

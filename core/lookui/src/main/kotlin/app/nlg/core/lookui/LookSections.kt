@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -359,10 +360,16 @@ internal fun ValueSlider(label: String, value: Float, film: Float, range: Closed
                          onReset: () -> Unit, modifier: Modifier = Modifier, steps: Int = 0, text: String? = null) {
     val shown = text ?: String.format(Locale.getDefault(), format, value * display)
     Column {
+        // Large font: the label gets a line of its own, beside value and "Zurück" (back) long words would break
+        val large = LocalDensity.current.fontScale > 1.5f
+        @Composable
+        fun Label(modifier: Modifier) =
+            Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge, modifier = modifier)
+        if (large) Label(Modifier.clearAndSetSemantics {})
         Row(verticalAlignment = Alignment.CenterVertically) {
             // TalkBack reads label and value on the control (one stop), not once more here
             Row(Modifier.weight(1f).clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically) {
-                Text(label, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                if (large) Spacer(Modifier.weight(1f)) else Label(Modifier.weight(1f))
                 Text(shown, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
             }
             if (abs(value - film) > 1e-3f) TextButton(onClick = onReset) {

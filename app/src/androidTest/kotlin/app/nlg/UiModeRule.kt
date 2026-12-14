@@ -1,5 +1,6 @@
 package app.nlg
 
+import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import app.nlg.core.settings.AppSettings
 import app.nlg.core.settings.Horizon
@@ -26,6 +27,21 @@ class UiModeRule(private val mode: UiMode, private val noHorizon: Boolean = fals
     override fun after() {
         UiMode.testOverride.value = null
         before?.let { b -> runBlocking { repo.update { b } } }
+    }
+}
+
+/** Starts the viewfinder on the default film without effects that another test left behind; restores the remembered look after the test. */
+class PlainLookRule : ExternalResource() {
+    private val prefs = InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("nlg_ui", Context.MODE_PRIVATE)
+    private var before: String? = null
+
+    override fun before() {
+        before = prefs.getString("last_look", null)
+        prefs.edit().remove("last_look").commit()
+    }
+
+    override fun after() {
+        prefs.edit().putString("last_look", before).commit()
     }
 }
 

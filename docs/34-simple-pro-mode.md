@@ -40,7 +40,7 @@ The plan defines settings, design, interface, operation and the switch. The user
 - **Menu sheet, at the very top:** M3 segmented switch "Einfach | Pro" (`SingleChoiceSegmentedButtonRow`), below it a sentence about the chosen mode (§9).
 - **Settings, first row:** the same switch in the group "Modus" (mode).
 - **From within the work:**
-  - **Look card** in Factory and darkroom: The last row switches Pro on. Its text is "Ausgabe, Licht, Filter und weitere Effekte gibt es im Pro-Modus ›" (output, light, filters and more effects are in Pro mode). Afterwards the same screen shows all settings.
+  - **Look card** in Factory and darkroom: The last row switches Pro on. Its text is "Ausgabe, Licht und weitere Regler gibt es im Pro-Modus ›" (output, light and more controls are in Pro mode). Afterwards the same screen shows all settings.
   - **Sheet behind "+ Anpassungen":** The button "Im Pro-Modus öffnen" (open in Pro mode) switches Pro on and opens the Factory with this look.
 
 ### 2.2 Default
@@ -86,7 +86,7 @@ The plan defines settings, design, interface, operation and the switch. The user
 - **When it appears:** The label sits at the top right as soon as the look has values that Simple does not show. `hiddenInSimple` does the check, adapted to the new look card. Shadows then no longer count.
 - **In Simple a tap opens a sheet:**
   - Title "Dieser Look nutzt Pro-Einstellungen." (this look uses Pro settings), below it "Sie wirken weiter, auch im einfachen Modus." (they still apply, also in simple mode)
-  - a list of the affected values, e.g. "Ausgabe: Baryt warm", "Vorsatzfilter: Rot".
+  - a list of the affected values, e.g. "Ausgabe: Baryt warm". Effects are not in the list, the card shows them itself (docs/51 §4.1).
   - the buttons "Im Pro-Modus öffnen" and "Auf den Film zurücksetzen" (reset to film).
 - **In Pro** a tap opens the Factory as today.
 
@@ -99,16 +99,19 @@ The plan defines settings, design, interface, operation and the switch. The user
 - **Values from Pro:** If a value lies between two steps, the row shows the nearest step (`SimpleSteps.nearest`). The row changes only when you tap a step.
 - **Layout:** M3 list instead of a box. The label is on the left, the value on the right with ▾. A tap opens the steps as chips below it. Only one row is open at a time. The rows are at least 48 dp high.
 - **Sections Film · Ton (tone) · Effekte (effects):** They are named like the tabs in Pro.
-- **18 rows:** The card has 18 rows. For film families with several speeds, "Empfindlichkeit" (speed) is added as the 19th. Three rows are conditional: "Wärme" (warmth) (not for B&W paper), "Balance Schatten/Lichter" (only if a toning is selected) and "Bloom-Farbe" (only if bloom is above 0). The unit test checks 18 rows for a single film as a print.
+- **17 rows:** The sections Film and Ton have 17 rows. For film families with several speeds, "Empfindlichkeit" (speed) is added as the 18th. Three rows are conditional: "Wärme" (warmth) (not for B&W paper), "Balance Schatten/Lichter" (only if a toning is selected) and "Bloom-Farbe" (only if bloom is above 0). Below them, "Effekte" has one row per effect that is on (docs/51 §4.1).
 
 | Section | Row | Steps | Visible | Sets |
 |---|---|---|---|---|
 | Film | Film | one per simulation (13), order like the carousel | always | Film with standard output (`switchFilm`) |
-| | Empfindlichkeit (speed) | e.g. 160 · 400 · 800 | only for families (then 19th row) | Member of the family |
+| | Empfindlichkeit (speed) | e.g. 160 · 400 · 800 | only for families (then 18th row) | Member of the family |
 | | Stärke (strength) | 25 · 50 · 75 · 100 · 150 · 200 % | always | `strength` |
 | | Entwicklung (development) | −2 … +2 steps (push/pull) | always | `push` |
+| | Korn (grain) | Aus · Wenig · Normal · Mehr · Stark (0 · 0.5 · 1 · 1.5 · 2) | always | `grain` |
+| | Leuchten (light sources) | Aus · Wenig · Normal · Mehr · Stark (0 · 0.5 · 1 · 2 · 3) | always | `halation` |
+| | Schärfe (sharpness) | Aus · Wenig · Normal · Mehr · Stark (factor 0 · 0.5 · 1 · 1.5 · 2 on the adjacency effects of the film) | always | `adjacency` |
 | Ton | Helligkeit (brightness) | −2 … +2 EV in thirds (−2 · −1⅔ · … · 0 · … · +1⅔ · +2) | always | `ev` |
-| | Vorbelichtung (pre-exposure) | slider 0 … 100 %; while above 0 a second slider "Belichtung" −6 … 0 EV | always (not counted in the 18 rows) | `preflash.amount`, `preflash.ev` (docs/50 F2) |
+| | Vorbelichtung (pre-exposure) | slider 0 … 100 %; while above 0 a second slider "Belichtung" −6 … 0 EV | always (not counted in the 17 rows) | `preflash.amount`, `preflash.ev` (docs/50 F2) |
 | | Kontrast (contrast) | −2 … +2 (factor 0.7 · 0.85 · 1 · 1.2 · 1.4) | always | `contrast` |
 | | Lichter (highlights) | −5 … +5 (0.6 each, ±5 = engine limit ±3; shoulder toward the film: − more detail, + earlier into white) | always | `highlights` |
 | | Schatten (shadows) | −5 … +5 (0.5 each, −2.5 … +2.5) | always | `shadows` |
@@ -116,38 +119,34 @@ The plan defines settings, design, interface, operation and the switch. The user
 | | Tonung Schatten (toning shadows) | Aus · Blau · Cyan · Grün · Gold · Orange · Rot · Magenta | always | `splitShadow`, `splitShadowHue` |
 | | Tonung Lichter (toning highlights) | like Tonung Schatten | always | `splitHigh`, `splitHighHue` |
 | | Balance Schatten/Lichter | −2.5 … +2.5 (share of the shadows 100 … 0 %) | only if a toning is selected | `splitBalance` |
-| Effekte | Korn (grain) | Aus · Wenig · Normal · Mehr · Stark (0 · 0.5 · 1 · 1.5 · 2) | always | `grain` |
-| | Leuchten (light sources) | Aus · Wenig · Normal · Mehr · Stark (0 · 0.5 · 1 · 2 · 3) | always | `halation` |
 | | Bloom | 0 · 5 · 10 · 15 · 25 · 50 · 75 · 100 % | always | `bloom` |
 | | Bloom-Farbe (bloom color) | Natürlich · Weiß · seven colors | only if bloom is above 0 | `bloomTint`, `bloomTintHue`, `bloomNeutral` |
-| | Vignette | Hell · Aus · Leicht · Mittel · Stark (−0.5 · 0 · 0.5 · 1 · 1.5 EV in the corner of the image, i.e. of the format after zoom) | always | `vignetteEv` |
-| | Schärfe (sharpness) | Aus · Wenig · Normal · Mehr · Stark (factor 0 · 0.5 · 1 · 1.5 · 2 on the adjacency effects of the film) | always | `adjacency` |
-| | Charakter (character) | Frisch · Gealtert · Matt | always | Aging (Gealtert) or raised black (Matt, `matte`) (`Character`) |
-| Spezialeffekte (special effects) | 48 checkboxes under four sub-headings (full list in docs/48 §3): **Optik** Dunst, Bodennebel, Lichtstrahlen, Prismenfilter, Vaselinerand, Blendenflecke, Anamorph-Streifen, Verzeichnung, Koma, Verwackeln, Zoomeffekt, Bildfolge; **Film** Kollodium, Daguerreotypie, Infrarot, Redscale, Solarisation, Autochrom, Zweifarbenfilm, Dreifarbenauszug, Runzelkorn, Ungleich entwickelt; **Abzug & Druck** Lith-Abzug, Metalltonung, Tontrennung, Bas-Relief, Tonlinie, Mordançage, Edeldruck, Anthotypie, Gummidruck, Heliogravüre, Farbstoff-Umdruck, Farblichtdruck, Cyanotypie, Opalotypie, Handkoloriert, Strukturraster, Rasterdruck, Siebdruck, Fotokopie, Spiritusumdruck, Sofortbild-Chemie, Sofortbild-Transfer, Gefeilter Negativhalter; **Präsentation** Laternbild, Scanner, Diaprojektion | off · on; when on, a strength slider (main control of the module) and up to three extra controls of the module below the checkbox | always; Metalltonung and Handkoloriert can be switched on only with a black-and-white film or black-and-white paper; Dreifarbenauszug makes the shutter take three frames (docs/50 C1) | the controls of the module (`SpecialEffects.ALL`, test tags `special_<id>`, `special_<id>_amount`, `special_<module>_<control>`, sub-headings `special_group_<group>`) |
+| | Matt (matte) | 0 · 25 · 50 · 75 · 100 %, plus the value of the film if it starts matte (Neon: 60 %) | always | `matte` |
+| Effekte | one row per effect that is on (since 14.12.2026) | strength slider or variants as chips, ×; behind "Mehr" (more) the extra controls | only while the effect is on, or was set to 0 since the card opened | the controls of the module, or filter, ageing and block of the look (`SpecialEffects.ALL`, test tags `effect_row_<id>`, `special_<id>_amount`, `special_<id>_off`, `special_<module>_<control>`) |
 
-- **Section "Spezialeffekte" (since 8.12.2026):** One checkbox per effect module (docs/47, docs/48, docs/50). Switching on sets the module's values from `SpecialEffects.ALL`, switching off sets them to 0. Only while the checkbox is on, a strength slider for the main control of the module appears below it, followed by up to three extra controls of the module (since 12.12.2026, e.g. "Mitte schützen" and "Kamerafahrt" for the zoom effect, "Verfahren" for Edeldruck; list in docs/48 §3). Range, label and default of these sliders come from the generated catalog; a "Verfahren" (process) slider shows the name of the process. The other controls of the module stay as they are and are reachable in Pro.
-- **Sub-headings (since 12.12.2026):** The rows stand under "Optik", "Film", "Abzug & Druck" and "Präsentation" (docs/50 §4), an interim structure until docs/51.
-- **Vorbelichtung (since 12.12.2026):** In the section "Ton", below "Helligkeit", a slider for the pre-exposure (`preflash`, docs/50 F2). It belongs to the card values like the special effects (`SpecialEffects.PREFLASH`): the dice leaves it, and "geändert" of the section "Ton" counts it. The values belong to the preset like the other card values, the dice leaves them unchanged, and the section shows "geändert" (changed) when a value differs from the film. The rows are not part of the 18 rows above.
+- **Section "Effekte" (since 14.12.2026, docs/51 §4.1, §4.2):** It replaces the 48 checkboxes of "Spezialeffekte". Below the recipes stands one row per effect that is on. "Effekt hinzufügen" (add effect) opens a sheet with all 68 effects, a search and the groups Optik, Film, Abzug & Druck, Alterung, Präsentation and Serie. The sheet stays open, a tap switches an effect on or off. An effect that does not fit the film, the output or the photo is locked and says why.
+- **Matt and expired film (since 14.12.2026):** The tiles "Charakter" (Frisch · Gealtert · Matt) are gone. "Matt" is a row in "Ton", "Gealtert" is the effect "Abgelaufener Film" with all its variants.
+- **Vorbelichtung (since 12.12.2026):** In the section "Ton", below "Helligkeit", a slider for the pre-exposure (`preflash`, docs/50 F2). It belongs to the card values (`SpecialEffects.PREFLASH`): the dice leaves it, and "geändert" (changed) of the section "Ton" counts it.
 - **Effects stay (since 13.12.2026, docs/51 §3.1):** Another film, speed or dice throw keeps the special effects, the vignette, dust and fading. On a color film "Metalltonung" and "Handkoloriert" go off, a snackbar says so. A tap in the preset bar still gives the pure film.
-- **Recipes (since 13.12.2026, docs/51 §5):** At the top of "Effekte" a row of tiles with 14 effect recipes ("Spielzeugkamera", "Zeitungsdruck" …) and "Ohne" (none). A tap replaces all effects, a second tap switches off. The line above shows "Aktiv · <name>" and "geändert" after a change by hand. The row is not part of the 18 rows above. The values of the active recipe do not count as Pro values.
+- **Recipes (since 13.12.2026, docs/51 §5):** At the top of "Effekte" a row of tiles with 14 effect recipes ("Spielzeugkamera", "Zeitungsdruck" …) and "Ohne" (none). A tap replaces all effects, a second tap switches off. The line above shows "Aktiv · <name>" and "geändert" after a change by hand. The values of the active recipe do not count as Pro values.
 - **All sections start expanded** (since 8.12.2026). Before, only "Film" was open at the start. A tap on the section header still collapses it.
 - **New compared with today:**
-  - **Since 21.11.2026 the card has 18 rows instead of ten.** New compared with the first plan are development, highlights, toning shadows, toning highlights, balance shadows/highlights, bloom, bloom color, vignette and sharpness. The row count of the card is not shortened (§10).
+  - **Since 21.11.2026 the card had 18 rows instead of ten** (since 14.12.2026 17 and the effects). New compared with the first plan are development, highlights, toning shadows, toning highlights, balance shadows/highlights, bloom, bloom color, vignette and sharpness. The row count of the card is not shortened (§10).
   - **Shadows** is new in the card. In the viewfinder, shadows is a quick correction that is reset on leaving (docs/22 §5). In the card the value belongs to the preset. Raised shadows are a typical film look.
-  - **Warmth** is under "Ton" instead of "Film", **character** under "Effekte" instead of "Ton".
-  - **The character "Lichtleck"** (plan of 8.11.2026) has that name because the previous name was a brand name. The project avoids brands (docs/06, docs/24 §2). State of 21.11.2026: the steps are named **Frisch · Gealtert · Matt** (`Character.FRESH`, `AGED`, `MATTE`). "Lichtleck" no longer exists in the card.
+  - **Warmth** is under "Ton" instead of "Film", **character** was under "Effekte" instead of "Ton" until 14.12.2026.
+  - **The character "Lichtleck"** (plan of 8.11.2026) has that name because the previous name was a brand name. The project avoids brands (docs/06, docs/24 §2). State of 21.11.2026: the steps are named **Frisch · Gealtert · Matt** (`Character.FRESH`, `AGED`, `MATTE`). "Lichtleck" no longer exists in the card. The steps themselves are gone since 14.12.2026.
 - **The darkroom gets the same rows.** At the time of the plan it had only film, strength, exposure, contrast and grain.
-  - All other rows of the card are added: speed, development, highlights, shadows, warmth, toning, light sources, bloom, vignette, sharpness and character.
+  - All other rows of the card are added: speed, development, highlights, shadows, warmth, toning, light sources, bloom, sharpness, matte and the effects.
   - The film choice shows one simulation per family instead of all 19 films alphabetically (docs/28 Ü4).
   - "Belichtung" (exposure) is called "Helligkeit" here as everywhere.
-  - **Why:** Warmth is needed most in the darkroom, because compensating a color cast afterwards is real lab work. The app recalculates light sources and character from the DNG. The DNG stays. "Als Preset speichern" (save as preset) delivers the same values as the Factory.
+  - **Why:** Warmth is needed most in the darkroom, because compensating a color cast afterwards is real lab work. The app recalculates light sources and ageing from the DNG. The DNG stays. "Als Preset speichern" (save as preset) delivers the same values as the Factory.
 - **Factory (Simple):**
   - Header as today: cancel, title, dice, save.
   - Above the image: Fill/Whole image, "Vorher" (before) (hold pressed, same wording as in the darkroom), undo.
   - In Simple, the **dice** sets only the values of the card and leaves Pro values and effects unchanged.
   - The save dialog stays as today (docs/15 §3.3).
 - **Darkroom (Simple):** "Vorher" hold pressed, "Entwickeln" (develop) in the header, "Als Preset speichern". The status shows only "Original" or "Angepasst" (adjusted) and the preset, without light in K and without "Schätzung" (estimate).
-- **End of the card:** "Ausgabe, Licht, Filter und weitere Effekte gibt es im Pro-Modus ›" (§2.1).
+- **End of the card:** "Ausgabe, Licht und weitere Regler gibt es im Pro-Modus ›" (§2.1).
 
 ### 4.2 Pro
 
@@ -253,9 +252,8 @@ In addition from the skills:
 | … with a roll loaded | Einfacher Modus an. Die Rolle ist pausiert und geht im Pro-Modus weiter. | Simple mode on. Your roll is paused and continues in Pro mode. |
 | … with Lang | Einfacher Modus an. Langzeitbelichtung ist aus. | Simple mode on. Long exposure is off. |
 | Question when a double exposure is running | **Doppelbelichtung verwerfen?** Im einfachen Modus gibt es keine Doppelbelichtung. Die erste Belichtung geht verloren. · Verwerfen · Abbrechen | **Discard double exposure?** Simple mode has no double exposure. The first exposure will be lost. · Discard · Cancel |
-| End of the look card | Ausgabe, Licht, Filter und weitere Effekte gibt es im Pro-Modus › | Output, light, filters and more effects are in Pro mode › |
+| End of the look card | Ausgabe, Licht und weitere Regler gibt es im Pro-Modus › | Output, light and more controls are in Pro mode › |
 | Sheet "+ Anpassungen" | **Dieser Look nutzt Pro-Einstellungen.** Sie wirken weiter, auch im einfachen Modus. · Im Pro-Modus öffnen · Auf den Film zurücksetzen | **This look uses Pro settings.** They still apply in Simple mode. · Open in Pro mode · Reset to film |
-| Character | Frisch · Gealtert · Matt | Fresh · Aged · Matte |
 | Warmth, ends | kühler · wärmer | cooler · warmer |
 | Warmth, shown value (Simple only. Pro shows "5500 K") | kühler · neutral · wärmer | cooler · neutral · warmer |
 | Menu button | Menü | Menu |
@@ -281,6 +279,7 @@ Decisions of 21.11.2026:
 | Question | Decision |
 |---|---|
 | Look card in simple mode | stays at 18 rows (not shortened to ten) as long as Pro mode is hidden. The documentation follows the actual state (§4.1) |
+| Addendum 14.12.2026: sections of the card | Film, Ton and Effekte; effects only while they are on (docs/51, package 3) |
 | Viewfinder sliders in simple mode | Shadows and color temperature stay in simple mode |
 | Surfaces above the viewfinder | always dark (dark variant of the system colors), because light menus and sheets above the dark viewfinder disturb the judgment of the image. Full-screen pages continue to follow the system (§7) |
 | Color temperature in the viewfinder (Simple) | "kühler", "neutral" or "wärmer" instead of a kelvin number. Pro shows "5500 K". |
@@ -291,12 +290,12 @@ Decisions of 21.11.2026:
   - `SettingsCatalogTest`: Every setting has a level. The Simple list is exactly the one from §6.
   - `AppSettingsTest`: `uiMode` is `SIMPLE` without a file and `PRO` for an old file without the key.
   - `effectiveCapture`: In Simple, HDR automatic, long off, double exposure off and roll paused apply. In Pro the stored values apply.
-  - `LookCard` logic: steps, nearest step, warmth (not for B&W paper), character "Frisch · Gealtert · Matt".
+  - `LookCard` logic: steps, nearest step, warmth (not for B&W paper), matte, active effect rows.
 - **Device** (via `am instrument`, only the affected tests): new `UiModeTest` with four cases.
   - Simple shows no chips for HDR, long, 2× and roll and no "Alle Einstellungen". The color temperature is also there. The format chip cycles only through the four formats.
   - Switch via the menu: The chips appear, and the frame counter keeps running.
   - Back to Simple with a roll loaded: The roll is paused. A photo does not land on it.
-  - Look card in the darkroom with all 18 rows (single film as a print, speed for families as 19th).
+  - Look card in the darkroom with all rows (speed for families) and the button for the effects.
 - **Existing tests that need Pro** switch to Pro in the setup: `HdrChipTest`, `DoubleRollLongTest`, `Stage3UiTest`, `SettingsTest`.
 - **Further adjustments:**
   - `PresetFactoryTest` loses the switch between the views.

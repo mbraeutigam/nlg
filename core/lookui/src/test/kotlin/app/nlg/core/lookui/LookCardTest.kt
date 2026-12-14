@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
-/** Logic of the look card (docs/34 §4.1): steps relative to the film, nearest step, warmth, character. */
+/** Logic of the look card (docs/34 §4.1): steps relative to the film, nearest step, warmth, matte. */
 class LookCardTest {
     private val film = Viewfinder.FilmSettings(ev = 0.3f, contrast = 1.2f, shadows = 0.1f, filtrationCc = listOf(0f, 10f, 20f),
         printerPoints = listOf(25f, 25f, 25f))
@@ -90,9 +90,9 @@ class LookCardTest {
             assertEquals(20f, Warmth.of(warm, film, kind), 1e-3f)
         }
         assertEquals(film, Warmth.with(film, film, OutputKind.PAPER, 20f))
-        assertEquals(listOf(LookRow.FILM, LookRow.STRENGTH, LookRow.PUSH, LookRow.BRIGHTNESS, LookRow.CONTRAST, LookRow.HIGHLIGHTS, LookRow.SHADOWS,
-            LookRow.TONE_SHADOWS, LookRow.TONE_HIGHLIGHTS, LookRow.TONE_BALANCE, LookRow.GRAIN, LookRow.GLOW, LookRow.BLOOM, LookRow.BLOOM_TINT, LookRow.VIGNETTE, LookRow.SHARPNESS, LookRow.CHARACTER), LookRow.visible(family = false, kind = OutputKind.PAPER))
-        assertEquals(19, LookRow.visible(family = true, kind = OutputKind.SCAN).size)  // all nineteen rows
+        assertEquals(listOf(LookRow.FILM, LookRow.STRENGTH, LookRow.PUSH, LookRow.GRAIN, LookRow.GLOW, LookRow.SHARPNESS, LookRow.BRIGHTNESS, LookRow.CONTRAST, LookRow.HIGHLIGHTS, LookRow.SHADOWS,
+            LookRow.TONE_SHADOWS, LookRow.TONE_HIGHLIGHTS, LookRow.TONE_BALANCE, LookRow.BLOOM, LookRow.BLOOM_TINT, LookRow.MATTE), LookRow.visible(family = false, kind = OutputKind.PAPER))
+        assertEquals(18, LookRow.visible(family = true, kind = OutputKind.SCAN).size)  // all eighteen rows
     }
 
     @Test
@@ -117,14 +117,9 @@ class LookCardTest {
     }
 
     @Test
-    fun characterFreshAgedMatte() {
-        assertEquals(listOf(Character.FRESH, Character.AGED, Character.MATTE), Character.entries)
-        assertEquals(Character.FRESH, Character.of(null))
-        assertEquals(Character.AGED, Character.of("zimmer10"))
-        assertEquals(Character.MATTE, Character.of(null, matte = 1f))
-        assertEquals(null, Character.of("zimmer10", matte = 1f))  // aged and matte: chosen in pro
-        assertEquals(null, Character.of(null, matte = 0.5f))
-        assertEquals(null, Character.of("handschuhfach3"))  // former "Lichtleck" (light leak): chosen in pro
+    fun matteAlwaysHasTheValueOfTheFilm() {
+        assertEquals(listOf(0f, 0.25f, 0.5f, 0.75f, 1f), LookSteps.matte(film))
+        assertEquals(listOf(0f, 0.25f, 0.5f, 0.6f, 0.75f, 1f), LookSteps.matte(film.copy(matte = 0.6f)))  // film that starts matte
     }
 
     @Test
@@ -189,17 +184,22 @@ class LookCardTest {
     fun sectionsReportOnlyTheirOwnChanges() {
         assertFalse(LookSteps.filmChanged(film, film))
         assertFalse(LookSteps.toneChanged(film, film, OutputKind.SCAN))
-        assertFalse(LookSteps.effectsChanged(film, film, null))
 
         val brighter = LookSteps.withBrightness(film, film, 9)
         assertTrue(LookSteps.toneChanged(brighter, film, OutputKind.SCAN))
-        assertFalse(LookSteps.effectsChanged(brighter, film, null))
+        assertFalse(LookSteps.filmChanged(brighter, film))
 
-        val grainy = film.copy(grain = film.grain + 0.5f)
-        assertTrue(LookSteps.effectsChanged(grainy, film, null))
-        assertFalse(LookSteps.toneChanged(grainy, film, OutputKind.SCAN))
-
-        assertTrue(LookSteps.filmChanged(film.copy(strength = film.strength + 0.5f), film))
-        assertTrue(LookSteps.effectsChanged(film, film, Character.AGED.aging))
+        for (s in listOf(film.copy(grain = film.grain + 0.5f), film.copy(halation = film.halation + 1f), film.copy(adjacency = 0f),
+            film.copy(strength = film.strength + 0.5f), film.copy(push = 1f))) {
+            assertTrue(LookSteps.filmChanged(s, film))
+            assertFalse(LookSteps.toneChanged(s, film, OutputKind.SCAN))
+        }
+        for (s in listOf(film.copy(bloom = 0.5f), film.copy(matte = 1f))) {
+            assertTrue(LookSteps.toneChanged(s, film, OutputKind.SCAN))
+            assertFalse(LookSteps.filmChanged(s, film))
+        }
+        // Effects have rows of their own and mark neither section
+        val vignette = film.copy(vignetteEv = 1f)
+        assertFalse(LookSteps.filmChanged(vignette, film) || LookSteps.toneChanged(vignette, film, OutputKind.SCAN))
     }
 }

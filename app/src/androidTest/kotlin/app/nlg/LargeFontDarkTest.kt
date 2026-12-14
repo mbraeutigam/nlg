@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -92,8 +93,8 @@ class LargeFontDarkTest {
             Variant(dark, fontScale) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp).testTag("ui_check")) {
                     ModeSwitch(pro = false, onChange = {})
-                    LookCard(library, film.id, s, d, kind, null, onFilm = {}, onSpeed = {}, onSettings = {},
-                        onCharacter = {}, onPro = {}, effects = EffectPick(look, recipe.label()) {})
+                    LookCard(library, film.id, s, d, kind, onFilm = {}, onSpeed = {}, onSettings = {},
+                        onPro = {}, effects = EffectPick(look, recipe.label(), onChange = { _, _ -> }, onPick = {}))
                 }
             }
         }
@@ -105,8 +106,14 @@ class LargeFontDarkTest {
         compose.onNodeWithTag("look_more_in_pro").performScrollTo().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("effect_recipe_state").performScrollTo()
         compose.onNodeWithTag("effect_recipe_${recipe.id}").assertIsSelected().assertHeightIsAtLeast(48.dp)
+        // One row per effect of the recipe, switched off with a target of 48 dp
+        for (id in listOf("vignette", "dust", "scratches", "fading", "projector")) {
+            compose.onNodeWithTag("effect_row_$id").performScrollTo()
+            compose.onNodeWithTag("special_${id}_off").assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+        }
+        compose.onNodeWithTag("effect_add").performScrollTo().assertHeightIsAtLeast(48.dp)
         // Images top, middle, bottom
-        for ((i, tag) in listOf("mode_simple", "simple_row_contrast", "effect_recipe_row", "simple_row_character", "look_more_in_pro").withIndex()) {
+        for ((i, tag) in listOf("mode_simple", "simple_row_contrast", "effect_recipe_row", "effect_add", "look_more_in_pro").withIndex()) {
             compose.onNodeWithTag(tag).performScrollTo()
             compose.waitForIdle()
             save("${name}_$i", compose.onRoot().captureToImage().asAndroidBitmap())

@@ -14,12 +14,24 @@ import androidx.compose.ui.test.performScrollToNode
 
 /** Expands tone and effects if collapsed (e.g. restored state); this makes their rows visible for the test. */
 internal fun ComposeTestRule.openLookSections() {
-    for ((section, row) in listOf("tone" to "simple_row_contrast", "effects" to "simple_row_grain")) {
+    for ((section, row) in listOf("tone" to "simple_row_contrast", "effects" to "effect_recipe_row")) {
         waitForIdle()
         if (onAllNodes(hasTestTag(row)).fetchSemanticsNodes().isEmpty())
             onNodeWithTag("look_section_$section").performScrollTo().performClick()
     }
     waitForIdle()
+}
+
+/** Switches the effect [id] on (or off) in the sheet "Effekt hinzufügen" (add effect) and closes the sheet again. */
+internal fun ComposeTestRule.toggleEffect(id: String) {
+    openLookSections()
+    onNodeWithTag("effect_add").performScrollTo().performClick()
+    waitUntil(5_000) { onAllNodes(hasTestTag("effect_list")).fetchSemanticsNodes().isNotEmpty() }
+    onNodeWithTag("effect_list").performScrollToNode(hasTestTag("add_$id"))
+    onNodeWithTag("add_$id").performClick()
+    waitForIdle()
+    androidx.test.espresso.Espresso.pressBack()
+    waitUntil(5_000) { onAllNodes(hasTestTag("effect_list")).fetchSemanticsNodes().isEmpty() }
 }
 
 /** Scrolls the film row to the tile [id] and taps it. */

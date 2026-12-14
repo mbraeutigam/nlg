@@ -4,6 +4,8 @@ import app.nlg.core.design.SceneLight
 import app.nlg.core.engine.Viewfinder
 import app.nlg.core.lookui.Look
 import app.nlg.core.media.ExposurePose
+import app.nlg.core.media.Recipe
+import app.nlg.core.media.RecipeExposure
 import app.nlg.core.presets.Adjustments
 import app.nlg.core.presets.PluginSchema
 import org.junit.Assert.assertEquals
@@ -52,5 +54,15 @@ class DarkroomChangesTest {
         assertEquals(mapOf("halation.radiusUm" to 3.0), fitted.values)
         assertEquals(a.modules, fitted.modules)
         assertEquals(a.moduleValues, fitted.moduleValues)
+    }
+
+    /** A multiple exposure also has further frames, but the effects of a series do not apply to it. */
+    @Test
+    fun onlyABurstIsASeries() {
+        val photo = Recipe(look.toSpec())
+        assertFalse(isSeries(photo))
+        val burst = photo.copy(exposures = listOf(RecipeExposure("a.dng"), RecipeExposure("b.dng")))
+        assertTrue(isSeries(burst))
+        assertFalse(isSeries(burst.copy(look = look.copy(adjustments = Adjustments(modules = listOf("dreifach"))).toSpec())))
     }
 }

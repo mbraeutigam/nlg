@@ -191,8 +191,9 @@ class UiModeTest {
         if (exists("simple_film_${film!!.id}")) compose.onNodeWithTag("simple_film_${film.id}").performScrollTo().performClick()
         compose.openLookSections()
         compose.waitUntil(20_000) { exists("simple_row_speed") && exists("simple_row_warmth") }
-        for (r in listOf("film", "speed", "strength", "push", "exposure", "contrast", "highlights", "shadows", "warmth", "tone_shadows", "tone_highlights", "grain", "glow", "bloom", "vignette", "sharpness", "character"))
+        for (r in listOf("film", "speed", "strength", "push", "exposure", "contrast", "highlights", "shadows", "warmth", "tone_shadows", "tone_highlights", "grain", "glow", "bloom", "sharpness", "matte"))
             compose.onNodeWithTag("simple_row_$r").performScrollTo().assertExists()
+        compose.onNodeWithTag("effect_add").performScrollTo().assertExists()
         // Hint to Pro only as long as the switch exists (UiMode.SWITCH_VISIBLE)
         if (UiMode.SWITCH_VISIBLE) compose.onNodeWithTag("look_more_in_pro").performScrollTo().assertExists()
         else assertTrue("Hint to Pro despite hidden switch", !exists("look_more_in_pro"))

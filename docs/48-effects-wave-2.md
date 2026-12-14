@@ -59,6 +59,8 @@ Further controls (all with German and English labels in the `module.yaml`):
 
 ## 3. Look card integration
 
+Since 14.12.2026 the checkboxes are gone: the look card shows only active effects and adds others through a sheet (docs/51 §4, §9.3). The values below still apply.
+
 Source: `core/lookui/.../SpecialEffects.kt`. Behavior as in docs/47 §3. The list has 48 rows now, with `alt_print`, `gum_print`, `gravure`, `daguerreotype`, `hand_color`, `redscale`, `two_color`, `trichrome`, `halftone`, `screen_print`, `posterize`, `bas_relief`, `texture_screen`, `carrier_border`, `anthotype`, `opalotype`, `photocopy`, `spirit_copy`, `edge_smear`, `light_rays`, `mordancage`, `chromo_litho`, `dye_transfer`, `image_transfer`, `tone_line`, `sequence`, `lantern_slide` and `metal_toning` from docs/50 (the list is filtered to modules that exist in `ModuleCatalog`). Since 12.12.2026 the rows stand under four sub-headings (docs/50 §4, `EffectGroup`). Each row names the extra controls (`extras`) that appear below the strength slider while the checkbox is on.
 
 | # | Row | Sub-heading | Extra controls when on |

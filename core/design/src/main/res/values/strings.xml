@@ -66,7 +66,7 @@
     <string name="mode_discard_double_title">Discard double exposure?</string>
     <string name="mode_discard_double_text">Simple mode has no double exposure. The first exposure will be lost.</string>
     <string name="mode_discard">Discard</string>
-    <string name="mode_more_in_pro">Output, light, filters and more effects are in Pro mode ›</string>
+    <string name="mode_more_in_pro">Output, light and more controls are in Pro mode ›</string>
     <string name="mode_pro_values_title">This look uses Pro settings.</string>
     <string name="mode_pro_values_text">They still apply in Simple mode.</string>
     <string name="mode_open_in_pro">Open in Pro mode</string>

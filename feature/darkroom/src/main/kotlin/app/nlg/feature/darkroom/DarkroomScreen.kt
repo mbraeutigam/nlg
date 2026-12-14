@@ -388,9 +388,9 @@ fun DarkroomScreen(dng: File, onBack: () -> Unit, pro: Boolean = LocalProMode.cu
                     c.clearUserPreset()
                     c.change(fitAdjustments(l.withFilm(library.film(id)), library.schema, library::filmValues))
                 }
-                LookCard(library, l.film, s, d, kind, l.aging, onFilm = onFilm, onSpeed = onFilm, onSettings = { c.change(s = it) }, onCharacter = { ch ->
-                    c.change(l.copy(aging = ch.aging?.takeIf { a -> library.agings.any { it.id == a } }), s.copy(matte = ch.matte))
-                }, onPro = onPro, filmPreview = filmPreview, effects = EffectPick(l, c.effects, c::pickEffects))
+                LookCard(library, l.film, s, d, kind, onFilm = onFilm, onSpeed = onFilm, onSettings = { c.change(s = it) },
+                    onPro = onPro, filmPreview = filmPreview, effects = EffectPick(l, c.effects, series = c.hasSeries,
+                        onChange = { nl, ns -> c.change(nl, ns, exact = true) }, onPick = c::pickEffects))
             }
             if (busy) Text(stringResource(R.string.darkroom_developing))
             OutlinedButton(enabled = l != null && s != null, onClick = { naming = true },

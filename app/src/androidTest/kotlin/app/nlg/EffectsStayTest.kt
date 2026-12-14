@@ -38,6 +38,9 @@ class EffectsStayTest {
     val mode = UiModeRule(UiMode.SIMPLE, noHorizon = true)
 
     @get:Rule(order = 2)
+    val plain = PlainLookRule()
+
+    @get:Rule(order = 3)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val frame = "lantern_slide.amount"
@@ -53,9 +56,7 @@ class EffectsStayTest {
             compose.pickFilmTile("warm400")
             compose.waitUntil(20_000) { c.selectedFilm?.startsWith("warm") == true }
             compose.waitForIdle()
-            if (compose.onAllNodes(hasTestTag("special_lantern_slide")).fetchSemanticsNodes().isEmpty())
-                compose.onNodeWithTag("look_section_special").performScrollTo().performClick()
-            compose.onNodeWithTag("special_lantern_slide").performScrollTo().performClick()
+            compose.toggleEffect("lantern_slide")
             compose.waitUntil(5_000) { c.effectiveSettings()?.get(frame) == 1f }
             test(c)
         } finally {
@@ -86,7 +87,7 @@ class EffectsStayTest {
     fun monoEffectGoesOffOnAColorFilm() = withSlideFrame { c ->
         compose.pickFilmTile("bwneutral400")
         compose.waitUntil(20_000) { c.selectedFilm?.startsWith("bwneutral") == true }
-        compose.onNodeWithTag("special_metal_toning").performScrollTo().performClick()
+        compose.toggleEffect("metal_toning")
         compose.waitUntil(5_000) { c.effectiveSettings()?.get("metal_toning.amount") == 1f }
         compose.pickFilmTile("warm400")
         compose.waitUntil(20_000) { c.selectedFilm?.startsWith("warm") == true }

@@ -414,7 +414,17 @@ Each package can be shipped alone. Tests run on the JVM or on the emulator.
 - A row has a strength (live controls) or is a choice of a variant (front filter, expired film, blocks). A choice changes the look and bakes. At most one block of a kind is on, as before: diffusion, glow and veil replace each other, and so do toning, both Sabattier effects and dodging.
 - Another variant or switching off also drops the own values of the block, such as the light leak of the toy camera recipe. Off is then exactly the film.
 - Every row has a name and a short text in German and English. `matchesSearch` (`EffectSearch.kt`) finds both; "ü", "ue" and "u" are the same.
-- Tests: `EffectRowsTest`, `SpecialEffectsTest`.
+- **Look card** (`LookCardUi.kt`, `EffectRows.kt`): three sections. "Film" got grain, light sources and sharpness, "Ton" got bloom with its color and "Matt". The tiles "Charakter" are gone: "Matt" is a row with five steps, "Gealtert" is the effect "Abgelaufener Film". The vignette is an effect with a slider from −1 to 2 EV.
+- "Effekte" shows the recipes, one row per active effect and "Effekt hinzufügen". A row stays while the user sets its strength to 0. It goes with ×, with another recipe or when the card closes. × does what the checkbox did.
+- **Sheet** (`EffectSheet.kt`): search, group chips and all 68 rows. It takes 60 % of the height and does not dim the image. Locked rows show the reason (`SpecialEffect.locked`): black-and-white image, black-and-white paper, or "Wirkt nur bei der Aufnahme" in the darkroom. There `sequence` starts with kind 3 on a photo without a series and offers only 3 and 4.
+- The photo has a series if it has further frames and no block for a multiple exposure (`isSeries`, darkroom).
+- **Effects act at once** and bake afterwards if a filter, ageing or a block changes (`changeEffects`). Controls moved meanwhile stay.
+- "Pro-Werte aktiv" counts no effects any more. "Matt" is a value of the card, whatever its strength.
+- **Dice:** it leaves ageing alone now, because that is an effect. Every third roll is still matte.
+- **Not built:** the second effects area in Pro (§4). Pro is hidden, its tabs stay as they are.
+- Toning and Sabattier on paper stay locked in the simple mode as long as the output is not black-and-white paper, and only Pro can choose the output.
+- At a font scale above 1.5 the name of a slider has a line of its own.
+- Tests: `EffectRowsTest`, `SpecialEffectsTest`, `LookCardTest`, `FactorySimpleTest`, `DarkroomChangesTest`; on the device `EffectRowsUiTest`, `EffectRecipesTest`, `EffectsStayTest`.
 
 **The leanest version**
 - **Package 1 alone gives the most benefit per effort.** It makes "any effect with any film" true, corrects the filter bug and the inconsistent cases of §1.3, and changes no screen and no file.

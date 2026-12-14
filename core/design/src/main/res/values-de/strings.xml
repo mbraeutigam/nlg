@@ -66,7 +66,7 @@
     <string name="mode_discard_double_title">Doppelbelichtung verwerfen?</string>
     <string name="mode_discard_double_text">Im einfachen Modus gibt es keine Doppelbelichtung. Die erste Belichtung geht verloren.</string>
     <string name="mode_discard">Verwerfen</string>
-    <string name="mode_more_in_pro">Ausgabe, Licht, Filter und weitere Effekte gibt es im Pro-Modus ›</string>
+    <string name="mode_more_in_pro">Ausgabe, Licht und weitere Regler gibt es im Pro-Modus ›</string>
     <string name="mode_pro_values_title">Dieser Look nutzt Pro-Einstellungen.</string>
     <string name="mode_pro_values_text">Sie wirken weiter, auch im einfachen Modus.</string>
     <string name="mode_open_in_pro">Im Pro-Modus öffnen</string>

@@ -45,6 +45,9 @@ class EffectRecipesTest {
     val mode = UiModeRule(UiMode.SIMPLE, noHorizon = true)
 
     @get:Rule(order = 2)
+    val plain = PlainLookRule()
+
+    @get:Rule(order = 3)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -94,10 +97,7 @@ class EffectRecipesTest {
             assertEquals(1f, value(c, "projector.amount"), 1e-4f)
 
             // A single effect on top: the same recipe, changed
-            compose.openLookSections()
-            if (compose.onAllNodes(hasTestTag("special_lantern_slide")).fetchSemanticsNodes().isEmpty())
-                compose.onNodeWithTag("look_section_special").performScrollTo().performClick()
-            compose.onNodeWithTag("special_lantern_slide").performScrollTo().performClick()
+            compose.toggleEffect("lantern_slide")
             waitState(LR.string.effect_recipe_changed, slides)
 
             // Replaced as one step, with a front filter and borrowed brightness

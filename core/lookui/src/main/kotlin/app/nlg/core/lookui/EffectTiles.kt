@@ -55,8 +55,13 @@ import app.nlg.core.presets.EffectStack
 import app.nlg.core.presets.FilmLibrary
 import kotlin.random.Random
 
-/** Recipes of the look card: the current [look], the recipe in it and what a tap does ([onPick], null = switch off). */
-class EffectPick(val look: Look, val label: EffectLabel?, val onPick: (EffectStack?) -> Unit)
+/**
+ * Effects of the look card: the current [look] and the recipe in it ([label]). [onChange] gets look and controls after a
+ * change of a single effect, [onPick] the tapped recipe (null = switch off). [series]: further
+ * frames exist or can be taken (always true in the viewfinder).
+ */
+class EffectPick(val look: Look, val label: EffectLabel?, val series: Boolean = true,
+                 val onChange: (Look, Viewfinder.FilmSettings) -> Unit, val onPick: (EffectStack?) -> Unit)
 
 @StringRes
 private fun recipeNameRes(id: String): Int? = when (id) {
@@ -83,10 +88,12 @@ fun effectName(id: String, fallback: String): String = recipeNameRes(id)?.let { 
 
 /**
  * Row of recipe tiles with the line "Aktiv · <name> · geändert" (active · name · changed) above it (docs/51 §4.1). A tap on
- * the active tile or on "Ohne" (none) switches the recipe off. Test tags `effect_recipe_<id>` and `effect_recipe_state`.
+ * the active tile or on "Ohne" (none) switches the recipe off. [onPicked] runs before every pick or switch-off.
+ * Test tags `effect_recipe_<id>` and `effect_recipe_state`.
  */
 @Composable
-internal fun EffectTiles(library: FilmLibrary, pick: EffectPick, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, mono: Boolean) {
+internal fun EffectTiles(library: FilmLibrary, pick: EffectPick, s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, mono: Boolean,
+                         onPicked: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val stacks = library.effectStacks
     val label = shownEffects(pick.look, s, d, pick.label)
@@ -111,7 +118,10 @@ internal fun EffectTiles(library: FilmLibrary, pick: EffectPick, s: Viewfinder.F
                 val stack = stacks.getOrNull(i - 1)
                 val selected = if (stack == null) label == null else stack.id == label?.id
                 EffectTile(stack?.id, stack?.let { effectName(it.id, it.name) } ?: stringResource(R.string.effect_recipe_none), selected) {
-                    if (stack != null && !selected) pick.onPick(stack) else if (label != null) pick.onPick(null)
+                    if (stack != null || label != null) {
+                        onPicked()
+                        pick.onPick(stack.takeIf { !selected })
+                    }
                 }
             }
         }

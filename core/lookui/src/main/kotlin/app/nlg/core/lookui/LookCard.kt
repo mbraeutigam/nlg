@@ -8,24 +8,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /*
- * Look card of the simple mode (docs/34 §4.1), shared by Presets Factory and darkroom: eighteen rows in the
- * sections Film · Tone · Effects, a few fixed steps per row in everyday language. "0" or "Normal" is always the
+ * Look card of the simple mode (docs/34 §4.1), shared by Presets Factory and darkroom: the rows of the
+ * sections Film and Tone, a few fixed steps per row in everyday language (effects: EffectRows.kt). "0" or "Normal" is always the
  * value of the film. What only pro shows is preserved.
  */
-
-/** Ready-made combinations of aging and matte (row "Charakter" (character)). */
-enum class Character(val label: Int, val aging: String?, val matte: Float = 0f) {
-    FRESH(R.string.look_character_fresh, null),
-    AGED(R.string.look_character_aged, "zimmer10"),
-    /** Black lifted to a matte gray (matte 1), otherwise like fresh. */
-    MATTE(R.string.look_character_matte, null, matte = 1f);
-
-    companion object {
-        /** Character of the look, null for another combination (chosen in pro). */
-        fun of(aging: String?, matte: Float = 0f): Character? =
-            entries.firstOrNull { it.aging == aging && abs(it.matte - matte) < 1e-3f }
-    }
-}
 
 /**
  * Warmth in mired via lab filtration (scan), printing light (print) or color filters in the light of a light table or
@@ -140,12 +126,15 @@ object LookSteps {
     val GLOW = listOf(0f, 0.5f, 1f, 2f, 3f)
     /** Push/pull in steps (development). */
     val PUSH = listOf(-2f, -1f, 0f, 1f, 2f)
-    /** Vignette in EV in the corner: − brightens the edge, 0 = off. */
-    val VIGNETTE = listOf(-0.5f, 0f, 0.5f, 1f, 1.5f)
     /** Sharpness: factor on the film's adjacency effects (0 = off, 1 = like the film). */
     val SHARPNESS = listOf(0f, 0.5f, 1f, 1.5f, 2f)
     /** Bloom: 0 = off (film), 1 = 100 %. */
     val BLOOM = listOf(0f, 0.05f, 0.1f, 0.15f, 0.25f, 0.5f, 0.75f, 1f)
+    private val MATTE = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
+
+    /** Matte: 0 = deep black, 1 = black lifted to a matte gray; the value of the film [d] is always a step. */
+    fun matte(d: Viewfinder.FilmSettings): List<Float> = (MATTE.filter { differs(it, d.matte) } + d.matte).sorted()
+
     /** Split toning: balance (+ more highlights); share of the shadows 100, 70, 60, 50, 40, 30, 0 %. */
     val TONE_BALANCE = listOf(-2.5f, -1f, -0.5f, 0f, 0.5f, 1f, 2.5f)
 
@@ -209,9 +198,10 @@ object LookSteps {
 
     /** Whether in the Film section a value deviates from the film [d]; so a collapsed section can show "geändert" (changed). */
     fun filmChanged(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings) =
-        differs(s.strength, d.strength) || differs(s.push, d.push)
+        differs(s.strength, d.strength) || differs(s.push, d.push) || differs(s.grain, d.grain) ||
+            differs(s.halation, d.halation) || differs(s.adjacency, d.adjacency)
 
-    /** Whether in the Tone section a value deviates from the film [d] (brightness, contrast, warmth, tint, pre-exposure); for the collapsed section. */
+    /** Whether in the Tone section a value deviates from the film [d]; for the collapsed section. */
     fun toneChanged(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, kind: OutputKind): Boolean {
         val toned = s.splitShadow > 0f || s.splitHigh > 0f
         return differs(s.ev, d.ev) || differs(s.contrast, d.contrast) || differs(s.highlights, d.highlights) ||
@@ -220,16 +210,11 @@ object LookSteps {
             (s.splitShadow > 0f && differs(s.splitShadowHue, d.splitShadowHue)) ||
             (s.splitHigh > 0f && differs(s.splitHighHue, d.splitHighHue)) ||
             (toned && differs(s.splitBalance, d.splitBalance)) ||
+            differs(s.bloom, d.bloom) || (s.bloom > 0f && (differs(s.bloomTint, d.bloomTint) || differs(s.bloomNeutral, d.bloomNeutral) ||
+                (s.bloomTint > 0f && differs(s.bloomTintHue, d.bloomTintHue)))) ||
+            differs(s.matte, d.matte) ||
             SpecialEffects.PREFLASH.any { differs(s[it] ?: 0f, d[it] ?: 0f) }
     }
-
-    /** Whether in the Effects section a value deviates from the film [d] (grain, halation, vignette, character); for the collapsed section. */
-    fun effectsChanged(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, aging: String?): Boolean =
-        differs(s.grain, d.grain) || differs(s.halation, d.halation) || differs(s.bloom, d.bloom) ||
-            (s.bloom > 0f && (differs(s.bloomTint, d.bloomTint) || differs(s.bloomNeutral, d.bloomNeutral) ||
-                (s.bloomTint > 0f && differs(s.bloomTintHue, d.bloomTintHue)))) ||
-            differs(s.vignetteEv, d.vignetteEv) || differs(s.adjacency, d.adjacency) ||
-            Character.of(aging, s.matte) != Character.of(null, d.matte)
 
     /** Random steps for tone and effects (dice in simple mode); strength and everything outside the card stay. */
     fun random(s: Viewfinder.FilmSettings, d: Viewfinder.FilmSettings, kind: OutputKind, rnd: kotlin.random.Random): Viewfinder.FilmSettings {
@@ -249,12 +234,12 @@ object LookSteps {
     }
 }
 
-/** Rows of the card, in this order (test tags `simple_row_<key>`). */
+/** Rows of the sections Film and Tone, in this order (test tags `simple_row_<key>`). */
 enum class LookRow(val key: String) {
-    FILM("film"), SPEED("speed"), STRENGTH("strength"), PUSH("push"),
+    FILM("film"), SPEED("speed"), STRENGTH("strength"), PUSH("push"), GRAIN("grain"), GLOW("glow"), SHARPNESS("sharpness"),
     BRIGHTNESS("exposure"), CONTRAST("contrast"), HIGHLIGHTS("highlights"), SHADOWS("shadows"), WARMTH("warmth"),
     TONE_SHADOWS("tone_shadows"), TONE_HIGHLIGHTS("tone_highlights"), TONE_BALANCE("tone_balance"),
-    GRAIN("grain"), GLOW("glow"), BLOOM("bloom"), BLOOM_TINT("bloom_tint"), VIGNETTE("vignette"), SHARPNESS("sharpness"), CHARACTER("character");
+    BLOOM("bloom"), BLOOM_TINT("bloom_tint"), MATTE("matte");
 
     companion object {
         /** Visible rows: speed only for families, warmth only for scan and print. */

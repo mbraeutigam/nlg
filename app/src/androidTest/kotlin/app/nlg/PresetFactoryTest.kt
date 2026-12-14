@@ -70,6 +70,9 @@ class PresetFactoryTest {
     }
 
     @get:Rule(order = 2)
+    val plain = PlainLookRule()
+
+    @get:Rule(order = 3)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val name = "Factory-Test Grün"
@@ -136,7 +139,7 @@ class PresetFactoryTest {
     }
 
     /**
-     * Simple mode (docs/34 §4.1): choose family and sensitivity, set character and grain, save; the
+     * Simple mode (docs/34 §4.1): choose family and sensitivity, set expired film and grain, save; the
      * look card has no tabs.
      */
     @Test
@@ -164,7 +167,8 @@ class PresetFactoryTest {
             assertTrue(compose.onAllNodes(hasTestTag("simple_film_cinemanight400-halo")).fetchSemanticsNodes().isEmpty())
             pick("speed", "simple_speed_green200")
             compose.waitUntil(20_000) { c.selectedFilm == "green200" }
-            pick("character", "simple_character_aged")
+            compose.toggleEffect("expired_film")
+            compose.waitUntil(20_000) { c.selectedLook?.aging == "zimmer10" }
             pick("grain", "simple_grain_3")  // "Mehr" (more) = 1.5
             compose.waitForIdle()
             // Simple has no tabs, only the hint to Pro at the end of the card (docs/34 §4.1)
