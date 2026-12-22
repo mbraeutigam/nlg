@@ -22,7 +22,7 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "app.nlg"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     // Like core:engine: without the matching NDK, Gradle does not strip the native libraries (debug symbols, APK >300 MB)
     ndkVersion = "30.0.16248370"
     defaultConfig {
@@ -156,6 +156,15 @@ abstract class LicenseListTask : DefaultTask() {
         "com.google.zxing" to "Apache-2.0",  // QR code for shared presets (docs/15 §6)
         "com.google.auto.value:auto-value-annotations" to "Apache-2.0",  // via CameraX (QR scanner)
         "javax.inject" to "Apache-2.0",
+        // Via CameraX 1.7 (camera-view → camera-video → Media3, Guava; camera2-pipe → Dagger)
+        "com.google.guava" to "Apache-2.0",
+        "com.google.code.findbugs:jsr305" to "Apache-2.0",
+        "com.google.errorprone:error_prone_annotations" to "Apache-2.0",
+        "com.google.j2objc:j2objc-annotations" to "Apache-2.0",
+        "com.google.dagger:dagger" to "Apache-2.0",
+        "jakarta.inject" to "Apache-2.0",
+        "com.squareup.okio" to "Apache-2.0",  // also via DataStore 1.3
+        "org.checkerframework:checker-qual" to "MIT",  // text: assets/licenses/mit.txt (only MIT library from Maven)
     )
 
     @TaskAction

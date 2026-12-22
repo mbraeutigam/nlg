@@ -15,7 +15,7 @@ android {
     namespace = "app.nlg.core.lookui"
     sourceSets.getByName("main") { moduleUiDirs.forEach { kotlin.srcDir(it) } }
 
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         minSdk = 29
     }

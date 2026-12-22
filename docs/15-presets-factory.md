@@ -138,7 +138,7 @@ Decided: only in the paid version, without server and community area, direct exc
 - **QR code:** content `NLGP1:` + Base45 (RFC 9285) of raw deflate of the JSON. Alphanumeric QR mode, error correction M. Since 14.12.2026 the code leaves out controls at their general default (docs/51 §9.5): a look has 260 to 670 characters instead of about 3000 (limit 3391), so it fits into one code. The app needs no several codes or deviations from the film.
 - **Effect recipes** (since 14.12.2026, docs/51 §9.5): same ways and checks, format `nlg.effects-share/1`, file `<name>.nlgeffects.json`. "Importieren" reads both kinds and changes to the tab of the kind.
 - **Unlocking:** via `Pro.unlocked` (`core/presets/src/debug|release`): always `true` in the debug build, `false` in release until the in-app purchase (Google Play Billing, one-time purchase) is connected. Sharing and import exist only with Pro.
-- **Libraries:** ZXing core 3.5.3 and CameraX 1.4.2, both Apache-2.0, in the app's license list.
+- **Libraries:** ZXing core 3.6.0 and CameraX 1.7.0, both Apache-2.0, in the app's license list.
 
 ## 7. Implementation
 

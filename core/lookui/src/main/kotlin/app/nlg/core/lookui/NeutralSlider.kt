@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -34,14 +36,13 @@ internal fun NeutralSlider(value: Float, onValueChange: (Float) -> Unit, valueRa
     val span = valueRange.endInclusive - valueRange.start
     val fraction = neutral?.takeIf { span > 0f }?.let { (it - valueRange.start) / span }
         ?.takeIf { it > EDGE && it < 1f - EDGE }
-    if (fraction == null) {
-        Slider(value = value, onValueChange = onValueChange, modifier = modifier, colors = colors, steps = steps,
-            valueRange = valueRange, onValueChangeFinished = onValueChangeFinished)
-        return
-    }
-    Slider(value = value, onValueChange = onValueChange, modifier = modifier, colors = colors, steps = steps,
-        valueRange = valueRange, onValueChangeFinished = onValueChangeFinished,
-        track = { state -> NeutralTrack(state, fraction, colors) })
+    // Build the state as Material 3 does for a value-based slider.
+    // The caller's value is set again on every recomposition.
+    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    state.value = value
+    Slider(state = state, onValueChange = onValueChange, modifier = modifier, colors = colors,
+        onValueChangeFinished = onValueChangeFinished,
+        track = { s -> if (fraction == null) SliderDefaults.Track(s, colors = colors) else NeutralTrack(s, fraction, colors) })
 }
 
 /** A neutral position closer than this to the edge counts as "at the edge" (ordinary control). */

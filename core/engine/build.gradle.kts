@@ -12,7 +12,7 @@ val localProps = Properties().apply {
 
 android {
     namespace = "app.nlg.core.engine"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     ndkVersion = "30.0.16248370" // NDK r30 (LTS), docs/12 §2
     localProps.getProperty("nlg.ndk.dir")?.let { ndkPath = it }
     defaultConfig {

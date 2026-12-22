@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "app.nlg.feature.viewfinder"
 
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         minSdk = 29
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

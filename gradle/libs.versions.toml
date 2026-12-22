@@ -1,20 +1,20 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
-composeBom = "2026.09.00"
-activityCompose = "1.13.0"
-coreKtx = "1.19.1"
-lifecycle = "2.11.0"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
+activityCompose = "1.13.1"
+coreKtx = "1.20.0"
+lifecycle = "2.11.1"
 testRunner = "1.7.0"
 testExtJunit = "1.3.0"
 junit = "4.13.2"
 coroutines = "1.11.0"
 testRules = "1.7.0"
 json = "0.0.20131108.vaadin1"
-datastore = "1.0.0"
+datastore = "1.3.0"
 litert = "1.4.2"
-zxing = "3.5.3"
-camerax = "1.4.2"
+zxing = "3.6.0"
+camerax = "1.7.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
