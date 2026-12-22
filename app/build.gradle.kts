@@ -135,10 +135,10 @@ abstract class LicenseListTask : DefaultTask() {
      * JPEG parts based on libjpeg, the C++ runtime of the NDK and the models. License text per entry under src/main/assets/licenses/<file>.
      */
     private val bundled = listOf(
-        """{"group":"JPEG XL (nativ)","name":"libjxl","version":"0.11.1","license":"BSD-3-Clause","file":"libjxl.txt","note":"PATENTS"}""",
+        """{"group":"JPEG XL (nativ)","name":"libjxl","version":"0.13.0","license":"BSD-3-Clause","file":"libjxl.txt","note":"PATENTS"}""",
         """{"group":"JPEG XL (nativ)","name":"highway","version":"457c891","license":"BSD-3-Clause","file":"highway.txt"}""",
-        """{"group":"JPEG XL (nativ)","name":"skcms","version":"42030a7","license":"BSD-3-Clause","file":"skcms.txt"}""",
-        """{"group":"JPEG XL (nativ)","name":"brotli","version":"36533a8","license":"MIT","file":"brotli.txt"}""",
+        """{"group":"JPEG XL (nativ)","name":"skcms","version":"96d9171","license":"BSD-3-Clause","file":"skcms.txt"}""",
+        """{"group":"JPEG XL (nativ)","name":"brotli","version":"db24a98","license":"MIT","file":"brotli.txt"}""",
         // Own JPEG code of the engine with parts based on libjpeg (IDCT, tables): the IJG license requires this sentence
         """{"group":"JPEG (nativ)","name":"libjpeg, Independent JPEG Group","version":"Teile","license":"IJG","note":"This software is based in part on the work of the Independent JPEG Group."}""",
         // C++ runtime from the NDK (libc++_shared.so, ANDROID_STL=c++_shared)

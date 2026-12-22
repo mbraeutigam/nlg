@@ -69,7 +69,7 @@ In addition, independent of the format: **keep raw (DNG)** with the levels *alwa
 - **JPEG:** libjpeg-turbo via the NDK instead of `Bitmap.compress()`. Only this way can 4:4:4, ICC profile, quality and the metadata blocks be controlled.
 - **JPEG XL:** libjxl (BSD license) via the NDK, because Android has no encoder of its own. The encoder encodes color space and bit depth natively and writes EXIF and XMP as boxes.
 - **WebP:** The engine delivers RGBA 8 bit (upright, cropped, in the target color space), `Bitmap.compress(WEBP_LOSSY)` encodes with the quality of the compression level. The WebP limit of 16383 px per side is above all photo sizes (at most 4080 px).
-- **JPEG XL:** Submodule `engine/third_party/libjxl` (v0.11.1, encoder only), effort 5, container. Color space as color encoding (sRGB or P3 primaries with sRGB curve), without ICC.
+- **JPEG XL:** Submodule `engine/third_party/libjxl` (v0.13.0, encoder only), effort 5, container. Color space as color encoding (sRGB or P3 primaries with sRGB curve), without ICC.
 - **Metadata:** JPEG has own APP1 segments. `ImageContainers` in the app sets the metadata for WebP (VP8X with ICCP, EXIF, XMP) and JPEG XL (boxes `Exif`, `xml `). XMP contains the recipe. When you share without location, the app replaces only the EXIF part.
 - All encoders run in the background after development. Until then the preview in the gallery shows the quick development.
 
