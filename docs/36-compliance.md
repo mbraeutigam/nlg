@@ -82,7 +82,8 @@ In total about 290 files left the repo on 12.11.2026. The user decided that only
 
 | Component | License | Commercial | Obligation |
 |---|---|---|---|
-| 107 Maven libraries (AndroidX, Compose, Kotlin, Coroutines, DataStore, LiteRT 1.4.2 incl. native parts (debug build only since 02.12.2026, the release build has a stub without LiteRT), listenablefuture, jspecify) | Apache-2.0 | yes | Show license text (present: `assets/licenses/apache-2.0.txt`) and merged NOTICE files. **NOTICE merging is missing.** |
+| 151 Maven libraries in the release build, 153 in the debug build (state 22.12.2026: AndroidX, Compose, Kotlin, Coroutines, DataStore, CameraX with Guava, Media3, Dagger and Okio, LiteRT 2.5.0 incl. native parts (debug build only since 02.12.2026, the release build has a stub without LiteRT), listenablefuture, jspecify) | Apache-2.0, except checker-qual | yes | Show license text (present: `assets/licenses/apache-2.0.txt`) and merged NOTICE files. **NOTICE merging is missing.** |
+| checker-qual (via CameraX and Guava, annotations) | MIT | yes | Notice: text with copyright in `assets/licenses/mit.txt` |
 | libjxl (`engine/third_party/libjxl`, static, encoder only) | BSD-3 plus PATENTS | yes | Notice. The patent license terminates upon a patent suit against the library. |
 | highway | Apache-2.0 or BSD-3 | yes | Notice |
 | brotli | MIT | yes | Notice |
