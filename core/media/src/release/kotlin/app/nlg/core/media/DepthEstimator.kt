@@ -9,9 +9,6 @@ import android.graphics.Bitmap
  * debug implementation (src/debug), so the callers compile unchanged.
  */
 class DepthEstimator private constructor() : AutoCloseable {
-    /** Never true: there is no instance in release. */
-    val onGpu: Boolean get() = false
-
     /** Not reachable: [create] and [shared] never return an instance. */
     fun estimate(bitmap: Bitmap): DepthMap = throw UnsupportedOperationException("depth model not available in release")
 
@@ -22,6 +19,6 @@ class DepthEstimator private constructor() : AutoCloseable {
         fun shared(context: Context): DepthEstimator? = null
 
         /** Always null: no depth model in release. */
-        fun create(context: Context, gpu: Boolean = false): DepthEstimator? = null
+        fun create(context: Context): DepthEstimator? = null
     }
 }

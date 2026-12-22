@@ -40,7 +40,7 @@ A chip at the top of the viewfinder ("Messung" (metering), next to HDR) chooses 
 
 - **Model:** EfficientDet-Lite0 (COCO) with built-in post-processing, `lite-model_efficientdet_lite0_detection_metadata_1.tflite` from download.tensorflow.org. It is a TensorFlow Lite example model from Google under Apache-2.0, 4.6 MB in size, SHA-256 `2e04c53b…4e0b`. The file is in `feature/viewfinder/src/main/assets/models/efficientdet_lite0.tflite`.
 - **Classes:** COCO indices 15 … 24: bird, cat, dog, horse, sheep, cow, elephant, bear, zebra, giraffe. From a confidence of 0.4, the animal with the highest confidence counts.
-- **Runtime:** LiteRT 1.4.2 (`org.tensorflow.lite.Interpreter`, 2 threads) on its own thread `nlg-detect`. The library has 16 KB page alignment. The APK grows by about 4.5 MB (arm64) plus 4.6 MB model.
+- **Runtime:** LiteRT 1.4.2 at the time, LiteRT 2.5.0 since 22.12.2026 (`org.tensorflow.lite.Interpreter`, 2 threads) on its own thread `nlg-detect`. The library has 16 KB page alignment. The APK grows by about 4.5 MB (arm64) plus 4.6 MB model.
 - **Image:** In the "Tier" metering mode the engine draws an RGB image of the camera buffer about 6× per second (long side 320). Then it reads the image back (`FrameMeter`, pass with `viewfinder.frag`). Kotlin rotates it upright and places it with a black border into 320 × 320. Then Kotlin converts the box back to the orientation of the sensor.
 
 ## 5. Tests

@@ -14,8 +14,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Depth estimation in the viewfinder on its own thread "nlg-depth" (a GPU delegate belongs to the thread that creates
- * it), for the bokeh (docs/35 K6) and for the modules that read the depth of the scene ([sceneDepth], e.g. haze).
+ * Depth estimation in the viewfinder on its own thread "nlg-depth", for the bokeh (docs/35 K6) and for the modules
+ * that read the depth of the scene ([sceneDepth], e.g. haze).
  * Estimates the depth in a loop from the viewfinder's detection images and smooths it over time. The bokeh gets it
  * with lens ([lens]) and focus ([focus]), the modules as the depth of the scene. [ViewfinderController] decides on and
  * off; the loop ends by itself when neither [bokeh] nor [sceneDepth] needs it any more.
@@ -32,7 +32,7 @@ internal class ViewfinderDepth(
 ) {
     private val thread = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "nlg-depth") }
     private val dispatcher = thread.asCoroutineDispatcher()
-    // Only on "nlg-depth". On the CPU the instance shared with development (do not close), with DEPTH_GPU its own.
+    // Only on "nlg-depth". The instance shared with development (do not close).
     private var estimator: DepthEstimator? = null
     private var job: Job? = null
 
@@ -42,15 +42,13 @@ internal class ViewfinderDepth(
     /** Start the estimation loop (main thread). */
     fun start() {
         job = scope.launch(dispatcher) {
-            // CPU (DEPTH_GPU = false): the GPU delegate (LiteRT) needs more than 5 minutes on the Pixel 11 Pro at the first
-            // start (2026-11-10), so the bokeh would stay off that long. On the CPU an estimation takes about 550 ms.
-            // The code for the GPU stays: with DEPTH_GPU = true the model runs there (delegate belongs to "nlg-depth").
-            // On the CPU the viewfinder shares the model with development; while a depth is being computed there,
-            // the estimation here waits (at most one estimation long), the blur keeps the old depth meanwhile.
-            val est = estimator ?: (if (DEPTH_GPU) DepthEstimator.create(context, gpu = true)
-                else DepthEstimator.shared(context))?.also {
+            // CPU only: the GPU delegate (LiteRT) needed more than 5 minutes on the Pixel 11 Pro at the first start
+            // (2026-11-10), so the bokeh would stay off that long. On the CPU an estimation takes about 550 ms.
+            // The viewfinder shares the model with development. While development computes a depth, the estimation
+            // here waits (at most one estimation long) and the blur keeps the old depth.
+            val est = estimator ?: DepthEstimator.shared(context)?.also {
                 estimator = it
-                Log.i(TAG, "Depth: model on " + (if (it.onGpu) "GPU" else "CPU"))
+                Log.i(TAG, "Depth: model on CPU")
             }
                 ?: run {
                     Log.w(TAG, "Depth: no depth model")
@@ -131,15 +129,13 @@ internal class ViewfinderDepth(
 
     /** Viewfinder ends: release the model on its thread (after a running estimation), end the thread. */
     fun release() {
-        // The shared instance (CPU) stays open, it belongs to the process
-        thread.execute { if (DEPTH_GPU) estimator?.close(); estimator = null }
+        // The shared instance stays open, it belongs to the process
+        thread.execute { estimator = null }
         thread.shutdown()
     }
 
     private companion object {
         const val TAG = "nlg.viewfinder"
-        /** Depth model in the viewfinder on the GPU; off because the GPU delegate needs over 5 minutes at the first start on the Pixel (see start). */
-        const val DEPTH_GPU = false
         /** Share of the new image when smoothing the depth over time. */
         const val DEPTH_SMOOTHING = 0.5f
     }

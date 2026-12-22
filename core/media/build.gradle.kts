@@ -27,8 +27,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // LiteRT only in debug: release has no bokeh and uses the stub src/release/.../DepthEstimator.kt (audit finding 18)
     debugImplementation(libs.litert)  // depth model, downloaded later (src/debug/.../DepthEstimator.kt)
-    debugImplementation(libs.litert.gpu)  // GPU delegate (viewfinder; fallback CPU)
-    debugImplementation(libs.litert.gpu.api)  // API of the GPU delegate, required by litert-gpu
     testFixturesImplementation(project(":core:engine"))
     testFixturesImplementation(project(":core:presets"))
     testImplementation(libs.junit)

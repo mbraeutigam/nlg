@@ -15,14 +15,10 @@ import java.nio.channels.FileChannel
  * to TFLite (lab/tools/convert_depth.py). Input NHWC, RGB, ImageNet-normalized; output inverse depth (larger = nearer).
  * The model is downloaded later ([ModelStore.DEPTH]); if it is missing, [create] returns null.
  *
- * Runs on the CPU or, with `create(gpu = true)`, on the GPU (LiteRT GPU delegate, Apache-2.0). The GPU applies only to the
- * viewfinder; a delegate belongs to the thread that creates it, and [estimate] must run on the same thread.
- * On the CPU the viewfinder and development share one instance ([shared]); [estimate] is synchronized for that.
+ * Runs on the CPU (LiteRT). The viewfinder and development share one instance ([shared]); [estimate] is synchronized
+ * for that.
  */
-class DepthEstimator private constructor(private val interpreter: Interpreter,
-                                         private val gpu: org.tensorflow.lite.gpu.GpuDelegate? = null) : AutoCloseable {
-    /** Does the model run on the GPU (true) or on the CPU (false)? */
-    val onGpu: Boolean get() = gpu != null
+class DepthEstimator private constructor(private val interpreter: Interpreter) : AutoCloseable {
 
     private val inShape = interpreter.getInputTensor(0).shape()  // [1, H, W, 3]
     private val inH = inShape[1]
@@ -71,13 +67,9 @@ class DepthEstimator private constructor(private val interpreter: Interpreter,
         return DepthMap(ow, oh, FloatArray(n) { (raw[it] - lo) / span })
     }
 
-    /**
-     * Releases interpreter and GPU delegate; call like [create] on the thread that created the delegate. Not
-     * for the instance from [shared]: it lives as long as the process.
-     */
+    /** Releases the interpreter. Not for the instance from [shared]: it lives as long as the process. */
     override fun close() {
         interpreter.close()
-        gpu?.close()
     }
 
     companion object {
@@ -92,44 +84,16 @@ class DepthEstimator private constructor(private val interpreter: Interpreter,
         fun shared(context: Context): DepthEstimator? =
             sharedInstance ?: synchronized(this) { sharedInstance ?: create(context)?.also { sharedInstance = it } }
 
-        /**
-         * null if the model is not loaded or does not start. With [gpu] it tries the GPU first and falls back to the
-         * CPU if the device does not support it or the start fails. Developing photos (changing
-         * threads) stays on the CPU with gpu = false.
-         */
-        fun create(context: Context, gpu: Boolean = false): DepthEstimator? {
+        /** null if the model is not loaded or does not start. */
+        fun create(context: Context): DepthEstimator? {
             val store = ModelStore.get(context)
             if (!store.isReady(ModelStore.DEPTH)) return null
             return runCatching {
                 val model = FileInputStream(store.fileOf(ModelStore.DEPTH)).channel.use { ch ->
                     ch.map(FileChannel.MapMode.READ_ONLY, 0, ch.size())
                 }
-                if (gpu) onGpu(model)?.let { return@runCatching it }
                 DepthEstimator(Interpreter(model, Interpreter.Options().setNumThreads(4)))
             }.onFailure { Log.w(TAG, "Depth model does not start: ${it.message}") }.getOrNull()
-        }
-
-        /**
-         * On the GPU if CompatibilityList supports the device and the start succeeds; otherwise null (then CPU). The
-         * delegate belongs to the thread that creates it: call [create] with gpu = true only on the thread that afterwards also
-         * calls [estimate].
-         */
-        private fun onGpu(model: java.nio.MappedByteBuffer): DepthEstimator? {
-            val compat = org.tensorflow.lite.gpu.CompatibilityList()
-            try {
-                if (!compat.isDelegateSupportedOnThisDevice) {
-                    Log.i(TAG, "Depth model: GPU not supported, CPU")
-                    return null
-                }
-                val delegate = org.tensorflow.lite.gpu.GpuDelegate(compat.bestOptionsForThisDevice)
-                return runCatching { DepthEstimator(Interpreter(model, Interpreter.Options().addDelegate(delegate)), delegate) }
-                    .onFailure {
-                        delegate.close()
-                        Log.w(TAG, "Depth model: GPU does not start (${it.message}), CPU")
-                    }.getOrNull()
-            } finally {
-                compat.close()
-            }
         }
     }
 }
